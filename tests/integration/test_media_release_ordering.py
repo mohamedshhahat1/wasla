@@ -619,7 +619,9 @@ async def test_a_human_takeover_while_a_file_is_read_stops_the_reply(
     assert await agents.run_once(wait_seconds=1) is True
 
     assert bool(asked) is reaches_the_provider
-    assert sent == []
+    # Nobody took over and no provider answered: one holding line (ARCH-03).
+    # A colleague who did take over is never talked over.
+    assert len(sent) == (1 if reaches_the_provider else 0)
 
 
 async def test_the_media_queue_is_the_one_this_worker_reserves_from(
