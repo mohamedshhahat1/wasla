@@ -7,18 +7,26 @@ matched the owner key serialised resets behind owner changes for no reason.
 
 from __future__ import annotations
 
-import pathlib
-import re
+import ast
 
 from app.db import advisory_locks
 from app.platform import hierarchy
 from app.services import password_reset_service, workspace_service
+from tests.app_modules import app_modules
 
-APP = pathlib.Path(__file__).resolve().parents[2] / "app"
-REGISTRY = APP / "db" / "advisory_locks.py"
-# The application's namespaces all start 0x5741_53.. ("WAS"), with or without
-# the digit separator.
-NAMESPACE_LITERAL = re.compile(r"0x5741_?53[0-9A-Fa-f]{2}")
+# The application's namespaces all start 0x5741_53.. ("WAS").
+NAMESPACE_RANGE = range(0x5741_5300, 0x5741_5400)
+
+
+def _namespaces_written_in(source: str) -> list[int]:
+    """Namespace-shaped integers in a module's code, however they are spelled."""
+    return [
+        node.value
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, int)
+        and node.value in NAMESPACE_RANGE
+    ]
 
 
 def test_every_namespace_is_distinct() -> None:
@@ -36,11 +44,14 @@ def test_the_services_use_the_registry() -> None:
 
 
 def test_no_namespace_is_declared_outside_the_registry() -> None:
-    offenders = [
-        f"{path.relative_to(APP.parent)}:{line}"
-        for path in sorted(APP.rglob("*.py"))
-        if path != REGISTRY
-        for line, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if NAMESPACE_LITERAL.search(text)
-    ]
-    assert offenders == []
+    """Asked of the modules the package holds, wherever their files are."""
+    written = {
+        name: found
+        for name, source in app_modules().items()
+        if (found := _namespaces_written_in(source))
+    }
+    # The registry is found first: a scan that cannot see it proves nothing.
+    assert sorted(written.pop(advisory_locks.__name__)) == sorted(
+        advisory_locks.NAMESPACES.values()
+    )
+    assert written == {}

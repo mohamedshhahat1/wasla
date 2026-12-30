@@ -15,6 +15,8 @@ Against PostgreSQL, through the real routes:
 
 from __future__ import annotations
 
+import inspect
+import sys
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -32,9 +34,13 @@ from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactC
 from app.db.models.conversation import Contact, Conversation, ConversationStatus
 from app.db.models.lead import Lead, LeadStatus
 from app.repositories import base as repository_base
+from app.repositories.contact_picker_repository import ContactPickerRepository
+from app.repositories.conversation_repository import ConversationRepository
+from app.repositories.lead_repository import LeadRepository
 from app.services import opt_out
 from app.services.contact_service import ContactService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from tests.app_modules import app_modules
 from tests.integration.test_inbox_contract import (
     BSUID,
     NOW,
@@ -409,18 +415,14 @@ async def test_a_search_without_those_letters_matches_as_before(inbox: Inbox) ->
 
 def test_the_folding_is_written_once() -> None:
     """TF-T5: one helper holds the expression; no search spells `translate` itself."""
-    import pathlib
+    writers = [name for name, source in app_modules().items() if "func.translate(" in source]
+    assert writers == [repository_base.__name__]
 
-    root = pathlib.Path(repository_base.__file__).resolve().parents[1]
-    users = sorted(
-        str(path.relative_to(root)).replace("\\", "/")
-        for path in root.rglob("*.py")
-        if "func.translate(" in path.read_text(encoding="utf-8")
-    )
-    assert users == ["repositories/base.py"]
-    for module in ("contact_picker_repository", "conversation_repository", "lead_repository"):
-        text = (root / "repositories" / f"{module}.py").read_text(encoding="utf-8")
-        assert "contains_folded(" in text, module
+    # Each repository that searches names is asked by its class, not by its file.
+    for repository in (ContactPickerRepository, ConversationRepository, LeadRepository):
+        module = sys.modules[repository.__module__]
+        assert vars(module)["contains_folded"] is repository_base.contains_folded
+        assert "contains_folded(" in inspect.getsource(repository), repository.__name__
 
 
 # ---------------------------------------------------------- consent history
