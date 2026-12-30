@@ -74,6 +74,7 @@ customers.
 | `wasla_agent_turns_engaged_unfinished` | gauge | — | **A state invariant**: agent turns engaged longer than any healthy turn takes (15 minutes) and never finished. Those customers were not answered and nothing retries them. Should be zero. |
 | `wasla_oldest_engaged_agent_turn_age_seconds` | gauge | — | How long the oldest of those has been stranded. |
 | `wasla_queue_*` | gauge | `queue` | Pending, in-flight, delayed, dead-lettered, expired reservations, and the age of the oldest waiting job. |
+| `wasla_provider_circuit_opened_total` | counter | `provider` | Times calls to `openai`, `openai_embeddings` or `whatsapp` were stopped for 30 seconds because it was not answering (ARCH-15). |
 | `wasla_agent_turns_unclaimed` | gauge | — | **A state invariant**: customer messages owed an agent turn that no worker took up within the recovery horizon (ARCH-02). Above zero for 15 minutes: `AgentTurnsUnclaimed`. |
 | `wasla_agent_turns_unclaimed_oldest_age_seconds` | gauge | — | How long the oldest of those customers has been waiting. |
 | `wasla_agent_turn_recovery_total` | counter | `outcome` | What the lost-job sweep did: `republished`, `handed_over` (too old for the AI) or `publish_failed`. |

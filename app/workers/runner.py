@@ -27,6 +27,7 @@ from collections.abc import Iterable, Sequence
 from typing import Final, Protocol
 
 import app.db.models  # noqa: F401 - registers every table
+from app.core.circuit import set_circuit_store
 from app.core.config import Settings, get_settings
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events
@@ -362,6 +363,8 @@ async def main() -> None:
     # process serves no HTTP for a scraper to read (ADR-069). The API renders
     # them.
     set_counter_sink(redis.client if settings.metrics_enabled else None)
+    # A provider one process found down is skipped by all of them (ARCH-15).
+    set_circuit_store(redis.client)
     # Workers write the rows the inbox watches: their hints go out too (ADR-155).
     install_events()
     set_event_sink(
@@ -407,6 +410,7 @@ async def main() -> None:
         # Stopped before Redis closes, so the beat does not fail on a client
         # that is already going away and log a warning nobody should act on.
         set_counter_sink(None)
+        set_circuit_store(None)
         await drain_events()
         set_event_sink(None)
         stopping.set()

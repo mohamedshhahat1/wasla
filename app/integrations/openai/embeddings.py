@@ -53,6 +53,7 @@ from typing import Any, Final
 
 import httpx
 
+from app.core.circuit import CircuitBreaker
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.core.exceptions import (
     DependencyUnavailableError,
@@ -280,6 +281,8 @@ class EmbeddingsClient:
         self._jitter = jitter
         self._operation = operation
         self._next_space = next_space
+        # Its own circuit: the two APIs fail apart.
+        self._circuit = CircuitBreaker("openai_embeddings")
 
     @property
     def next_space(self) -> EmbeddingsClient | None:
@@ -382,6 +385,10 @@ class EmbeddingsClient:
 
         attempt = 1
         while True:
+            if not await self._circuit.allows():
+                await call.attempt(CallOutcome.UNAVAILABLE)
+                await call.record(CallOutcome.UNAVAILABLE)
+                raise EmbeddingError(EmbeddingFailure.PROVIDER_UNREACHABLE)
             try:
                 async with self._http.stream(
                     "POST", url, json=payload, headers=headers
@@ -394,6 +401,8 @@ class EmbeddingsClient:
                         refuse=status < CLIENT_ERROR_FLOOR,
                     )
             except httpx.TransportError as error:
+                if not isinstance(error, httpx.PoolTimeout):
+                    await self._circuit.failed()
                 await call.attempt(CallOutcome.UNAVAILABLE)
                 if attempt >= self._max_attempts:
                     logger.warning(
@@ -413,6 +422,11 @@ class EmbeddingsClient:
                 )
                 await call.record(CallOutcome.FAILURE)
                 raise EmbeddingError(EmbeddingFailure.RESPONSE_TOO_LARGE) from None
+
+            if status >= SERVER_ERROR_FLOOR:
+                await self._circuit.failed()
+            else:
+                await self._circuit.answered()
 
             if status < CLIENT_ERROR_FLOOR:
                 try:

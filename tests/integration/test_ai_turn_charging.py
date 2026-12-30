@@ -403,7 +403,8 @@ async def test_a_provider_failure_is_not_charged_and_gives_its_hold_back(
     second, more = await ai_turns.write(workspace, ["anyone?"], wa_id="201555000333")
     await ai_turns.answer(workspace, second, more[0])
 
-    assert len(ai_providers.sends) == 1
+    # The holding line to the first customer (ARCH-03), and the second's reply.
+    assert len(ai_providers.sends) == 2
     assert (await ai_turns.usage(workspace.tenant_id))["ai_turn"] == 1
     assert (await ai_turns.conversation(second)).mode is ConversationMode.AI
 
@@ -713,7 +714,7 @@ async def test_ten_overlapping_failing_turns_charge_nothing(
     }
     assert await _charges(ai_turns, workspace.tenant_id) == []
     assert ai_providers.inference == 9, "three turns, each spending three attempts"
-    assert ai_providers.sends == []
+    assert len(ai_providers.sends) == 3, "a holding line each (ARCH-03), and no reply"
     assert await _quota_handoffs(ai_turns, conversations) == 7
 
 
@@ -759,7 +760,7 @@ async def test_three_failures_then_three_answers_charge_three(
     turns = await _turns(ai_turns, workspace.tenant_id)
     assert _states(turns) == {"released": 3, "charged": 3}
     assert len(await _charges(ai_turns, workspace.tenant_id)) == 3
-    assert len(ai_providers.sends) == 3
+    assert len(ai_providers.sends) == 6, "three holding lines (ARCH-03), then three replies"
     assert await _quota_handoffs(ai_turns, failed + answered) == 0
 
 

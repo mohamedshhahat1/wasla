@@ -46,6 +46,7 @@ from typing import Any, Final
 
 import httpx
 
+from app.core.circuit import CircuitBreaker
 from app.core.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -308,8 +309,16 @@ class ResponsesClient:
             "Content-Type": "application/json",
         }
 
+        # Per model: one can be down while another answers.
+        circuit = CircuitBreaker("openai", str(payload["model"]))
         attempt = 1
         while True:
+            if not await circuit.allows():
+                # Counted as the unavailability it is, or the alert on it would
+                # clear the moment the circuit started sparing us the wait.
+                await call.attempt(CallOutcome.UNAVAILABLE)
+                await call.record(CallOutcome.UNAVAILABLE)
+                raise ExternalServiceError("The AI provider is not answering.")
             try:
                 async with self._http.stream(
                     "POST", url, json=payload, headers=headers
@@ -324,6 +333,8 @@ class ResponsesClient:
             except httpx.TransportError as error:
                 # Connect, timeout and protocol failures alike: retrying can at
                 # worst duplicate an inference, which no customer ever sees.
+                if not isinstance(error, httpx.PoolTimeout):
+                    await circuit.failed()
                 await call.attempt(CallOutcome.UNAVAILABLE)
                 if attempt >= self._max_attempts:
                     logger.warning("openai.unreachable", extra={"attempts": attempt})
@@ -344,6 +355,11 @@ class ResponsesClient:
                 raise ExternalServiceError(
                     "The AI provider returned a response too large to read."
                 ) from None
+
+            if status >= SERVER_ERROR_FLOOR:
+                await circuit.failed()
+            else:
+                await circuit.answered()
 
             if status < CLIENT_ERROR_FLOOR:
                 try:

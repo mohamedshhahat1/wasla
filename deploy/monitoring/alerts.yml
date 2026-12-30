@@ -816,9 +816,9 @@ groups:
           runbook: docs/RUNBOOK.md
 
       - alert: OpenAIUnavailable
-        # Transport failures and 5xx, per attempt. Critical rather than warning:
-        # a turn that exhausts its retries after engaging is stranded and its
-        # customer is not answered by anything.
+        # Transport failures and 5xx, per attempt, calls the circuit breaker
+        # skipped included. Critical rather than warning: nobody is being
+        # answered by the AI, and every conversation is landing on a person.
         expr: |
           sum(rate(wasla_provider_attempts_total{provider="openai", operation=~"respond_.*", outcome="unavailable"}[10m])) > 0.05
         for: 10m
@@ -829,9 +829,10 @@ groups:
           summary: "OpenAI is unreachable or failing with server errors"
           description: >-
             Provider attempts are failing with transport errors or 5xx responses.
-            Agent turns that exhaust their retries are left engaged and are not
-            retried, so their customers are not being answered. Check the
-            provider's status and this deployment's egress to api.openai.com.
+            Customers are being told a colleague will follow up and their
+            conversations are going to the inbox, so every reply now needs a
+            person. Check the provider's status and this deployment's egress to
+            api.openai.com.
           runbook: docs/RUNBOOK.md
 
       - alert: AgentTurnsStranded
@@ -853,7 +854,6 @@ groups:
             the job, because a reply may already have been sent.
           runbook: docs/RUNBOOK.md
 
-      - alert: AgentEmptyResponses
       - alert: AgentTurnsUnclaimed
         # A customer's message is owed a turn and no agent worker has taken it
         # up within the longest a live job can take. The inbound recovery sweep
@@ -892,6 +892,7 @@ groups:
             was killed.
           runbook: docs/RUNBOOK.md
 
+      - alert: AgentEmptyResponses
         # The provider answering with nothing. Each one is already handled - the
         # customer is told a colleague will follow up and a colleague is asked
         # to - but a sustained rate means the provider changed or a model is

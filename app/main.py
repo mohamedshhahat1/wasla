@@ -17,6 +17,7 @@ from app.api import health, metrics
 from app.api.openapi import install_error_envelope
 from app.api.v1 import api_router
 from app.api.v1.knowledge import NEXT_CURSOR_HEADER
+from app.core.circuit import set_circuit_store
 from app.core.config import Settings, get_settings
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events
@@ -54,6 +55,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # here rather than passed through every provider client, which would make
     # each of them take an argument it uses for nothing but counting.
     set_counter_sink(app.state.redis.client if settings.metrics_enabled else None)
+    # A provider one process found down is skipped by all of them (ARCH-15).
+    set_circuit_store(app.state.redis.client)
     # Realtime hints go to the same Redis, after each commit (ADR-155).
     set_event_sink(
         app.state.redis.client,
@@ -97,6 +100,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Cleared before the client closes, so nothing counts into a pool that
         # is going away.
         set_counter_sink(None)
+        set_circuit_store(None)
         await drain_events()
         set_event_sink(None)
         # No hub reader may outlive the Redis client below (FSR-02).

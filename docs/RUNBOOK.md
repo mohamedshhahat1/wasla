@@ -572,7 +572,7 @@ SELECT t.outcome, t.state, t.engaged_at, t.completed_at, t.provider_response_id,
 | `outcome` | What happened | What to do |
 | --- | --- | --- |
 | `replied` | A reply was sent | Check delivery: see *A send WhatsApp never confirmed* |
-| `handed_off` / `escalated` | The agent's handoff tool, or the sentiment classifier, gave it to a person | Nothing — `handoff_reason` says why |
+| `handed_off` / `escalated` | The agent's handoff tool or the sentiment classifier gave it to a person, the AI provider failed (`AI_UNAVAILABLE`), or its job was found too late (`AI_REPLY_DELAYED`) | Nothing — `handoff_reason` says why |
 | `quota_blocked` | The workspace's one AI allowance is spent this usage cycle, counting the turns generating right now (their holds) on every channel (`handoff_reason` starts `AI_QUOTA_EXHAUSTED`) | Commercial: an upgrade, a top-up or a platform grant, or the next usage cycle. A failed generation never spent a turn (ADR-131) |
 | `empty_response` | The provider answered with no words; the customer was told a colleague will follow up and the conversation was handed over (`AI_EMPTY_RESPONSE`) | If it recurs, `AgentEmptyResponses` fires — check the model and the provider |
 | `suppressed_workspace` | The workspace is suspended or deleted | Intended. A deleted workspace is not served during retention |
@@ -583,7 +583,25 @@ SELECT t.outcome, t.state, t.engaged_at, t.completed_at, t.provider_response_id,
 | `channel_not_in_plan` | The plan in force does not include this channel - usually a suspended, cancelled or expired workspace on the default plan (ENT-16). Never charged | Commercial: pay the overdue invoice, or a plan that includes the channel |
 | *no row, or `state = 'engaged'` with no `completed_at`* | See *An agent turn engaged and never finished* | |
 
-If there is no turn at all, the job never reached the worker: `grep agent.enqueue_failed`, and see *Inbound stored but never answered*.
+`state = 'claimed'` with `claimed_by = 'ingestion'` means the job has not reached a worker yet: see *Customer messages are owed a reply and nobody is running it*. If there is no turn at all, `grep agent.enqueue_failed`, and see *Inbound stored but never answered*.
+
+### The AI provider is down
+
+**Alert:** `OpenAIUnavailable`. **Metrics:** `wasla_provider_attempts_total`, `wasla_provider_circuit_opened_total`.
+
+No customer is left waiting on nobody. A turn whose provider failed past its
+retries sends a short holding line in the customer's language and hands the
+conversation to the inbox (`handoff_reason` starts `AI_UNAVAILABLE`), and is not
+charged (ADR-205). After five failures with no success between them the circuit
+opens: for thirty seconds at a time every process skips the wait and goes
+straight to that handoff, then lets one call through to see. It closes on the
+first answer; there is nothing to reset.
+
+Those conversations stay with people when the provider returns. Resume the AI on
+each from the inbox once its question is answered.
+
+The same circuit covers WhatsApp sends. While it is open a reply is recorded as
+undelivered and a campaign waits, exactly as when Meta cannot be reached.
 
 ### An agent turn engaged and never finished
 
@@ -591,9 +609,8 @@ If there is no turn at all, the job never reached the worker: `grep agent.enqueu
 
 A turn becomes `engaged` in the same transaction that holds a unit of the
 workspace's AI allowance, immediately before the provider is called. If anything
-then fails — the provider past its retries (`OpenAIUnavailable` will usually be
-firing too), an unexpected exception, a worker killed mid-turn — the turn stays
-`engaged` for ever. That is deliberate: the reply may already be on the
+then fails in a way the worker could not deal with — it was killed mid-turn, or
+the database went away — the turn stays `engaged` for ever. That is deliberate: the reply may already be on the
 customer's phone, so nothing retries it, and the job is dead-lettered rather
 than replayed.
 

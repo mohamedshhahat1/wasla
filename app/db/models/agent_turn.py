@@ -91,7 +91,9 @@ class TurnOutcome(StrEnum):
 
     #: A reply was sent to the customer.
     REPLIED = "replied"
-    #: The agent's own handoff tool ran and a person now owns the conversation.
+    #: A person now owns the conversation: the agent's own handoff tool ran,
+    #: the AI provider failed (ARCH-03), or the turn was found too late for the
+    #: AI to answer (ARCH-02). `handoff_reason` says which.
     HANDED_OFF = "handed_off"
     #: The sentiment classifier handed the conversation over before any reply.
     ESCALATED = "escalated"

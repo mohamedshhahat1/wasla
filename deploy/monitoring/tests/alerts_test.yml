@@ -895,7 +895,7 @@ tests:
             exp_annotations:
               summary: "OpenAI is unreachable or failing with server errors"
               description: >-
-                Provider attempts are failing with transport errors or 5xx responses. Agent turns that exhaust their retries are left engaged and are not retried, so their customers are not being answered. Check the provider's status and this deployment's egress to api.openai.com.
+                Provider attempts are failing with transport errors or 5xx responses. Customers are being told a colleague will follow up and their conversations are going to the inbox, so every reply now needs a person. Check the provider's status and this deployment's egress to api.openai.com.
               runbook: docs/RUNBOOK.md
 
   # ------------------------------------------------------- stranded turns

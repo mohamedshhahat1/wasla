@@ -286,6 +286,12 @@ REDIS_COUNTERS: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
         "Agent turns found with no live job: republished, handed_over or publish_failed.",
         ("outcome",),
     ),
+    # Times a provider's circuit opened (ARCH-15). `provider` is one of the
+    # three circuits: openai, openai_embeddings, whatsapp.
+    "wasla_provider_circuit_opened_total": (
+        "Times calls to a provider were stopped because it was not answering.",
+        ("provider",),
+    ),
     # What the tool executor did, by tool and by closed outcome (TOOL-11).
     # There was no tool series at all: a crashed turn caused by a tool, an
     # authorization denial and a duplicate suppression were visible only as a
@@ -1324,6 +1330,11 @@ async def record_agent_turn_outcome(outcome: str) -> None:
     with `FailureCategory`.
     """
     await _increment("wasla_agent_turn_outcomes_total", {"outcome": outcome})
+
+
+async def record_circuit_opened(provider: str) -> None:
+    """One provider's circuit opening (ARCH-15)."""
+    await _increment("wasla_provider_circuit_opened_total", {"provider": provider})
 
 
 async def record_agent_turn_recovery(

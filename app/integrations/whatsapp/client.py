@@ -81,6 +81,7 @@ from app.channels.outcomes import (
     SendNotAttemptedError,
     UncertainDeliveryError,
 )
+from app.core.circuit import CircuitBreaker
 from app.core.config import DEFAULT_META_MEDIA_HOST_ROOTS
 from app.core.exceptions import (
     DependencyUnavailableError,
@@ -159,6 +160,8 @@ RETRY_JITTER: Final = 0.5
 MAX_RETRY_AFTER_SECONDS: Final = 30.0
 TOO_MANY_REQUESTS: Final = 429
 SERVER_ERROR_FLOOR: Final = 500
+#: Answered by something in front of the Graph API because the API was not.
+GATEWAY_FAILURES: Final = frozenset({502, 503, 504})
 CLIENT_ERROR_FLOOR: Final = 400
 UNAUTHORIZED: Final = 401
 FORBIDDEN: Final = 403
@@ -342,6 +345,7 @@ class WhatsAppClient:
         self._max_attempts = max(1, max_attempts)
         self._backoff_seconds = backoff_seconds
         self._sleep = sleep
+        self._circuit = CircuitBreaker("whatsapp")
         # Injected the same way `sleep` is, and for the same reason: the retry
         # wait is a formula a test should be able to pin exactly, rather than
         # one it has to patch `random` to observe.
@@ -1019,6 +1023,12 @@ class WhatsAppClient:
 
         attempt = 1
         while True:
+            if not await self._circuit.allows():
+                # The same answer as a provider that could not be reached:
+                # nothing was sent, and a campaign waits rather than spending
+                # its recipients' attempts.
+                await call.record(CallOutcome.UNAVAILABLE)
+                raise ProviderUnreachableError("WhatsApp is not answering.")
             try:
                 response = await self._http.post(url, json=payload, headers=headers)
             except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as error:
@@ -1030,6 +1040,8 @@ class WhatsAppClient:
                 # ahead of `TimeoutException`, the parent of the two timeouts,
                 # whose other members - a read or write timeout - may have
                 # delivered and stay uncertain (CMP-07, ADR-139).
+                if not isinstance(error, httpx.PoolTimeout):
+                    await self._circuit.failed()
                 if attempt >= self._max_attempts:
                     logger.warning("whatsapp.send_unreachable", extra={"attempts": attempt})
                     await call.record(CallOutcome.UNAVAILABLE)
@@ -1042,6 +1054,7 @@ class WhatsAppClient:
                 # and so does anything upstream treating this as a failure it
                 # can try again - which is why the exception says so by type
                 # rather than leaving a caller to read the message (ADR-093).
+                await self._circuit.failed()
                 logger.warning("whatsapp.send_timed_out", extra={"attempts": attempt})
                 await call.record(CallOutcome.UNAVAILABLE)
                 raise UncertainDeliveryError("WhatsApp did not respond in time.") from error
@@ -1058,12 +1071,20 @@ class WhatsAppClient:
                 # left the process with no answer coming back, which is the
                 # same epistemic position as a read timeout and gets the same
                 # answer.
+                await self._circuit.failed()
                 logger.warning(
                     "whatsapp.send_transport_failed",
                     extra={"attempts": attempt, "error_type": type(error).__name__},
                 )
                 await call.record(CallOutcome.UNAVAILABLE)
                 raise UncertainDeliveryError("WhatsApp did not complete the request.") from error
+
+            # A gateway's 5xx is Meta being down. A 500 is often about one
+            # account or one message, and must not stop every workspace.
+            if response.status_code in GATEWAY_FAILURES:
+                await self._circuit.failed()
+            else:
+                await self._circuit.answered()
 
             if CLIENT_ERROR_FLOOR <= response.status_code < SERVER_ERROR_FLOOR:
                 # Meta read the request and declined it. Nothing was delivered,

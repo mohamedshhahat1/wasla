@@ -65,7 +65,11 @@ from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
 from app.core.config import Settings
-from app.core.exceptions import DependencyUnavailableError
+from app.core.exceptions import (
+    DependencyUnavailableError,
+    ExternalServiceError,
+    RateLimitedError,
+)
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import (
@@ -157,6 +161,16 @@ QUOTA_HANDOFF_REASON: Final = (
 EMPTY_RESPONSE_HANDOFF_REASON: Final = (
     "AI_EMPTY_RESPONSE: the AI produced no reply, so the customer was told a colleague "
     "will follow up."
+)
+# The provider failed past its retries, or its circuit is open (ARCH-03).
+PROVIDER_FAILED_HANDOFF_REASON: Final = (
+    "AI_UNAVAILABLE: the AI could not answer this customer, so a person needs to."
+)
+# The failures that are the provider's, not a bug of ours.
+PROVIDER_FAILURES: Final = (
+    ExternalServiceError,
+    RateLimitedError,
+    DependencyUnavailableError,
 )
 # A reply withheld because it quoted a price or percentage no source of the
 # turn supported, under the strict grounding mode (RQ-19).
@@ -545,7 +559,7 @@ class AgentWorker:
                 return _Reservation.LOST
             return _Reservation.RESERVED
 
-    async def _release_hold(self, job: AgentJob, turn_id: uuid.UUID) -> None:
+    async def _release_hold(self, job: AgentJob, turn_id: uuid.UUID) -> bool:
         """Give a failed turn's hold back, in a transaction of its own (ENT-02).
 
         The turn raised before it produced an outcome - a provider error or
@@ -553,6 +567,10 @@ class AgentWorker:
         charged. A transaction of its own, because the turn's session may be
         the thing that failed. If this fails too, the hold stops counting at
         its TTL and the billing sweep releases it.
+
+        Answers whether the hold went back here. A reply is only ever sent
+        after the turn is charged, so a hold that was still there to give back
+        is proof that nothing reached the customer.
         """
         try:
             async with self._database.session() as releasing:
@@ -562,6 +580,7 @@ class AgentWorker:
                     reason=AITurnReleaseReason.GENERATION_FAILED,
                 )
             await record_settlement(settled)
+            return settled is SettleResult.RELEASED
         except Exception as error:
             logger.error(
                 "agent.turn_hold_release_failed",
@@ -571,6 +590,74 @@ class AgentWorker:
                     "reason": type(error).__name__,
                 },
             )
+            return False
+
+    async def _answer_failure(self, job: AgentJob, agent: Agent) -> bool:
+        """Tell the customer a colleague will follow up, and ask one to (ARCH-03).
+
+        A turn whose generation failed used to end in the dead letter: no reply,
+        no handoff, and the conversation still marked as the AI's, so nobody in
+        the business knew. Only called when the hold was given back, which is
+        what says nothing was sent.
+
+        A session of its own, because the turn's may be what failed. Handed
+        over before the line is sent, and in a commit of its own: a channel
+        that is down too must not take the handoff with it. Answers whether the
+        turn was dealt with; False leaves it to the dead letter as before.
+        """
+        try:
+            async with self._database.session() as session:
+                refusal = await refusal_now(
+                    session,
+                    tenant_id=job.tenant_id,
+                    conversation_id=job.conversation_id,
+                    agent_id=agent.id,
+                    channels=self._channels,
+                    default_plan_code=self._settings.default_plan_code,
+                )
+                if refusal is None:
+                    await InboxService(session=session, tenant_id=job.tenant_id).hand_off(
+                        conversation_id=job.conversation_id,
+                        reason=PROVIDER_FAILED_HANDOFF_REASON,
+                        source=AnalyticsSource.SYSTEM,
+                    )
+            if refusal is not None:
+                await self._complete_turn(job, refusal)
+                return True
+        except Exception as error:
+            logger.error(
+                "agent.failure_handoff_failed",
+                extra={
+                    "event": "agent.failure_handoff_failed",
+                    "conversation_id": str(job.conversation_id),
+                    "reason": type(error).__name__,
+                },
+            )
+            return False
+        try:
+            async with self._database.session() as session:
+                await self._send_fallback(
+                    MessagingService(
+                        session=session,
+                        settings=self._settings,
+                        tenant_id=job.tenant_id,
+                        channels=self._channels,
+                    ),
+                    session,
+                    job,
+                )
+        except Exception as error:
+            # The conversation is a colleague's now, which is what matters.
+            logger.warning(
+                "agent.failure_message_unsent",
+                extra={
+                    "event": "agent.failure_message_unsent",
+                    "conversation_id": str(job.conversation_id),
+                    "reason": type(error).__name__,
+                },
+            )
+        await self._complete_turn(job, TurnOutcome.HANDED_OFF)
+        return True
 
     @staticmethod
     async def _settle_turn(
@@ -765,10 +852,24 @@ class AgentWorker:
             await progress.engage()
             try:
                 outcome = await self._generate(session, job, plan.agent, turn_id)
-            except Exception:
-                # No outcome, so no charge: the hold goes back before the job
-                # is dead-lettered (ENT-02).
-                await self._release_hold(job, turn_id)
+            except Exception as error:
+                # No outcome, so no charge: the hold goes back (ENT-02), and
+                # the customer is not left waiting on nobody (ARCH-03).
+                released = await self._release_hold(job, turn_id)
+                handled = released and await self._answer_failure(job, plan.agent)
+                if handled and isinstance(error, PROVIDER_FAILURES):
+                    # The provider's own trouble, already counted and alerted
+                    # on, and dealt with. Anything else is a bug here and still
+                    # goes to the dead letter for somebody to read.
+                    logger.warning(
+                        "agent.provider_failed",
+                        extra={
+                            "event": "agent.provider_failed",
+                            "conversation_id": str(job.conversation_id),
+                            "reason": type(error).__name__,
+                        },
+                    )
+                    return
                 raise
 
             # The charge, or the hold given back, commits with the tokens the
@@ -998,6 +1099,20 @@ class AgentWorker:
             job.conversation_id, at=sent.sent_at or datetime.now(UTC)
         )
 
+    async def _send_fallback(
+        self, messaging: MessagingService, session: AsyncSession, job: AgentJob
+    ) -> None:
+        """The holding line, in the customer's language, on the reply's own key."""
+        latest = await MessageRepository(session, tenant_id=job.tenant_id).latest_inbound(
+            job.conversation_id
+        )
+        await messaging.send_text(
+            conversation_id=job.conversation_id,
+            body=fallback_reply((latest.body if latest is not None else None) or ""),
+            origin=MessageOrigin.AGENT,
+            idempotency_key=self._reply_key(job),
+        )
+
     async def _answer_emptiness(
         self,
         messaging: MessagingService,
@@ -1021,15 +1136,7 @@ class AgentWorker:
         nothing. Same idempotency key as a reply would carry, so a repeated turn
         cannot send it twice.
         """
-        latest = await MessageRepository(session, tenant_id=job.tenant_id).latest_inbound(
-            job.conversation_id
-        )
-        await messaging.send_text(
-            conversation_id=job.conversation_id,
-            body=fallback_reply((latest.body if latest is not None else None) or ""),
-            origin=MessageOrigin.AGENT,
-            idempotency_key=self._reply_key(job),
-        )
+        await self._send_fallback(messaging, session, job)
         # Conditional like every automated handoff (CRM-02): a colleague who
         # took the conversation over meanwhile keeps their reason and owns it.
         await InboxService(session=session, tenant_id=job.tenant_id).hand_off(
