@@ -38,12 +38,14 @@ from app.platform.access_audit import PlatformAccessAudit
 from app.platform.hierarchy import require_platform_authority_over
 from app.platform.platform_analytics import PlatformAnalyticsService
 from app.platform.platform_billing import PlatformBillingService
-from app.repositories import MembershipRepository, TenantRepository, UserRepository
 from app.repositories.audit_repository import (
     AuditLogRepository,
     PlatformAuditLogRepository,
 )
 from app.repositories.billing_repository import PlanRepository
+from app.repositories.membership_repository import MembershipRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from app.services.account_service import AccountService
 from app.services.agent_service import AgentService
 from app.services.analytics_service import AnalyticsService

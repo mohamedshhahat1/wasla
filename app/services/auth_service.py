@@ -45,13 +45,10 @@ from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.identity import IdentityProvider
-from app.repositories import (
-    MembershipRepository,
-    TenantRepository,
-    UserMembershipRepository,
-    UserRepository,
-)
 from app.repositories.identity_repository import FederatedIdentityRepository
+from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate

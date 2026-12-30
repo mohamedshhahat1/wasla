@@ -24,7 +24,7 @@ from app.db.models import (
     WhatsAppEventKind,
     WhatsAppEventState,
 )
-from app.repositories import (
+from app.repositories.whatsapp_repository import (
     WhatsAppAccountDirectory,
     WhatsAppAccountRepository,
     WhatsAppEventRepository,

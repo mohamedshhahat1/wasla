@@ -33,8 +33,9 @@ from app.db.models.email import OutboundEmail
 from app.db.models.enums import InvitationStatus
 from app.db.session import Database
 from app.main import create_app
-from app.repositories import TenantRepository, UserRepository
 from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -32,13 +32,10 @@ from app.db.models import (
     TenantRole,
 )
 from app.db.models.tenant import Tenant
-from app.repositories import (
-    InvitationRepository,
-    MembershipRepository,
-    TenantRepository,
-    UserMembershipRepository,
-    UserRepository,
-)
+from app.repositories.invitation_repository import InvitationRepository
+from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.invitation_service import InvitationService
 from tests.fakes import as_redis_client

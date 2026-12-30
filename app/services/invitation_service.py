@@ -33,13 +33,10 @@ from app.db.models import (
     User,
 )
 from app.db.models.audit import AuditAction, AuditActorKind
-from app.repositories import (
-    InvitationRepository,
-    InvitationTokenRepository,
-    MembershipRepository,
-    TenantRepository,
-    UserRepository,
-)
+from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
+from app.repositories.membership_repository import MembershipRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate

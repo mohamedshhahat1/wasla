@@ -41,8 +41,8 @@ from app.core.telemetry import observe_auth_event
 from app.db import advisory_locks
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.user import User
-from app.repositories import UserRepository
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
+from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate

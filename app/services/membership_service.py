@@ -33,7 +33,9 @@ from app.core.exceptions import ConflictError, PermissionDeniedError, Validation
 from app.core.logging import get_logger
 from app.db.models import Membership, MembershipStatus, TenantRole, User
 from app.db.models.audit import AuditAction, AuditActorKind
-from app.repositories import MembershipRepository, TenantRepository, UserRepository
+from app.repositories.membership_repository import MembershipRepository
+from app.repositories.tenant_repository import TenantRepository
+from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.member_departure import release_departing_member
 
