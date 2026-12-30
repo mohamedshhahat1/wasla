@@ -28,7 +28,6 @@ from typing import Final, Protocol
 
 import app.db.models  # noqa: F401 - registers every table
 from app.core.circuit import set_circuit_store
-from app.core.config import Settings, get_settings
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events
 from app.core.events import set_event_sink
@@ -37,6 +36,7 @@ from app.core.redis import RedisClient
 from app.core.telemetry import set_counter_sink
 from app.core.tracing import WORKER_SERVICE_NAME, configure_tracing, shutdown_tracing
 from app.db.session import Database
+from app.shared.config.settings import Settings, get_settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker

@@ -29,7 +29,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
 from app.db.models.channel import Channel
@@ -63,6 +62,7 @@ from app.services.recurring_service import (
     RecurringService,
 )
 from app.services.subscription_service import SubscriptionService
+from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner

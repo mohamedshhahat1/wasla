@@ -33,7 +33,6 @@ from app.agents.lifecycle import refusal_now
 from app.api.dependencies import ActiveWorkspace, get_active_workspace
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.exceptions import ConflictError, NotFoundError
 from app.db.models.agent import Agent, AgentStatus
@@ -80,6 +79,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import Settings
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner
 from tests.channel_fakes import SyntheticAdapter

@@ -72,7 +72,7 @@ def api_version_warning(version: str, *, today: date | None = None) -> str | Non
         return (
             f"META_API_VERSION is set to {version}, which this release has no "
             "sunset date for. Check Meta's Graph API changelog and update "
-            "META_API_SUNSETS in app/integrations/whatsapp/versions.py."
+            "META_API_SUNSETS in app/shared/config/meta_versions.py."
         )
 
     remaining = (sunset - moment).days

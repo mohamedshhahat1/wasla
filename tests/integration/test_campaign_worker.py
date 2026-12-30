@@ -23,7 +23,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.campaign import (
     Campaign,
     CampaignRecipient,
@@ -49,6 +48,7 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from tests.fakes import as_messaging
 from tests.workspace_timezone import TEST_TIMEZONE

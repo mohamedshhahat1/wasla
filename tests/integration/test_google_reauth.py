@@ -34,7 +34,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import FlowKind, OAuthFlow
@@ -47,6 +46,7 @@ from app.integrations.google.oidc import GoogleIdentityClaims
 from app.main import create_app
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements
 from tests.fakes import (
     as_flow_store,

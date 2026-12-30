@@ -10,12 +10,12 @@ from __future__ import annotations
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models import Tenant
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.schemas.workspace_gates import ChannelCapacityGates, WorkspaceGates
 from app.services import channel_capacity_view
+from app.shared.config.settings import Settings
 
 
 async def read_workspace_gates(

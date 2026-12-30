@@ -23,7 +23,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import PolicyRefusalError
-from app.core.config import Settings
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.channel import (
     Channel,
@@ -47,6 +46,7 @@ from app.services import messaging_service as messaging_module
 from app.services.analytics_service import AnalyticsService
 from app.services.campaign_service import CampaignService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

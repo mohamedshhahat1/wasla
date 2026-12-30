@@ -38,7 +38,6 @@ from sqlalchemy.pool import NullPool
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.db.models.campaign import Campaign, CampaignStatus
 from app.db.models.channel import (
     Channel,
@@ -63,6 +62,7 @@ from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 from scripts.omnichannel_invariants import (

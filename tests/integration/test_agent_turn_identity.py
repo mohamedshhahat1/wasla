@@ -33,7 +33,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.config import Settings
 from app.core.redis import RedisClient
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import AgentTurn, AgentTurnState
@@ -55,6 +54,7 @@ from app.db.models.whatsapp import (
 )
 from app.db.session import Database
 from app.repositories.agent_turn_repository import AgentTurnRepository
+from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.queue import AgentJob, AgentQueue

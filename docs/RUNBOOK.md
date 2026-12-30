@@ -1181,7 +1181,7 @@ store and read back one object under a scratch tenant id:
 ```bash
 docker compose -f docker-compose.prod.yml exec api python - <<'PY'
 import asyncio, uuid
-from app.core.config import get_settings
+from app.shared.config.settings import get_settings
 from app.core.storage import build_media_storage
 
 async def main() -> None:
@@ -2662,8 +2662,8 @@ OPENAI_EMBEDDING_MODEL_NEXT=text-embedding-3-large
 docker compose -f docker-compose.prod.yml up -d --wait worker
 docker compose -f docker-compose.prod.yml up -d --wait api
 # 2. Confirm each process has it. Both lines must print the target model.
-docker compose -f docker-compose.prod.yml exec worker python -c "from app.core.config import get_settings; print('worker', get_settings().openai_embedding_model_next)"
-docker compose -f docker-compose.prod.yml exec api python -c "from app.core.config import get_settings; print('api', get_settings().openai_embedding_model_next)"
+docker compose -f docker-compose.prod.yml exec worker python -c "from app.shared.config.settings import get_settings; print('worker', get_settings().openai_embedding_model_next)"
+docker compose -f docker-compose.prod.yml exec api python -c "from app.shared.config.settings import get_settings; print('api', get_settings().openai_embedding_model_next)"
 # 3. Start, per workspace or every workspace with documents.
 docker compose -f docker-compose.prod.yml exec worker python -m app.workers.queues embedding-switch start --all
 # 4. Build shadows in the background, throttled, fair across workspaces, resumable.

@@ -18,7 +18,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import TenantIsolationError, ValidationError
 from app.db.models.conversation import (
     Contact,
@@ -33,6 +32,7 @@ from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.follow_up_service import FollowUpService
 from app.services.template_service import WITHDRAWN_REASON, TemplateService
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

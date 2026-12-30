@@ -27,7 +27,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Final
 
-from app.core.config import Settings
+from app.shared.config.settings import Settings
 from app.workers.queue import LEASE_RENEWAL_FRACTION
 from app.workers.retry import IDEMPOTENT_RETRY
 

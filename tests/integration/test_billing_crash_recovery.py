@@ -66,7 +66,6 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.config import Settings
 from app.db.models.audit import AuditLog
 from app.db.models.billing import (
     BillingInterval,
@@ -90,6 +89,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.integrations.billing.checkout import SavedMethodCharge
 from app.services.plan_catalog import PlanCatalog
+from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger, price_terms

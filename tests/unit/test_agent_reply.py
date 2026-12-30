@@ -16,13 +16,13 @@ from app.agents.reply import (
     fallback_reply,
     prepare_channel_reply,
 )
-from app.core.config import Settings
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS
 from app.integrations.whatsapp.policy import (
     MAX_SAFE_AI_WHATSAPP_REPLY_CHARS,
     WHATSAPP_CAPABILITIES,
     WHATSAPP_TEXT_MAX_CHARS,
 )
+from app.shared.config.settings import Settings
 
 PARAGRAPH = "Our finishing packages cover walls, floors and ceilings in detail. " * 8
 

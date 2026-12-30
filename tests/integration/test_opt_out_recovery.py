@@ -19,7 +19,6 @@ import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
@@ -30,6 +29,7 @@ from app.db.session import Database
 from app.services.campaign_service import CampaignService
 from app.services.opt_out_recovery import recover_button_opt_outs
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from tests.consent import consent_of, opted_out_at
 from tests.integration.test_omnichannel_reply_actions import (
     CUSTOMER,

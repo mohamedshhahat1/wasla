@@ -22,7 +22,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.token_store import RefreshTokenStore
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
@@ -42,6 +41,7 @@ from app.repositories.billing_repository import (
 from app.repositories.invoice_repository import InvoiceRepository
 from app.services.auth_service import AuthService
 from app.services.subscription_service import SubscriptionService
+from app.shared.config.settings import Settings
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner, renewal_invoice
 from tests.fakes import as_database, as_redis_client

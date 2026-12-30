@@ -52,7 +52,6 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.storage import MediaStorage, build_media_storage
@@ -68,6 +67,7 @@ from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.media_repository import ConversationMediaGate, MediaRepository
 from app.services.media_reader import MediaReader
 from app.services.media_service import MediaService
+from app.shared.config.settings import Settings
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

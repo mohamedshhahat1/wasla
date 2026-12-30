@@ -43,7 +43,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.config import Settings
 from app.core.object_store import S3MediaStorage
 from app.core.storage import MediaStorage, StorageError
 from app.db.models.conversation import (
@@ -64,6 +63,7 @@ from app.services.media_horizons import claim_lease
 from app.services.media_retention_service import MediaRetentionService
 from app.services.media_service import MediaService, content_hash
 from app.services.media_upload_service import MediaUploadReconciler
+from app.shared.config.settings import Settings
 from tests.fakes import as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE
 

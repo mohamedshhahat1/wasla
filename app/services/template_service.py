@@ -21,7 +21,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.db.models.whatsapp_template import (
     MAX_LANGUAGE_LENGTH,
@@ -35,6 +34,7 @@ from app.integrations.whatsapp.client import WhatsAppClient, build_http_client
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.credential_service import CredentialService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

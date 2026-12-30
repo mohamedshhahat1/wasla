@@ -36,7 +36,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import get_channel_registry
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.channel import Channel
@@ -50,6 +49,7 @@ from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantWithdraw
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.integration.test_capacity_reductions import (  # noqa: F401 - fixtures

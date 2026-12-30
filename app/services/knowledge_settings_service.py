@@ -14,13 +14,13 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.db.models.audit import AuditAction
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.services.audit_service import AuditTrail
 from app.services.retrieval_policy import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve
+from app.shared.config.settings import Settings
 
 
 class KnowledgeSettingsService:

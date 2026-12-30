@@ -39,7 +39,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import (
     AuthenticationError,
     ConflictError,
@@ -72,6 +71,7 @@ from app.repositories.identity_repository import FederatedIdentityRepository
 from app.repositories.user_repository import UserRepository, normalise_email
 from app.services.audit_service import AuditTrail
 from app.services.auth_service import AuthenticatedSession, AuthService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

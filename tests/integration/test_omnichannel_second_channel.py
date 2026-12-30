@@ -32,7 +32,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.adapter import ChannelAdapter
 from app.channels.metering import RECEIVED, SENT
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.db.models.billing import LimitKey
 from app.db.models.channel import (
@@ -62,6 +61,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService, Inge
 from app.services.entitlement_service import EntitlementService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload

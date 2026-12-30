@@ -46,7 +46,6 @@ from typing import Final
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher
 from app.core.events import RealtimeEvent, stage
 from app.core.exceptions import ConflictError, ExternalServiceError, WaslaError
@@ -71,6 +70,7 @@ from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.audit_service import AuditTrail
 from app.services.credential_service import CredentialService, connection_context
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

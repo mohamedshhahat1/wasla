@@ -23,13 +23,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
 from app.db.models.conversation import Contact, MessageOrigin, MessageStatus
 from app.services import messaging_service as messaging_module
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from tests.consent import consent_of, seed_opt_out
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant
 

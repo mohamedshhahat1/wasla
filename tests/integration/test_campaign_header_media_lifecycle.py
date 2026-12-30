@@ -19,7 +19,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select, update
 
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.core.storage import LocalMediaStorage, MediaStorage, build_key
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
@@ -32,6 +31,7 @@ from app.services.campaign_service import HEADER_MEDIA_NOT_STORED_CODE, Campaign
 from app.services.media_retention_service import MediaRetentionService
 from app.services.media_upload_service import MediaUploadReconciler, Verdict
 from app.services.workspace_purge_service import WorkspacePurgeService
+from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.purge_worker import PurgeWorker
 from tests.integration.campaign_harness import (

@@ -36,11 +36,11 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
 from app.api.v1.webhooks import _require_signature, get_ingestion_service
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.core.exceptions import DependencyUnavailableError
 from app.main import create_app
 from app.services.whatsapp_service import IngestionOutcome
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 
 pytestmark = pytest.mark.integration
@@ -301,7 +301,7 @@ def test_the_environment_list_is_exhaustive() -> None:
     """
     from typing import get_args
 
-    from app.core.config import Environment
+    from app.shared.config.settings import Environment
 
     assert set(get_args(Environment)) == set(DEVELOPER) | set(INTERNET_REACHABLE)
     assert len(DEVELOPER) == 2

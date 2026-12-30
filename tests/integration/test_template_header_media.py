@@ -22,7 +22,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
 
 from app.api.dependencies import get_media_storage
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models.conversation import Conversation
@@ -34,6 +33,7 @@ from app.db.session import Database
 from app.main import create_app
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

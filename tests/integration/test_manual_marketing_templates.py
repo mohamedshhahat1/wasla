@@ -24,7 +24,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.core.security import create_access_token
 from app.db.models.campaign import OptOutSource, OptOutVia
@@ -37,6 +36,7 @@ from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.db.session import Database
 from app.main import create_app
 from app.services.opt_out import record_opt_out
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (
     PLATFORM_TOKEN,

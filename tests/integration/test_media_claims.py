@@ -17,12 +17,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage
 from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_service import MediaService
+from app.shared.config.settings import Settings
 from tests import media_harness as h
 from tests.fakes import as_media_reader, as_whatsapp
 

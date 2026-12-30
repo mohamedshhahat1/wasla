@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.config import DEFAULT_META_MEDIA_HOST_ROOTS, Settings
 from app.core.hostnames import (
     HostNotAuthorizedError,
     credential_host,
@@ -17,6 +16,7 @@ from app.core.hostnames import (
     normalize_roots,
     within,
 )
+from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS, Settings
 
 
 @pytest.mark.parametrize(

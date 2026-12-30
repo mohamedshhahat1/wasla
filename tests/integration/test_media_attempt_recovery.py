@@ -29,7 +29,6 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import QueuePool
 
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
     Contact,
@@ -54,6 +53,7 @@ from app.services.media_horizons import claim_lease, unclaimed_horizon
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_reader import ReadResult
 from app.services.media_service import MediaService
+from app.shared.config.settings import Settings
 from app.workers import media_worker as media_worker_module
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker

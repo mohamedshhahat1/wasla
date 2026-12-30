@@ -68,7 +68,6 @@ from app.channels.media import (
     MediaUnavailableError,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.config import Settings
 from app.core.exceptions import (
     ExternalServiceError,
     NotFoundError,
@@ -117,6 +116,7 @@ from app.services.media_reader import (
     SilentRecordingError,
 )
 from app.services.usage_service import UsageRecorder
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

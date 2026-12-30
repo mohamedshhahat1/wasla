@@ -23,13 +23,13 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.db.models.email import EmailStatus, EmailSuppression, OutboundEmail
 from app.integrations.email.signature import compute_signature
 from app.main import create_app
 from app.repositories.email_repository import EmailOutboxRepository
 from app.services.email_templates import EmailTemplate
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 

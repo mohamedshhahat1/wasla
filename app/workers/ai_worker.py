@@ -64,7 +64,6 @@ from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.config import Settings
 from app.core.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -105,6 +104,7 @@ from app.services.query_embedding_cache import QueryEmbeddingCache
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.services.usage_service import AI_PURPOSE_AGENT, UsageRecorder
+from app.shared.config.settings import Settings
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

@@ -21,7 +21,6 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.core.exceptions import ConflictError, DependencyUnavailableError
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
@@ -29,6 +28,7 @@ from app.integrations.whatsapp.ownership import NumberOwnershipError
 from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import Settings
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
 

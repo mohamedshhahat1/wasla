@@ -13,7 +13,6 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.config import MAX_AGENT_OUTPUT_TOKENS
 from app.db.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
     DEFAULT_MEMORY_MESSAGE_LIMIT,
@@ -24,6 +23,7 @@ from app.db.models.agent import (
 from app.db.models.sentiment import SentimentLabel
 from app.schemas.bounds import TOOL_CONFIG, check_json
 from app.schemas.text import StorableText
+from app.shared.config.settings import MAX_AGENT_OUTPUT_TOKENS
 
 MAX_NAME_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 500

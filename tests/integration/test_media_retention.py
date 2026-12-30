@@ -489,8 +489,8 @@ async def test_a_replayed_media_job_does_not_undo_a_purge(
     a good transcript to FAILED - destroying the record of what the file said
     to re-fetch a file the workspace asked to have deleted.
     """
-    from app.core.config import Settings
     from app.services.media_service import MediaService
+    from app.shared.config.settings import Settings
 
     tenant = await _tenant(db_session)
     media = await _stored_file(
@@ -535,8 +535,8 @@ async def test_reading_a_purged_file_is_not_attempted(
     db_session: AsyncSession, storage: MediaStorage
 ) -> None:
     """The transcript is the answer, and the bytes are gone anyway."""
-    from app.core.config import Settings
     from app.services.media_service import MediaService
+    from app.shared.config.settings import Settings
 
     tenant = await _tenant(db_session)
     media = await _stored_file(

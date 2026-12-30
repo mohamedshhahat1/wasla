@@ -77,7 +77,7 @@ from app.db.session import utc_connect_args
 from app.integrations.whatsapp.policy import SERVICE_WINDOW as WHATSAPP_SERVICE_WINDOW
 from app.repositories.entitlement_census import CAPACITY_CENSUS_SQL
 
-# The deployment defaults the entitlement checks bind (`app.core.config`),
+# The deployment defaults the entitlement checks bind (`app.shared.config.settings`),
 # overridable from the environment the command runs in.
 DEFAULT_PLAN_CODE = os.environ.get("DEFAULT_PLAN_CODE", "starter")
 DEFAULT_HOLD_TTL_SECONDS = int(os.environ.get("AI_TURN_HOLD_TTL_SECONDS", "900"))

@@ -42,7 +42,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -63,6 +62,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
+from app.shared.config.settings import Settings
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.consent import seed_opt_out
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -20,7 +20,6 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage
 from app.core.telemetry import COUNTER_PREFIX, set_counter_sink
 from app.db.models import (
@@ -36,6 +35,7 @@ from app.repositories.whatsapp_repository import (
     WhatsAppAccountRepository,
     WhatsAppEventRepository,
 )
+from app.shared.config.settings import Settings
 from app.workers.retention_worker import RetentionWorker
 from tests.channel_slots import whatsapp_slot
 from tests.fake_queue_redis import FakeQueueRedis

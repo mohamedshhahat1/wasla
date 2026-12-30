@@ -18,7 +18,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.config import get_settings
 from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.audit import AuditAction
 from app.db.models.channel import Channel
@@ -35,6 +34,7 @@ from app.db.models.follow_up_settings import (
 from app.db.models.user import User
 from app.services.audit_service import AuditTrail
 from app.services.personalisation import normalise
+from app.shared.config.settings import get_settings
 
 STEPS_REQUIRED_CODE: Final = "follow_up_steps_required"
 CHANNELS_REQUIRED_CODE: Final = "follow_up_channels_required"

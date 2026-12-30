@@ -17,7 +17,6 @@ from typing import Any
 
 import pytest
 
-from app.core.config import Settings
 from app.core.crypto import (
     CONNECTION_BOUND,
     CredentialCipher,
@@ -33,6 +32,7 @@ from app.services.credential_service import (
     build_cipher,
     connection_context,
 )
+from app.shared.config.settings import Settings
 
 TENANT = str(uuid.uuid4())
 OTHER_TENANT = str(uuid.uuid4())
@@ -397,7 +397,7 @@ def test_only_the_whatsapp_credential_path_reads_the_platform_token() -> None:
     fallback to it is WhatsApp's alone. It is read in exactly one place - the
     resolver that takes a `WhatsAppAccount` - so no other channel's send can
     reach for it. Read means an attribute access in code; a docstring naming
-    it, or `config.py` declaring it, is not one."""
+    it, or `settings.py` declaring it, is not one."""
     root = Path(__file__).resolve().parents[2] / "app"
     readers = sorted(
         path.relative_to(root).as_posix()

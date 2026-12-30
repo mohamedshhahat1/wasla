@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import asyncio
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import record_ingestion_outcome
@@ -38,6 +37,7 @@ from app.integrations.openai.embeddings import (
 )
 from app.services.document_indexing import IndexingOutcome, committed_units, run_indexing
 from app.services.embedding_spaces import next_space_client
+from app.shared.config.settings import Settings
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

@@ -36,7 +36,6 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.agents.registry import ToolRegistry
-from app.core.config import Settings
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.analytics import AnalyticsEvent
@@ -53,6 +52,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.db.session import Database
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.queue import AgentJob, AgentQueue
 from tests.workspace_timezone import TEST_TIMEZONE

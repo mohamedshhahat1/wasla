@@ -21,10 +21,10 @@ from app.channels.throughput import (
     THROTTLED_ORIGINS,
     ConnectionThrottledError,
 )
-from app.core.config import Settings
 from app.core.exceptions import RateLimitedError
 from app.db.models.conversation import MessageOrigin
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 
 NOW = datetime(2026, 9, 29, 12, 0, tzinfo=UTC)
 CONNECTION = uuid.uuid4()

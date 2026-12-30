@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.shared.config.settings import Settings
 
 
 def _internet_settings(environment: str, **changes: Any) -> Settings:

@@ -35,7 +35,6 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -81,6 +80,7 @@ from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import TopupLedger, move, purchase_state, validity_window
+from app.shared.config.settings import Settings
 
 
 @dataclass(frozen=True, slots=True)

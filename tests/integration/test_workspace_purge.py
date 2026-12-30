@@ -221,8 +221,8 @@ async def test_deleting_a_workspace_stamps_a_retention_deadline(
     db_session: AsyncSession,
 ) -> None:
     """Stamped at deletion, so shortening the setting cannot erase data early."""
-    from app.core.config import Settings
     from app.services.workspace_service import WorkspaceService
+    from app.shared.config.settings import Settings
 
     settings = Settings(
         _env_file=None,

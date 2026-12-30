@@ -12,7 +12,6 @@ back; swapping the manual provider for a real one changes which object is
 constructed and nothing else (ADR-031).
 """
 
-from app.core.config import Settings
 from app.integrations.billing.base import (
     ChargeOutcome,
     PaymentProvider,
@@ -34,6 +33,7 @@ from app.integrations.billing.checkout import (
 )
 from app.integrations.billing.manual import MANUAL_PROVIDER, ManualProvider
 from app.integrations.billing.paymob import PAYMOB_PROVIDER, PaymobProvider
+from app.shared.config.settings import Settings
 
 # Where a provider's callbacks arrive. A literal, because it is half of the URL
 # handed to the provider at intention time and half of the route decorator, and

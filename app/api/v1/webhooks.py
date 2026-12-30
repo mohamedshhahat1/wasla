@@ -23,7 +23,6 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
 from app.api.route import CommittingRoute
-from app.core.config import Settings, webhook_signing_secret
 from app.core.dependencies import (
     SESSION_STATE_ATTRIBUTE,
     RedisDep,
@@ -37,6 +36,7 @@ from app.core.telemetry import CallOutcome, Provider, observe_auth_event, record
 from app.db.errors import is_data_exception
 from app.integrations.meta.signature import SIGNATURE_HEADER, verify_signature
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings, webhook_signing_secret
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentQueue
 

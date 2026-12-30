@@ -34,7 +34,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError, WaslaError
 from app.core.logging import get_logger
 from app.core.telemetry import record_custom_plan
@@ -87,6 +86,7 @@ from app.services.custom_plan_offer_service import offer_read
 from app.services.entitlement_service import EntitlementService
 from app.services.entitlement_terms import ordered, term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

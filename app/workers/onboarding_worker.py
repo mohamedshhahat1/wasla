@@ -24,7 +24,6 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.db.session import Database
 from app.integrations.whatsapp.onboarding import MetaOnboardingClient, OnboardingClient
@@ -35,6 +34,7 @@ from app.services.coexistence_service import (
     request_due_syncs,
 )
 from app.services.credential_service import CredentialService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

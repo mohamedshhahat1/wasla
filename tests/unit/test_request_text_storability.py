@@ -26,8 +26,8 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.api.v1.leads import SearchQuery as LeadSearch
 from app.api.v1.leads import TagQuery
 from app.api.v1.platform import SearchQuery as PlatformSearch
-from app.core.config import Settings
 from app.main import create_app
+from app.shared.config.settings import Settings
 
 NUL = "a" + chr(0) + "b"
 

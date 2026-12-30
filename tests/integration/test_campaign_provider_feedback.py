@@ -29,7 +29,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason, OptOutVia
 from app.db.models.channel import Channel
@@ -41,6 +40,7 @@ from app.db.session import Database
 from app.main import create_app
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
+from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

@@ -33,7 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import app.db.models  # noqa: F401 - registers every table
 
 if TYPE_CHECKING:
-    from app.core.config import Settings
+    from app.shared.config.settings import Settings
 
 USAGE = "usage: python -m tests.e2e_stack.billing_states (saved-card | refunded) <slug>"
 COMMANDS = frozenset({"saved-card", "refunded"})
@@ -55,9 +55,9 @@ async def saved_card(
 
     Sealed with the deployment's own keys; a test passes its own settings.
     """
-    from app.core.config import get_settings
     from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
     from app.services.payment_token_service import PaymentTokenProtector
+    from app.shared.config.settings import get_settings
 
     tenant_id = await _tenant_id(session, slug)
     method_id = uuid.uuid4()
@@ -144,8 +144,8 @@ def parse(argv: list[str]) -> tuple[str, str]:
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.core.config import get_settings
     from app.db.session import Database
+    from app.shared.config.settings import get_settings
 
     command, slug = parse(argv)
     database = Database(get_settings())

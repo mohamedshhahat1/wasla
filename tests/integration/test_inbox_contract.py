@@ -29,7 +29,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select
 
 from app.api.dependencies import get_media_storage
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.core.security import create_access_token
 from app.db.models import Membership, MembershipStatus, User
@@ -60,6 +59,7 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.db.session import Database
 from app.main import create_app
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import FakeMeta, erase, seed, worker
 

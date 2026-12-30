@@ -63,7 +63,7 @@ from app.core.logging import get_logger
 from app.core.telemetry import record_body_too_large
 
 if TYPE_CHECKING:
-    from app.core.config import Settings
+    from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

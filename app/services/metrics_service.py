@@ -34,7 +34,6 @@ from sqlalchemy.pool import QueuePool
 
 from app.channels.policy import ChannelState
 from app.channels.registry import default_registry
-from app.core.config import Settings
 from app.core.embedding_space import EmbeddingSpace
 from app.core.logging import get_logger
 from app.core.metrics import (
@@ -71,6 +70,7 @@ from app.services.backup_status import read_backup_status
 from app.services.business_initiated_ledger import utilisation_census
 from app.services.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
 from app.services.media_horizons import claim_lease, release_horizon, unclaimed_horizon
+from app.shared.config.settings import Settings
 from app.workers.heartbeat import heartbeat_key
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_recovery import unindexed_since

@@ -36,7 +36,6 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.core.telemetry import record_follow_up_step
 from app.db.models.audit import AuditAction
@@ -59,6 +58,7 @@ from app.db.models.user import User
 from app.repositories.consent_repository import ContactConsentRepository
 from app.services.audit_service import AuditTrail
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
+from app.shared.config.settings import get_settings
 
 logger = get_logger(__name__)
 

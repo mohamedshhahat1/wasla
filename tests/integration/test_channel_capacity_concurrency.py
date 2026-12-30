@@ -34,7 +34,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.exceptions import ConflictError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
@@ -60,6 +59,7 @@ from app.services.channel_capacity import (
 from app.services.channel_connection_service import ChannelConnectionService
 from app.services.plan_catalog import PlanCatalog
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import Settings
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger
 from tests.channel_fakes import SyntheticAdapter

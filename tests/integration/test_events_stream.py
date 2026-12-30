@@ -35,7 +35,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select, update
 
 from app.core import events
-from app.core.config import Settings
 from app.core.security import create_access_token
 from app.db.models.enums import MembershipStatus, TenantRole, TenantStatus
 from app.db.models.membership import Membership
@@ -44,6 +43,7 @@ from app.db.models.user import User
 from app.main import create_app
 from app.serve import StreamClosingServer
 from app.services.realtime import close_every_stream, issue_ticket
+from app.shared.config.settings import Settings
 from tests.integration.campaign_harness import (
     PLATFORM_TOKEN,
     USER_DOMAIN,

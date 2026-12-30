@@ -25,7 +25,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.orchestrator import AgentOutcome
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
@@ -61,6 +60,7 @@ from app.services.media_reader import TRANSCRIPTION_METHOD, VISION_METHOD, ReadR
 from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker, _TurnProgress
 from app.workers.queue import AgentJob
 from tests.fake_queue_redis import FakeQueueRedis

@@ -47,7 +47,7 @@ REGENERATE = "run python -m scripts.export_openapi"
 
 def _settings() -> Any:
     """Settings from fixed values only: the environment and `.env` play no part."""
-    from app.core.config import Settings
+    from app.shared.config.settings import Settings
 
     with mock.patch.dict(os.environ, {"ENVIRONMENT": "test"}, clear=True):
         return Settings(_env_file=None, environment="test", docs_enabled=True)

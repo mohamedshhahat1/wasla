@@ -30,7 +30,6 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import MediaStorage, build_media_storage
 from app.core.telemetry import record_retention_pass, record_webhook_payload_retention
@@ -40,6 +39,7 @@ from app.repositories.whatsapp_repository import WebhookPayloadRetention
 from app.services.business_initiated_ledger import BusinessInitiatedLedger
 from app.services.campaign_service import CREATE_KEY_LIFETIME
 from app.services.media_retention_service import MediaRetentionService, RetentionOutcome
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

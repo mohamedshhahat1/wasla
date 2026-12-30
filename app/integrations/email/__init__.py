@@ -7,7 +7,6 @@ that is a configuration value resolved here and nowhere else.
 
 from __future__ import annotations
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.integrations.email.base import (
     EmailMessage,
@@ -17,6 +16,7 @@ from app.integrations.email.base import (
 )
 from app.integrations.email.fake import FakeEmailProvider
 from app.integrations.email.resend import ResendEmailProvider
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

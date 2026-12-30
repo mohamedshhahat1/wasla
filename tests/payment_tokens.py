@@ -6,9 +6,9 @@ import base64
 import uuid
 from typing import Any
 
-from app.core.config import Settings
 from app.db.models.payment_method import PaymentMethod
 from app.services.payment_token_service import PaymentTokenProtector
+from app.shared.config.settings import Settings
 
 ENCRYPTION_KEY = base64.b64encode(bytes(range(32))).decode()
 FINGERPRINT_KEY = base64.b64encode(bytes(range(32, 64))).decode()

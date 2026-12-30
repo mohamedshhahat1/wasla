@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.config import Settings, webhook_signing_secret
+from app.shared.config.settings import Settings, webhook_signing_secret
 
 
 def _settings(**overrides: object) -> Settings:

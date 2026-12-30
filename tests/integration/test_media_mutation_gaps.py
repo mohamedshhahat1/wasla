@@ -19,7 +19,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage, build_key
 from app.db.models.billing import BillingInterval, LimitKey, Plan, SubscriptionStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
@@ -28,6 +27,7 @@ from app.integrations.whatsapp.client import REQUEST_TIMEOUT_SECONDS, build_http
 from app.repositories.billing_repository import SubscriptionRepository
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_service import MediaService, content_hash
+from app.shared.config.settings import Settings
 from tests import media_harness as h
 from tests.fakes import as_whatsapp
 

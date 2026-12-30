@@ -27,7 +27,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter, TextContent
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
@@ -41,6 +40,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.entitlement_service import CHANNEL_NOT_IN_PLAN_DETAIL
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload

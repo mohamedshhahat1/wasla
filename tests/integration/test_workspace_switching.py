@@ -34,12 +34,12 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.config import Settings
 from app.core.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from app.core.security import hash_password
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.enums import TenantStatus
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements
 from tests.fakes import as_table
 from tests.workspace_timezone import TEST_TIMEZONE

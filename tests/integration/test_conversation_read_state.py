@@ -34,7 +34,6 @@ from app.api.dependencies import (
     get_messaging_service,
 )
 from app.core import events
-from app.core.config import Settings
 from app.core.dependencies import SessionDep, get_settings_from_state
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.audit import AuditAction, AuditLog
@@ -52,6 +51,7 @@ from app.main import create_app
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt
 from app.services.messaging_service import MessagingService
 from app.services.read_state_service import ReadStateService
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import FakeMeta, erase, harness_settings, seed, worker
 from tests.integration.test_inbox_contract import (

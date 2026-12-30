@@ -45,7 +45,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_entitlement_service,
 )
-from app.core.config import Settings
 from app.core.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import (
@@ -76,6 +75,7 @@ from app.main import create_app
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.services.entitlement_service import EntitlementService
+from app.shared.config.settings import Settings
 from app.workers.billing_worker import BillingWorker
 from tests.conftest import AllowingEntitlements
 from tests.integration.plan_catalogue import own_plan

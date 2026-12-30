@@ -49,7 +49,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import FromClause
 from starlette.requests import Request
 
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.core.oauth_flow import OAuthFlowStore
 from app.core.reauth import ReauthProofStore
@@ -66,6 +65,7 @@ from app.services.media_reader import MediaReader
 from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
+from app.shared.config.settings import Settings
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentQueue
 

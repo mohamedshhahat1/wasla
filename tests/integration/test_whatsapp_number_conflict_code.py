@@ -14,7 +14,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.exceptions import ConflictError, register_exception_handlers
 from app.db.models import Tenant, TenantStatus
 from app.repositories.whatsapp_repository import (
@@ -22,6 +21,7 @@ from app.repositories.whatsapp_repository import (
     WhatsAppAccountDirectory,
 )
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.config.settings import get_settings
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
 

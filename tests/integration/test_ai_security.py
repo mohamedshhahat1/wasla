@@ -45,7 +45,6 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import (
@@ -76,6 +75,7 @@ from app.repositories.billing_repository import SubscriptionRepository
 from app.services.agent_service import AgentService
 from app.services.entitlement_service import EntitlementService
 from app.services.retrieval_service import DEFAULT_TOP_K, MAX_TOP_K, RetrievalService
+from app.shared.config.settings import Settings
 from tests.fake_embeddings import FakeEmbeddings, embed_text
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_embeddings

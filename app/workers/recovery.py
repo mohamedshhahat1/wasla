@@ -30,10 +30,10 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import JobOutcome, record_job_outcome
+from app.shared.config.settings import Settings
 from app.workers.ingestion_queue import IngestionQueue
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import LEASE_RENEWAL_FRACTION, AgentQueue, ReliableQueue

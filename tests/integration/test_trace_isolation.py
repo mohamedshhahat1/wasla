@@ -26,7 +26,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core import tracing
-from app.core.config import Settings
 from app.core.request_metrics import UNMATCHED
 from app.core.telemetry import CallOutcome, Provider, ProviderCall
 from app.core.tracing import (
@@ -38,6 +37,7 @@ from app.core.tracing import (
     configure_tracing,
     span,
 )
+from app.shared.config.settings import Settings
 from app.workers.dispatch import job_span
 from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
 from tests.fake_queue_redis import FakeQueueRedis

@@ -116,8 +116,8 @@ async def ai_allowance_used(session: AsyncSession, slug: str) -> None:
 
 
 async def _gates(session: AsyncSession, slug: str) -> dict[str, object]:
-    from app.core.config import get_settings
     from app.services.workspace_gates_service import read_workspace_gates
+    from app.shared.config.settings import get_settings
 
     tenant = await _tenant(session, slug)
     gates = await read_workspace_gates(session, tenant=tenant, settings=get_settings())
@@ -134,8 +134,8 @@ def parse(argv: list[str]) -> tuple[str, str, int | None]:
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.core.config import get_settings
     from app.db.session import Database
+    from app.shared.config.settings import get_settings
 
     command, slug, days = parse(argv)
     database = Database(get_settings())

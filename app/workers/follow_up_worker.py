@@ -35,7 +35,6 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.outcomes import ProviderConnectionRefusedError
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import MediaStorage, build_media_storage
 from app.core.telemetry import record_follow_up_ai_failure
@@ -46,6 +45,7 @@ from app.repositories.follow_up_repository import DEFAULT_CLAIM_LIMIT, DueFollow
 from app.services.follow_up_service import FollowUpService
 from app.services.follow_up_writer import ModelStepWriter, StepAnswer, StepRequest, StepWriter
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

@@ -24,7 +24,6 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import ConversationStatus
 from app.db.models.enums import TenantStatus
@@ -36,6 +35,7 @@ from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_reader import ReadResult
 from app.services.media_service import MediaService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from tests import media_harness as h
 from tests.fakes import as_agent_queue, as_media_queue, as_media_reader, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

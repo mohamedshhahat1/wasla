@@ -75,7 +75,6 @@ from app.channels.registry import (
     default_registry,
 )
 from app.channels.throughput import ConnectionThrottledError
-from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     ConflictError,
     ExternalServiceError,
@@ -136,6 +135,7 @@ from app.services.quiet_hours import QuietHours
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.config.settings import Settings, get_settings
 
 logger = get_logger(__name__)
 

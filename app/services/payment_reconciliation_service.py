@@ -67,7 +67,6 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.telemetry import record_hosted_reconciliation
 from app.db.models.billing_incident import BillingIncidentKind
@@ -83,6 +82,7 @@ from app.integrations.billing.checkout import (
 from app.repositories.invoice_repository import PlatformPaymentRepository
 from app.services.billing_incident_service import raise_incident
 from app.services.checkout_service import APPLIED, DECLINED, CheckoutService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

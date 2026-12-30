@@ -364,7 +364,7 @@ A key that ships in the repository is not a secret, it is a checksum: anyone
 holding it can mint a token for any `sub`, including one carrying a platform
 role, and `get_current_user` trusts a valid signature completely.
 
-**Fixed** in `app/core/config.py`: the rule now applies in every environment
+**Fixed** in `app/shared/config/settings.py`: the rule now applies in every environment
 except `test`. The production block additionally requires `DOCS_ENABLED=false`
 and a `META_APP_SECRET`. `.env.example` ships an empty `JWT_SECRET`, and CI
 generates one per run for the container smoke test rather than using a committed
@@ -452,7 +452,7 @@ public key — the classic confusion, where anyone who learns the "public" key c
 sign. There is no key-pair configuration in this application, so an asymmetric
 algorithm cannot be set up correctly here, only incorrectly.
 
-**Fixed** in `app/core/config.py`: `jwt_algorithm` is validated against
+**Fixed** in `app/shared/config/settings.py`: `jwt_algorithm` is validated against
 `{HS256, HS384, HS512}` and normalised to upper case, so a misconfiguration is a
 container that will not start rather than an authentication system that quietly
 stops meaning anything.

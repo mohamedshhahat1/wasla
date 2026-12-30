@@ -29,7 +29,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from app.core.config import Settings
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 
@@ -396,7 +396,7 @@ def test_env_example_documents_every_setting_that_exists() -> None:
     scoped to the prefixes `FEATURE_SETTINGS` maps - which is correct for what
     it asserts and is why it missed two security controls. Both
     `RATE_LIMIT_LOGIN_PER_ACCOUNT_PER_MINUTE` - the login budget counted per
-    account, described in `config.py` as the limit that survives a botnet - and
+    account, described in `settings.py` as the limit that survives a botnet - and
     `WEBHOOK_MAX_REQUEST_BYTES` - the cap on the one endpoint an
     unauthenticated caller can reach - have defaults and appear in no Compose
     file, so they fell outside that assertion entirely and an operator had no

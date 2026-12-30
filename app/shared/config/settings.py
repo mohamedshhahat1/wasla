@@ -1337,8 +1337,8 @@ class Settings(BaseSettings):
     @field_validator("meta_onboarding_api_version")
     @classmethod
     def _check_onboarding_api_version(cls, value: str) -> str:
-        """A Graph version this release knows (versions.py), never a free string."""
-        from app.integrations.whatsapp.versions import KNOWN_API_VERSIONS
+        """A Graph version this release knows (meta_versions.py), never a free string."""
+        from app.shared.config.meta_versions import KNOWN_API_VERSIONS
 
         if value not in KNOWN_API_VERSIONS:
             raise ValueError(

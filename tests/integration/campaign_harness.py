@@ -35,7 +35,6 @@ import httpx
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.storage import MediaStorage, build_key
 from app.db.models.audit import AuditLog
 from app.db.models.billing import Plan, Subscription
@@ -64,6 +63,7 @@ from app.services.campaign_service import CampaignService
 from app.services.entitlement_service import EntitlementService
 from app.services.messaging_limit_service import MessagingLimitService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from tests.billing_fixtures import erase_ledger
 from tests.channel_plans import EVERY_CHANNEL, allow_channels

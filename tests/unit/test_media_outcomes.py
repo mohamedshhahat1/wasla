@@ -12,7 +12,6 @@ from datetime import timedelta
 
 import pytest
 
-from app.core.config import Settings
 from app.core.exceptions import WaslaError
 from app.db.models.media import MediaStatus
 from app.services.extraction import UnreadableDocumentError
@@ -30,6 +29,7 @@ from app.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
+from app.shared.config.settings import Settings
 from app.workers.queue import LEASE_RENEWAL_FRACTION
 from app.workers.retry import IDEMPOTENT_RETRY
 

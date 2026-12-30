@@ -22,7 +22,6 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.core.config import Settings
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.openai.client import ResponsesClient
 from app.integrations.openai.embeddings import EMBED_QUERY, EmbeddingsClient
@@ -33,6 +32,7 @@ from app.services.knowledge_rerank import LlmReranker
 from app.services.knowledge_settings_service import KnowledgeSettingsService
 from app.services.retrieval_policy import knowledge_scope
 from app.services.retrieval_service import RetrievalService
+from app.shared.config.settings import Settings
 
 
 async def answering_scope(

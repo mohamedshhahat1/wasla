@@ -39,7 +39,6 @@ from app.agents.orchestrator import AgentOrchestrator
 from app.agents.registry import ToolContext, ToolDefinition, ToolRegistry
 from app.api.dependencies import get_entitlement_service
 from app.api.rate_limits import UNKNOWN_CLIENT, client_identity
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.rate_limit import account_identity
 from app.db.models.agent import Agent, AgentStatus, AgentTool
@@ -53,6 +52,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.openai.types import ToolCall
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fakes import as_request, as_responses
 from tests.workspace_timezone import TEST_TIMEZONE

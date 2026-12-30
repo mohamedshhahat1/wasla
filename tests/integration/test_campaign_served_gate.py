@@ -18,7 +18,6 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 import app.services.workspace_serving as serving_module
-from app.core.config import Settings
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import Subscription, SubscriptionStatus
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
@@ -31,6 +30,7 @@ from app.services.campaign_service import CampaignService
 from app.services.follow_up_service import FollowUpService
 from app.services.workspace_service import WorkspaceService
 from app.services.workspace_serving import WorkspaceServing
+from app.shared.config.settings import Settings
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
     FakeMeta,

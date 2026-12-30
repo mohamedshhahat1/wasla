@@ -38,7 +38,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.redis import RedisClient
 from app.db.models.conversation import Contact, Conversation, Message, MessageKind
 from app.db.models.tenant import Tenant
@@ -51,6 +50,7 @@ from app.db.models.whatsapp import (
 from app.db.session import Database
 from app.repositories.whatsapp_repository import InboundEventSweep
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.queue import QUEUE_NAMESPACE, AgentQueue
 from tests.redis_url import redis_url_for

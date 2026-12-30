@@ -18,7 +18,7 @@ from app.integrations.whatsapp.client import (
     RETRY_JITTER,
     _retry_after,
 )
-from app.integrations.whatsapp.versions import (
+from app.shared.config.meta_versions import (
     META_API_SUNSETS,
     SUNSET_WARNING_DAYS,
     api_version_warning,

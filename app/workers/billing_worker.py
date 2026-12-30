@@ -35,7 +35,6 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.telemetry import (
     record_ai_turn_charge,
@@ -82,6 +81,7 @@ from app.services.recurring_service import MAX_COLLECTION_ATTEMPTS, RecurringSer
 from app.services.settlement_service import InvoiceSettlement
 from app.services.subscription_service import roll_over
 from app.services.topup_ledger import move as move_topup
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

@@ -13,8 +13,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.config import Settings as RealSettings
 from app.core.telemetry import COUNTER_PREFIX, set_counter_sink
+from app.shared.config.settings import Settings as RealSettings
 from app.workers.queue import AgentJob, AgentQueue
 from app.workers.recovery import RecoveryWorker
 from app.workers.runner import ALL_KINDS, RECOVERY, build_workers, reservation_queues

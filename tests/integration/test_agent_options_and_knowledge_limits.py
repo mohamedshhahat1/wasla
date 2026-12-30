@@ -22,7 +22,6 @@ from app.api.dependencies import ActiveWorkspace, get_active_workspace, get_enti
 from app.api.v1 import agents as agents_routes
 from app.api.v1 import knowledge as knowledge_routes
 from app.api.v1.knowledge import NEXT_CURSOR_HEADER
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.knowledge import DocumentSource
@@ -32,6 +31,7 @@ from app.schemas.agent import AgentCreate, AgentUpdate
 from app.schemas.knowledge import MAX_DOCUMENT_TITLE_LENGTH
 from app.services import document_formats, knowledge_limits
 from app.services.agent_service import AgentService
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
 

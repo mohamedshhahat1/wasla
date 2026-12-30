@@ -19,7 +19,6 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1 import PLATFORM_ROUTERS
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.redis import RedisClient
 from app.core.security import (
@@ -31,6 +30,7 @@ from app.core.security import (
 )
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

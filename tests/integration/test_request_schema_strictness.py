@@ -29,8 +29,8 @@ import pytest
 from fastapi.routing import APIRoute, _IncludedRouter
 from pydantic import BaseModel, ValidationError
 
-from app.core.config import Settings
 from app.main import create_app
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 

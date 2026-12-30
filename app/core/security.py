@@ -20,8 +20,8 @@ import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import Argon2Error
 
-from app.core.config import Settings
 from app.core.exceptions import AuthenticationError, ValidationError
+from app.shared.config.settings import Settings
 
 ISSUER: Final = "wasla"
 MINIMUM_PASSWORD_LENGTH: Final = 12

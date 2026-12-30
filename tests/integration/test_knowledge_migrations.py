@@ -129,8 +129,8 @@ def test_each_new_migration_refuses_to_discard_what_only_it_holds(database_url: 
 
 async def _seed_part_two(url: str) -> None:
     """A published chunk with lexical text, a workspace's settings and their audit row."""
-    from app.core.config import Settings
     from app.services.knowledge_settings_service import KnowledgeSettingsService
+    from app.shared.config.settings import Settings
     from tests.fake_embeddings import FakeEmbeddings
     from tests.fakes import as_embeddings
 

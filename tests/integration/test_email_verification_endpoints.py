@@ -31,7 +31,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import get_entitlement_service
 from app.api.route import CommittingRoute
 from app.api.v1 import api_router
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.security import create_access_token, hash_password
 from app.db.models.audit import AuditAction, AuditLog
@@ -47,6 +46,7 @@ from app.services.email_verification_service import (
     INVALID_CODE,
     VERIFICATION_SENT_MESSAGE,
 )
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 from tests.workspace_timezone import TEST_TIMEZONE

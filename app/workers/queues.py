@@ -72,7 +72,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
-from app.core.config import Settings, get_settings
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.core.logging import configure_logging, get_logger
 from app.core.redis import RedisClient
@@ -94,6 +93,7 @@ from app.repositories.knowledge_repository import (
     encode_cursor,
 )
 from app.repositories.whatsapp_repository import InboundEventSweep
+from app.shared.config.settings import Settings, get_settings
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_queue import IngestionQueue
 from app.workers.queue import QUEUES, ReliableQueue

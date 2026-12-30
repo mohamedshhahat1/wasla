@@ -29,7 +29,6 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
-from app.core.config import Settings
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.channel import ChannelConnection
 from app.db.models.conversation import Contact, Conversation, MessageOrigin, MessageStatus
@@ -40,6 +39,7 @@ from app.repositories.channel_repository import ChannelConnectionRepository
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

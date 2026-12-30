@@ -81,7 +81,6 @@ from app.channels.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.core.config import Settings
 from app.core.exceptions import (
     ConflictError,
     ExternalServiceError,
@@ -146,6 +145,7 @@ from app.services.provider_feedback import SEND_WRITEBACK, withdraw_template
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

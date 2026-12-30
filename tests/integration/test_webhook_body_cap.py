@@ -28,9 +28,9 @@ from httpx import AsyncClient
 
 from app.api.v1.webhooks import get_ingestion_service
 from app.core import telemetry
-from app.core.config import Settings
 from app.core.dependencies import get_settings_from_state
 from app.services.whatsapp_service import IngestionOutcome
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 

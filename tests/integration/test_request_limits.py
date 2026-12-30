@@ -16,8 +16,8 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.config import Settings
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 
 pytestmark = pytest.mark.integration

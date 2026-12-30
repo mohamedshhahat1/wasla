@@ -45,7 +45,6 @@ from sqlalchemy.pool import QueuePool
 
 from app.channels.adapter import ChannelAdapter, ChannelSender
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.exceptions import RateLimitedError
 from app.db.models.channel import Channel, ChannelConnection
 from app.db.models.conversation import (
@@ -70,6 +69,7 @@ from app.integrations.whatsapp.client import (
 )
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

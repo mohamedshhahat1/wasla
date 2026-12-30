@@ -49,13 +49,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import MediaStorage, build_media_storage
 from app.core.telemetry import observe_lifecycle_event, record_media_purge_objects
 from app.db.session import Database
 from app.repositories.media_purge_repository import MediaPurgeLedger
 from app.services.workspace_purge_service import WorkspacePurgeService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

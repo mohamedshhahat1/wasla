@@ -48,7 +48,6 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.agents.memory import build_window
-from app.core.config import Settings
 from app.core.exceptions import ExternalServiceError
 from app.core.storage import LocalMediaStorage
 from app.db.models.agent import Agent, AgentStatus
@@ -72,6 +71,7 @@ from app.repositories.conversation_repository import MessageRepository
 from app.repositories.media_repository import MediaRepository
 from app.services.media_reader import ReadResult, SilentRecordingError
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.dispatch import SUCCEEDED
 from app.workers.media_queue import MediaJob, MediaQueue

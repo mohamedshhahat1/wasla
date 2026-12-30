@@ -182,8 +182,8 @@ async def old_opt_out(session: AsyncSession, contact_id: uuid.UUID) -> dict[str,
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.core.config import get_settings
     from app.db.session import Database
+    from app.shared.config.settings import get_settings
 
     command, target = parse(argv)
     database = Database(get_settings())

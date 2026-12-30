@@ -20,12 +20,12 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from app.core.config import Settings
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher, CredentialDecryptionError
 from app.core.exceptions import ValidationError
 from app.core.logging import get_logger
 from app.db.models.channel import Channel
 from app.db.models.whatsapp import WhatsAppAccount
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

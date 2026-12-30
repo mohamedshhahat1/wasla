@@ -47,7 +47,8 @@ Persistence + Usage + Analytics
 wasla/
 |-- app/
 |   |-- main.py              application factory
-|   |-- core/                config, logging, exceptions, middleware, redis, storage, DI, security
+|   |-- shared/              config/ (settings, meta_versions); the rest of core/ follows in phase 1
+|   |-- core/                logging, exceptions, middleware, redis, storage, DI, security
 |   |-- db/                  declarative base, mixins, async session, models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
 |   |-- schemas/             Pydantic request/response contracts

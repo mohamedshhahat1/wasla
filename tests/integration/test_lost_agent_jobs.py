@@ -16,7 +16,6 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 
-from app.core.config import Settings
 from app.core.redis import RedisClient
 from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
 from app.db.models.conversation import (
@@ -39,6 +38,7 @@ from app.repositories.agent_turn_repository import (
 )
 from app.services.media_horizons import release_horizon
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from app.workers.inbound_recovery import (
     LOST_TURN_HANDOFF_REASON,
     InboundRecoveryWorker,

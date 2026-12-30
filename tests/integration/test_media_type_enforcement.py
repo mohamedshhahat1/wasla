@@ -25,7 +25,6 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.media_types import MediaTypeError
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
@@ -42,6 +41,7 @@ from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.services import messaging_service as messaging_module
 from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 from tests.fakes import as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE
 

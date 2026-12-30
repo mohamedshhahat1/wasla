@@ -15,7 +15,6 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL, ToolRegistry, build_default_registry
-from app.core.config import Settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.db.models.agent import (
@@ -35,6 +34,7 @@ from app.repositories.agent_repository import AgentRepository, AgentToolReposito
 from app.repositories.knowledge_repository import KnowledgeBaseRepository, knowledge_unreachable
 from app.services.audit_service import AuditTrail
 from app.services.retrieval_policy import KNOWLEDGE_SCOPE_KEY
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

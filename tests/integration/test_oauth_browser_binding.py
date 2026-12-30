@@ -38,11 +38,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.api.v1 import google_oauth as google_routes
-from app.core.config import Settings
 from app.core.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from app.core.oauth_binding import COOKIE_NAME
 from app.db.models.user import User
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements, FakeDependency
 
 # The harness is imported, the fixtures are not. Every integration module in

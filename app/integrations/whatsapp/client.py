@@ -82,7 +82,6 @@ from app.channels.outcomes import (
     UncertainDeliveryError,
 )
 from app.core.circuit import CircuitBreaker
-from app.core.config import DEFAULT_META_MEDIA_HOST_ROOTS
 from app.core.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -100,6 +99,7 @@ from app.core.net import (
 )
 from app.core.telemetry import CallOutcome, Provider, ProviderCall, record_provider_error
 from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
+from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS
 
 logger = get_logger(__name__)
 

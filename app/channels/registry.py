@@ -115,8 +115,8 @@ class ChannelRegistry:
 @lru_cache(maxsize=1)
 def default_registry() -> ChannelRegistry:
     """The channels this deployment operates: WhatsApp, less any `PAUSED_CHANNELS`."""
-    from app.core.config import get_settings
     from app.integrations.whatsapp.adapter import WhatsAppAdapter
+    from app.shared.config.settings import get_settings
 
     return ChannelRegistry(
         {Channel.WHATSAPP: WhatsAppAdapter()},

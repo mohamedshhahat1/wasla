@@ -12,7 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.config import Settings
 from app.core.exceptions import (
     AuthenticationError,
     ConflictError,
@@ -55,6 +54,7 @@ from app.services.email_templates import EmailTemplate
 from app.services.email_verification_service import EmailVerificationService
 from app.services.follow_up_settings_service import default_settings_row
 from app.services.subscription_service import bootstrap_default_subscription
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

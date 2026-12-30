@@ -50,7 +50,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -81,6 +80,7 @@ from app.services.subscription_service import (
     bootstrap_default_subscription,
 )
 from app.services.workspace_entitlement_service import WorkspaceEntitlementService
+from app.shared.config.settings import Settings, get_settings
 
 logger = get_logger(__name__)
 

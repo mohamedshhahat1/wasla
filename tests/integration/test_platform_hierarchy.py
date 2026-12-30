@@ -35,13 +35,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.core.security import hash_password
 from app.db.models import PlatformRole, User
 from app.db.models.audit import AuditAction, AuditLog
 from app.main import create_app
 from app.platform.hierarchy import live_platform_role
+from app.shared.config.settings import Settings
 from tests.conftest import AllowingEntitlements
 
 pytestmark = pytest.mark.integration

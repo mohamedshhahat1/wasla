@@ -29,7 +29,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.outcomes import ProviderAuthError
-from app.core.config import Settings
 from app.core.metrics import MetricsRegistry
 from app.core.redis import RedisClient
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
@@ -61,6 +60,7 @@ from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService
 from app.services.metrics_service import MetricsService
+from app.shared.config.settings import Settings
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentJob, AgentQueue

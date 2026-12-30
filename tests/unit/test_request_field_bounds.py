@@ -39,8 +39,8 @@ from typing import Any, Final
 import pytest
 from pydantic import BaseModel
 
-from app.core.config import Settings
 from app.main import create_app
+from app.shared.config.settings import Settings
 
 # Fields that are free-form by the definition above and are deliberately
 # unbounded here, each with the reason and where the bound actually lives.

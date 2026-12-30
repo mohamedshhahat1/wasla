@@ -12,7 +12,7 @@ import asyncio
 
 import pytest
 
-from app.core.config import Settings
+from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker

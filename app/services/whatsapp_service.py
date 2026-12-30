@@ -22,7 +22,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.integrations.whatsapp.payload import (
     account_alert_events,
@@ -43,6 +42,7 @@ from app.services.coexistence_service import (
 )
 from app.services.messaging_limit_service import MessagingLimitService
 from app.services.template_status_updates import apply_template_status_events
+from app.shared.config.settings import get_settings
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentQueue
 

@@ -35,7 +35,6 @@ from time import perf_counter
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import MediaStorage, build_media_storage
 from app.core.telemetry import record_campaign_stop
@@ -50,6 +49,7 @@ from app.repositories.campaign_repository import (
 from app.services.audit_service import AuditTrail
 from app.services.campaign_service import BatchOutcome, CampaignLease, CampaignService
 from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

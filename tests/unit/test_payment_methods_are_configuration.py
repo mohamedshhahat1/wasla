@@ -37,11 +37,11 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.integrations.billing import build_checkout_provider
 from app.integrations.billing.checkout import CheckoutRequest
 from app.integrations.billing.paymob import PaymobProvider
+from app.shared.config.settings import Settings
 from tests.paymob_orders import order_from_request
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

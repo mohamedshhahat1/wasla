@@ -35,7 +35,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.config import Settings
 from app.core.security import generate_reset_token, hash_password
 from app.db.models import (
     Membership,
@@ -53,6 +52,7 @@ from app.db.models.password_reset import PasswordResetToken
 from app.db.session import Database
 from app.main import create_app
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
+from app.shared.config.settings import Settings
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 from tests.workspace_timezone import TEST_TIMEZONE
 

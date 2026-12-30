@@ -43,7 +43,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -85,6 +84,7 @@ from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, Checkout
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
+from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.topup_harness import (

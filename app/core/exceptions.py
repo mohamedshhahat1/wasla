@@ -18,9 +18,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from app.core.config import Settings
 from app.core.logging import current_log_context, get_logger
 from app.core.telemetry import observe_unhandled_error
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

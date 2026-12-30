@@ -18,7 +18,6 @@ from typing import Any, ClassVar
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.db.models.email import EmailStatus, EmailSuppression, OutboundEmail
 from app.db.models.tenant import Tenant
@@ -30,6 +29,7 @@ from app.repositories.email_repository import (
 )
 from app.services.email_service import SENSITIVE_EMAIL_TEMPLATES, seal_email_context
 from app.services.email_templates import EmailTemplate
+from app.shared.config.settings import Settings
 from app.workers.email_worker import MAX_BACKOFF_SECONDS, EmailWorker
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_database, as_settings
 from tests.workspace_timezone import TEST_TIMEZONE

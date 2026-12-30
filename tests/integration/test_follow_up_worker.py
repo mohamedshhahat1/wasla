@@ -15,7 +15,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -31,6 +30,7 @@ from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.follow_up_service import DispatchOutcome, FollowUpService
+from app.shared.config.settings import Settings
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.workspace_timezone import TEST_TIMEZONE
 

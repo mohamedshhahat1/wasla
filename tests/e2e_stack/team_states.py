@@ -98,8 +98,8 @@ async def apply(session: AsyncSession, command: str, target: str) -> dict[str, o
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.core.config import get_settings
     from app.db.session import Database
+    from app.shared.config.settings import get_settings
 
     command, target = parse(argv)
     database = Database(get_settings())

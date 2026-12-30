@@ -17,10 +17,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.config import Settings
 from app.core.metrics import MetricsRegistry
 from app.db.session import Database
 from app.services.metrics_service import DEAD_TUPLE_TABLES, MetricsService
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 

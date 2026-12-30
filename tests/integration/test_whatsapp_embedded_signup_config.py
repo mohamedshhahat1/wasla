@@ -19,7 +19,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_whatsapp_onboarding_service,
 )
-from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.core.dependencies import get_settings_from_state
 from app.db.models import (
@@ -30,6 +29,7 @@ from app.db.models import (
     TenantStatus,
     User,
 )
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

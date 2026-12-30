@@ -9,7 +9,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     AuthenticationError,
     ConflictError,
@@ -40,6 +39,7 @@ from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
+from app.shared.config.settings import Settings, get_settings
 
 logger = get_logger(__name__)
 

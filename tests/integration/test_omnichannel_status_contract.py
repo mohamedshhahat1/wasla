@@ -30,7 +30,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
@@ -41,6 +40,7 @@ from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

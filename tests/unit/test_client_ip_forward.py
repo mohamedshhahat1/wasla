@@ -31,8 +31,8 @@ from app.core.client_ip_forward import (
     sign_forward,
     verify_forward,
 )
-from app.core.config import Settings
 from app.core.telemetry import CLIENT_IP_FORWARD_RESULTS
+from app.shared.config.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 VECTORS = ROOT / "frontend" / "packages" / "api-client" / "fixtures" / "forward-signature.v1.json"

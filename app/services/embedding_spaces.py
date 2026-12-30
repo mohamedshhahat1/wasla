@@ -19,10 +19,10 @@ from dataclasses import dataclass
 
 import httpx
 
-from app.core.config import Settings
 from app.core.embedding_space import EmbeddingSpace
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.openai.embeddings import EMBED_INGEST, EmbeddingsClient
+from app.shared.config.settings import Settings
 
 
 @dataclass(frozen=True, slots=True)

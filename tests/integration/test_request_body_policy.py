@@ -27,11 +27,11 @@ from httpx import ASGITransport, AsyncClient
 from starlette.types import Message, Scope
 
 from app.api.dependencies import get_auth_service
-from app.core.config import Settings
 from app.core.exceptions import AuthenticationError
 from app.core.limits import BodySizeLimitMiddleware
 from app.core.security import create_access_token, create_refresh_token
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.conftest import FakeDependency
 
 pytestmark = pytest.mark.integration

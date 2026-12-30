@@ -26,7 +26,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
-from app.core.config import Settings
+from app.shared.config.settings import Settings
 
 GroundingMode = Literal["off", "observe", "correct", "strict"]
 GROUNDING_MODES: Final = ("off", "observe", "correct", "strict")

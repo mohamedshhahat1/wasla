@@ -30,7 +30,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import ConflictError, NotFoundError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, SubscriptionStatus
@@ -65,6 +64,7 @@ from app.services.plan_catalog import PlanCatalog
 from app.services.recurring_service import MAX_COLLECTION_ATTEMPTS
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
+from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module
 from app.workers.billing_worker import BillingWorker
 from tests.fakes import as_database

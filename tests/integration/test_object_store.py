@@ -32,7 +32,6 @@ from typing import Any
 
 import pytest
 
-from app.core.config import Settings
 from app.core.object_store import S3MediaStorage
 from app.core.storage import (
     SAFE_KEY,
@@ -42,6 +41,7 @@ from app.core.storage import (
     build_key,
     build_media_storage,
 )
+from app.shared.config.settings import Settings
 from tests.fakes import store_object
 
 pytestmark = pytest.mark.integration

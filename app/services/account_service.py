@@ -41,7 +41,6 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     AuthenticationError,
     ConflictError,
@@ -72,6 +71,7 @@ from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.services.member_departure import release_departing_member
+from app.shared.config.settings import Settings, get_settings
 
 logger = get_logger(__name__)
 

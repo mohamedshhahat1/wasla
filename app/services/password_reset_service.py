@@ -22,7 +22,6 @@ from typing import Final
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import AuthenticationError
 from app.core.logging import get_logger
 from app.core.rate_limit import (
@@ -46,6 +45,7 @@ from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

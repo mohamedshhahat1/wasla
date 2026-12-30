@@ -34,7 +34,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.redis import RedisClient
 from app.db.models.audit import AuditLog
 from app.db.models.knowledge import (
@@ -46,6 +45,7 @@ from app.db.models.knowledge import (
 from app.db.models.tenant import Tenant
 from app.db.session import Database
 from app.services.knowledge_service import KnowledgeService
+from app.shared.config.settings import Settings
 from app.workers.ingestion_queue import INGESTION_NAMESPACE, IngestionJob, IngestionQueue
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.workers.queue import JobEnvelope

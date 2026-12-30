@@ -44,7 +44,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import ActiveWorkspace, get_active_workspace
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.config import Settings
 from app.core.dependencies import get_session
 from app.db.models.billing import LimitKey, Plan
 from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
@@ -65,6 +64,7 @@ from app.services.channel_connection_service import ChannelConnectionService
 from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
+from app.shared.config.settings import Settings
 from tests.billing_fixtures import add_owner
 from tests.channel_fakes import SyntheticAdapter
 from tests.integration.plan_catalogue import own_plan

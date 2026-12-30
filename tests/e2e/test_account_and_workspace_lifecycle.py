@@ -40,10 +40,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.config import Settings
 from app.core.redis import RedisClient
 from app.db.session import Database
 from app.main import create_app
+from app.shared.config.settings import Settings
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

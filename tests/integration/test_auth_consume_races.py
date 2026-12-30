@@ -39,7 +39,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.config import Settings
 from app.core.security import (
     generate_reset_token,
     generate_verification_code,
@@ -54,6 +53,7 @@ from app.db.session import Database
 from app.main import create_app
 from app.repositories.email_verification_repository import EmailVerificationRepository
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
+from app.shared.config.settings import Settings
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 
 pytestmark = pytest.mark.integration

@@ -33,7 +33,6 @@ from typing import Any
 import jwt
 import pytest
 
-from app.core.config import Settings
 from app.core.exceptions import AuthenticationError
 from app.core.security import (
     ISSUER,
@@ -42,6 +41,7 @@ from app.core.security import (
     create_refresh_token,
     decode_token,
 )
+from app.shared.config.settings import Settings
 
 ACCESS_AUDIENCE = "wasla-api"
 REFRESH_AUDIENCE = "wasla-auth"

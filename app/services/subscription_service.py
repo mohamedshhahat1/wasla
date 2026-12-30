@@ -45,7 +45,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -74,6 +73,7 @@ from app.services.commercial_policy import ChangeTiming, Terms, change_timing
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.services.plan_catalog import NO_SUCH_PRICE, PlanCatalog
+from app.shared.config.settings import Settings, get_settings
 
 logger = get_logger(__name__)
 

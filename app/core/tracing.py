@@ -82,8 +82,8 @@ from opentelemetry.sdk.trace.sampling import ParentBased, TraceIdRatioBased
 from opentelemetry.trace import NoOpTracer, Span, SpanKind, Status, StatusCode, Tracer
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
-from app.core.config import Settings
 from app.core.logging import get_logger
+from app.shared.config.settings import Settings
 
 logger = get_logger(__name__)
 

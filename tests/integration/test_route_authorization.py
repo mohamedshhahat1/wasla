@@ -25,8 +25,8 @@ from typing import Any
 import pytest
 from fastapi.routing import APIRoute, _IncludedRouter
 
-from app.core.config import Settings
 from app.main import create_app
+from app.shared.config.settings import Settings
 
 pytestmark = pytest.mark.integration
 

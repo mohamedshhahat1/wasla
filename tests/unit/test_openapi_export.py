@@ -30,9 +30,9 @@ from app.api.openapi import (
     declare_error_envelope,
     install_error_envelope,
 )
-from app.core.config import Settings
 from app.core.events import EVENT_TYPES
 from app.main import create_app
+from app.shared.config.settings import Settings
 from scripts import export_openapi
 
 METHODS = frozenset({"get", "put", "post", "delete", "patch"})

@@ -435,7 +435,7 @@ A tap opts the customer out of marketing when its words are a stop phrase, or wh
 
 ## Graph API version
 
-`META_API_VERSION` is `v21.0` - except the messaging-limit read, which uses `META_MESSAGING_LIMIT_API_VERSION` (`v24.0`) for that one call, and Embedded Signup's onboarding calls, which use `META_ONBOARDING_API_VERSION` (`v27.0`) - and Meta retires v21.0 on **2027-01-21** (Graph API changelog, read 2026-09-11). Start-up warns inside the final ninety days, from a table this repository maintains by hand in `app/integrations/whatsapp/versions.py`.
+`META_API_VERSION` is `v21.0` - except the messaging-limit read, which uses `META_MESSAGING_LIMIT_API_VERSION` (`v24.0`) for that one call, and Embedded Signup's onboarding calls, which use `META_ONBOARDING_API_VERSION` (`v27.0`) - and Meta retires v21.0 on **2027-01-21** (Graph API changelog, read 2026-09-11). Start-up warns inside the final ninety days, from a table this repository maintains by hand in `app/shared/config/meta_versions.py`.
 
 **Maintaining it by hand is the design.** Fetching the changelog at boot would make starting the application depend on a third party's website being up and parseable, which is a worse failure than the one being prevented. So: when a version is added or retired, update `META_API_SUNSETS`. A version the table has never heard of warns too, because silence would make a typo look like an endorsement.
 

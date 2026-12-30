@@ -116,8 +116,8 @@ def test_the_route_count_the_documentation_publishes_is_the_real_one() -> None:
     """
     from fastapi.routing import APIRoute
 
-    from app.core.config import Settings
     from app.main import create_app
+    from app.shared.config.settings import Settings
 
     application = create_app(Settings(_env_file=None, environment="test", docs_enabled=False))
 
@@ -154,7 +154,7 @@ def test_the_environment_policy_table_covers_every_environment() -> None:
     """
     from typing import get_args
 
-    from app.core.config import DEVELOPER_ENVIRONMENTS, Environment
+    from app.shared.config.settings import DEVELOPER_ENVIRONMENTS, Environment
 
     security = (ROOT / "docs" / "SECURITY.md").read_text(encoding="utf-8")
     environments = get_args(Environment)

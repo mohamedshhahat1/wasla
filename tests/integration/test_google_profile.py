@@ -21,7 +21,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import FlowKind, OAuthFlow
 from app.core.token_store import RefreshTokenStore
@@ -31,6 +30,7 @@ from app.integrations.google.oidc import GoogleIdentityClaims
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
+from app.shared.config.settings import Settings
 from tests.fakes import (
     as_flow_store,
     as_google_client,

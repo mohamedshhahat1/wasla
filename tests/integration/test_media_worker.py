@@ -16,7 +16,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings
 from app.core.exceptions import TenantIsolationError
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
@@ -33,6 +32,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor, SentMessage
 from app.services.media_reader import ReadResult
+from app.shared.config.settings import Settings
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
 from app.workers.queue import AgentJob

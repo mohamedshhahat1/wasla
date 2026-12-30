@@ -13,13 +13,13 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.core.config import Settings
 from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.agent import AgentStatus
 from app.db.models.tenant import Tenant
 from app.repositories.knowledge_repository import KnowledgeBaseRepository
 from app.services.agent_service import AgentService
 from app.services.knowledge_service import KnowledgeService
+from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
