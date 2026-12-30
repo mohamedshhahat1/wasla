@@ -122,7 +122,7 @@ Every turn the worker completes writes `agent_turns.outcome`, counted by `wasla_
 | `outcome` | Meaning |
 | --- | --- |
 | `replied` | One reply was sent |
-| `handed_off` | The agent's handoff tool ran — the tool genuinely executed, not merely its name appearing in the model's output (AI-03) |
+| `handed_off` | The agent's handoff tool ran — the tool genuinely executed, not merely its name appearing in the model's output (AI-03). Also a turn Wasla handed over because no answer came: the AI provider failed (ARCH-03; released as `generation_failed`, one holding line sent) or the job was lost and found too late (ARCH-02; never engaged). Neither is charged, and `handoff_reason` says which |
 | `escalated` | The sentiment classifier handed the conversation over before a word was composed |
 | `empty_response` | The provider answered with no words; the customer was sent a holding message in their own language and the conversation was handed to a person (`AI_EMPTY_RESPONSE`) |
 | `quota_blocked` | No AI turn was left in the plan |

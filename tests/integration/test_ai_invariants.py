@@ -54,7 +54,8 @@ STRANDED_HOLDS: Final = (
 INCONSISTENT_CHARGES: Final = "customer turns whose charge disagrees with their outcome or usage"
 
 #: ENT-02's endings that are charged whenever they happen: reply text, or a
-#: handoff the agent's own tool executed (`AgentOutcome.chargeable`).
+#: handoff the agent's own tool executed (`AgentOutcome.chargeable`). A handoff
+#: Wasla made because no answer came is neither: see `HANDED_OVER_UNANSWERED`.
 ALWAYS_CHARGED: Final = ("replied", "handed_off")
 #: ENT-02's endings that are never charged: no generation produced them. The
 #: same list the entitlement ledger's E06 reads; a test below holds them equal.
@@ -65,6 +66,15 @@ NEVER_CHARGED: Final = (
     "quota_blocked",
     "channel_not_in_plan",
 )
+#: `handed_off` where the AI produced nothing: its provider failed (ARCH-03, the
+#: hold released as `generation_failed`), or the job was lost and found too late
+#: to answer (ARCH-02, never engaged and never held). Told apart by what was
+#: recorded, so a handoff the agent made and nobody charged is still counted.
+HANDED_OVER_UNANSWERED: Final = """(
+    t.outcome = 'handed_off'
+    AND ((t.charge_state = 'released' AND t.charge_release_reason = 'generation_failed')
+         OR (t.charge_state IS NULL AND t.engaged_at IS NULL))
+)"""
 #: Every reason a hold may be released for (`AITurnReleaseReason`).
 RELEASE_REASONS: Final = ("not_chargeable", "generation_failed", "hold_expired")
 
@@ -142,6 +152,7 @@ INCONSISTENT_CHARGE_ROWS: Final = f"""
       FROM agent_turns t
      WHERE t.outcome::text IN {ALWAYS_CHARGED}
        AND t.charge_state IS DISTINCT FROM 'charged'
+       AND NOT {HANDED_OVER_UNANSWERED}
     UNION ALL
     -- B6: an ending ENT-02 never charges was not, nor a turn that reached no
     -- ending at all - a provider failure. Nothing is in flight when this runs,
@@ -248,7 +259,8 @@ INVARIANTS: Final[dict[str, str]] = {
          WHERE m.direction = 'outbound' AND m.origin = 'agent'
            AND (w.status <> 'active' OR w.deleted_at IS NOT NULL)
     """,
-    "a reply sent for a turn whose outcome says it was not": """
+    # An outage's one holding line is sent on the reply's own key (ARCH-03).
+    "a reply sent for a turn whose outcome says it was not": f"""
         SELECT count(*) FROM agent_turns t
           JOIN messages m
             ON m.tenant_id = t.tenant_id
@@ -258,7 +270,8 @@ INVARIANTS: Final[dict[str, str]] = {
                 'suppressed_human', 'suppressed_agent', 'suppressed_workspace',
                 'suppressed_closed', 'suppressed_channel'
            )
-    """,
+           AND NOT {HANDED_OVER_UNANSWERED}
+    """,  # noqa: S608 - module constants
     INCONSISTENT_CHARGES: (
         f"SELECT count(*) FROM ({INCONSISTENT_CHARGE_ROWS}) inconsistent"  # noqa: S608
     ),
@@ -539,6 +552,38 @@ async def test_a_replied_turn_left_uncharged_is_counted(db_session: AsyncSession
 
     assert await _added(db_session, before) == {INCONSISTENT_CHARGES: 1}
     assert await _rules(db_session, INCONSISTENT_CHARGES) == ["B5"]
+
+
+async def test_an_agents_own_handoff_left_uncharged_is_counted(db_session: AsyncSession) -> None:
+    _tenant_id, (trigger, *_), before = await _legal(db_session)
+
+    db_session.add(_released(trigger, TurnOutcome.HANDED_OFF, AITurnReleaseReason.NOT_CHARGEABLE))
+
+    assert await _added(db_session, before) == {INCONSISTENT_CHARGES: 1}
+    assert await _rules(db_session, INCONSISTENT_CHARGES) == ["B5"]
+
+
+async def test_an_outage_that_was_handed_over_is_not_counted(db_session: AsyncSession) -> None:
+    """Negative: no answer came, so nothing was charged and one line was sent (ARCH-03)."""
+    _tenant_id, (trigger, *_), before = await _legal(db_session)
+
+    db_session.add(
+        _released(trigger, TurnOutcome.HANDED_OFF, AITurnReleaseReason.GENERATION_FAILED)
+    )
+
+    assert await _added(db_session, before) == {}
+
+
+async def test_a_lost_turn_handed_over_too_late_is_not_counted(db_session: AsyncSession) -> None:
+    """Negative: found an hour on, it was never engaged and never held (ARCH-02)."""
+    _tenant_id, (trigger, *_), before = await _legal(db_session)
+    turn = _turn(trigger)
+    turn.state, turn.outcome = AgentTurnState.COMPLETED, TurnOutcome.HANDED_OFF
+    turn.engaged_at = None
+
+    db_session.add(turn)
+
+    assert await _added(db_session, before) == {}
 
 
 async def test_a_provider_failure_that_was_charged_is_counted(db_session: AsyncSession) -> None:
