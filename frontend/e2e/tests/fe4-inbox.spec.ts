@@ -451,6 +451,11 @@ for (const locale of ["en", "ar"] as Locale[]) {
       expect(await assignToMe()).toBe(409);
       expect(await assigneeNow()).toBeNull();
       await page.unrouteAll({ behavior: "wait" });
+      // The held view gives way to the true one first: replacing the assignee's name moves the
+      // buttons after it, and a click in that instant presses one place and releases another.
+      await page.reload();
+      await expect(page.locator("[data-mode-action]")).toBeVisible();
+      await expect(page.locator("[data-assigned-to]")).toHaveCount(0);
       // A second tab sees a change through the stream.
       const second = await context.newPage();
       await second.goto(`${WEB}/inbox/${conversation.id}`);
