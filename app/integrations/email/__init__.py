@@ -8,6 +8,7 @@ that is a configuration value resolved here and nowhere else.
 from __future__ import annotations
 
 from app.core.config import Settings
+from app.core.logging import get_logger
 from app.integrations.email.base import (
     EmailMessage,
     EmailProvider,
@@ -16,6 +17,8 @@ from app.integrations.email.base import (
 )
 from app.integrations.email.fake import FakeEmailProvider
 from app.integrations.email.resend import ResendEmailProvider
+
+logger = get_logger(__name__)
 
 
 def build_email_provider(settings: Settings) -> EmailProvider:
@@ -36,6 +39,28 @@ def build_email_provider(settings: Settings) -> EmailProvider:
             "EMAIL_PROVIDER is resend, so the sending process cannot start without it"
         )
     return ResendEmailProvider(api_key=settings.resend_api_key)
+
+
+def warn_when_email_is_off(settings: Settings) -> None:
+    """Say at start-up that a production deployment sends no email (ARCH-25).
+
+    Off is a supported state, so this does not refuse to start. But with it off
+    a password reset answers 202 and does nothing, and so do verification,
+    invitations, security notices and billing notices: a choice to be reminded
+    of, never one to discover from a customer who cannot sign in.
+    """
+    if settings.email_enabled or not settings.is_production:
+        return
+    logger.warning(
+        "email.disabled_in_production",
+        extra={
+            "event": "email.disabled_in_production",
+            "detail": (
+                "EMAIL_ENABLED is false: password resets, email verification, "
+                "invitations, security notices and billing notices are not sent"
+            ),
+        },
+    )
 
 
 def require_delivery_verification(settings: Settings) -> None:
@@ -74,4 +99,5 @@ __all__ = [
     "ResendEmailProvider",
     "build_email_provider",
     "require_delivery_verification",
+    "warn_when_email_is_off",
 ]

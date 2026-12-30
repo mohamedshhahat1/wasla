@@ -14,6 +14,7 @@ is a spam relay with extra steps.
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from collections.abc import Mapping
 from datetime import UTC, datetime
@@ -185,7 +186,10 @@ class EmailOutbox:
         domain action carrying it.
         """
         if not self._settings.email_enabled:
-            logger.debug(
+            # Production logs start at INFO, so at DEBUG a password reset nobody
+            # was sent left no trace at all (ARCH-25).
+            logger.log(
+                logging.WARNING if self._settings.is_production else logging.DEBUG,
                 "email.disabled_skipping",
                 extra={"event": "email.disabled_skipping", "template": template.value},
             )

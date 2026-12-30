@@ -32,7 +32,7 @@ from app.core.telemetry import set_counter_sink
 from app.core.tracing import API_SERVICE_NAME, configure_tracing, shutdown_tracing
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
 from app.db.session import Database
-from app.integrations.email import require_delivery_verification
+from app.integrations.email import require_delivery_verification, warn_when_email_is_off
 from app.integrations.whatsapp.versions import api_version_warning
 from app.serve import stream_shutdown_active
 from app.services.realtime import stop_every_hub
@@ -90,6 +90,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 "detail": expiry,
             },
         )
+    warn_when_email_is_off(settings)
     try:
         yield
     finally:

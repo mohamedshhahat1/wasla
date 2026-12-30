@@ -21,13 +21,18 @@ noticed the difference that matters.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import pytest
 
 from app.core.config import Settings
 from app.core.crypto import generate_key
-from app.integrations.email import build_email_provider, require_delivery_verification
+from app.integrations.email import (
+    build_email_provider,
+    require_delivery_verification,
+    warn_when_email_is_off,
+)
 from app.main import create_app
 
 VALID_SECRET = "a" * 64
@@ -148,3 +153,24 @@ def test_the_worker_entrypoint_does_not_build_the_application() -> None:
         "app.workers.runner imports app.main, so the worker would run the "
         f"API's startup checks: {probe.stderr.decode(errors='replace')}"
     )
+
+
+# ------------------------------------------------- email off, said out loud
+
+
+@pytest.mark.parametrize(
+    ("overrides", "warned"),
+    [
+        ({"email_enabled": False}, True),
+        ({}, False),
+        ({"email_enabled": False, "environment": "local"}, False),
+    ],
+)
+def test_production_without_email_says_so_at_start_up(
+    overrides: dict[str, object], warned: bool, caplog: pytest.LogCaptureFixture
+) -> None:
+    """ARCH-25: a password reset answered 202 and nothing anywhere said why."""
+    with caplog.at_level(logging.WARNING):
+        warn_when_email_is_off(_production(**overrides))
+
+    assert ("email.disabled_in_production" in caplog.messages) is warned

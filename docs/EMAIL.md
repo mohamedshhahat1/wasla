@@ -338,7 +338,9 @@ not sending password resets.
 leave in production.** Enqueue becomes a no-op, so password reset accepts the
 request, answers 202 and does nothing at all. That is deliberate — a
 deployment that has not configured a sender should not accumulate rows — but
-it means turning email off silently disables account recovery.
+it means turning email off disables account recovery. A production API says so at
+start-up (`email.disabled_in_production`), and every message not sent is a
+warning naming its template (`email.disabled_skipping`), never the address.
 
 The key is never a Docker build argument and is not in any image layer. It
 is never in a frontend bundle, and no endpoint - `/health` included -
