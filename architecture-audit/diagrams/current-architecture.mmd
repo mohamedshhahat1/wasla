@@ -1,0 +1,93 @@
+%% Wasla - current architecture, as found in the code at commit dd51ea3 (2026-11-22).
+%% Solid lines: implemented in the repository.
+%% Dashed lines: optional by configuration, preview only, or not verified at runtime.
+%% No successful production deployment exists, so nothing here was observed in production.
+%% Explanation: ../03-architecture-analysis.md
+flowchart TB
+    subgraph people["People"]
+        customer["Customer on WhatsApp"]
+        member["Workspace user<br/>browser"]
+        operator["Platform operator<br/>browser"]
+    end
+
+    subgraph frontends["Frontends: one pnpm monorepo, three separate builds"]
+        web["apps/web - Next.js<br/>inbox, CRM, agents, knowledge, billing"]
+        bff["Session handlers inside apps/web<br/>hold the refresh token cookie only"]
+        marketing["apps/marketing - Astro"]
+        console["apps/console - Next.js<br/>shell only, no platform screens yet"]
+    end
+
+    nginx["nginx<br/>reverse proxy, 10 MB body limit, SSE route"]
+
+    subgraph backend["One backend codebase and one Docker image"]
+        subgraph api["api process - FastAPI, 2 replicas in Compose"]
+            routes["Routes: 273<br/>workspace, platform, public webhooks"]
+            deps["Request checks<br/>JWT, membership, role, rate limit"]
+        end
+
+        subgraph worker["worker process - 2 replicas, all 13 kinds by default"]
+            queuekinds["Queue driven<br/>media, agent, ingestion"]
+            pollkinds["Polling<br/>follow_up, campaign, billing, email"]
+            carekinds["Recovery and housekeeping<br/>recovery, inbound_recovery, ingestion_recovery,<br/>retention, purge, uploads"]
+        end
+
+        subgraph shared["Layers imported by both processes"]
+            services["Services and agent orchestrator"]
+            repositories["Tenant scoped repositories"]
+            adapters["Adapters<br/>channels, payment, email, storage, OpenAI client"]
+        end
+
+        migrate["migrate job - Alembic, 143 revisions"]
+    end
+
+    subgraph state["State"]
+        postgres[("PostgreSQL 16 + pgvector<br/>70 tables, one shared schema")]
+        redis[("Redis 7<br/>job queues, rate limits, SSE streams, cache")]
+        media[("Media store<br/>local volume by default, S3 compatible optional")]
+    end
+
+    subgraph providers["External providers"]
+        meta["Meta Graph API<br/>WhatsApp Cloud API"]
+        openai["OpenAI<br/>responses, embeddings, transcription"]
+        paymob["Paymob"]
+        resend["Resend"]
+        google["Google sign-in"]
+    end
+
+    customer <--> meta
+    member --> web
+    member --> marketing
+    operator -.-> console
+    web --> bff
+
+    web -- "REST with bearer token, and SSE" --> nginx
+    bff -- "login, refresh, logout" --> nginx
+    console -.-> nginx
+    meta -- "signed webhooks" --> nginx
+    paymob -. "payment webhooks, when configured" .-> nginx
+    resend -. "delivery webhooks, when enabled" .-> nginx
+
+    nginx --> routes
+    routes --> deps
+    deps --> services
+    queuekinds --> services
+    pollkinds --> services
+    carekinds --> services
+    services --> repositories
+    services --> adapters
+    repositories --> postgres
+    migrate --> postgres
+
+    services -- "enqueue jobs, publish hints" --> redis
+    redis -- "reserve jobs" --> queuekinds
+    redis -- "SSE stream reads and rate limit counters" --> routes
+
+    adapters --> meta
+    adapters --> openai
+    adapters --> media
+    adapters -. "when configured" .-> paymob
+    adapters -. "when enabled" .-> resend
+    adapters -. "when configured" .-> google
+
+    classDef unverified stroke-dasharray: 5 5
+    class console,paymob,resend,google unverified

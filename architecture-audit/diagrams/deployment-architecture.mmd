@@ -1,0 +1,80 @@
+%% Wasla - deployment as described by the repository files at commit dd51ea3 (2026-11-22).
+%% Solid lines: defined in docker-compose.prod.yml, nginx and the GitHub workflows.
+%% Dashed lines: planned, optional, missing, or manual steps that no file automates.
+%% The deploy workflow never finished successfully, and the hosting provider is unknown.
+%% Explanation: ../04-system-design-analysis.md and ../07-reliability-assessment.md
+flowchart LR
+    subgraph github["GitHub"]
+        ci["ci.yml<br/>backend checks and tests"]
+        otherflows["frontend.yml and security.yml"]
+        publish["deploy.yml - publish job<br/>build, push, Trivy gate"]
+        deployjob["deploy.yml - deploy job<br/>environment: production, no reviewers"]
+        ghcr[("GHCR<br/>image pinned by digest")]
+    end
+
+    subgraph cloudflare["Cloudflare Workers - previews without an API"]
+        pweb["wasla-preview-web"]
+        pconsole["wasla-preview-console"]
+        pmarketing["wasla-preview-marketing"]
+    end
+
+    subgraph host["One host, Docker Compose, /opt/wasla"]
+        certbot["certbot on the host<br/>manual setup"]
+        backuptimer["systemd backup timer<br/>expects /srv/wasla"]
+        subgraph network["One bridge network 10.89.0.0/24"]
+            nginx["nginx<br/>port 80 public, TLS block commented out<br/>8443 on loopback only"]
+            api["api x 2<br/>port 8000, 1 CPU, 1 GB"]
+            worker["worker x 2<br/>WORKER_KINDS empty means all"]
+            migrate["migrate<br/>runs once per release"]
+            postgres[("postgres<br/>PostgreSQL 16 + pgvector")]
+            redis[("redis<br/>AOF every second, no maxmemory")]
+            backup["backup<br/>profile, one shot"]
+            prometheus["prometheus"]
+            alertmanager["alertmanager"]
+        end
+        volumes[("Named volumes<br/>postgres, redis, media, prometheus, alertmanager")]
+    end
+
+    offsite[("S3 compatible store<br/>daily pg_dump")]
+    slack["Slack channel"]
+    domains["Planned production domains<br/>for the frontends"]
+    outside["Meta, OpenAI, Paymob,<br/>Resend, Google"]
+    internet["Internet clients<br/>and provider webhooks"]
+
+    ci -- "success of a push to main" --> publish
+    tag["v* tag or manual run"] -- "does not wait for CI - ARCH-16" --> publish
+    otherflows -. "not required for a release" .-> publish
+    publish --> ghcr
+    publish --> deployjob
+    deployjob -- "scp Compose file and nginx folder<br/>overwrites TLS edits - ARCH-05" --> host
+    deployjob -. "monitoring files are not copied - ARCH-04" .-> prometheus
+    ghcr -- "docker pull" --> host
+    deployjob -- "1: migrate, 2: up --wait" --> migrate
+
+    internet --> nginx
+    certbot -.-> nginx
+    nginx --> api
+    api --> postgres
+    api --> redis
+    worker --> postgres
+    worker --> redis
+    migrate --> postgres
+    postgres --- volumes
+    redis --- volumes
+    api --- volumes
+    worker --- volumes
+    api --> outside
+    worker --> outside
+    prometheus -- "scrapes api:8000 only" --> api
+    prometheus --> alertmanager
+    alertmanager -. "needs a webhook secret file" .-> slack
+    backuptimer -.-> backup
+    backup --> postgres
+    backup -.-> offsite
+
+    pweb -.-> domains
+    pconsole -.-> domains
+    pmarketing -.-> domains
+
+    classDef planned stroke-dasharray: 5 5
+    class domains,slack,offsite,certbot,backuptimer planned

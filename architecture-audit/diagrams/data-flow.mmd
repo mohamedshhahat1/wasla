@@ -1,0 +1,68 @@
+%% Wasla - path of one inbound WhatsApp message, as implemented at commit dd51ea3 (2026-11-22).
+%% Red nodes are verified gaps: ARCH-02 and ARCH-03 in ../08-technical-debt.md
+%% Read from the code. Not observed with the real Meta or OpenAI services.
+%% The sentiment check runs before composing by default; one setting can run it in parallel,
+%% and sending still waits for its result.
+%% Explanation: ../04-system-design-analysis.md
+flowchart TD
+    subgraph webhook["1 - Webhook, api process"]
+        receive["Meta delivery arrives"] --> signature{"Signature valid<br/>on the raw body?"}
+        signature -- "no" --> refused["Refused, nothing stored"]
+        signature -- "yes" --> resolve{"phone_number_id belongs<br/>to a connected number?"}
+        resolve -- "no" --> ignored["Counted and ignored"]
+        resolve -- "yes" --> dedupe{"Event already in<br/>the event log?"}
+        dedupe -- "yes" --> duplicate["Duplicate, no second processing"]
+        dedupe -- "no" --> persist["One savepoint per event<br/>store event, contact, conversation, message"]
+        persist --> enqueue["Push job to Redis before commit<br/>media job if there is a file, agent job otherwise"]
+        enqueue --> commit["Commit, then answer 200"]
+        enqueue -- "Redis refused the push" --> owed["Event stays RECEIVED"]
+        owed --> commit
+    end
+
+    owed -. "after 300 seconds" .-> inboundrecovery["inbound_recovery worker<br/>pushes the job again"]
+    commit -- "after commit" --> hint["Hint with ids only<br/>Redis stream, SSE, browser refetch"]
+
+    subgraph mediastage["2 - Media worker, only for files"]
+        mediajob["Download from Meta<br/>store, transcribe or describe"] --> mediadone["All files resolved<br/>push agent job"]
+    end
+
+    subgraph turn["3 - Agent worker"]
+        reserve["Reserve job with a lease"] --> claim{"Turn already claimed<br/>for this message?"}
+        claim -- "yes" --> stopdup["Stop, no second reply"]
+        claim -- "no" --> gates{"AI mode, active agent,<br/>active workspace and number?"}
+        gates -- "no" --> suppressed["Turn closed with a recorded reason"]
+        gates -- "yes" --> quota{"Allowance left<br/>in the plan?"}
+        quota -- "no" --> handoff["Hand off to a person"]
+        quota -- "yes" --> engage["Hold allowance and engage<br/>no automatic retry after this point"]
+        engage --> mood{"Customer as unhappy as the<br/>agent's escalation level?"}
+        mood -- "yes, nothing is composed" --> handoff
+        mood -- "no" --> context["Recent messages and tenant scoped<br/>hybrid retrieval"]
+        context --> model["OpenAI Responses<br/>up to 3 rounds, 12 tool calls, gated tools"]
+        model -- "reply" --> settle["Settle charge, record tokens, commit"]
+        model -- "handoff tool" --> handoff
+        model -- "empty answer" --> holding["Holding message to the customer"]
+        holding --> handoff
+        model -- "provider failure" --> lostreply["Allowance released, job dead-lettered<br/>no reply and no handoff - ARCH-03"]
+        settle --> recheck{"Still allowed after<br/>the model answered?"}
+        recheck -- "no" --> suppressed
+    end
+
+    subgraph send["4 - Send protocol, ADR-093"]
+        intent["Store message intent, commit"] --> requested["Mark REQUESTED, commit"]
+        requested --> graphcall{"Meta answer"}
+        graphcall -- "accepted" --> accepted["Store provider message id"]
+        graphcall -- "refused" --> failed["Marked failed with the reason"]
+        graphcall -- "unknown" --> uncertain["Marked uncertain<br/>never sent again automatically"]
+        accepted --> statuses["Later webhooks set<br/>sent, delivered, read"]
+    end
+
+    commit --> reserve
+    commit --> mediajob
+    inboundrecovery --> reserve
+    mediadone --> reserve
+    commit -. "job lost from Redis" .-> lostjob["No worker looks for it<br/>no alert - ARCH-02"]
+    recheck -- "yes" --> intent
+    accepted --> hint
+
+    classDef gap stroke:#c0392b,stroke-width:3px
+    class lostreply,lostjob gap
