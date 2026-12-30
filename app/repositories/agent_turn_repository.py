@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final, cast
 
-from sqlalchemy import ColumnElement, CursorResult, func, select, update
+from sqlalchemy import ColumnElement, CursorResult, and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.exceptions import NotFoundError, ValidationError
@@ -50,6 +50,15 @@ STRANDED_TURN_AFTER: Final = timedelta(minutes=15)
 #: and writes its own id here, so a turn still carrying this one is a turn whose
 #: job never arrived.
 MEDIA_RELEASE_HOLDER: Final = "media-release"
+
+#: The same mark for a turn a customer's message is owed from the moment the
+#: message is stored (ARCH-02): written in the ingesting transaction, so a job
+#: Redis later loses still leaves a row saying a reply is owed.
+INGESTION_HOLDER: Final = "ingestion"
+
+#: Holders that are marks rather than workers. A turn carrying one is nobody's
+#: yet, so it is adoptable whatever its `claim_expires_at` says.
+OWED_HOLDERS: Final = (MEDIA_RELEASE_HOLDER, INGESTION_HOLDER)
 
 
 class TriggerNotAnswerableError(ValidationError):
@@ -191,8 +200,12 @@ class AgentTurnRepository(TenantScopedRepository[AgentTurn]):
         conversation_id: uuid.UUID,
         trigger_message_id: uuid.UUID,
         now: datetime | None = None,
+        holder: str = MEDIA_RELEASE_HOLDER,
     ) -> bool:
         """Record that this turn is owed, in the transaction that decided it.
+
+        `holder` says who owed it: the media release, or ingestion
+        (`INGESTION_HOLDER`, ARCH-02) for a message with nothing to read first.
 
         The media release decides a conversation is answerable in the same
         transaction that makes its last file terminal, and until this existed
@@ -225,7 +238,7 @@ class AgentTurnRepository(TenantScopedRepository[AgentTurn]):
                 conversation_id=conversation_id,
                 trigger_message_id=trigger_message_id,
                 state=AgentTurnState.CLAIMED,
-                claimed_by=MEDIA_RELEASE_HOLDER,
+                claimed_by=holder,
                 claim_expires_at=moment,
             )
             .on_conflict_do_nothing(
@@ -273,7 +286,13 @@ class AgentTurnRepository(TenantScopedRepository[AgentTurn]):
                 AgentTurn.trigger_message_id == trigger_message_id,
                 AgentTurn.state == AgentTurnState.CLAIMED,
                 AgentTurn.claim_expires_at.is_not(None),
-                AgentTurn.claim_expires_at < moment,
+                # An owed turn is nobody's, so the clock is not asked: the
+                # column holds its last publish, and another host's clock a
+                # little ahead would refuse the job that came to answer it.
+                or_(
+                    AgentTurn.claim_expires_at < moment,
+                    AgentTurn.claimed_by.in_(OWED_HOLDERS),
+                ),
             )
             .values(claimed_by=worker_id, claim_expires_at=expires)
         )
@@ -404,6 +423,57 @@ class AgentTurnRepository(TenantScopedRepository[AgentTurn]):
         )
         result = cast("CursorResult[Any]", await self._session.execute(statement))
         return bool(result.rowcount)
+
+    async def close_unclaimed(
+        self,
+        *,
+        trigger_message_id: uuid.UUID,
+        lapsed_by: datetime,
+        outcome: TurnOutcome,
+    ) -> bool:
+        """End a turn nobody is running, or answer False because somebody now is.
+
+        For the recovery sweep, deciding a lost turn is not to be answered by
+        the AI after all. Conditional on the lease still being the lapsed one
+        the sweep stamped, so a worker that adopted the turn since keeps it.
+        """
+        statement = (
+            update(AgentTurn)
+            .where(
+                AgentTurn.tenant_id == self._tenant_id,
+                AgentTurn.trigger_message_id == trigger_message_id,
+                AgentTurn.state == AgentTurnState.CLAIMED,
+                AgentTurn.claim_expires_at <= lapsed_by,
+            )
+            .values(
+                state=AgentTurnState.COMPLETED,
+                completed_at=datetime.now(UTC),
+                claim_expires_at=None,
+                outcome=outcome,
+            )
+        )
+        result = cast("CursorResult[Any]", await self._session.execute(statement))
+        return bool(result.rowcount)
+
+    async def answered_since(self, *, conversation_id: uuid.UUID, since: datetime) -> bool:
+        """Whether anybody replied in this conversation after `since`.
+
+        A campaign, a test of one or a scheduled follow-up is not a reply.
+        """
+        found = await self._session.scalar(
+            select(Message.id)
+            .where(
+                Message.tenant_id == self._tenant_id,
+                Message.conversation_id == conversation_id,
+                Message.direction == MessageDirection.OUTBOUND,
+                Message.origin.in_(
+                    (MessageOrigin.AGENT, MessageOrigin.HUMAN, MessageOrigin.EXTERNAL)
+                ),
+                Message.created_at > since,
+            )
+            .limit(1)
+        )
+        return found is not None
 
     async def get(self, *, trigger_message_id: uuid.UUID) -> AgentTurn | None:
         """The turn answering this message, if one has been claimed."""
@@ -578,12 +648,69 @@ class OwedReleaseSweep(BaseRepository[AgentTurn]):
         return int(count), max((now - oldest).total_seconds(), 0.0)
 
 
+class LostTurnSweep(BaseRepository[AgentTurn]):
+    """Customer messages owed a turn that no worker is running (ARCH-02).
+
+    Every unengaged turn except the media release's, which has its own sweep:
+    one ingestion recorded and whose job never arrived, and one a worker
+    claimed and never engaged before its job was lost. Nothing was called or
+    sent for either, so running it again is free.
+
+    `claim_expires_at` is "last published" here exactly as in
+    `OwedReleaseSweep`.
+    """
+
+    model = AgentTurn
+
+    def _unclaimed(self) -> ColumnElement[bool]:
+        return and_(
+            AgentTurn.state == AgentTurnState.CLAIMED,
+            AgentTurn.claimed_by.is_distinct_from(MEDIA_RELEASE_HOLDER),
+        )
+
+    async def claim_lost(
+        self, *, published_before: datetime, now: datetime, limit: int = 100
+    ) -> list[AgentTurn]:
+        """Take the turns with no live job since `published_before`, and stamp them.
+
+        `SKIP LOCKED` and stamped in the caller's transaction, so two sweeps
+        divide the rows between them.
+        """
+        rows = await self._all(
+            self._select()
+            .where(self._unclaimed(), AgentTurn.claim_expires_at < published_before)
+            .order_by(AgentTurn.claim_expires_at, AgentTurn.id)
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+        )
+        for row in rows:
+            row.claim_expires_at = now
+        await self._session.flush()
+        return rows
+
+    async def backlog(self, *, older_than: datetime, now: datetime) -> tuple[int, float]:
+        """How many turns owed before `older_than` nobody has run, and the oldest's age."""
+        rows = await self._session.execute(
+            select(func.count(AgentTurn.id), func.min(AgentTurn.created_at)).where(
+                self._unclaimed(),
+                AgentTurn.created_at < older_than,
+                AgentTurn.claim_expires_at < now,
+            )
+        )
+        count, oldest = rows.one()
+        if not count or oldest is None:
+            return 0, 0.0
+        return int(count), max((now - oldest).total_seconds(), 0.0)
+
+
 __all__ = [
     "DEFAULT_CLAIM_SECONDS",
+    "INGESTION_HOLDER",
     "MEDIA_RELEASE_HOLDER",
     "STRANDED_TURN_AFTER",
     "AgentTurnRepository",
     "EngagedTurnSweep",
     "ExpiredHoldSweep",
+    "LostTurnSweep",
     "OwedReleaseSweep",
 ]

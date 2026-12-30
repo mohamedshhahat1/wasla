@@ -74,6 +74,9 @@ customers.
 | `wasla_agent_turns_engaged_unfinished` | gauge | — | **A state invariant**: agent turns engaged longer than any healthy turn takes (15 minutes) and never finished. Those customers were not answered and nothing retries them. Should be zero. |
 | `wasla_oldest_engaged_agent_turn_age_seconds` | gauge | — | How long the oldest of those has been stranded. |
 | `wasla_queue_*` | gauge | `queue` | Pending, in-flight, delayed, dead-lettered, expired reservations, and the age of the oldest waiting job. |
+| `wasla_agent_turns_unclaimed` | gauge | — | **A state invariant**: customer messages owed an agent turn that no worker took up within the recovery horizon (ARCH-02). Above zero for 15 minutes: `AgentTurnsUnclaimed`. |
+| `wasla_agent_turns_unclaimed_oldest_age_seconds` | gauge | — | How long the oldest of those customers has been waiting. |
+| `wasla_agent_turn_recovery_total` | counter | `outcome` | What the lost-job sweep did: `republished`, `handed_over` (too old for the AI) or `publish_failed`. |
 | `wasla_unprocessed_inbound_events` | gauge | — | **A state invariant**: inbound stored whose agent or media handoff never reached a queue. Should be zero. |
 | `wasla_unprocessed_inbound_oldest_age_seconds` | gauge | — | Whether that backlog is being drained or is stuck. |
 | `wasla_unprocessed_inbound_events_by_channel` | gauge | `channel` | The same backlog split by channel, so one channel's outage is not hidden in another's traffic. |
@@ -185,6 +188,8 @@ answering with nothing all left every rule green.
 | `OpenAIRequestFailureRate` | >20% of OpenAI calls fail after their retries for 15m | warning |
 | `OpenAIRateLimited` | Sustained 429 *attempts*, including ones a retry absorbed | warning |
 | `OpenAIUnavailable` | Sustained transport failures or 5xx attempts for 10m | critical |
+| `AgentTurnsUnclaimed` | Customer messages owed a turn and not taken up for 15 minutes past the horizon | critical |
+| `AgentJobsLost` | The sweep had to run a lost job again or hand its conversation over | warning |
 | `AgentTurnsStranded` | An agent turn engaged over 15 minutes ago never finished | warning |
 | `AgentEmptyResponses` | The provider keeps answering turns with no words, for 30m | warning |
 

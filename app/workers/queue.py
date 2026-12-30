@@ -168,6 +168,18 @@ redis.call('ZADD', KEYS[3], tonumber(ARGV[3]), ARGV[2])
 return 1
 """
 
+# KEYS: delayed, pending. ARGV: now, limit. Due retries, oldest first, from one
+# set to the other in one step: a connection lost between a removal and a push
+# used to leave the job on neither (ARCH-02).
+PROMOTE_SCRIPT: Final = """
+local due = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1], 'LIMIT', 0, tonumber(ARGV[2]))
+for _, raw in ipairs(due) do
+  redis.call('ZREM', KEYS[1], raw)
+  redis.call('RPUSH', KEYS[2], raw)
+end
+return #due
+"""
+
 
 async def _command[T](result: Awaitable[T] | T) -> T:
     """Await a redis-py command result.
@@ -525,6 +537,7 @@ class ReliableQueue:
         # trip rather than an error.
         self._dead_letter_script = redis.register_script(DEAD_LETTER_SCRIPT)
         self._retry_script = redis.register_script(RETRY_SCRIPT)
+        self._promote_script = redis.register_script(PROMOTE_SCRIPT)
 
     @property
     def namespace(self) -> str:
@@ -650,23 +663,15 @@ class ReliableQueue:
     async def promote_due(self, *, now: datetime | None = None) -> int:
         """Move retries whose moment has come back onto the pending list.
 
-        The `zrem` is the claim: two workers promoting at the same instant both
-        see the entry, and only the one whose removal returns 1 pushes it. The
-        other has done nothing, which is the correct outcome — the alternative
-        is the same job on the pending list twice.
+        One script, so an entry is always on exactly one of the two: no other
+        promoter can see it in between, and a worker that dies mid-call cannot
+        leave it on neither.
         """
         moment = (now or datetime.now(UTC)).timestamp()
-        due: Any = await _command(
-            self._redis.zrangebyscore(self._delayed, "-inf", moment, start=0, num=PROMOTE_LIMIT)
+        promoted: Any = await self._promote_script(
+            keys=[self._delayed, self._pending], args=[moment, PROMOTE_LIMIT]
         )
-        promoted = 0
-        for raw in due or ():
-            if not isinstance(raw, str):
-                continue
-            if await _command(self._redis.zrem(self._delayed, raw)):
-                await _command(self._redis.rpush(self._pending, raw))
-                promoted += 1
-        return promoted
+        return int(promoted)
 
     async def _claim_inflight(self, raw: str) -> bool:
         """Take exclusive responsibility for one in-flight entry.

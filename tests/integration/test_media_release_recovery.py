@@ -36,7 +36,7 @@ from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import RedisError
 from redis.exceptions import TimeoutError as RedisTimeoutError
-from sqlalchemy import select, text, update
+from sqlalchemy import delete, select, text, update
 
 from app.core.metrics import MetricsRegistry
 from app.core.storage import LocalMediaStorage
@@ -163,6 +163,12 @@ class Scene:
     async def conversation(self, text_: str = "Here is the photo") -> tuple[uuid.UUID, uuid.UUID]:
         return_value = await self.runner.write(self.workspace, [text_], wa_id=_wa_id())
         conversation_id, (message_id,) = return_value
+        # Delivered as text and given its file afterwards. A message that
+        # arrives with a file is owed no turn at ingestion - its release owes it.
+        async with self.runner.database.session() as session:
+            await session.execute(
+                delete(AgentTurn).where(AgentTurn.trigger_message_id == message_id)
+            )
         return conversation_id, message_id
 
     async def attach(

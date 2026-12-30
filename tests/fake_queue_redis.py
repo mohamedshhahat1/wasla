@@ -226,6 +226,14 @@ class FakeScript:
         self._source = source
 
     async def __call__(self, *, keys: list[str], args: list[Any]) -> int:
+        if "ZRANGEBYSCORE" in self._source:
+            delayed, pending = keys
+            due = await self._redis.zrangebyscore(delayed, "-inf", args[0], 0, args[1])
+            for raw in due:
+                self._redis.zsets[delayed].pop(raw)
+                self._redis.lists.setdefault(pending, []).append(raw)
+            return len(due)
+
         inflight, reservations, destination = keys
         raw, payload, third = args[0], args[1], args[2]
 

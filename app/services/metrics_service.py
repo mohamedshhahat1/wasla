@@ -55,6 +55,7 @@ from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
     EngagedTurnSweep,
     ExpiredHoldSweep,
+    LostTurnSweep,
     OwedReleaseSweep,
 )
 from app.repositories.campaign_repository import DueCampaignClaim
@@ -463,6 +464,11 @@ class MetricsService:
                 stranded, stranded_age = await EngagedTurnSweep(session).backlog(
                     older_than=moment - STRANDED_TURN_AFTER
                 )
+                unclaimed: tuple[int, float] | None = None
+                if self._settings is not None:
+                    unclaimed = await LostTurnSweep(session).backlog(
+                        older_than=moment - release_horizon(self._settings), now=moment
+                    )
         except Exception:
             logger.warning(
                 "metrics.messaging_read_failed",
@@ -471,6 +477,21 @@ class MetricsService:
             return []
 
         lines: list[str] = []
+        if unclaimed is not None:
+            # Customer messages owed a turn that no worker has taken up (ARCH-02).
+            for name, help_text, value in (
+                (
+                    "wasla_agent_turns_unclaimed",
+                    "Agent turns owed to customers that no agent worker took up in time.",
+                    float(unclaimed[0]),
+                ),
+                (
+                    "wasla_agent_turns_unclaimed_oldest_age_seconds",
+                    "How long the oldest of those customers has been waiting.",
+                    unclaimed[1],
+                ),
+            ):
+                lines.extend(render_gauge_lines(name, help_text, [({}, value)]))
         for name, help_text, value in (
             (
                 "wasla_unprocessed_inbound_events",

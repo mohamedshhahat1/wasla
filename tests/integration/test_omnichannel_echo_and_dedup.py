@@ -314,7 +314,9 @@ async def test_a_turn_is_never_claimed_for_our_own_message(
         await turns.owe(conversation_id=conversation.id, trigger_message_id=reply.id)
 
     claimed = await db_session.scalar(
-        select(func.count()).select_from(AgentTurn).where(AgentTurn.tenant_id == tenant.id)
+        select(func.count())
+        .select_from(AgentTurn)
+        .where(AgentTurn.tenant_id == tenant.id, AgentTurn.trigger_message_id == reply.id)
     )
     assert claimed == 0
 

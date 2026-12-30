@@ -39,7 +39,9 @@ unreadable and safely unsendable; it does not justify bypassing decryption.
 
 **Redis is deliberately not backed up.** Everything in it is either
 reconstructible or worth losing. A queued job is a message that will be
-answered late rather than never — the message itself is in PostgreSQL. A
+answered late rather than never — the message and the turn it is owed are in
+PostgreSQL, and the recovery sweep runs it again or, past an hour, hands it to
+a colleague (ADR-205). A
 rate-limit counter resets. A refresh-token denylist that is lost fails *open*
 for the remaining lifetime of already-issued refresh tokens, which is the one
 entry worth thinking about; the mitigation is that `users.token_version` is in

@@ -121,6 +121,29 @@ If the backlog is **not** shrinking:
 
 **Do not replay the webhook.** Recovery re-derives rather than replays for a reason: replaying would re-project the message, re-cancel its follow-ups and re-meter the delivery. Running the sweeper twice is safe; feeding Meta's payload back in is not.
 
+### Customer messages are owed a reply and nobody is running it
+
+**Alerts:** `AgentTurnsUnclaimed`, `AgentJobsLost`. **Metrics:** `wasla_agent_turns_unclaimed`, `wasla_agent_turns_unclaimed_oldest_age_seconds`, `wasla_agent_turn_recovery_total`.
+
+Storing a customer's message also writes its `agent_turns` row as owed (`state = 'claimed'`, `claimed_by = 'ingestion'`), before the job goes to Redis (ADR-205). If Redis then loses the job - a host crash, a lost volume, a restore from backup - the row is still there. `InboundRecoveryWorker` looks every minute for owed turns with no live job for about twenty minutes:
+
+- **younger than `AGENT_TURN_RECOVERY_MAX_AGE_SECONDS`** (one hour) - the job is published again and the AI answers;
+- **older** - the conversation goes to the inbox with the reason `AI_REPLY_DELAYED`, because an old question answered by a machine can be worse than one answered by a person;
+- **already answered** by a colleague or a later turn, or closed - the turn is ended and nothing is sent.
+
+A turn that engaged the provider is never touched here: see *An agent turn engaged and never finished*.
+
+```sql
+SELECT tenant_id, conversation_id, trigger_message_id, claimed_by, created_at, claim_expires_at
+  FROM agent_turns
+ WHERE state = 'claimed' AND claimed_by IS DISTINCT FROM 'media-release'
+   AND claim_expires_at < now()
+ ORDER BY created_at
+ LIMIT 50;
+```
+
+`AgentJobsLost` alone needs no action on the conversations; find out what lost the jobs. `AgentTurnsUnclaimed` means they are still waiting: check that a worker runs the `agent` and `inbound_recovery` kinds, that Redis accepts writes (`publish_failed` in the counter), and the depth of the agent queue.
+
 ### Customer attachments are stranded
 
 **Alert:** `MediaStranded`. **Metric:** `wasla_media_stranded`, `wasla_media_stranded_oldest_age_seconds`.
@@ -1107,10 +1130,13 @@ into a scratch database and then switching to it is one decision at a time,
 and restoring over a live database is the one thing that cannot be undone.
 
 **Redis is not restored, and after a recovery it is empty.** Queued work is
-gone. The messages themselves are `messages` rows in PostgreSQL with no reply,
-and re-driving them means enqueueing agent jobs for the affected
-conversations — which nothing does automatically, and should not: answering a
-day-old question may be worse than silence.
+gone, and most of it comes back by itself. A customer message with no reply has
+an owed `agent_turns` row in PostgreSQL: the recovery sweep runs the recent ones
+again and hands the ones older than `AGENT_TURN_RECOVERY_MAX_AGE_SECONDS` to a
+colleague (see *Customer messages are owed a reply and nobody is running it*).
+Files and documents have sweeps of their own. What does not come back is a turn
+that had already engaged the provider; list those with the query in *An agent
+turn engaged and never finished*.
 
 ### Recovering media
 

@@ -278,6 +278,7 @@
   "app/services/account_service.py": {"layer": "service", "target": "modules/identity/services/account_service"},
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
+  "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/audit_service.py": {"layer": "domain", "target": "modules/audit/recorder"},
   "app/services/auth_service.py": {"layer": "service", "target": "modules/identity/services/auth_service"},

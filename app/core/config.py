@@ -962,6 +962,11 @@ class Settings(BaseSettings):
     # attempts is twelve minutes), so a slow turn is never released while it
     # is still running - a late settle of one that was would still charge.
     ai_turn_hold_ttl_seconds: int = Field(default=900, ge=60, le=3600)
+    # How old a customer's message may be and still be answered by the AI when
+    # its job was lost and the sweep found it (ARCH-02). Past it a colleague is
+    # asked instead. Longer than the half hour a live job can take to be sure
+    # it is lost.
+    agent_turn_recovery_max_age_seconds: int = Field(default=3600, ge=1800, le=86400)
     # How long a workspace whose channel capacity fell below its active
     # connections keeps every connection working while an owner chooses which
     # to keep (ENT-14, ENT-15). After it, the oldest are kept and the rest

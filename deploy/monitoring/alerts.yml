@@ -854,6 +854,44 @@ groups:
           runbook: docs/RUNBOOK.md
 
       - alert: AgentEmptyResponses
+      - alert: AgentTurnsUnclaimed
+        # A customer's message is owed a turn and no agent worker has taken it
+        # up within the longest a live job can take. The inbound recovery sweep
+        # republishes these every pass, so one that persists is a queue still
+        # refusing the job, or no agent worker keeping up with it.
+        expr: max(wasla_agent_turns_unclaimed) > 0
+        for: 15m
+        labels:
+          severity: critical
+          component: ai
+        annotations:
+          summary: "Customer messages are waiting and no agent worker is taking them up"
+          description: >-
+            One or more customer messages have been owed an agent turn for longer
+            than a live job can take. Check that a worker runs the agent kind and
+            the inbound recovery kind (WorkerLoopNotBeating), that Redis accepts
+            writes, and how deep the agent queue is.
+          runbook: docs/RUNBOOK.md
+
+      - alert: AgentJobsLost
+        # Jobs that were accepted by Redis and then were not there. Each one has
+        # been dealt with - run again, or handed to a colleague - but a queue
+        # losing jobs, or a backlog longer than the recovery horizon, is not
+        # something to find out about from a customer.
+        expr: |
+          sum(increase(wasla_agent_turn_recovery_total{outcome=~"republished|handed_over"}[30m])) > 0
+        labels:
+          severity: warning
+          component: ai
+        annotations:
+          summary: "Agent jobs were lost or overdue and had to be recovered"
+          description: >-
+            The recovery sweep found customer messages with no live agent job and
+            ran them again or handed them to a colleague. Look for a Redis restart
+            or restore, an agent queue older than twenty minutes, or a worker that
+            was killed.
+          runbook: docs/RUNBOOK.md
+
         # The provider answering with nothing. Each one is already handled - the
         # customer is told a colleague will follow up and a colleague is asked
         # to - but a sustained rate means the provider changed or a model is

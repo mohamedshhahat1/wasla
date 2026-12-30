@@ -83,6 +83,7 @@ from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.media_outcomes import MediaReason, status_for, text_for
 from app.services.opt_out import is_stop_request, record_opt_out, record_resume
+from app.services.owed_turns import owe_turn
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 
@@ -724,6 +725,10 @@ class ChannelIngestionService:
     ) -> set[tuple[uuid.UUID, uuid.UUID]]:
         """One agent job per conversation, keyed on its first new message (WQ-01).
 
+        The turn is recorded as owed in this transaction before its job is
+        published, so a job Redis loses afterwards - a crash inside its fsync
+        window, a lost volume, a restore - is found and run again (ARCH-02).
+
         A queue failure is logged and swallowed - a non-2xx would make the
         provider retry the whole delivery - and the event is left owing work.
         """
@@ -735,6 +740,12 @@ class ChannelIngestionService:
 
         queued: set[tuple[uuid.UUID, uuid.UUID]] = set()
         for (tenant_id, conversation_id), message_id in triggers.items():
+            await owe_turn(
+                self._session,
+                tenant_id=tenant_id,
+                conversation_id=conversation_id,
+                trigger_message_id=message_id,
+            )
             try:
                 await self._queue.enqueue(
                     AgentJob(

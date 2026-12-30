@@ -930,6 +930,58 @@ tests:
                 At least one customer message had an agent turn engaged more than fifteen minutes ago that never finished, so it was not answered and will not be retried automatically. List the turns with the query in the runbook, read each conversation and answer by hand; do not replay the job, because a reply may already have been sent.
               runbook: docs/RUNBOOK.md
 
+  # ------------------------------------------------------- lost agent jobs
+  - interval: 30s
+    name: owed turns taken up inside the window do not page
+    input_series:
+      - series: 'wasla_agent_turns_unclaimed{job="wasla-api"}'
+        values: "0x10 3x10 0x100"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: AgentTurnsUnclaimed
+        exp_alerts: []
+
+  - interval: 30s
+    name: owed turns nobody takes up page
+    input_series:
+      - series: 'wasla_agent_turns_unclaimed{job="wasla-api"}'
+        values: "0x10 3x100"
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: AgentTurnsUnclaimed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              component: ai
+            exp_annotations:
+              summary: "Customer messages are waiting and no agent worker is taking them up"
+              description: >-
+                One or more customer messages have been owed an agent turn for longer than a live job can take. Check that a worker runs the agent kind and the inbound recovery kind (WorkerLoopNotBeating), that Redis accepts writes, and how deep the agent queue is.
+              runbook: docs/RUNBOOK.md
+
+  - interval: 30s
+    name: a recovered job is reported, and a refused publish alone is not
+    input_series:
+      - series: 'wasla_agent_turn_recovery_total{job="wasla-api", outcome="republished"}'
+        values: "0x40 1x100"
+      - series: 'wasla_agent_turn_recovery_total{job="wasla-api", outcome="publish_failed"}'
+        values: "0+1x140"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: AgentJobsLost
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: AgentJobsLost
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: ai
+            exp_annotations:
+              summary: "Agent jobs were lost or overdue and had to be recovered"
+              description: >-
+                The recovery sweep found customer messages with no live agent job and ran them again or handed them to a colleague. Look for a Redis restart or restore, an agent queue older than twenty minutes, or a worker that was killed.
+              runbook: docs/RUNBOOK.md
+
   # ------------------------------------------------------- empty answers
   - interval: 30s
     name: one empty answer is handled and does not alert

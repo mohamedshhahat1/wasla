@@ -280,6 +280,12 @@ REDIS_COUNTERS: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
         "Agent turns by how they ended.",
         ("outcome",),
     ),
+    # Turns owed a customer whose job was lost, and what the sweep did (ARCH-02).
+    # `outcome` is one of three fixed values.
+    "wasla_agent_turn_recovery_total": (
+        "Agent turns found with no live job: republished, handed_over or publish_failed.",
+        ("outcome",),
+    ),
     # What the tool executor did, by tool and by closed outcome (TOOL-11).
     # There was no tool series at all: a crashed turn caused by a tool, an
     # authorization denial and a duplicate suppression were visible only as a
@@ -1318,6 +1324,19 @@ async def record_agent_turn_outcome(outcome: str) -> None:
     with `FailureCategory`.
     """
     await _increment("wasla_agent_turn_outcomes_total", {"outcome": outcome})
+
+
+async def record_agent_turn_recovery(
+    *, republished: int, publish_failed: int, handed_over: int
+) -> None:
+    """One sweep over the owed turns nobody was running (ARCH-02)."""
+    for outcome, count in (
+        ("republished", republished),
+        ("publish_failed", publish_failed),
+        ("handed_over", handed_over),
+    ):
+        if count:
+            await _increment_by("wasla_agent_turn_recovery_total", {"outcome": outcome}, count)
 
 
 #: What a tool call is counted as. Six values, closed, and deliberately coarser

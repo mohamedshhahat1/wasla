@@ -38,6 +38,13 @@ The alternative - commit first, publish after - turns a crash into permanent
 silence, which is the failure this worker exists to remove. ADR-089 made that
 trade on the inbound path and this follows it rather than inventing a second
 answer.
+
+**A job Redis accepted and then lost is the other half** (ARCH-02). Its event
+is `PROCESSED`, so the pass above never sees it - but the turn it was for is
+recorded as owed, and the second pass runs what nobody is running. Up to
+`AGENT_TURN_RECOVERY_MAX_AGE_SECONDS` the AI answers late; past it a colleague
+is asked to, because an old question answered by a machine can be worse than
+one answered by a person.
 """
 
 from __future__ import annotations
@@ -50,16 +57,28 @@ from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.exceptions import NotFoundError
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
+from app.core.telemetry import record_agent_turn_recovery
+from app.db.models.agent_turn import AgentTurn, TurnOutcome
+from app.db.models.analytics import AnalyticsSource
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
-from app.db.models.conversation import MessageDirection, MessageKind, MessageOrigin
+from app.db.models.conversation import (
+    ConversationStatus,
+    MessageDirection,
+    MessageKind,
+    MessageOrigin,
+)
 from app.db.models.media import MediaStatus
 from app.db.session import Database
 from app.repositories.channel_event_repository import ChannelEventRepository, InboundEventSweep
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.repositories.conversation_repository import MessageRepository
 from app.repositories.media_repository import MediaRepository
+from app.services.inbox_service import InboxService
+from app.services.media_horizons import release_horizon
+from app.services.owed_turns import answered_since, end_lost_turn, owe_turn, take_lost_turns
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 
@@ -85,6 +104,12 @@ BATCH_LIMIT = 100
 # writes: this column is printed by the operator command and shipped in logs.
 PROJECTION_MISSING = "projection_missing"
 
+# Why a lost turn went to a colleague instead of the AI. A code, then a
+# sentence the inbox can show.
+LOST_TURN_HANDOFF_REASON = (
+    "AI_REPLY_DELAYED: this message was not answered in time, so a person needs to answer."
+)
+
 
 @dataclass(frozen=True, slots=True)
 class RecoveryOutcome:
@@ -96,6 +121,16 @@ class RecoveryOutcome:
     completed: int = 0
     still_owing: int = 0
     abandoned: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class LostTurnOutcome:
+    """What one pass over the turns nobody is running did (ARCH-02)."""
+
+    republished: int = 0
+    publish_failed: int = 0
+    handed_over: int = 0
+    closed: int = 0
 
 
 class InboundRecoveryWorker:
@@ -134,6 +169,12 @@ class InboundRecoveryWorker:
                 # A sweep that fails must not kill the loop. The events it did
                 # not reach are still `RECEIVED`, so the next pass finds them.
                 logger.exception("inbound_recovery.sweep_failed")
+            try:
+                await self.recover_lost_turns()
+            except Exception:
+                # The turns are still owed, and the pass after the horizon
+                # finds them again.
+                logger.exception("inbound_recovery.lost_turns_failed")
             try:
                 await asyncio.wait_for(self._stopping.wait(), timeout=self._poll_seconds)
             except TimeoutError:
@@ -201,6 +242,102 @@ class InboundRecoveryWorker:
                 },
             )
         return outcome
+
+    async def recover_lost_turns(self, *, now: datetime | None = None) -> LostTurnOutcome:
+        """Run again, or hand to a colleague, every owed turn with no live job.
+
+        Stamped and committed before anything is published, like the media
+        release's sweep: the stamp stops the next pass publishing a turn whose
+        job is merely queued, and one envelope too many is still one turn.
+        """
+        moment = now or datetime.now(UTC)
+        horizon = release_horizon(self._settings)
+        async with self._database.session() as session:
+            lost = await take_lost_turns(
+                session, published_before=moment - horizon, now=moment, limit=self._batch_limit
+            )
+            await session.commit()
+        if not lost:
+            return LostTurnOutcome()
+
+        oldest = moment - timedelta(seconds=self._settings.agent_turn_recovery_max_age_seconds)
+        republished = publish_failed = handed_over = closed = 0
+        for turn in lost:
+            ended = await self._end_lost_turn(turn, moment=moment, too_old=turn.created_at < oldest)
+            if ended is TurnOutcome.HANDED_OFF:
+                handed_over += 1
+                continue
+            if ended is not None:
+                closed += 1
+                continue
+            try:
+                await self._agent_queue.enqueue(
+                    AgentJob(
+                        tenant_id=turn.tenant_id,
+                        conversation_id=turn.conversation_id,
+                        trigger_message_id=turn.trigger_message_id,
+                    )
+                )
+            except RedisError:
+                publish_failed += 1
+            else:
+                republished += 1
+
+        outcome = LostTurnOutcome(
+            republished=republished,
+            publish_failed=publish_failed,
+            handed_over=handed_over,
+            closed=closed,
+        )
+        await record_agent_turn_recovery(
+            republished=republished, publish_failed=publish_failed, handed_over=handed_over
+        )
+        logger.warning(
+            "inbound_recovery.lost_turns",
+            extra={
+                "event": "inbound_recovery.lost_turns",
+                "republished": republished,
+                "publish_failed": publish_failed,
+                "handed_over": handed_over,
+                "closed": closed,
+            },
+        )
+        return outcome
+
+    async def _end_lost_turn(
+        self, turn: AgentTurn, *, moment: datetime, too_old: bool
+    ) -> TurnOutcome | None:
+        """End a lost turn the AI should not answer, or None if it should.
+
+        Answered meanwhile - by a colleague, or by the turn of a later message,
+        which read this one too - it is owed nothing. Too old, a colleague is
+        asked instead.
+        """
+        async with self._database.session() as session:
+            inbox = InboxService(session=session, tenant_id=turn.tenant_id)
+            try:
+                conversation = await inbox.get_conversation(turn.conversation_id)
+            except NotFoundError:
+                # Erased since the turn was taken, and the turn with it.
+                return TurnOutcome.SUPPRESSED_CLOSED
+            if conversation.status is ConversationStatus.CLOSED:
+                ending = TurnOutcome.SUPPRESSED_CLOSED
+            elif await answered_since(session, turn):
+                ending = TurnOutcome.NOTHING_TO_ANSWER
+            elif too_old:
+                ending = TurnOutcome.HANDED_OFF
+            else:
+                return None
+            if not await end_lost_turn(session, turn, stamped=moment, outcome=ending):
+                # A worker took it up since: it is that worker's to finish.
+                return TurnOutcome.NOTHING_TO_ANSWER
+            if ending is TurnOutcome.HANDED_OFF:
+                await inbox.hand_off(
+                    conversation_id=turn.conversation_id,
+                    reason=LOST_TURN_HANDOFF_REASON,
+                    source=AnalyticsSource.SYSTEM,
+                )
+        return ending
 
     async def _recover(self, session: AsyncSession, event: ChannelEvent) -> _Resolution:
         """Work out what this event is still missing, and supply it.
@@ -275,6 +412,12 @@ class InboundRecoveryWorker:
             # not leave the building. Recorded, not answered.
             return _Resolution()
 
+        await owe_turn(
+            session,
+            tenant_id=event.tenant_id,
+            conversation_id=message.conversation_id,
+            trigger_message_id=message.id,
+        )
         try:
             await self._agent_queue.enqueue(
                 AgentJob(
@@ -321,8 +464,10 @@ def unprocessed_since(now: datetime, *, grace_seconds: float = GRACE_SECONDS) ->
 __all__ = [
     "BATCH_LIMIT",
     "GRACE_SECONDS",
+    "LOST_TURN_HANDOFF_REASON",
     "POLL_SECONDS",
     "InboundRecoveryWorker",
+    "LostTurnOutcome",
     "RecoveryOutcome",
     "unprocessed_since",
 ]
