@@ -1,4 +1,4 @@
-"""The inbox's event stream: tickets, one reader per workspace, and the SSE frames (RT-01, RT-05).
+"""The inbox's event stream: tickets, one reader per process, and the SSE frames (RT-01, RT-05).
 
 **A ticket, because EventSource cannot set headers** (WHATWG HTML, "Server-sent
 events": the constructor takes a URL and `withCredentials`, nothing else). An
@@ -7,11 +7,12 @@ ticket, valid `RT_TICKET_TTL_SECONDS`, bound to (user, workspace, token
 version) and stored hashed in Redis; the stream route redeems it with GETDEL,
 so it works once. The ticket is never logged.
 
-**One Redis reader per workspace per process** (RT-03). A stream does not hold
-a Redis connection of its own: the hub runs one `XREAD BLOCK` loop per
-workspace that has a subscriber in this process and fans each entry out to
-that process's queues. Two hundred open streams of one workspace are one
-blocking read.
+**One Redis reader per process** (RT-03, ARCH-01). A stream does not hold a
+Redis connection of its own, and neither does a workspace: the hub runs one
+`XREAD BLOCK` over the streams of every workspace with a subscriber here and
+fans each entry out to that workspace's queues. One read per workspace held one
+connection of the shared pool per open inbox, so about twenty workspaces left
+nothing for refresh tokens, logout or the job queues.
 
 **What a stream re-checks** at every keep-alive: the person's token version
 (logout, password change), their membership in the workspace, the workspace
@@ -123,7 +124,7 @@ _HUBS: Final[weakref.WeakSet[StreamHub]] = weakref.WeakSet()
 
 
 class StreamHub:
-    """This process's readers and watchers - one each per workspace with a subscriber.
+    """This process's one reader, and a watcher per workspace with a subscriber.
 
     The reader fans hints out; the watcher re-checks every subscriber of the
     workspace once per keep-alive, in one batch (`closing_reasons`): the cost
@@ -136,7 +137,12 @@ class StreamHub:
         self._database = database
         self._keepalive_seconds = keepalive_seconds
         self._subscribers: dict[uuid.UUID, set[_Subscriber]] = {}
-        self._tasks: dict[uuid.UUID, tuple[asyncio.Task[None], asyncio.Task[None]]] = {}
+        #: The last entry read of each workspace the reader follows.
+        self._positions: dict[uuid.UUID, str] = {}
+        self._reader: asyncio.Task[None] | None = None
+        #: Set when a workspace joins, to interrupt a read that does not name it.
+        self._joined = asyncio.Event()
+        self._watchers: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
         # Set by `close_all`: a stream that joins afterwards is closed at once.
         self._closed_with: str | None = None
@@ -149,7 +155,7 @@ class StreamHub:
     def subscribe(
         self, tenant_id: uuid.UUID, *, start: str, ticket: Ticket, stream_id: str
     ) -> _Subscriber:
-        """Join the workspace's reader; a new reader reads from `start`, never from `$`.
+        """Join the reader; a workspace new to it is read from `start`, never from `$`.
 
         `$` would mean "whatever arrives after my first XREAD", and a hint
         committed between this call and that read would reach nobody.
@@ -160,14 +166,14 @@ class StreamHub:
         EVENT_STREAMS_OPEN.add(1)
         if self._closed_with is not None:
             _close(subscriber, self._closed_with)
-        running = self._tasks.get(tenant_id)
-        if running is None or any(task.done() for task in running):
-            for task in running or ():
-                task.cancel()
-            self._tasks[tenant_id] = (
-                asyncio.create_task(self._read(tenant_id, start)),
-                asyncio.create_task(self._watch(tenant_id)),
-            )
+        if tenant_id not in self._positions:
+            self._positions[tenant_id] = start
+            self._joined.set()
+        if self._reader is None or self._reader.done():
+            self._reader = asyncio.create_task(self._read())
+        watcher = self._watchers.get(tenant_id)
+        if watcher is None or watcher.done():
+            self._watchers[tenant_id] = asyncio.create_task(self._watch(tenant_id))
         return subscriber
 
     def unsubscribe(self, tenant_id: uuid.UUID, subscriber: _Subscriber) -> None:
@@ -177,36 +183,73 @@ class StreamHub:
             EVENT_STREAMS_OPEN.add(-1)
             if not group:
                 self._subscribers.pop(tenant_id, None)
-                for task in self._tasks.pop(tenant_id, ()):
-                    task.cancel()
+                self._positions.pop(tenant_id, None)
+                watcher = self._watchers.pop(tenant_id, None)
+                if watcher is not None:
+                    watcher.cancel()
+                if not self._positions and self._reader is not None:
+                    self._reader.cancel()
+                    self._reader = None
 
-    async def _read(self, tenant_id: uuid.UUID, start: str) -> None:
-        key = stream_key(tenant_id)
-        last = start
-        while self._subscribers.get(tenant_id):
+    async def _read(self) -> None:
+        while self._positions:
+            asked = dict(self._positions)
             try:
-                found = await self._redis.xread({key: last}, block=_BLOCK_MILLISECONDS, count=200)
-            except asyncio.CancelledError:
-                raise
+                found = await self._next_entries(asked)
             except Exception:
                 logger.warning("events.reader_failed", extra={"event": "events.reader_failed"})
                 await asyncio.sleep(1.0)
                 continue
-            for _stream, entries in found or ():
+            tenants = {stream_key(tenant_id): tenant_id for tenant_id in asked}
+            for stream, entries in found:
+                tenant_id = tenants[_text(stream)]
+                if self._positions.get(tenant_id) != asked[tenant_id]:
+                    # Everyone left while this was read, and perhaps somebody
+                    # came back with a start of their own: read again from it.
+                    continue
                 for entry_id, raw in entries:
-                    last = entry_id
-                    fields = _fields(raw)
-                    item = (_text(entry_id), fields.get("type", ""), fields.get("data", "{}"))
-                    for subscriber in list(self._subscribers.get(tenant_id, ())):
-                        try:
-                            subscriber.queue.put_nowait(item)
-                        except asyncio.QueueFull:
-                            subscriber.overflowed = True
+                    self._deliver(tenant_id, _text(entry_id), _fields(raw))
+
+    async def _next_entries(self, asked: dict[uuid.UUID, str]) -> list[tuple[Any, Any]]:
+        """New entries of these workspaces, or nothing once another one joins.
+
+        Blocked reads cannot be told about a new stream, and one left to finish
+        would hold the newcomer's hints back for up to its whole block. Giving
+        a read up loses nothing: positions move only when entries are delivered.
+        """
+        self._joined.clear()
+        read = asyncio.ensure_future(
+            self._redis.xread(
+                {stream_key(tenant_id): last for tenant_id, last in asked.items()},
+                block=_BLOCK_MILLISECONDS,
+                count=200,
+            )
+        )
+        joined = asyncio.create_task(self._joined.wait())
+        try:
+            await asyncio.wait({read, joined}, return_when=asyncio.FIRST_COMPLETED)
+            return list(read.result() or ()) if read.done() else []
+        finally:
+            joined.cancel()
+            if not read.done():
+                read.cancel()
+                # Until it has unwound, its connection is not back in the pool.
+                await asyncio.gather(read, return_exceptions=True)
+
+    def _deliver(self, tenant_id: uuid.UUID, entry_id: str, fields: dict[str, str]) -> None:
+        self._positions[tenant_id] = entry_id
+        item = (entry_id, fields.get("type", ""), fields.get("data", "{}"))
+        for subscriber in list(self._subscribers.get(tenant_id, ())):
+            try:
+                subscriber.queue.put_nowait(item)
+            except asyncio.QueueFull:
+                subscriber.overflowed = True
 
     async def stop(self) -> None:
-        """Cancel every reader and watcher of this hub, and wait for them (shutdown)."""
-        tasks = [task for pair in self._tasks.values() for task in pair]
-        self._tasks.clear()
+        """Cancel this hub's reader and watchers, and wait for them (shutdown)."""
+        tasks = [*self._watchers.values(), *([self._reader] if self._reader else [])]
+        self._watchers.clear()
+        self._reader = None
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
