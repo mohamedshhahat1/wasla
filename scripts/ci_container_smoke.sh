@@ -60,13 +60,20 @@ wait_for() {
   fail "timed out waiting for: ${what}"
 }
 
+# logged NAME TEXT - whether the container's log holds it. The log is read in full first: piped to
+# `grep -q`, `docker logs` is cut off at the match and fails, and pipefail reads that as absent.
+logged() {
+  logs="$(docker logs "${run}-$1" 2>&1)"
+  grep -qF -- "$2" <<<"${logs}"
+}
+
 # stop_cleanly NAME LOG_EVENT - SIGTERM, then exit status 0 and the last thing a
 # full shutdown logs. 137 is Docker killing a process that did not stop.
 stop_cleanly() {
   docker stop -t 40 "${run}-$1" >/dev/null
   code="$(docker inspect -f '{{.State.ExitCode}}' "${run}-$1")"
   [ "${code}" = "0" ] || fail "the $1 exited ${code} on SIGTERM"
-  docker logs "${run}-$1" 2>&1 | grep -q "\"$2\"" || fail "the $1 never logged $2"
+  logged "$1" "\"$2\"" || fail "the $1 never logged $2"
   echo "ok: the $1 stopped cleanly"
 }
 
@@ -95,12 +102,12 @@ fi
 docker run -d --name "${run}-worker" "${settings[@]}" "${image}" worker >/dev/null
 wait_for "every worker loop is beating" "${run}-worker" \
   docker exec "${run}-worker" scripts/entrypoint.sh worker-health
-docker logs "${run}-worker" 2>&1 | grep -q '"worker.startup"' || fail "the worker never logged worker.startup"
+logged worker '"worker.startup"' || fail "the worker never logged worker.startup"
 
 queues="$(docker run --rm "${settings[@]}" "${image}" queues status)"
 echo "${queues}"
 for name in agent media ingestion; do
-  echo "${queues}" | grep -qE "^${name} +[0-9]+" || fail "queues status does not list ${name}"
+  grep -qE "^${name} +[0-9]+" <<<"${queues}" || fail "queues status does not list ${name}"
 done
 
 # Still up, both of them, after all of that.
