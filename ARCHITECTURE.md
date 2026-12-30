@@ -78,14 +78,16 @@ wasla/
 | Layer | Responsibility | Rule |
 | --- | --- | --- |
 | API routers | HTTP contract, validation, auth dependencies | Thin, no business logic |
-| Services / use cases | Business logic, orchestration, transactions | No raw HTTP, no direct SQL |
-| Repositories | Data access via SQLAlchemy | Always tenant-scoped |
+| Services / use cases | Business logic, orchestration, transactions | No raw HTTP; new queries go in a repository (see below) |
+| Repositories | Data access via SQLAlchemy | Tenant-scoped, except the few reads that span workspaces by design |
 | Integrations | External providers (Meta, OpenAI) behind interfaces | No provider calls elsewhere |
 | Models | SQLAlchemy 2.0 declarative entities | Own no business rules |
 
 Dependencies point inwards: API -> services -> repositories/integrations -> models. Dependency injection is used for sessions, clients, and settings so the orchestrator is testable without FastAPI, Meta, or OpenAI. Infrastructure is created once per process in the application lifespan, stored on application state, and injected as typed dependencies; the health service receives its probes as injected callables, which is why the endpoint tests need no real database or cache.
 
-Services own no transaction. The session is request-scoped and commits when the request succeeds, so a partially completed operation cannot be left behind; repositories stage writes and never commit. A worker is the one place that opens a session itself, because it has no request to borrow one from.
+In a request, the session is request-scoped and commits when the request succeeds, so a partially completed operation cannot be left behind; repositories stage writes and never commit. A worker opens its own sessions, because it has no request to borrow one from. Some services commit too, and must: an operation that calls a provider ends its transaction before the call and writes the answer in a second one, so no lock is held while waiting (ADR-115, point 4).
+
+**Where the code does not follow this yet.** A number of modules under `app/services` and `app/platform` run SQL themselves rather than through a repository, so the tenant filter there is the author's to write, not the base class's. The rule for when that is acceptable, and its enforcement on new code, are wave 2 of the architecture audit (ARCH-11). Until then, read such a query for its tenant filter.
 
 Workspace-scoped services take their tenant id from the injected active workspace, not from a route argument, so no endpoint can choose which workspace it operates on.
 
@@ -639,10 +641,12 @@ occupying every worker at once.
 
 **`appendfsync everysec` on the queue store.** An unclean *host* crash can lose up to a second of
 Redis writes; a container restart flushes and loses nothing, which was measured. `always` would
-close that window at a throughput cost on every single write, and it is not worth paying: all
-three queues are re-derivable from durable database state now, so the second that could be lost
-converges rather than disappearing (WQ-10). The decision depends on the recovery sweepers
-existing — before `ingestion_recovery`, ingestion was genuinely exposed here.
+close that window at a throughput cost on every single write, and it is not worth paying: a lost
+ingestion, media or agent job is found again from durable database state and queued once more, so
+the second that could be lost converges rather than disappearing (WQ-10). For agent jobs that has
+been true only since a reply is recorded as owed in the transaction that stores the customer's
+message (ADR-205); an owed reply older than an hour goes to a colleague instead of being sent
+late. The decision depends on the recovery sweepers.
 
 ## 15. Database architecture
 

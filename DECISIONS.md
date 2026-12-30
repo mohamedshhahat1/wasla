@@ -5963,8 +5963,9 @@ not used (DB-022) and that account deletion keeps email and name (DB-021).
    `SET app.tenant` that every session path, worker and sweep would have to
    carry, and a missed one fails open or closed at runtime rather than at
    review. The defence model is: tenant-scoped repositories, composite
-   tenant foreign keys on every tenant-owned relation (ADR-100, ADR-111 and
-   point 2), billing triggers, and the runtime role's restricted privileges.
+   tenant foreign keys on most tenant-owned relations (ADR-100, ADR-111 and
+   point 2; corrected 2026-12-30: this said "every", and some single-column
+   keys remain, `campaigns.template_id` among them - ARCH-09), billing triggers, and the runtime role's restricted privileges.
    The cross-tenant gap the audit found was DB-004, and it is closed by keys,
    not by RLS.
 6. **Account deletion stays a tombstone (DB-021).** The row, address and name
@@ -8691,3 +8692,38 @@ change of ADR-129); moving `META_API_VERSION` in this stage; naming a country in
 fields) precede any real use; a real walk-through proves EXT-ES-12, 16, 33 (+20) and 39. History media within 14 days
 (Meta's separate media webhook) is not fetched yet. The business token's lifetime is not documented by Meta and is not
 invented.
+
+## ADR-205 — Before the Module Migration: Replies Owed, Outages Handed Over, a Release That Must Be Green
+
+**Status.** Accepted, 2026-12-30 (waves 0 and 1 of the architecture audit, architecture-audit/10-recommendations.md).
+Hosting is not decided here: ARCH-06 (managed PostgreSQL with point-in-time recovery, object storage) and the staging
+half of ARCH-04 wait for the owner.
+
+**Context.** The audit found that a customer's message could be stored and never answered with nothing recording it; that
+an OpenAI outage ended in silence and a dead letter; that a tag could release a commit no test had passed; and that one
+session was enough to change any company.
+
+**Decision.**
+
+- **A reply is owed from the moment the message is stored** (ARCH-02). Ingestion writes the `agent_turns` row in the same
+  transaction as the message. The recovery worker re-queues an owed turn whose job was lost; past
+  `AGENT_TURN_RECOVERY_MAX_AGE_SECONDS` (an hour) it hands the conversation to a colleague, since a late automatic
+  answer can be wrong by then.
+- **A provider failure is answered** (ARCH-03). The customer gets the holding line, the conversation goes to a colleague,
+  and the workspace is not charged. After five failures a circuit, shared through Redis and kept per model, stops calls
+  for 30 seconds (ARCH-15); if Redis is away the circuit does not block anything.
+- **Only a commit whose three workflows are green can be deployed** (ARCH-16), whatever started the deploy.
+- **A platform change needs a sign-in from the last 15 minutes** (ARCH-08), and each member of staff has a request budget.
+  `auth_time` travels in the tokens; a refresh or a workspace switch carries the old value. Tokens issued before this
+  have none, so staff sign in once after the release.
+- **A budget per colleague** (ARCH-21): 240 requests a minute each, charged before the workspace's 900.
+- **Browser errors go to the app's own Worker** (ARCH-17), without the message; per-process metrics are read from every
+  API replica and shared ones once.
+
+**Rejected.** An outbox table for agent jobs (the `agent_turns` row already is one); answering an old message late; a
+second factor for staff in this wave (it needs enrolment and recovery - wave 2); a third-party error service (customer
+data would leave for a new processor); scraping every series from every replica (every `sum()` would double).
+
+**Consequences.** No migration and no change to the API's operations or schemas. Google sign-in can finish without a
+password, so for staff it is a weaker confirmation than the password. Nothing alerts on browser errors yet. Branch and
+tag protection and production reviewers are GitHub settings the owner still has to turn on.

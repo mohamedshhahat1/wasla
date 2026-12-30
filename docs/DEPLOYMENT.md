@@ -520,7 +520,7 @@ Configuration lives in `deploy/monitoring/` and is bind-mounted read-only:
 | File | What it is |
 |---|---|
 | `prometheus.yml` | Scrape config and the Alertmanager address. `external_labels.environment` is a **literal** — Prometheus does not expand environment variables, so a deployment that wants a different value mounts its own copy. |
-| `alerts.yml` | Eight rules over lifecycle, security and availability. |
+| `alerts.yml` | The alert rules, with a promtool test for each in `tests/`. OBSERVABILITY.md describes them by area. |
 | `alertmanager.yml` | Two receivers, split critical/warning, plus an inhibit rule. |
 
 ### The webhook is a file, not an environment variable

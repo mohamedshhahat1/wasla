@@ -353,7 +353,7 @@ async def main() -> None:
     configure_logging(settings)
     # Before the infrastructure, so a worker that was asked to trace and cannot
     # refuses to start rather than working untraced. One service name for the
-    # whole process, not one per loop: nine loops run here, and which one a
+    # whole process, not one per loop: every selected kind runs here, and which one a
     # span belongs to is `wasla.queue` on the span itself.
     configure_tracing(settings, service_name=WORKER_SERVICE_NAME)
 

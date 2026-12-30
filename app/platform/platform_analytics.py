@@ -8,16 +8,14 @@ is a figure this system can actually compute from rows it holds:
   each channel has (OMNI-014)
 - what the platform consumed, and what each workspace consumed
 
-What is deliberately absent is revenue. MRR, ARR, subscription revenue and
-churn are questions about subscriptions, and there are no subscriptions until
-Phase 13; a dashboard that displayed a plausible zero would be worse than one
-that displays nothing, because somebody would eventually believe it. The same
-goes for estimated AI cost: token counts are real and per-model prices are not
-stored anywhere, so any figure here would be a number this system invented.
+Revenue is not computed here: what was billed and collected is
+`platform_billing`'s, which says why MRR and ARR are absent. Estimated AI cost
+is deliberately absent everywhere: token counts are real and per-model prices
+are not stored anywhere, so any figure would be a number this system invented.
 
 Tenant *administration* - creating, suspending, deleting a workspace - is not
 here either. This module answers questions; it changes nothing, which is what
-lets it be read without an audit trail that does not exist yet.
+keeps it safe to read; the reads themselves are audited by the routes (ADR-095).
 """
 
 from __future__ import annotations

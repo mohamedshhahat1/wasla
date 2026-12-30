@@ -1,8 +1,9 @@
 """Repository base classes.
 
-Repositories are the only place database queries are written. Services and
-routes never build them, which is what makes it possible to guarantee a filter
-is always applied: it is applied in exactly one place.
+A query written here gets its tenant filter from the base class, in exactly one
+place. That covers what goes through a repository and nothing else: some
+services and platform modules still run SQL of their own, where the filter is
+theirs to write (ARCH-11). New queries belong here.
 """
 
 from __future__ import annotations

@@ -91,8 +91,8 @@ logger = get_logger(__name__)
 INSTRUMENTATION_NAME: Final = "wasla"
 
 #: What a deployment calls each process, when nothing else is configured.
-#: Not the worker *kind*: one worker process runs up to nine loops, so naming
-#: the service after one of them would be a lie in eight cases. Which loop a
+#: Not the worker *kind*: one worker process runs every selected loop, so naming
+#: the service after one of them would be a lie about the others. Which loop a
 #: span belongs to is an attribute on the span (`wasla.queue`).
 API_SERVICE_NAME: Final = "wasla-api"
 WORKER_SERVICE_NAME: Final = "wasla-worker"
