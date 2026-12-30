@@ -25,12 +25,25 @@ export function reportError(error: unknown, kind: ClientErrorKind): void {
   }).catch(() => undefined);
 }
 
+/**
+ * A request that did not get through, in Chromium's, Firefox's and WebKit's words: a lost
+ * connection, or a page left while it was loading. Not a fault in our code, and on every such
+ * navigation it would be a report.
+ */
+const NO_ANSWER = /^(Failed to fetch|NetworkError when attempting to fetch resource|Load failed)/;
+
+function isNoFault(reason: unknown): boolean {
+  if (typeof reason !== "object" || reason === null) return false;
+  const { name, message } = reason as { name?: unknown; message?: unknown };
+  if (name === "AbortError") return true;
+  return name === "TypeError" && typeof message === "string" && NO_ANSWER.test(message);
+}
+
 /** Errors no component caught. Returns the function that stops listening. */
 export function listenForErrors(target: Window = window): () => void {
   const onError = (event: ErrorEvent) => reportError(event.error, "uncaught");
   const onRejection = (event: PromiseRejectionEvent) => {
-    // A cancelled request is not a fault.
-    if ((event.reason as { name?: unknown } | null)?.name === "AbortError") return;
+    if (isNoFault(event.reason)) return;
     reportError(event.reason, "rejection");
   };
   target.addEventListener("error", onError);

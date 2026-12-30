@@ -72,9 +72,16 @@ describe("the sender", () => {
     }
     expect(send).toHaveBeenCalledTimes(MAX_REPORTS);
   });
-  it("hears uncaught errors and rejections, but not a cancelled request", () => {
+  it("hears uncaught errors and rejections, but not a request that got no answer", () => {
     const stop = listenForErrors(target);
     listeners.get("unhandledrejection")!({ reason: new DOMException("x", "AbortError") });
+    for (const words of [
+      "Failed to fetch",
+      "NetworkError when attempting to fetch resource.",
+      "Load failed",
+    ]) {
+      listeners.get("unhandledrejection")!({ reason: new TypeError(words) });
+    }
     expect(send).not.toHaveBeenCalled();
     listeners.get("unhandledrejection")!({ reason: failure("r", { code: "r" }) });
     listeners.get("error")!({ error: failure("e", { code: "e" }) });
