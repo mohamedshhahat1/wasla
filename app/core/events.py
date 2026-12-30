@@ -248,6 +248,11 @@ def _campaign_updated(_mapper: Any, _connection: Any, target: Any) -> None:
 
 
 def _after_commit(session: Session) -> None:
+    # SQLAlchemy dispatches this for a savepoint's release too. Nothing is
+    # visible to another session until the outermost commit, and a client told
+    # earlier re-reads the old row and is not told again (ARCH-26).
+    if session.in_nested_transaction():
+        return
     hints: list[RealtimeEvent] = session.info.pop(_PENDING, [])
     if not hints or _sink.redis is None:
         return
@@ -261,6 +266,10 @@ def _after_commit(session: Session) -> None:
 
 
 def _after_rollback(session: Session) -> None:
+    # A savepoint's rollback leaves the outer transaction's writes standing, so
+    # their hints stand. One staged inside it goes out as well: an extra re-read.
+    if session.in_nested_transaction():
+        return
     session.info.pop(_PENDING, None)
 
 

@@ -19,9 +19,15 @@ import pytest_asyncio
 from redis.asyncio import Redis
 
 from app.core import events
-from app.db.models.conversation import ConversationMode, MessageDirection, MessageOrigin
+from app.db.models.conversation import (
+    Conversation,
+    ConversationMode,
+    MessageDirection,
+    MessageOrigin,
+)
 from app.db.models.enums import TenantRole
 from app.db.models.lead import ActorKind
+from app.db.models.sentiment import ConversationPriority
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.db.session import Database
@@ -134,6 +140,42 @@ async def test_a_rolled_back_write_publishes_nothing(prepared_database: str, red
 
         found = await hints(redis, world.workspace.tenant_id)
         assert not [hint for hint in found if hint["type"] == "conversation.updated"]
+    finally:
+        await erase(database)
+        await database.dispose()
+
+
+async def test_a_savepoint_neither_publishes_early_nor_loses_the_hint(
+    prepared_database: str, redis: Redis
+) -> None:
+    """ARCH-26: SQLAlchemy fires both session events for a savepoint too."""
+    _, database = worker(prepared_database, FakeMeta(), name="rt-savepoint")
+    try:
+        world = await build(
+            database, prepared_database, FakeMeta(), steps=[5], recipients=1, enabled=False
+        )
+        chosen = (await conversations(world))[0]
+        tenant_id = world.workspace.tenant_id
+        before = len(await hints(redis, tenant_id))
+
+        async with database.session() as session:
+            row = await session.get(Conversation, chosen.id)
+            assert row is not None
+            async with session.begin_nested():
+                row.priority = ConversationPriority.URGENT
+            assert (
+                len(await hints(redis, world.workspace.tenant_id)) == before
+            ), "published before its commit"
+
+            # Another savepoint fails; the change above still commits.
+            with pytest.raises(RuntimeError, match="undone"):
+                async with session.begin_nested():
+                    raise RuntimeError("undone")
+
+        published = (await hints(redis, tenant_id))[before:]
+        assert [(hint["type"], hint["fields"]) for hint in published] == [
+            ("conversation.updated", ["priority"])
+        ]
     finally:
         await erase(database)
         await database.dispose()
