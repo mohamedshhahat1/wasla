@@ -36,6 +36,7 @@ import {
   SUSPEND_BOUND_MS,
 } from "../support/fe3";
 import { actorContext, expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 // Several actors per journey (owner, member, staff), each made through the API and the mailbox.
@@ -58,15 +59,7 @@ async function axe(page: Page, state: string): Promise<void> {
   // And no finite animation running: a popover fades in (wasla-pop-in), and a contrast scan
   // mid-fade measures the half-transparent text - WebKit on the runner caught the account menu
   // so. A spinner repeats forever and is not waited for.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const builder = new AxeBuilder({ page }).withTags([
     "wcag2a",
     "wcag2aa",

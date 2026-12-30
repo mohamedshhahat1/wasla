@@ -25,6 +25,7 @@ import {
   type Line,
 } from "../support/fe4";
 import { actorContext, expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 240_000 });
@@ -37,15 +38,7 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect
     .poll(async () => (await streamOf(page))?.state ?? "none", { timeout: 20_000 })
     .not.toBe("connecting");
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();

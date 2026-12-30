@@ -14,6 +14,7 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { API_ORIGIN } from "./env";
 import { WEB } from "./fe2";
 import { API_CONTAINER } from "./fe3";
+import { motionSettled } from "./settled";
 
 const exec = promisify(execFile);
 const BOUND = 30_000;
@@ -84,15 +85,7 @@ export async function payWith(context: BrowserContext, outcome: string): Promise
 export async function axeScan(page: Page, state: string): Promise<void> {
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();

@@ -31,6 +31,7 @@ import { login, memberOf, recordRequests, REVOKE_BOUND_MS, suspend } from "../su
 import { call } from "../support/fe6";
 import { freshEmail, mailbox } from "../support/helpers";
 import { actorContext, expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 300_000 });
@@ -44,15 +45,7 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();

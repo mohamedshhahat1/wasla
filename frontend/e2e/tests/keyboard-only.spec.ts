@@ -14,6 +14,7 @@ import { memberOf } from "../support/fe3";
 import { connectedOwner, freshCustomer, inbound, text } from "../support/fe4";
 import { checkoutAnswer, printCalls, returnSucceeded, stubPrint } from "../support/fe8";
 import { expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 300_000 });
@@ -272,15 +273,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog")).toBeVisible();
     // The dialog has finished opening (no finite animation running) before a key reaches it.
-    await page.waitForFunction(() =>
-      document
-        .getAnimations()
-        .every(
-          (animation) =>
-            animation.playState !== "running" ||
-            animation.effect?.getComputedTiming().iterations === Infinity,
-        ),
-    );
+    await motionSettled(page);
     await tabTo(page, { role: "radio" });
     await page.keyboard.press("ArrowDown");
     // Arrow keys move the focus within the group; Space selects the focused radio (WAI-ARIA) -

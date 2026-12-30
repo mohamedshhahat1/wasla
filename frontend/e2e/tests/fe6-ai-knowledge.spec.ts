@@ -42,6 +42,7 @@ import {
   settled,
 } from "../support/fe6";
 import { expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 300_000 });
@@ -56,15 +57,7 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
@@ -498,6 +491,8 @@ test("AJ-07: test a question shows passages as text; the gaps are switched off; 
   await settled(owner, documentId);
   await signIn(page, context, "en", owner.email);
   await page.goto(`${WEB}/knowledge`);
+  // The list is above the button and pushes it down as it loads: a click then misses it.
+  await expect(page.locator("[data-base-row]")).toBeVisible();
   await page.locator('[data-disclosure="test-question"] button[aria-expanded]').click();
   await page.locator('[data-field="test-question"]').fill("What is the price of finishing?");
   const searched = answerOf(page, "POST", /\/knowledge\/search$/);

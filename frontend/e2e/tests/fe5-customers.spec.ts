@@ -31,6 +31,7 @@ import {
 } from "../support/fe4";
 import { contactOf, createLead, customerState, leadIn, leadOf, moveLead } from "../support/fe5";
 import { actorContext, expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 300_000 });
@@ -46,15 +47,7 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   // And no control still in flight: a busy button is drawn dimmed until its answer has landed.
   await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();

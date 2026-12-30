@@ -34,6 +34,7 @@ import {
 import { login, memberOf, revoke } from "../support/fe3";
 import { freshEmail } from "../support/helpers";
 import { expect, test } from "../support/page-guard";
+import { motionSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 test.describe.configure({ timeout: 240_000 });
@@ -44,15 +45,7 @@ const FAKE_PAYMOB = "http://localhost:8026/paymob/";
 async function axe(page: Page, state: string): Promise<void> {
   await expect(page.locator('[role="dialog"][data-state="closed"]')).toHaveCount(0);
   await expect(page.locator('button[aria-busy="true"]')).toHaveCount(0);
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+  await motionSettled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
