@@ -238,7 +238,7 @@ class AuthService:
             },
         )
         workspace = WorkspaceContext(membership=membership, tenant=tenant)
-        return self._issue(user=user, workspace=workspace)
+        return self._issue(user=user, workspace=workspace, authenticated_at=datetime.now(UTC))
 
     async def _request_email_verification(self, *, user: User) -> None:
         """Issue the new account's first verification code, in this transaction.
@@ -367,7 +367,7 @@ class AuthService:
             extra={"event": "auth.logged_in", "user_id": str(user.id)},
         )
         observe_auth_event(event="login", outcome="success", reason="password")
-        return self._issue(user=user, workspace=workspace)
+        return self._issue(user=user, workspace=workspace, authenticated_at=datetime.now(UTC))
 
     async def _record_login_failure(self, user: User | None, *, reason: str) -> None:
         """Write a refused password login to the trail, and make it durable.
@@ -472,7 +472,7 @@ class AuthService:
                 "user_id": str(user.id),
             },
         )
-        return self._issue(user=user, workspace=workspace)
+        return self._issue(user=user, workspace=workspace, authenticated_at=datetime.now(UTC))
 
     async def refresh(
         self,
@@ -553,7 +553,8 @@ class AuthService:
             workspace = await self._resolve_workspace(
                 user=user, workspace_slug=workspace_slug, tell_withdrawn=True
             )
-        return self._issue(user=user, workspace=workspace)
+        # Renewed, not re-proved: the sign-in it descends from keeps its time.
+        return self._issue(user=user, workspace=workspace, authenticated_at=claims.authenticated_at)
 
     async def _workspace_before_spend(
         self, claims: TokenClaims, *, workspace_slug: str | None
@@ -679,8 +680,16 @@ class AuthService:
             ttl_seconds=claims.seconds_until_expiry,
         )
 
-    async def select_workspace(self, *, user: User, workspace_slug: str) -> WorkspaceAccess:
+    async def select_workspace(
+        self,
+        *,
+        user: User,
+        workspace_slug: str,
+        authenticated_at: datetime | None = None,
+    ) -> WorkspaceAccess:
         """Mint an access token for another workspace this user belongs to.
+
+        `authenticated_at` is the current session's: switching proves nothing.
 
         The refresh token is untouched, so moving between workspaces never
         disturbs the long-lived credential.
@@ -690,7 +699,9 @@ class AuthService:
             raise TenantIsolationError()
         await self._remember_choice(user=user, workspace=workspace)
         return WorkspaceAccess(
-            access_token=self._access_token(user=user, workspace=workspace),
+            access_token=self._access_token(
+                user=user, workspace=workspace, authenticated_at=authenticated_at
+            ),
             expires_in=self._settings.access_token_ttl_seconds,
             workspace=workspace,
         )
@@ -838,7 +849,13 @@ class AuthService:
         # request's flush does not write it a second time.
         set_committed_value(user, "last_workspace_id", workspace.tenant.id)
 
-    def _access_token(self, *, user: User, workspace: WorkspaceContext | None) -> str:
+    def _access_token(
+        self,
+        *,
+        user: User,
+        workspace: WorkspaceContext | None,
+        authenticated_at: datetime | None,
+    ) -> str:
         """The one place an access token is minted, for every path that mints one.
 
         Extracted because there used to be two, and they disagreed. `_issue`
@@ -860,20 +877,30 @@ class AuthService:
             subject=user.id,
             tenant_id=workspace.tenant.id if workspace else None,
             token_version=user.token_version,
+            authenticated_at=authenticated_at,
         )
         return token
 
-    def _issue(self, *, user: User, workspace: WorkspaceContext | None) -> AuthenticatedSession:
+    def _issue(
+        self,
+        *,
+        user: User,
+        workspace: WorkspaceContext | None,
+        authenticated_at: datetime | None,
+    ) -> AuthenticatedSession:
         # Last-line invariant shared by password, federated, registration and
         # refresh issuance. Callers check earlier for useful error semantics;
         # this prevents a future issuance path from forgetting lifecycle state.
         if user.deleted_at is not None or not user.is_active:
             raise AuthenticationError(INVALID_CREDENTIALS)
-        access_token = self._access_token(user=user, workspace=workspace)
+        access_token = self._access_token(
+            user=user, workspace=workspace, authenticated_at=authenticated_at
+        )
         refresh_token, _ = create_refresh_token(
             settings=self._settings,
             subject=user.id,
             token_version=user.token_version,
+            authenticated_at=authenticated_at,
         )
         return AuthenticatedSession(
             user=user,

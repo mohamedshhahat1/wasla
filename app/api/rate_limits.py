@@ -1,6 +1,6 @@
 """Where rate limits are applied, and to whom.
 
-Four policies, and the identity each counts by is the decision that matters
+Five policies, and the identity each counts by is the decision that matters
 more than the numbers (ADR-032).
 
 **Authentication** counts by client address. The caller has no identity yet -
@@ -28,6 +28,10 @@ politely under their limit.
 **Campaigns and template syncs** count by workspace too, on their own much
 smaller budget, because each request is expensive to serve and rare to make.
 
+**Platform administration** counts by member of staff. These few accounts reach
+every company, so what matters is how fast one of them can be made to read
+(`app.api.platform_guard`).
+
 And one absence, which is the most important line here: **the WhatsApp webhook
 has no limiter at all.** Meta retries anything that is not a 2xx and eventually
 disables a subscription that keeps failing, so a 429 there does not shed load -
@@ -42,7 +46,11 @@ from typing import Annotated
 from fastapi import Depends, Request
 from pydantic import SecretStr
 
-from app.api.dependencies import ActiveWorkspace, ActiveWorkspaceDep, WorkspaceMembershipDep
+from app.api.dependencies import (
+    ActiveWorkspace,
+    ActiveWorkspaceDep,
+    WorkspaceMembershipDep,
+)
 from app.api.route import BEFORE_BODY_ATTRIBUTE as ROUTE_BEFORE_BODY_ATTRIBUTE
 from app.core import client_ip_forward
 from app.core.config import Settings

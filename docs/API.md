@@ -984,6 +984,8 @@ Open to every member, unlike usage: these are the numbers that tell the people s
 
 **Status: Implemented** — cross-workspace reporting, invoice administration (recording a payment, voiding an invoice), account enable/disable and the audit-log view. Every read here writes an entry of its own (ADR-095).
 
+Anything here that is not a `GET` also needs a sign-in from the last 15 minutes, or answers `403 recent_sign_in_required`; and each member of staff has 120 requests a minute (SECURITY.md).
+
 | Method | Path | Role |
 | --- | --- | --- |
 | GET | `/api/v1/platform/overview` | Platform owner or admin |

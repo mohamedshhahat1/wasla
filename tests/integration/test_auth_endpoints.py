@@ -103,7 +103,9 @@ class StubAuthService:
     async def logout(self, **kwargs: Any) -> None:
         self.calls.append(("logout", kwargs))
 
-    async def select_workspace(self, *, user: User, workspace_slug: str) -> WorkspaceAccess:
+    async def select_workspace(
+        self, *, user: User, workspace_slug: str, authenticated_at: datetime | None = None
+    ) -> WorkspaceAccess:
         self.calls.append(("select_workspace", {"workspace_slug": workspace_slug}))
         return WorkspaceAccess(
             access_token="switched-value",
@@ -257,7 +259,9 @@ async def test_a_workspace_the_caller_is_not_in_looks_missing(
     authenticated: CurrentUser,
 ) -> None:
     class Denying(StubAuthService):
-        async def select_workspace(self, *, user: User, workspace_slug: str) -> WorkspaceAccess:
+        async def select_workspace(
+            self, *, user: User, workspace_slug: str, authenticated_at: datetime | None = None
+        ) -> WorkspaceAccess:
             raise TenantIsolationError()
 
     app.dependency_overrides[get_auth_service] = lambda: Denying(

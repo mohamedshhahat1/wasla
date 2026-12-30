@@ -220,6 +220,8 @@ Four properties, each chosen against a specific failure:
 
 **Ordinary reads are deliberately not audited**: they would bury the entries that matter, and they are the wrong tool for that question.
 
+**A platform session is not enough to change anything** (ADR-205). Every `/platform/*` route counts against its staff member's own budget (`RATE_LIMIT_PLATFORM_PER_MINUTE`, 120), and every one that is not a read needs a sign-in from the last `PLATFORM_RECENT_SIGN_IN_SECONDS` (15 minutes). Past it the answer is `403 recent_sign_in_required`, and signing in again - by password or Google - is what lifts it. The time travels in the token as `auth_time`; refreshing or switching workspace carries the old one forward, because neither proves anything. This is not a second factor: a stolen password still opens these routes, and a second factor for staff is the next step.
+
 **Platform staff reading across workspaces are the one exception** (ADR-095). What makes those different is not that they are reads, it is whose data they are — a workspace administrator reading their own inbox is looking at their own business, and a platform administrator reading the estate is looking at somebody else's. There are a handful of such people making a handful of requests a day, so the volume argument does not reach them, and "who looked at our workspace" is a question a customer is entitled to have answered.
 
 | Route | Action | Target workspace | What the entry stores |

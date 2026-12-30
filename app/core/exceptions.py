@@ -72,6 +72,17 @@ class PermissionDeniedError(WaslaError):
     message = "You do not have permission to perform this action."
 
 
+class RecentSignInRequiredError(PermissionDeniedError):
+    """Allowed, but not on the strength of a session alone.
+
+    Its own code, so a client can send the person to sign in again instead of
+    telling them they may not.
+    """
+
+    error_code = "recent_sign_in_required"
+    message = "Sign in again to confirm it is you, then repeat this action."
+
+
 class NotFoundError(WaslaError):
     status_code = 404
     error_code = "not_found"

@@ -13,6 +13,7 @@
   "app/api/health.py": {"layer": "entry", "target": "(stays)"},
   "app/api/metrics.py": {"layer": "entry", "target": "(stays)"},
   "app/api/openapi.py": {"layer": "shared", "target": "shared/http/openapi"},
+  "app/api/platform_guard.py": {"layer": "entry", "target": "(stays)"},
   "app/api/rate_limits.py": {"layer": "shared", "target": "shared/http/rate_limits"},
   "app/api/route.py": {"layer": "shared", "target": "shared/http/route"},
   "app/api/uploads.py": {"layer": "shared", "target": "shared/http/uploads"},

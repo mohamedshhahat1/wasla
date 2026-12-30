@@ -887,6 +887,14 @@ class Settings(BaseSettings):
     # Broadcasts and template syncs, which are expensive per request and rare
     # per person. Deliberately much lower than the general workspace limit.
     rate_limit_campaign_per_minute: int = Field(default=30, gt=0)
+    # Platform administration, counted per member of staff: enough for a person
+    # working through a list, and slow for a script copying every company.
+    rate_limit_platform_per_minute: int = Field(default=120, gt=0)
+
+    # How recently platform staff must have signed in to change anything. An
+    # open or stolen session can still read, and cannot suspend a company,
+    # refund a payment or change a price.
+    platform_recent_sign_in_seconds: int = Field(default=900, ge=60, le=3600)
 
     # Billing
     # The plan a workspace is entitled to when it has no subscription of its

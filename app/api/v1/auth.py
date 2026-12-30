@@ -181,6 +181,7 @@ async def switch_workspace(
     result = await service.select_workspace(
         user=current_user.user,
         workspace_slug=payload.workspace_slug,
+        authenticated_at=current_user.claims.authenticated_at,
     )
     return AccessTokenResponse(
         access_token=result.access_token,

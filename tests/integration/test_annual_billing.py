@@ -309,6 +309,7 @@ def _login(app: FastAPI, user: User, *, tenant_id: uuid.UUID | None = None) -> N
         token_type=TokenType.ACCESS,
         token_id=uuid.uuid4(),
         issued_at=datetime.now(UTC),
+        authenticated_at=datetime.now(UTC),
         expires_at=datetime.now(UTC) + timedelta(hours=1),
         tenant_id=tenant_id,
     )

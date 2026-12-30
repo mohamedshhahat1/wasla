@@ -90,6 +90,10 @@ class TokenClaims:
     # Optional only so a token issued before the column existed decodes rather
     # than raising; such a token is treated as stale by the checks that read it.
     token_version: int | None = None
+    # When somebody last proved who they are to get this session - a password or
+    # a Google sign-in. Carried through refreshes and workspace switches, which
+    # prove nothing. None on a token minted without one, and None is not recent.
+    authenticated_at: datetime | None = None
 
     @property
     def seconds_until_expiry(self) -> int:
@@ -178,6 +182,7 @@ def _create_token(
     lifetime: timedelta,
     tenant_id: uuid.UUID | None = None,
     token_version: int | None = None,
+    authenticated_at: datetime | None = None,
 ) -> tuple[str, TokenClaims]:
     issued_at = datetime.now(UTC)
     expires_at = issued_at + lifetime
@@ -201,6 +206,9 @@ def _create_token(
         # Short name for the same reason the others are short: it rides in every
         # request header, and a JWT is not a place to be verbose.
         payload["ver"] = int(token_version)
+    if authenticated_at is not None:
+        # The registered OpenID Connect name for exactly this.
+        payload["auth_time"] = int(authenticated_at.timestamp())
 
     token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     claims = TokenClaims(
@@ -211,6 +219,7 @@ def _create_token(
         expires_at=expires_at,
         tenant_id=tenant_id,
         token_version=token_version,
+        authenticated_at=authenticated_at,
     )
     return token, claims
 
@@ -221,6 +230,7 @@ def create_access_token(
     subject: uuid.UUID,
     tenant_id: uuid.UUID | None = None,
     token_version: int | None = None,
+    authenticated_at: datetime | None = None,
 ) -> tuple[str, TokenClaims]:
     """Mint a short-lived access token.
 
@@ -235,6 +245,7 @@ def create_access_token(
         lifetime=timedelta(seconds=settings.access_token_ttl_seconds),
         tenant_id=tenant_id,
         token_version=token_version,
+        authenticated_at=authenticated_at,
     )
 
 
@@ -243,6 +254,7 @@ def create_refresh_token(
     settings: Settings,
     subject: uuid.UUID,
     token_version: int | None = None,
+    authenticated_at: datetime | None = None,
 ) -> tuple[str, TokenClaims]:
     """Mint a long-lived refresh token.
 
@@ -255,6 +267,7 @@ def create_refresh_token(
         token_type=TokenType.REFRESH,
         lifetime=timedelta(seconds=settings.refresh_token_ttl_seconds),
         token_version=token_version,
+        authenticated_at=authenticated_at,
     )
 
 
@@ -314,6 +327,11 @@ def decode_token(token: str, *, settings: Settings, expected_type: TokenType) ->
             expires_at=datetime.fromtimestamp(int(payload["exp"]), tz=UTC),
             tenant_id=uuid.UUID(str(payload["tid"])) if payload.get("tid") else None,
             token_version=int(payload["ver"]) if payload.get("ver") is not None else None,
+            authenticated_at=(
+                datetime.fromtimestamp(int(payload["auth_time"]), tz=UTC)
+                if payload.get("auth_time") is not None
+                else None
+            ),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise AuthenticationError("The credentials are not valid.") from error

@@ -2,19 +2,20 @@
 
 Rate limits are attached here rather than route by route, because *which*
 routers are limited is the decision worth being able to read in one place
-(ADR-032). Three groups:
+(ADR-032). Four groups:
 
 - **Workspace routers** carry the per-workspace limit. Everything a signed-in
   colleague does lands here.
 - **Campaign and template routers** carry a second, much smaller budget on top
   of it: each request is expensive to serve and rare to make legitimately.
-- **The webhook, authentication and platform routers carry neither**, each for
-  its own reason. A webhook must never be refused - a provider retries a
+- **Platform routers** count by member of staff, and need a recent sign-in for
+  every change (ARCH-08).
+- **The webhook and authentication routers carry none**, each for its own
+  reason. A webhook must never be refused - a provider retries a
   non-2xx and eventually disables the subscription, so a 429 loses a customer's
   message, or a delivery report, and then the integration. Authentication is
   limited by client address inside its own routes instead, since a caller who
-  has not signed in has no workspace to count against. Platform administration
-  is a handful of staff.
+  has not signed in has no workspace to count against.
 
 Both webhook routers are unauthenticated and both defend themselves with an
 HMAC over the raw request body rather than with a credential: Meta's
@@ -23,6 +24,7 @@ HMAC over the raw request body rather than with a credential: Meta's
 
 from fastapi import APIRouter, Depends
 
+from app.api.platform_guard import platform_guard
 from app.api.rate_limits import campaign_rate_limit, workspace_rate_limit
 from app.api.route import CommittingRoute
 from app.api.v1 import (
@@ -115,6 +117,21 @@ CAMPAIGN_ROUTERS = (
     templates.router,
 )
 
+# Platform authority, never a workspace's: a budget per member of staff and a
+# recent sign-in for every change (ARCH-08).
+PLATFORM_ROUTERS = (
+    platform.router,
+    # The same authority (BILL-12).
+    platform_billing.router,
+    # Custom plans and top-ups: the same prefix and authority (ADR-113).
+    platform_commercial.router,
+    # The reduction queue, a workspace's channels and the channel vocabulary:
+    # the same prefix and authority (ADR-132).
+    platform_entitlements.router,
+    # Meta's rate cards, for campaign cost estimates (COST-01).
+    platform_rate_cards.router,
+)
+
 # Deliberately unlimited *at router level*. See the module docstring - each for
 # a different reason, and the webhooks' is the one that would cost customer
 # messages and delivery reports.
@@ -136,16 +153,6 @@ UNLIMITED_ROUTERS = (
     auth.router,
     email_verification.router,
     google_oauth.router,
-    platform.router,
-    # Platform authority, like `platform.router` above (BILL-12).
-    platform_billing.router,
-    # Custom plans and top-ups: the same prefix and authority (ADR-113).
-    platform_commercial.router,
-    # The reduction queue, a workspace's channels and the channel vocabulary:
-    # the same prefix and authority (ADR-132).
-    platform_entitlements.router,
-    # Meta's rate cards, for campaign cost estimates (COST-01).
-    platform_rate_cards.router,
     webhooks.router,
     email_webhooks.router,
     # Public reference data read at signup, before any account exists (TZ-02).
@@ -175,6 +182,9 @@ for router in CAMPAIGN_ROUTERS:
 # must stay reachable without credentials.
 for router in MIXED_ROUTERS:
     api_router.include_router(router)
+
+for router in PLATFORM_ROUTERS:
+    api_router.include_router(router, dependencies=[Depends(platform_guard)])
 
 for router in UNLIMITED_ROUTERS:
     api_router.include_router(router)

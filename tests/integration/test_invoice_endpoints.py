@@ -197,6 +197,7 @@ def _as_platform(app: FastAPI, platform_role: PlatformRole | None) -> None:
         token_type=TokenType.ACCESS,
         token_id=uuid.uuid4(),
         issued_at=NOW,
+        authenticated_at=datetime.now(UTC),
         expires_at=NOW + timedelta(minutes=15),
         tenant_id=None,
     )

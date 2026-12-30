@@ -252,6 +252,7 @@ def _as_user(app: FastAPI, role: PlatformRole | None) -> None:
         token_type=TokenType.ACCESS,
         token_id=uuid.uuid4(),
         issued_at=datetime.now(UTC),
+        authenticated_at=datetime.now(UTC),
         expires_at=datetime.now(UTC),
         tenant_id=None,
     )

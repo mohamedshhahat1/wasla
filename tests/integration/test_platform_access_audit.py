@@ -60,6 +60,7 @@ def _settings() -> Settings:
     return Settings(
         _env_file=None,
         environment="test",
+        rate_limit_enabled=False,
         jwt_secret="platform-access-audit-secret-not-for-deployment",
     )
 
@@ -108,6 +109,7 @@ def _act_as(app: FastAPI, user: User) -> None:
         token_type=TokenType.ACCESS,
         token_id=uuid.uuid4(),
         issued_at=datetime.now(UTC),
+        authenticated_at=datetime.now(UTC),
         expires_at=datetime.now(UTC),
         tenant_id=None,
     )

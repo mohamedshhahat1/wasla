@@ -87,6 +87,7 @@ async def _staff(
         token_type=TokenType.ACCESS,
         token_id=uuid.uuid4(),
         issued_at=datetime.now(UTC),
+        authenticated_at=datetime.now(UTC),
         expires_at=datetime.now(UTC) + timedelta(hours=1),
         tenant_id=None,
     )
