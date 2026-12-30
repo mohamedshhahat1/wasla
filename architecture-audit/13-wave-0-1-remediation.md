@@ -13,17 +13,17 @@ This report covers waves 0 and 1 of [10-recommendations.md](10-recommendations.m
 | Database | No migration |
 | Architecture baseline | Exact: no new violation of R1–R14 |
 
-**Verdict: the code and repository work is done, but waves 0 and 1 are not closed.** What remains is hosting (ARCH-06),
-staging (ARCH-04, part 2) and GitHub settings (ARCH-16). Phase 1 stays **BLOCKED** until the owner does them or waives
-them explicitly.
+**Verdict: the code, the repository work and the GitHub settings are done.** What remains is hosting (ARCH-06) and staging
+(ARCH-04, part 2). On 2026-12-31 the owner explicitly deferred both until before the first customer (section 10), so they
+no longer block Phase 1. They still block the launch. Phase 1 has not started, and this branch is not merged.
 
 ---
 
 ## 1. Final status of every item
 
 `PASS`: everything the audit asked for in waves 0 and 1 is done and tested. `PARTIAL`: a named part is still open.
-`DEFERRED`: nothing done, by plan or by the owner's decision. `ALREADY RESOLVED`: no work needed here. No single item is
-`BLOCKED`; Phase 1 as a whole is.
+`DEFERRED`: nothing done, by plan or by the owner's decision. `ALREADY RESOLVED`: no work needed here. No item is
+`BLOCKED`.
 
 ### 1.1 Items of waves 0 and 1
 
@@ -32,14 +32,14 @@ them explicitly.
 | ARCH-01 | Inbox readers exhaust the Redis pool | Needed a fix | **PASS** | — |
 | ARCH-02 | A lost agent job is never recovered | Needed a fix | **PASS** | — |
 | ARCH-03 | An AI outage leaves the customer unanswered | Needed a fix | **PASS** | — |
-| ARCH-04 | The release path cannot finish on a new host | Needed a fix | **PARTIAL** | Part 2: staging, and a rehearsed deploy, rollback and restore |
+| ARCH-04 | The release path cannot finish on a new host | Needed a fix | **PARTIAL** | Part 2: staging, and a rehearsed deploy, rollback and restore. Deferred to before launch |
 | ARCH-05 | A release erases the HTTPS settings | Needed a fix | **PASS** | Never run on a real host |
-| ARCH-06 | Single points of failure; about 24 hours of possible data loss | Confirmed in the audit, not touched | **DEFERRED** | All of it: hosting decision |
+| ARCH-06 | Single points of failure; about 24 hours of possible data loss | Confirmed in the audit, not touched | **DEFERRED** | All of it: hosting decision. Deferred to before launch |
 | ARCH-07 | HIGH vulnerability; security scan always red | Needed a fix | **PASS** | — |
-| ARCH-08 | Platform staff: no limit, no re-authentication, no second factor | Needed a fix | **PARTIAL** | Part 2, the second factor: wave 2 |
+| ARCH-08 | Platform staff: no limit, no re-authentication, no second factor | Needed a fix | **PARTIAL** | Part 2, the second factor: after Phase 1, before launch |
 | ARCH-12 | Module boundaries not enforced | Step 1 was done in Phase 0 (`aca1bd4`) | **PARTIAL** | Step 1 is ALREADY RESOLVED; the rest is wave 2 and Phase 1 |
 | ARCH-15 | No circuit breaker | Needed a fix | **PASS** | — |
-| ARCH-16 | Unprotected repository and releases | Needed a fix | **PARTIAL** | GitHub settings: owner's approval |
+| ARCH-16 | Unprotected repository and releases | Needed a fix | **PASS** | An administrator can still skip the `production` approval |
 | ARCH-17 | Observability gaps | Needed a fix | **PASS** | No alert on browser errors; tracing is still off by default |
 | ARCH-21 | One request budget for a whole workspace | Needed a fix | **PASS** | — |
 | ARCH-25 | Disabled email drops messages silently | Needed a fix | **PASS** | — |
@@ -132,12 +132,22 @@ The files of each commit are in [section 3](#3-modified-files), and the tests in
   between them open it for 30 seconds, then one call is let through. If Redis is away it blocks nothing. A refusal or a
   rate limit does not count as a failure. While WhatsApp's circuit is open, campaigns wait.
 
-### ARCH-16, repository half — `9083473`
+### ARCH-16 — `9083473`, and GitHub settings
 
 - **Root cause:** a `v*` tag or a manual run deployed without waiting for any check.
 - **Fix:** every path starts with `scripts/require_green_commit.py`, which requires CI, security and, where it ran,
   Frontend to have succeeded on that exact commit.
-- **Not done:** GitHub settings. Read on 2026-12-30: `main` unprotected, 0 rulesets, 0 rules on `production`.
+- **GitHub settings**, applied on 2026-12-31 with the owner's approval and read back. Before: `main` unprotected, 0
+  rulesets, 0 rules on `production`.
+  - `main`: changes only through a pull request, for administrators too; no force push, no deletion; 22 checks must pass
+    (all of CI and security). No approval is required, because the owner is the only collaborator and cannot approve
+    their own pull request.
+  - `v*` tags: cannot be moved or deleted, with no exception (ruleset 30931248). Creating one is still allowed.
+  - `production`: a deploy waits for the owner's approval.
+- **Limits:** the settings were read back, not tried with a real push. Frontend is not a required check, because it does
+  not run on every change and a missing check would block the merge for ever; the release gate still requires it where it
+  ran. The shards are required by name, because a failed shard makes the coverage job skip and GitHub accepts a skipped
+  check: changing the number of shards means changing this list. An administrator can skip the `production` approval.
 
 ### ARCH-17 — `101366c`, `070b25b`
 
@@ -581,8 +591,21 @@ nor for `production`.
 | A rehearsal | ARCH-04 | One deploy, one rollback and one restore on staging, with the times written down |
 | Domain, certificate and renewal | ARCH-05 | HTTPS survives a second release on staging |
 | Deployment secrets | ARCH-04 | Set in the `production` environment |
-| Protection of `main` and `v*` tags, and a `production` reviewer | ARCH-16 | A direct push is refused, and a deploy waits for a person |
 | Alerts reach a person | ARCH-17 | A test alert is received |
 
-The GitHub settings are not hosting, but they too need the owner. The first three rows and the rehearsal are what keeps
-Phase 1 blocked, together with ARCH-16.
+---
+
+## 10. Owner's deferral decision (2026-12-31)
+
+The owner chose to postpone the paid work until development is finished, and approved this record.
+
+| Item | Deferred until | Why it is acceptable now |
+|---|---|---|
+| ARCH-04, part 2: staging and the rehearsal | Before the first customer | No production is hosted, so there is no release to break |
+| ARCH-06: hosting, managed PostgreSQL, media storage, Redis | Before the first customer | There is no customer data to lose |
+| ARCH-08, part 2: second factor for platform staff | After Phase 1, before the first customer | No production is hosted, and the platform console is not complete (ARCH-24) |
+
+- **Effect:** these items no longer block Phase 1. All three block the launch, as does every row of section 9.
+- **Accepted risk:** a deployment fault will be found late. A rehearsal on a local machine can find part of it, but not
+  faults in the domain, the certificate or the real WhatsApp connection.
+- **ARCH-12** is not deferred by this decision: its remainder is Phase 1 and wave 2, as planned.
