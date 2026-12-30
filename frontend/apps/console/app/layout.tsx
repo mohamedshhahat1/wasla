@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 import { dirOf, isLocale } from "@wasla/i18n";
 
+import { ErrorListener } from "../components/error-listener";
 import { Providers } from "../components/providers";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} dir={dir} data-app="console">
       <body>
+        <ErrorListener />
         <NextIntlClientProvider locale={locale} messages={await getMessages()}>
           <Providers locale={locale} dir={dir}>
             {children}

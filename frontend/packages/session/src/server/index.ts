@@ -1,3 +1,4 @@
+export { clientErrorRoute } from "./client-error-route";
 export { refreshClearsCookie, refreshOutcome, type RefreshOutcome } from "../refresh-outcome";
 export {
   canonicalString,

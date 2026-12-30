@@ -10,5 +10,6 @@
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": false },
+  // The Worker's logs are where a browser error is read (ARCH-17).
+  "observability": { "enabled": true },
 }

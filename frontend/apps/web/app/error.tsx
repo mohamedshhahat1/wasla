@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import { ApiError } from "@wasla/api-client";
 import { errorMessageKey } from "@wasla/i18n";
+import { reportError } from "@wasla/session";
 import { Button, ErrorState, Link } from "@wasla/ui";
 
 /**
@@ -12,6 +14,7 @@ import { Button, ErrorState, Link } from "@wasla/ui";
  */
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   const t = useTranslations();
+  useEffect(() => reportError(error, "page"), [error]);
   const apiError = error instanceof ApiError ? error : null;
   const description = apiError ? t(errorMessageKey(apiError.code)) : t("shell.errorBody");
   return (

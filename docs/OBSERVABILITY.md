@@ -33,6 +33,14 @@ and `nginx.conf` refuses `/metrics` on the public listener, so a scraper reaches
 it by being on the internal network — the same access control everything else
 the API serves already relies on.
 
+**Two jobs read it** (ARCH-17). `wasla-api` reads what the deployment shares —
+queues, database figures, and counters aggregated in Redis — from one target,
+because every replica answers with the same numbers and reading them twice would
+double every `sum()`. `wasla-api-replicas` finds every API container by DNS and
+keeps only what one process knows about itself: its connection pool, open
+streams, requests and errors. A new per-process metric joins the list in
+`prometheus.yml`; `tests/unit/test_scrape_config.py` fails until it does.
+
 **No metric carries an identifier as a label.** `app/core/metrics.py` refuses
 one, and there is a test that proves it. No tenant id, no user id, no email
 address, no provider reference. The cardinality of every series here is bounded
@@ -414,6 +422,17 @@ customer's roster).
 
 Liveness deliberately does not touch PostgreSQL: a database blip must not cause
 an orchestrator to restart every application container.
+
+## Errors in the browser
+
+A page that fails, and an error or rejection nothing caught, is posted to the
+app's own `POST /client-errors` and becomes one line in that Worker's logs:
+`{"event":"frontend.client_error","app":"web",…}`. It carries the error's class,
+the page's shape (ids replaced, no query), the API's code and request id, Next's
+digest and positions in our own scripts — never the message, the person or the
+workspace. One report per distinct error and five per page load. Read them with
+`wrangler tail` or in the Workers dashboard, filtered on the event name. Nothing
+alerts on them yet, and web vitals are not collected.
 
 ## What is still absent
 

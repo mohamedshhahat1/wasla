@@ -38,6 +38,7 @@ export {
   WorkspaceSuspended,
   type BackoffOptions,
 } from "./backoff";
+export { listenForErrors, reportError } from "./error-reporter";
 export {
   refreshClearsCookie,
   refreshOutcome,

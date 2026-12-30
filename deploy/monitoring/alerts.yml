@@ -747,7 +747,8 @@ groups:
         # The rule that makes every other rule mean something. Without it,
         # "no alerts firing" and "nothing being scraped" look identical - which
         # is the state this whole file was written to get out of.
-        expr: up{job="wasla-api"} == 0
+        # Both jobs: the deployment's shared figures, and each replica's own.
+        expr: up{job=~"wasla-api|wasla-api-replicas"} == 0
         for: 5m
         labels:
           severity: critical

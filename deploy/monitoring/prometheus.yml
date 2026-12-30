@@ -41,9 +41,35 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["api:8000"]
-    # The API publishes queue depths and pool gauges read live at scrape time,
-    # plus counters aggregated from Redis across every process. One target is
-    # therefore the whole picture rather than one process's view of it.
+    # What the whole deployment shares: queue depths and database figures read
+    # at scrape time, and counters aggregated in Redis across every process.
+    # Every replica answers with the same numbers, so this job reads them once -
+    # from two targets, every `sum()` over them in alerts.yml would double.
+    #
+    # The series below belong to one process, and this target is whichever
+    # replica the name resolved to, so they come from the next job instead.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: wasla_db_pool_.+|wasla_http_requests_total|wasla_http_requests_in_flight|wasla_http_request_duration_seconds_.+|wasla_events_streams_open|wasla_dependency_up|wasla_dependency_check_failures_total|wasla_unhandled_errors_total|wasla_auth_security_events_total|wasla_lifecycle_operations_total|wasla_client_ip_forward_total
+        action: drop
+
+  # What one API process knows about itself, from every replica (ARCH-17):
+  # its connection pool, its open streams, its requests and errors. Read from
+  # one target, a replica with a full pool showed up only when the name
+  # happened to resolve to it.
+  - job_name: wasla-api-replicas
+    metrics_path: /metrics
+    dns_sd_configs:
+      # Docker's own DNS answers the service name with every container's
+      # address, so scaling the API needs no edit here.
+      - names: ["api"]
+        type: A
+        port: 8000
+        refresh_interval: 30s
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: wasla_db_pool_.+|wasla_http_requests_total|wasla_http_requests_in_flight|wasla_http_request_duration_seconds_.+|wasla_events_streams_open|wasla_dependency_up|wasla_dependency_check_failures_total|wasla_unhandled_errors_total|wasla_auth_security_events_total|wasla_lifecycle_operations_total|wasla_client_ip_forward_total
+        action: keep
 
   - job_name: prometheus
     static_configs:
