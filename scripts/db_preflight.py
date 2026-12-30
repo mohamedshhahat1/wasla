@@ -62,6 +62,7 @@ from sqlalchemy.pool import NullPool
 from sqlalchemy.sql.compiler import IdentifierPreparer
 
 from app.core.pgvector_version import pgvector_problem
+from app.db.models import Base  # registers every table
 from app.db.session import utc_connect_args
 
 REQUIRED_EXTENSIONS = ("vector", "pgcrypto")
@@ -140,8 +141,6 @@ class Declared:
 def declared_schema(metadata: MetaData | None = None) -> Declared:
     """Every table, index and named constraint `metadata` declares (default: the app's)."""
     if metadata is None:
-        from app.db.models import Base
-
         metadata = Base.metadata
     preparer = PGDialect().identifier_preparer  # type: ignore[no-untyped-call]
     tables: set[str] = set()

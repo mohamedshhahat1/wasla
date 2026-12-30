@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
+import app.db.models  # noqa: F401 - registers every table
 from app.db.session import utc_connect_args
 
 

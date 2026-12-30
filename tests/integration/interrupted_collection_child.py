@@ -36,6 +36,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+import app.db.models  # noqa: F401 - registers every table
 from app.db.models.billing import Subscription
 from app.db.models.invoice import Invoice, InvoiceStatus
 from app.integrations.billing.checkout import SavedMethodCharge, SavedPaymentMethod

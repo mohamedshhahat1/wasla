@@ -33,6 +33,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.config import Settings, get_settings
 from app.db.models.messaging_limit import LimitSource
 from app.db.models.whatsapp import WhatsAppAccount

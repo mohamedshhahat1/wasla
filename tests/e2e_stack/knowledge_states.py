@@ -36,6 +36,8 @@ from typing import Final
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.db.models  # noqa: F401 - registers every table
+
 COMMANDS: Final = ("processing", "failed", "warnings", "needs-reindex", "reindexing")
 USAGE: Final = (
     "usage: python -m tests.e2e_stack.knowledge_states "

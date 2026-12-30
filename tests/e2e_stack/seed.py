@@ -28,6 +28,7 @@ from datetime import UTC, datetime
 import httpx
 from sqlalchemy import select
 
+import app.db.models  # noqa: F401 - registers every table
 from tests.e2e_stack.mailbox import code_after, code_mails
 
 STAFF_EMAIL = "staff.e2e@example.com"

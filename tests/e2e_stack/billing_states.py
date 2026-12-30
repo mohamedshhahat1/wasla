@@ -30,6 +30,8 @@ from typing import TYPE_CHECKING
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.db.models  # noqa: F401 - registers every table
+
 if TYPE_CHECKING:
     from app.core.config import Settings
 

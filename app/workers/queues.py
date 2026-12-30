@@ -71,6 +71,7 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.config import Settings, get_settings
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.core.logging import configure_logging, get_logger

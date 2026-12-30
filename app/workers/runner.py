@@ -26,6 +26,7 @@ import signal
 from collections.abc import Iterable, Sequence
 from typing import Final, Protocol
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.config import Settings, get_settings
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events

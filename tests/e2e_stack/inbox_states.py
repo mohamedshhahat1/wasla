@@ -33,6 +33,8 @@ from typing import TYPE_CHECKING, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.db.models  # noqa: F401 - registers every table
+
 if TYPE_CHECKING:
     from app.db.models.conversation import Conversation, Message
     from app.db.models.media import MessageMedia

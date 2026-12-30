@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import sys
 
+import app.db.models  # noqa: F401 - registers every table
 from app.workers.runner import check_health
 
 

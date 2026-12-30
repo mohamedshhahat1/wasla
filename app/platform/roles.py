@@ -27,6 +27,7 @@ import asyncio
 import sys
 from collections.abc import Sequence
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.config import get_settings
 from app.core.exceptions import ValidationError
 from app.core.logging import configure_logging, get_logger

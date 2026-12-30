@@ -28,6 +28,7 @@ import uvicorn
 from uvicorn.main import STARTUP_FAILURE
 from uvicorn.supervisors import ChangeReload, Multiprocess
 
+import app.db.models  # noqa: F401 - registers every table
 from app.services.realtime import close_every_stream
 
 APP = "app.main:app"

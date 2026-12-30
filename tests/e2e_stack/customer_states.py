@@ -33,6 +33,8 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.db.models  # noqa: F401 - registers every table
+
 COMMANDS: Final = ("second-identity", "agent-lead", "old-opt-out")
 USAGE: Final = (
     "usage: python -m tests.e2e_stack.customer_states "

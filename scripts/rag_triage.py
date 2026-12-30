@@ -29,6 +29,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.pgvector_version import installed_version, version_problem
 from app.db.session import utc_connect_args
 

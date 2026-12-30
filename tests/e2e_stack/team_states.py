@@ -32,6 +32,8 @@ from typing import Final
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.db.models  # noqa: F401 - registers every table
+
 COMMANDS: Final = ("expired-invitation", "every-activity")
 USAGE: Final = (
     "usage: python -m tests.e2e_stack.team_states "

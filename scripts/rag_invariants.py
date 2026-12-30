@@ -38,6 +38,7 @@ from typing import Final
 from sqlalchemy import NullPool, text
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
+import app.db.models  # noqa: F401 - registers every table
 from app.core.embedding_space import EMBEDDING_SCHEMA_VERSION, OPENAI_PROVIDER
 from app.core.storage import MediaStorage
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
