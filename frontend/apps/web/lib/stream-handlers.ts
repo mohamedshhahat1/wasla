@@ -52,6 +52,12 @@ export const HOME_CONVERSATIONS = "home-conversations";
 /** RT-02: invalidations of one key within this window become one refetch. */
 export const COALESCE_MS = 250;
 
+/**
+ * Reads of whole lists and totals, which every message moves: at most one in this long per key, and
+ * the first after a quiet spell still at once (ARCH-21). The open conversation never waits for it.
+ */
+export const LIST_GAP_MS = 3_000;
+
 const noop = () => undefined;
 
 type Timer = ReturnType<typeof setTimeout>;
@@ -59,23 +65,34 @@ type Timer = ReturnType<typeof setTimeout>;
 /** One coalescer per tab: a burst of frames for one key is one invalidation. */
 export class Coalescer {
   #pending = new Map<string, { timer: Timer; run: () => void }>();
+  #lastRun = new Map<string, number>();
   #schedule: (run: () => void, ms: number) => Timer;
   #cancel: (timer: Timer) => void;
+  #now: () => number;
 
   constructor(
     schedule: (run: () => void, ms: number) => Timer = (run, ms) => setTimeout(run, ms),
     cancel: (timer: Timer) => void = (timer) => clearTimeout(timer),
+    now: () => number = () => Date.now(),
   ) {
     this.#schedule = schedule;
     this.#cancel = cancel;
+    this.#now = now;
   }
 
-  add(key: string, run: () => void): void {
+  /** Runs once for every call made while it waits; `gapMs` apart from the key's previous run. */
+  add(key: string, run: () => void, gapMs = 0): void {
     if (this.#pending.has(key)) return;
-    const timer = this.#schedule(() => {
-      this.#pending.delete(key);
-      run();
-    }, COALESCE_MS);
+    const last = this.#lastRun.get(key);
+    const wait = last === undefined ? 0 : last + gapMs - this.#now();
+    const timer = this.#schedule(
+      () => {
+        this.#pending.delete(key);
+        if (gapMs > 0) this.#lastRun.set(key, this.#now());
+        run();
+      },
+      Math.max(COALESCE_MS, wait),
+    );
     this.#pending.set(key, { timer, run });
   }
 
@@ -90,6 +107,7 @@ export class Coalescer {
   clear(): void {
     for (const entry of this.#pending.values()) this.#cancel(entry.timer);
     this.#pending.clear();
+    this.#lastRun.clear();
   }
 }
 
@@ -169,13 +187,17 @@ export function refreshAfterGap(
 }
 
 function invalidateLists({ queryClient, scope }: FrameContext): void {
-  coalescer.add(scopeKey(scope, "inbox"), () => refreshInboxLists(queryClient, scope));
+  coalescer.add(scopeKey(scope, "inbox"), () => refreshInboxLists(queryClient, scope), LIST_GAP_MS);
 }
 
 function invalidateSummary({ queryClient, scope }: FrameContext): void {
-  coalescer.add(scopeKey(scope, "summary"), () => {
-    void queryClient.invalidateQueries({ queryKey: unreadSummaryKey(scope) });
-  });
+  coalescer.add(
+    scopeKey(scope, "summary"),
+    () => {
+      void queryClient.invalidateQueries({ queryKey: unreadSummaryKey(scope) });
+    },
+    LIST_GAP_MS,
+  );
 }
 
 function invalidateConversation({ queryClient, scope }: FrameContext, id: string): void {
@@ -265,8 +287,10 @@ export const FRAME_HANDLERS: Record<
   "message.revised": (frame, context) => {
     const conversationId = idOf(frame, "conversation_id");
     if (!conversationId) return;
-    void context.queryClient.invalidateQueries({
-      queryKey: messagesKey(context.scope, conversationId),
+    coalescer.add(scopeKey(context.scope, `revised:${conversationId}`), () => {
+      void context.queryClient.invalidateQueries({
+        queryKey: messagesKey(context.scope, conversationId),
+      });
     });
   },
   // An Embedded Signup number's onboarding moved (OS-05, UD-10): its page and the lists read again.

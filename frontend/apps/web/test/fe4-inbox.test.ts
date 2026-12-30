@@ -66,6 +66,7 @@ import {
   FRAME_HANDLERS,
   handleFrame,
   HOME_CONVERSATIONS,
+  LIST_GAP_MS,
   refreshAfterGap,
   registerInboxHooks,
   setCoalescer,
@@ -672,6 +673,46 @@ describe("RT-01 .. RT-04: the stream's invalidation map", () => {
     expect(lists).toHaveLength(1);
     expect((queryClient.getQueryData(listKey) as { pages: unknown[] }).pages).toHaveLength(1);
     expect(queryClient.getQueryState(unreadSummaryKey(scope))?.isInvalidated).toBe(true);
+    setCoalescer(new Coalescer());
+  });
+  it("a steady stream of messages reads the lists once per gap, and the open conversation at once (ARCH-21)", () => {
+    vi.useFakeTimers();
+    setCoalescer(new Coalescer());
+    const queryClient = new QueryClient();
+    const catchUp = vi.fn();
+    queryClient.setQueryData(messagesKey(scope, ID), {
+      pages: [{ items: [] }],
+      pageParams: [null],
+    });
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const reads = (key: readonly unknown[]) =>
+      invalidate.mock.calls.filter(
+        ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(key),
+      ).length;
+    // A message every half second for ten seconds.
+    for (let index = 0; index < 20; index += 1) {
+      handleFrame(
+        { type: "message.created", id: `${index}-0`, data: { conversation_id: ID } },
+        { queryClient, scope, inbox: { catchUp } },
+      );
+      vi.advanceTimersByTime(500);
+      // The first one after a quiet spell does not wait for the gap.
+      if (index === 0) expect(reads(inboxPrefix(scope))).toBe(1);
+    }
+    vi.advanceTimersByTime(LIST_GAP_MS);
+    expect(catchUp).toHaveBeenCalledTimes(20);
+    expect(reads(conversationKey(scope, ID))).toBe(20);
+    expect(reads(inboxPrefix(scope))).toBeLessThanOrEqual(5);
+    expect(reads(unreadSummaryKey(scope))).toBeLessThanOrEqual(5);
+    // Nothing is lost: the last message is followed by a read.
+    const before = reads(inboxPrefix(scope));
+    handleFrame(
+      { type: "message.created", id: "99-0", data: { conversation_id: ID } },
+      { queryClient, scope, inbox: { catchUp } },
+    );
+    vi.advanceTimersByTime(LIST_GAP_MS);
+    expect(reads(inboxPrefix(scope))).toBe(before + 1);
+    vi.useRealTimers();
     setCoalescer(new Coalescer());
   });
   it("message.status patches the loaded message, no request (M-V25)", () => {

@@ -192,6 +192,32 @@ async def test_one_workspace_cannot_exhaust_anothers_budget(
     assert response.status_code == 200
 
 
+async def test_one_colleague_cannot_spend_the_whole_teams_budget(
+    limited_settings: Settings, fake_database: FakeDependency, fake_redis: FakeDependency
+) -> None:
+    """One broken browser answered everybody with 429 (ARCH-21)."""
+    from httpx import ASGITransport, AsyncClient
+
+    app = create_app(
+        limited_settings.model_copy(
+            update={"rate_limit_user_per_minute": 3, "rate_limit_workspace_per_minute": 5}
+        )
+    )
+    app.state.database, app.state.redis = fake_database, fake_redis
+    app.dependency_overrides[get_agent_service] = StubAgents
+    busy, colleague = _workspace(TENANT_ID), _workspace(TENANT_ID)
+    colleague.user.id = uuid.uuid4()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://wasla.test") as http:
+
+        async def ask(person: ActiveWorkspace, times: int) -> list[int]:
+            app.dependency_overrides[get_active_workspace] = lambda: person
+            return [(await http.get("/api/v1/agents")).status_code for _ in range(times)]
+
+        assert await ask(busy, 6) == [200, 200, 200, 429, 429, 429]
+        # Three of five spent: the refused requests cost the team nothing.
+        assert await ask(colleague, 3) == [200, 200, 429]
+
+
 async def test_an_unauthenticated_request_is_refused_for_being_unauthenticated(
     limited_app: FastAPI,
     limited_client: AsyncClient,

@@ -19,11 +19,11 @@ that actually stops credential stuffing is the per-*account* limit inside
 unauthenticated request in the system, because it makes outbound calls to
 Google, so limiting it protects our own dependency as much as our own account.
 
-**Workspace traffic** counts by workspace, not by user. The limit protects
-shared platform resources, and a workspace with fifty colleagues legitimately
-generates fifty times the load of one with a single person - counting per user
-would let a large customer take the platform down while every individual stayed
-politely under their limit.
+**Workspace traffic** counts twice (ARCH-21). By workspace, because the limit
+protects shared platform resources: counting only per user would let a large
+customer take the platform down while every individual stayed politely under
+their limit. And by the person within it, first, because counting only the
+workspace let one busy browser spend the budget of the whole team.
 
 **Campaigns and template syncs** count by workspace too, on their own much
 smaller budget, because each request is expensive to serve and rare to make.
@@ -262,6 +262,11 @@ def _early_decisions(request: Request) -> dict[str, RateLimitDecision]:
     return decisions
 
 
+#: The bucket everything a workspace does is counted in, and the only one that
+#: is also counted per person.
+WORKSPACE_BUCKET = "workspace"
+
+
 def _limit_by_workspace(
     name: str, per_minute: Callable[[SettingsDep], int]
 ) -> Callable[..., Awaitable[RateLimitDecision | None]]:
@@ -293,19 +298,22 @@ async def _charge_workspace(
 ) -> RateLimitDecision | None:
     if not settings.rate_limit_enabled:
         return None
-    policy = RateLimitPolicy(
-        name=name,
-        limit=per_minute(settings),
-        window_seconds=60,
-    )
-    identity = str(workspace.tenant.id)
-    if name in _charged_after_etag(request):
-        # A conditional poll of a route that charges this bucket only for
-        # an answer that changed (RT-07): the handler decides, after its
-        # ETag check, with `charge_deferred`. A 304 costs nothing here.
-        _deferred(request)[name] = (limiter, policy, identity)
-        return None
-    return await limiter.enforce(policy, identity)
+    charges = [(name, per_minute(settings), str(workspace.tenant.id))]
+    if name == WORKSPACE_BUCKET:
+        # The person first: past their own budget, they spend none of the team's.
+        person = f"{workspace.tenant.id}:{workspace.user.id}"
+        charges.insert(0, ("user", settings.rate_limit_user_per_minute, person))
+    decision: RateLimitDecision | None = None
+    for bucket, limit, identity in charges:
+        policy = RateLimitPolicy(name=bucket, limit=limit, window_seconds=60)
+        if name in _charged_after_etag(request):
+            # A conditional poll of a route that charges this bucket only for
+            # an answer that changed (RT-07): the handler decides, after its
+            # ETag check, with `charge_deferred`. A 304 costs nothing here.
+            _deferred(request)[bucket] = (limiter, policy, identity)
+        else:
+            decision = await limiter.enforce(policy, identity)
+    return decision
 
 
 async def workspace_gates_rate_limit(
@@ -322,7 +330,7 @@ async def workspace_gates_rate_limit(
     to report.
     """
     return await _charge_workspace(
-        "workspace",
+        WORKSPACE_BUCKET,
         lambda settings: settings.rate_limit_workspace_per_minute,
         request,
         workspace,
@@ -388,7 +396,7 @@ public_rate_limit = _limit_by_client(
     lambda settings: settings.rate_limit_workspace_per_minute,
 )
 workspace_rate_limit = _limit_by_workspace(
-    "workspace",
+    WORKSPACE_BUCKET,
     lambda settings: settings.rate_limit_workspace_per_minute,
 )
 campaign_rate_limit = _limit_by_workspace(

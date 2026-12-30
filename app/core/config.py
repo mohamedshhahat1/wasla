@@ -880,10 +880,13 @@ class Settings(BaseSettings):
     # attempts for one canonical address in an hour. The client-address budget
     # remains in front of the route as an independent layer.
     rate_limit_password_reset_per_account_per_hour: int = Field(default=3, gt=0)
-    # Everything else a workspace does, counted per workspace rather than per
-    # user: the limit protects the platform's shared resources, and a workspace
-    # with fifty colleagues is fifty times the load of one with one.
-    rate_limit_workspace_per_minute: int = Field(default=300, gt=0)
+    # Everything else a workspace does, counted per workspace: the limit
+    # protects the platform's shared resources. Sized for a busy team rather
+    # than one person, who has the budget below.
+    rate_limit_workspace_per_minute: int = Field(default=900, gt=0)
+    # And per colleague within it, so one busy or broken browser runs out alone
+    # instead of answering the whole team with 429.
+    rate_limit_user_per_minute: int = Field(default=240, gt=0)
     # Broadcasts and template syncs, which are expensive per request and rare
     # per person. Deliberately much lower than the general workspace limit.
     rate_limit_campaign_per_minute: int = Field(default=30, gt=0)
