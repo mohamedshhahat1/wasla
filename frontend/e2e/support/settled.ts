@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { errors, expect, type Page } from "@playwright/test";
 
 /** Frames in a row the page must hold still for. */
 const STILL_FRAMES = 5;
@@ -35,4 +35,51 @@ export async function motionSettled(page: Page): Promise<void> {
       { timeout: 20_000 },
     )
     .toBe(true);
+}
+
+/** How long the browser's own idle signal is waited for, and how long the page must not change. */
+const IDLE_MS = 15_000;
+const UNCHANGED_MS = 500;
+
+/**
+ * Until the page has stopped loading and re-rendering. The browser's idle signal is asked for but
+ * not relied on: in Chromium it once never came although every request on record had finished (run
+ * 52816596390), so its absence is printed with the requests still open, and what decides is the
+ * page itself: no change to its content for half a second.
+ */
+export async function pageSettled(page: Page): Promise<void> {
+  const idle = await page
+    .waitForLoadState("networkidle", { timeout: IDLE_MS })
+    .then(() => true)
+    .catch((error: unknown) => {
+      if (error instanceof errors.TimeoutError) return false;
+      throw error;
+    });
+  if (!idle) {
+    const open = (await page.requests())
+      .filter((request) => request.failure() === null && request.timing().responseEnd < 0)
+      .map((request) => `${request.method()} ${new URL(request.url()).pathname}`);
+    console.log(
+      `no idle signal in ${IDLE_MS} ms; requests still open: ${open.join(", ") || "none"}`,
+    );
+  }
+  await page.waitForFunction(
+    (quiet) => {
+      const seen = window as unknown as { __waslaChangedAt?: number };
+      if (seen.__waslaChangedAt === undefined) {
+        seen.__waslaChangedAt = performance.now();
+        new MutationObserver(() => {
+          seen.__waslaChangedAt = performance.now();
+        }).observe(document, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+        });
+      }
+      return performance.now() - seen.__waslaChangedAt >= quiet;
+    },
+    UNCHANGED_MS,
+    { timeout: 20_000 },
+  );
 }

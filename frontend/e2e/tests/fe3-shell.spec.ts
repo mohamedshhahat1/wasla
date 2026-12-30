@@ -36,7 +36,7 @@ import {
   SUSPEND_BOUND_MS,
 } from "../support/fe3";
 import { actorContext, expect, test } from "../support/page-guard";
-import { motionSettled } from "../support/settled";
+import { motionSettled, pageSettled } from "../support/settled";
 
 test.use({ timezoneId: "Africa/Cairo" });
 // Several actors per journey (owner, member, staff), each made through the API and the mailbox.
@@ -55,7 +55,7 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect
     .poll(async () => (await streamOf(page))?.state ?? "none", { timeout: 20_000 })
     .not.toBe("connecting");
-  await page.waitForLoadState("networkidle");
+  await pageSettled(page);
   // And no finite animation running: a popover fades in (wasla-pop-in), and a contrast scan
   // mid-fade measures the half-transparent text - WebKit on the runner caught the account menu
   // so. A spinner repeats forever and is not waited for.
