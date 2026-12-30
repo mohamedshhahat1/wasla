@@ -192,6 +192,10 @@ jobs:
           push: false
           load: true
           tags: wasla:scan
+          # Never the cached `apt-get upgrade`: a layer is reused until its
+          # text changes, so a cached one ships the fixes of the day it was
+          # built and none since (RGM-27: 67 fixable findings with, 0 without).
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

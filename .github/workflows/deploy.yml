@@ -153,6 +153,10 @@ jobs:
             WASLA_VERSION=${{ steps.meta.outputs.version }}
             WASLA_REVISION=${{ github.event.workflow_run.head_sha || github.sha }}
             WASLA_BUILT_AT=${{ github.event.repository.updated_at }}
+          # Never the cached `apt-get upgrade`: a layer is reused until its
+          # text changes, so a cached one ships the fixes of the day it was
+          # built and none since (RGM-27: 67 fixable findings with, 0 without).
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: true
