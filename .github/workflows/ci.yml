@@ -692,6 +692,14 @@ jobs:
           docker rm -f wasla-ci
           exit 1
 
+      - name: The API and the worker start, answer and stop
+        # Liveness above says the process is up. This says the image does its
+        # job as both of the processes production runs from it, each started by
+        # scripts/entrypoint.sh: the API becomes ready on a database it has
+        # migrated, every worker loop beats, `queues status` answers, and both
+        # exit 0 on SIGTERM.
+        run: scripts/ci_container_smoke.sh wasla:ci
+
   coverage:
     name: Coverage, and every test ran exactly once
     runs-on: ubuntu-latest
