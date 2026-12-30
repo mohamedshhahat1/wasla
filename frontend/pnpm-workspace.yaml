@@ -54,4 +54,7 @@ allowBuilds:
 overrides:
   sharp: "-"
   "glob@>=9.0.0 <14.0.2": 14.0.4
-  "minimatch@>=7.0.0 <11.0.1": 11.0.5
+  # GHSA-cf2h-pxjq-68xw, -p9q2-3w37-w9wr and two more; lint tooling only.
+  "minimatch@>=7.0.0 <11.0.25": 11.0.28
+  # GHSA-ghv9-86vm-4v8m (critical, Windows), -m6qr-m48x-3xhh, -w3gc-668g-rf8f; eslint uses it.
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.2
