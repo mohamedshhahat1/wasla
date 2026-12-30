@@ -11,6 +11,9 @@ useDefault = true
 
 [allowlist]
 description = "Documented placeholders and local development values"
+# The whole match, not only the captured value: the generated contract's digest
+# below is a bare sha256, and only the words in front of it say what it is.
+regexTarget = "match"
 paths = [
   # Template file: every value in it is a placeholder by definition.
   '''^\.env\.example$''',
@@ -64,4 +67,28 @@ regexes = [
   # The Paymob inquiry API key fixture. Base64 of a JWT header followed by
   # `.test`, so it has the shape the rule looks for and decodes to nothing.
   '''ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LnRlc3Q''',
+
+  # --- The history scan's remaining findings (ARCH-07) --------------------
+  #
+  # Same rule as above: each entry is the fake value itself, or words that can
+  # only introduce a digest. No path and no rule is exempted, so a real key
+  # committed to any of these files is still found.
+  #
+  # The API contract's digest, written by scripts/export_openapi.py into the
+  # generated client on every contract change and quoted once in a report.
+  '''api\.json sha256: [0-9a-f]{64}''',
+  # Decodes to `e2e-public-test-key-NOT-A-SECRET` (docker-compose.e2e.yml).
+  '''ZTJlLXB1YmxpYy10ZXN0LWtleS1OT1QtQS1TRUNSRVQ=''',
+  # Sentinels: values planted so a test can prove they never reach a log or an
+  # error message.
+  '''sk_test_SENTINEL-secret-5e21''',
+  '''SENTINEL-api-key-aa18''',
+  '''SENTINEL-S3-SECRET-8f41aa''',
+  '''sk-RAG-OPS-SENTINEL-4c1d9e2a7b''',
+  '''sk-RAG-SENTINEL-9f8e7d6c5b4a''',
+  # Signing values of the forwarded-address and body-policy suites, and the
+  # wrong one an attacker is given.
+  '''integration-forward-secret-0123456789abcdef''',
+  '''an-attackers-guess-0123456789abcdef''',
+  '''body-policy-test-signing-key-0123456789-abcdef''',
 ]

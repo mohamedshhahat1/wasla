@@ -43,7 +43,7 @@ dependencies = [
     # the knowledge base, which has refused PDFs since phase 6 for want of a
     # parser. Pure Python and dependency-free, which matters for a library that
     # is fed attachments from strangers.
-    "pypdf>=5.1,<7",
+    "pypdf>=7.2,<8",
     # Excel and Word documents for the knowledge base (RQ-21, FX-3.17). Both
     # are parsed only in the secret-free child process the PDFs use
     # (`office_extract_child.py`), under byte, archive, row, time and memory
@@ -87,7 +87,7 @@ dev = [
     "pytest-asyncio==1.4.0",
     "pytest-cov==6.3.0",
     "ruff==0.12.12",
-    "black==26.5.1",
+    "black==26.12.0",
     "mypy==1.20.2",
     # Stubs for the one third-party library the tests import that ships none.
     # `tests/unit/test_delivery_pipeline.py` reads the GitHub Actions workflows

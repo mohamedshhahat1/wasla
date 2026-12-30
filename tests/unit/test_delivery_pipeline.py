@@ -246,6 +246,14 @@ def test_the_security_workflow_scans_dependencies_secrets_and_the_image() -> Non
     assert "trivy-action" in _text(jobs["image"])
 
 
+def test_every_pushed_branch_is_scanned() -> None:
+    """ARCH-07: the scan watched `main` while the work happened elsewhere."""
+    triggers = _load("security.yml")[True]
+
+    assert triggers["push"] == {"branches": ["**"]}
+    assert "schedule" in triggers
+
+
 def test_the_secret_allowlist_suppresses_values_and_never_a_class() -> None:
     """F-9. Nineteen standing false positives, and the branch red on its own gate.
 

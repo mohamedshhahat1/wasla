@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from app.services.pdf_extract_child import extract
 from app.services.pdf_structure import (
     ARABIC_INDIC_LEADING_ZERO,
     DIGITS_GLUED_TO_ARABIC,
@@ -132,6 +133,22 @@ def test_the_corpus_flags_its_reordered_lines_and_nothing_else(version: str) -> 
         for name, lines in EXTRACTED[version].items()
     }
     assert {name: n for name, n in flagged.items() if n} == REORDERED[version]
+
+
+def test_the_installed_pypdf_extracts_the_corpus_as_the_newest_capture_did() -> None:
+    """ARCH-07: pypdf 7.4.0 reads all twelve files exactly as 6.21.4 did.
+
+    An upgrade that changes the text changes what customers' documents are
+    indexed as. It fails here, by file, instead of surfacing as a worse answer.
+    """
+    captured = EXTRACTED["6.21.4"]
+    folder = Path(__file__).parents[1] / "fixtures/rag/pdf"
+    assert len(captured) == 12
+
+    for name, lines in captured.items():
+        result = extract((folder / name).read_bytes(), max_pages=50, max_characters=1_000_000)
+        text = structure(result["pages_text"]).text
+        assert [line for line in text.split("\n") if line] == [line for line in lines if line], name
 
 
 def test_a_full_stop_or_a_colon_in_logical_order_raises_no_warning() -> None:

@@ -1,11 +1,14 @@
 name: security
 
 on:
+  # Every branch, as ci.yml does. `main` alone meant the branch the work happens
+  # on - a thousand commits ahead of it - was scanned only by hand (ARCH-07).
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   schedule:
-    # New advisories are published without this repository changing.
+    # New advisories are published without this repository changing. GitHub runs
+    # a schedule on the default branch only.
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
