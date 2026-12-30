@@ -1,6 +1,6 @@
 [Unit]
 Description=Take a Wasla PostgreSQL backup daily
-Documentation=file:///srv/wasla/docs/BACKUP.md
+Documentation=file:///opt/wasla/docs/BACKUP.md
 
 [Timer]
 # Daily, at an hour nobody chose for anything else. `OnCalendar` rather than

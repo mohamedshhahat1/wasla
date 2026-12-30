@@ -182,7 +182,14 @@ Tick each line on the host before the first deploy that uses this example:
 
 **TLS is not included and cannot be.** Certificates are issued to a domain by a certificate authority; nothing in this repository knows the domain. A self-signed certificate shipped here would be worse than none — it would look like TLS while failing every client that checks.
 
-What ships is the structure around it. The HTTP listener on port 80 serves the ACME challenge and redirects everything else to HTTPS. The proxy's own listener is on **8443 and speaks plain HTTP** until the commented TLS block is enabled, which is why the production compose publishes it on loopback only rather than as 443.
+What ships is the structure around it. The HTTP listener on port 80 serves the ACME challenge and redirects everything else to HTTPS. The API's `server` block listens on **8443 in plain HTTP**, published on loopback only, and on 443 once the host's TLS file exists.
+
+**Certificates and ports are host settings, not edits to shipped files** (ARCH-05). The deploy workflow copies `docker-compose.prod.yml`, `nginx/` and `deploy/monitoring/` over the host's on every release, so anything edited in them is gone after the next one. What it never writes:
+
+| On the host | What it holds |
+| --- | --- |
+| `tls/tls.conf` (folder: `NGINX_TLS_DIR`) | `listen 443 ssl`, `server_name`, the certificate paths, HSTS. nginx.conf includes `*.conf` from it. Start from `nginx/tls.conf.example` |
+| `.env` | `NGINX_HTTPS_BIND=443` publishes HTTPS (default `127.0.0.1:8444`); `NGINX_PLAIN_BIND` moves the plain listener (default `127.0.0.1:8443`); every secret |
 
 ### The inbox event stream (ADR-155)
 
@@ -205,14 +212,18 @@ docker compose -f docker-compose.prod.yml up -d
 # 2. Issue, using the webroot nginx already serves.
 docker run --rm   -v /etc/letsencrypt:/etc/letsencrypt   -v ./certbot/www:/var/www/certbot   certbot/certbot certonly --webroot     --webroot-path=/var/www/certbot     -d api.example.com     --email ops@example.com --agree-tos --no-eff-email
 
-# 3. Enable TLS: uncomment the `listen 443 ssl` block in nginx/nginx.conf,
-#    set server_name and the certificate paths, uncomment the HSTS header,
-#    and change the published port to "443:443".
+# 3. Switch HTTPS on, in files no release overwrites: set server_name and the
+#    certificate paths in the copy, and publish 443 from the host's .env.
+mkdir -p tls && cp nginx/tls.conf.example tls/tls.conf && ${EDITOR:-vi} tls/tls.conf
+echo 'NGINX_HTTPS_BIND=443' >> .env
 
 # 4. Check the configuration parses BEFORE reloading. A bad path here means
 #    nginx refuses to start, and it is currently the only thing serving.
 docker compose -f docker-compose.prod.yml exec nginx nginx -t
-docker compose -f docker-compose.prod.yml exec nginx nginx -s reload
+
+# 5. Recreate the proxy with the new port. From now on a changed certificate or
+#    TLS file needs only `exec nginx nginx -s reload`.
+docker compose -f docker-compose.prod.yml up -d nginx
 ```
 
 ### Renewal
@@ -227,7 +238,7 @@ Set a calendar reminder for the first expiry regardless. Renewal automation fail
 
 ### If TLS terminates upstream
 
-A load balancer or ingress terminating TLS should leave the redirect in `nginx.conf` commented out and **must** set `X-Forwarded-Proto`. Without it the application believes every request arrived in plaintext. It must also set `X-Forwarded-For`: the authentication rate limiter counts by client address, and without it every user shares one identity and one budget ([ADR-032](../DECISIONS.md)).
+Point the load balancer or ingress at the plain listener, which does not redirect: set `NGINX_PLAIN_BIND` to a private address it can reach (`10.0.0.5:8443`), never a public one, and leave `tls/` empty. It **must** set `X-Forwarded-Proto`. Without it the application believes every request arrived in plaintext. It must also set `X-Forwarded-For`: the authentication rate limiter counts by client address, and without it every user shares one identity and one budget ([ADR-032](../DECISIONS.md)).
 
 ## What the shipped Compose file passes to which process
 
@@ -604,12 +615,17 @@ Run it by hand after any deployment you did not watch:
 docker compose -f docker-compose.prod.yml exec -T api scripts/check_readiness.sh
 ```
 
-**Deployment is gated on CI rather than repeating it.** For a `workflow_run`,
+**Deployment is gated on CI rather than repeating it.** On every path - a push
+to `main`, a tag, a manual run - the first job (`scripts/require_green_commit.py`)
+requires `CI` and `security`, and `Frontend` where the commit has a run of it, to
+have succeeded on the exact commit, and waits up to an hour for one still running
+(ARCH-16). Tag a commit after its branch was pushed: the checks belong to the
+push, and a commit never pushed to a branch has none. For a `workflow_run`,
 both privileged jobs require a successful CI run caused by a `push` to this
 repository's own `main`. A fork pull request whose branch is named `main`
 cannot publish or deploy. The checkout uses the CI run's `head_sha` with
-`persist-credentials: false`; a tag push or manual dispatch is a separate
-write-access path. The published image is scanned and deployment uses its digest.
+`persist-credentials: false`; a tag push or manual dispatch needs
+write access and passes the same gate. The published image is scanned and deployment uses its digest.
 GitHub's fork approval policy, production environment reviewers and branch
 restrictions, and live GHCR tag provenance still need deployment verification
 (DV-S1 in [SECURITY_AUDIT.md](../SECURITY_AUDIT.md)).

@@ -33,6 +33,7 @@ NO_DATABASE: Final = {
     "scripts/ci_shards.py": "splits test files",
     "scripts/export_openapi.py": "builds the app through app.main, which registers",
     "scripts/kept_data_sweep.py": "starts pytest",
+    "scripts/require_green_commit.py": "asks GitHub about a commit",
     "scripts/run_omnichannel_mutations.py": "edits source and starts pytest",
     "scripts/run_security_mutations.py": "edits source and starts pytest",
     "scripts/verification/run_kept_data_mutations.py": "edits source and starts pytest",

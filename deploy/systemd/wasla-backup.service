@@ -17,13 +17,14 @@
 #
 # See docs/BACKUP.md.
 Description=Wasla PostgreSQL backup to off-host storage
-Documentation=file:///srv/wasla/docs/BACKUP.md
+Documentation=file:///opt/wasla/docs/BACKUP.md
 After=docker.service
 Requires=docker.service
 
 [Service]
 Type=oneshot
-WorkingDirectory=/srv/wasla
+# The deploy workflow's DEPLOY_PATH. A host that sets another one changes both.
+WorkingDirectory=/opt/wasla
 
 # Credentials and destination live here, not in this unit. Root-owned and mode
 # 0600: it holds the object-store keys, and a unit file is world-readable.

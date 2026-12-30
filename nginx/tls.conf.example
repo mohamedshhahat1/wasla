@@ -1,0 +1,31 @@
+# The certificate half of the proxy, kept on the host.
+#
+# Copy this to the host's own TLS folder and edit it there:
+#
+#   mkdir -p /opt/wasla/tls
+#   cp /opt/wasla/nginx/tls.conf.example /opt/wasla/tls/tls.conf
+#
+# nginx.conf includes every *.conf in that folder inside its HTTPS server. The
+# deploy workflow copies nginx/ on every release and never touches tls/, so a
+# release cannot switch HTTPS off (ARCH-05). docs/DEPLOYMENT.md has the order.
+#
+# Only directives that belong inside a `server` block go here.
+
+listen 443 ssl;
+http2 on;
+server_name api.example.com;
+
+ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+
+# TLS 1.2 is kept for compatibility; 1.0 and 1.1 are not offered at all.
+ssl_protocols TLSv1.2 TLSv1.3;
+# The client's preference wins on 1.3, where every offered suite is sound.
+ssl_prefer_server_ciphers off;
+ssl_session_cache shared:SSL:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+# Uncomment once renewal has worked at least once: sent before certificates are
+# reliably renewing, it locks clients out of a site that stops answering.
+# add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;

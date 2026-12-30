@@ -20,6 +20,8 @@ from typing import Any
 import pytest
 import yaml
 
+from scripts import require_green_commit
+
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 
 
@@ -78,6 +80,58 @@ def test_a_failed_ci_run_publishes_nothing() -> None:
     condition = _load("deploy.yml")["jobs"]["publish"]["if"]
 
     assert "conclusion == 'success'" in condition
+
+
+def test_no_release_path_skips_the_commit_s_own_checks() -> None:
+    """ARCH-16: a tag and a manual run used to publish and deploy untested code."""
+    jobs = _load("deploy.yml")["jobs"]
+
+    assert "scripts.require_green_commit" in _text(jobs["verify"])
+    assert jobs["publish"]["needs"] == "verify"
+    assert jobs["deploy"]["needs"] == "publish"
+    for name in ("publish", "deploy"):
+        assert "always()" not in jobs[name]["if"], f"{name} would run past a refusal"
+
+    names = {_load(f)["name"] for f in ("ci.yml", "security.yml", "frontend.yml")}
+    assert names == {*require_green_commit.REQUIRED, *require_green_commit.WHEN_PRESENT}
+
+
+def test_the_deployment_ships_every_file_production_mounts() -> None:
+    """ARCH-04: the monitoring folder stayed behind, and Compose refuses to start
+    a stack whose secret file is absent."""
+    compose = (WORKFLOWS.parents[1] / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    ship = next(
+        str(step["run"])
+        for step in _steps(_load("deploy.yml"), "deploy")
+        if step.get("name") == "Ship the deployment files"
+    )
+    mounted = set(re.findall(r"\./((?:deploy|nginx)/[^:}\s]+)", compose))
+
+    assert {path.split("/")[0] for path in mounted} == {"deploy", "nginx"}
+    for path in mounted:
+        assert (WORKFLOWS.parents[1] / path).exists(), path
+        folder = path.rsplit("/", 1)[0]
+        assert re.search(rf"^\s*{re.escape(folder)} \\$", ship, re.M), f"{folder} is not shipped"
+
+
+def test_a_release_never_writes_the_host_s_certificate_directives() -> None:
+    """ARCH-05: TLS was an edit to nginx.conf, and the next deploy undid it."""
+    deploy = _text(_steps(_load("deploy.yml"), "deploy"))
+    proxy = (WORKFLOWS.parents[1] / "nginx" / "nginx.conf").read_text(encoding="utf-8")
+
+    assert "tls" not in deploy.replace("tls.conf.example", "")
+    assert "include /etc/nginx/wasla-tls/*.conf;" in proxy
+    assert "ssl_certificate" not in proxy
+
+
+def test_the_backup_unit_runs_where_the_deployment_puts_the_stack() -> None:
+    unit = (WORKFLOWS.parents[1] / "deploy/systemd/wasla-backup.service").read_text("utf-8")
+    default = re.search(
+        r"DEPLOY_PATH \|\| '([^']+)'", _text(_load("deploy.yml")).replace("''", "'")
+    )
+
+    assert default is not None
+    assert f"WorkingDirectory={default.group(1)}\n" in unit
 
 
 def test_publishing_checks_out_the_commit_ci_verified() -> None:

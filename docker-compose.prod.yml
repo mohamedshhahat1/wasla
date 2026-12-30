@@ -708,18 +708,21 @@ services:
       # stack: a certificate a container cannot see is one nginx cannot serve.
       - ${CERTBOT_WEBROOT:-./certbot/www}:/var/www/certbot:ro
       - ${CERTBOT_CERTS:-/etc/letsencrypt}:/etc/letsencrypt:ro
+      # The host's own certificate directives. Created empty when absent, and
+      # never written by the deploy workflow (ARCH-05).
+      - ${NGINX_TLS_DIR:-./tls}:/etc/nginx/wasla-tls:ro
     ports:
       # 80 carries the ACME challenge and the redirect to HTTPS.
       - "80:80"
-      # 8443 is the proxy's own listener, and it speaks **plain HTTP** until the
-      # TLS block in nginx.conf is enabled - which is why it is not published as
-      # 443 here. Publish it as "443:443" only after switching that block on and
-      # confirming certificates exist; doing it before would put an unencrypted
-      # listener on the port every client assumes is encrypted.
-      #
-      # Bound to the loopback interface so an operator can verify the proxy
-      # locally without exposing it. See docs/DEPLOYMENT.md.
-      - "127.0.0.1:8443:8443"
+      # 443 speaks TLS or nothing: it has no listener until the host's TLS file
+      # exists. Loopback by default; the host's .env sets NGINX_HTTPS_BIND=443
+      # once a certificate is in place. Set there, not edited here - this file is
+      # replaced on every release.
+      - "${NGINX_HTTPS_BIND:-127.0.0.1:8444}:443"
+      # 8443 always speaks **plain HTTP**. Bound to the loopback interface so an
+      # operator can verify the proxy without exposing it. Point it at a private
+      # address only for a load balancer that terminates TLS in front.
+      - "${NGINX_PLAIN_BIND:-127.0.0.1:8443}:8443"
     depends_on:
       - api
     networks:

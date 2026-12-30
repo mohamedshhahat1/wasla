@@ -5,10 +5,11 @@ name: deploy
 # it is what a rollback rolls back *to* - so publishing does not depend on a
 # deployment target existing.
 #
-# Nothing here runs before CI passes. `workflow_run` waits for the CI workflow
-# to conclude on the same commit and the first step refuses anything that did
-# not succeed, which is the "do not deploy if tests fail" rule expressed as a
-# dependency rather than as a duplicated test job.
+# Nothing here runs before the checks pass. `workflow_run` waits for the CI
+# workflow to conclude, and on every path - a tag and a manual run included -
+# the `verify` job first requires CI, the security scan and, where the commit
+# has a run of it, the frontend workflow to have succeeded on this exact commit
+# (ARCH-16). "Do not deploy if tests fail" as a dependency, not a second copy.
 #
 # **Who may trigger a release is decided by provenance, never by a branch name
 # (SEC-01).** `workflow_run`'s `branches: [main]` filter is matched against the
@@ -27,8 +28,7 @@ on:
     workflows: ["CI"]
     branches: [main]
     types: [completed]
-  # Tagging a release publishes that tag. Separate from the branch path because
-  # a tag is a deliberate act and should not wait on a branch build.
+  # Tagging a release publishes that tag, once its commit's own checks passed.
   push:
     tags: ["v*"]
   workflow_dispatch:
@@ -56,12 +56,38 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  verify:
+    name: Require green checks on this commit
+    runs-on: ubuntu-latest
+    # The provenance guard of the jobs below, repeated here (SEC-01).
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    # The script's own wait is 60 minutes; the frontend's end-to-end jobs take 40.
+    timeout-minutes: 70
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Wait for the commit's workflows, and require success
+        run: python3 -m scripts.require_green_commit "${COMMIT}"
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+
   publish:
     name: Build, scan and publish
     runs-on: ubuntu-latest
-    # A CI run that failed produces no image. The condition covers the
-    # `workflow_run` path only; a tag push and a manual run have no CI run
-    # attached and are gated by their own triggers.
+    needs: verify
+    # A commit whose checks did not pass produces no image: `verify` above
+    # covers every trigger, and this condition covers who caused a CI run.
     #
     # The `workflow_run` clause is the provenance guard (SEC-01): a successful
     # CI run triggered by a push to this repository's own `main`. Branch name
@@ -221,8 +247,17 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
 
-      - name: Ship the compose file
+      - name: Ship the deployment files
+        # Everything docker-compose.prod.yml mounts from this repository. The
+        # monitoring folder was missing, and Compose refuses to start a stack
+        # whose secret file is absent (ARCH-04). The host's own files - .env,
+        # tls/, certbot/ - are not in the repository and are never written.
         run: |
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "mkdir -p ${DEPLOY_PATH}/deploy"
+          scp -i ~/.ssh/deploy_key -r \
+            deploy/monitoring \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/deploy/"
           scp -i ~/.ssh/deploy_key \
             docker-compose.prod.yml \
             "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/docker-compose.prod.yml"
@@ -251,6 +286,21 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/wasla' }}
           WASLA_IMAGE: ${{ needs.publish.outputs.image }}
+
+      - name: Load the shipped proxy and monitoring configuration
+        # They are bind mounts, so `up` sees no change and keeps the running
+        # containers on the old configuration. `nginx -t` first: a file that
+        # does not parse fails the deployment and leaves the proxy serving.
+        run: |
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "cd ${DEPLOY_PATH} \
+             && docker compose -f docker-compose.prod.yml exec -T nginx nginx -t \
+             && docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload \
+             && docker compose -f docker-compose.prod.yml kill -s HUP prometheus alertmanager"
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/wasla' }}
 
       - name: Check what is now serving
         # The deployment is not finished when the containers start; it is
