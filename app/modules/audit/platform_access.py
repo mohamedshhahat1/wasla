@@ -34,9 +34,9 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.audit.actor import Actor
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
-from app.modules.identity.models.user import User
 
 # What was reached, as a bounded vocabulary rather than a table name. A reader
 # of the trail wants "they looked at billing" rather than "they selected from
@@ -63,7 +63,7 @@ class PlatformAccessAudit:
         self,
         action: AuditAction,
         *,
-        actor: User,
+        actor: Actor,
         resource: str,
         tenant_id: uuid.UUID | None = None,
         detail: dict[str, object] | None = None,
@@ -84,7 +84,7 @@ class PlatformAccessAudit:
             meta=meta,
         )
 
-    def overview_read(self, *, actor: User, windowed: bool) -> AuditLog:
+    def overview_read(self, *, actor: Actor, windowed: bool) -> AuditLog:
         """The estate at a glance: counts, with no workspace identifiable.
 
         Audited anyway, and the reasoning is worth stating because the audit
@@ -105,7 +105,7 @@ class PlatformAccessAudit:
     def workspaces_read(
         self,
         *,
-        actor: User,
+        actor: Actor,
         returned: int,
         searched: bool,
         filtered: bool,
@@ -128,7 +128,7 @@ class PlatformAccessAudit:
     def audit_log_read(
         self,
         *,
-        actor: User,
+        actor: Actor,
         tenant_id: uuid.UUID | None,
         returned: int,
     ) -> AuditLog:
@@ -151,7 +151,7 @@ class PlatformAccessAudit:
     def billing_read(
         self,
         *,
-        actor: User,
+        actor: Actor,
         resource: str,
         tenant_id: uuid.UUID | None = None,
         returned: int | None = None,

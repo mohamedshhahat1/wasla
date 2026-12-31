@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import update
+from sqlalchemy import ScalarSelect, select, update
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.identity.models.user import User
 from app.shared.database.repository import BaseRepository
@@ -113,3 +114,8 @@ class UserRepository(BaseRepository[User]):
                 is_active=True,
             )
         )
+
+
+def full_name_of(user_id: InstrumentedAttribute[uuid.UUID | None]) -> ScalarSelect[str | None]:
+    """The name of the person a column names, for the query that has the column."""
+    return select(User.full_name).where(User.id == user_id).scalar_subquery()

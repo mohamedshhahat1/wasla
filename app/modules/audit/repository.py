@@ -18,6 +18,7 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, Select, and_, literal, or_, select, tuple_
 
+from app.modules.audit import ports
 from app.modules.audit.models import AuditAction, AuditLog
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
@@ -84,21 +85,15 @@ class AuditLogRepository(TenantScopedRepository[AuditLog]):
         (`campaign_duplicated` names its source). Keyset-paged by
         `(occurred_at, id)`; `before` is the last entry of the previous page.
         """
-        from app.modules.identity.models.user import User
-
-        statement = (
-            select(AuditLog, User.full_name)
-            .outerjoin(User, User.id == AuditLog.actor_id)
-            .where(
-                self._tenant_filter(),
-                or_(
-                    and_(AuditLog.target_type == "campaign", AuditLog.target_id == campaign_id),
-                    and_(
-                        AuditLog.action == AuditAction.CAMPAIGN_DUPLICATED,
-                        AuditLog.meta["source_id"].astext == str(campaign_id),
-                    ),
+        statement = select(AuditLog, ports.full_name_of()(AuditLog.actor_id)).where(
+            self._tenant_filter(),
+            or_(
+                and_(AuditLog.target_type == "campaign", AuditLog.target_id == campaign_id),
+                and_(
+                    AuditLog.action == AuditAction.CAMPAIGN_DUPLICATED,
+                    AuditLog.meta["source_id"].astext == str(campaign_id),
                 ),
-            )
+            ),
         )
         if before is not None:
             statement = statement.where(

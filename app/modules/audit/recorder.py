@@ -22,8 +22,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.audit.actor import Actor
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
-from app.modules.identity.models.user import User
 
 # What a system actor is called in the log. A name rather than a blank, because
 # "nobody did this, time did" is a real answer to "who cancelled my plan".
@@ -46,7 +46,7 @@ class AuditTrail:
         self,
         action: AuditAction,
         *,
-        actor: User | None = None,
+        actor: Actor | None = None,
         actor_kind: AuditActorKind | None = None,
         target_type: str | None = None,
         target_id: uuid.UUID | None = None,
@@ -78,7 +78,7 @@ class AuditTrail:
         return entry
 
 
-def _kind_for(actor: User | None) -> AuditActorKind:
+def _kind_for(actor: Actor | None) -> AuditActorKind:
     if actor is None:
         return AuditActorKind.SYSTEM
     if actor.platform_role is not None:
@@ -86,7 +86,7 @@ def _kind_for(actor: User | None) -> AuditActorKind:
     return AuditActorKind.USER
 
 
-def _label_for(actor: User | None, kind: AuditActorKind) -> str:
+def _label_for(actor: Actor | None, kind: AuditActorKind) -> str:
     """How the actor is described in the entry.
 
     An email, because that is what somebody reading the log will recognise and
