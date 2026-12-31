@@ -31,7 +31,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Final
 
-from app.services.text_normalisation import for_lexical, for_matching
+from app.modules.rag.text_normalisation import for_lexical, for_matching
 
 RRF_K: Final = 60
 # Candidates each channel contributes before fusion (RQ-15).

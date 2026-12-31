@@ -44,15 +44,16 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models.knowledge import Document, DocumentSource, DocumentStatus, KnowledgeBase
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.ingestion.pdf_structure import warnings_for
+from app.modules.rag.ingestion.queue import IngestionQueue
+from app.modules.rag.models import Document, DocumentSource, DocumentStatus
+from app.modules.rag.repository import TRIGGER_REINDEX
+from app.modules.rag.text_normalisation import for_storage
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.knowledge_repository import TRIGGER_REINDEX
-from app.services.pdf_structure import warnings_for
-from app.services.text_normalisation import for_storage
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
-from app.workers.ingestion_queue import IngestionQueue
 
 logger = get_logger(__name__)
 
@@ -89,7 +90,7 @@ class ReindexReport:
 
 
 def content_digest(text: str) -> str:
-    from app.services.knowledge_service import content_hash
+    from app.modules.rag.ingestion.identity import content_hash
 
     return content_hash(text)
 
@@ -166,7 +167,7 @@ async def backfill_source_keys(
     database: Database, *, batch: int = BATCH, dry_run: bool = False
 ) -> SourceKeyReport:
     """Key every keyless document by its filename where that key is unique (RQ-07)."""
-    from app.services.knowledge_service import derive_source_key
+    from app.modules.rag.ingestion.identity import derive_source_key
 
     report = SourceKeyReport()
     after: uuid.UUID | None = None
@@ -238,7 +239,7 @@ async def reindex_all(
     pause: Callable[[float], Awaitable[None]] = asyncio.sleep,
 ) -> ReindexReport:
     """Ask for a re-index of every document, at most `rate` a second."""
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
 
     report = ReindexReport(next_after=after)
     interval = 1.0 / rate if rate > 0 else 0.0

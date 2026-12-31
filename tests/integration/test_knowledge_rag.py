@@ -14,11 +14,11 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import DocumentSource, DocumentStatus, GenerationState
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentSource, DocumentStatus, GenerationState
+from app.modules.rag.repository import DocumentChunkRepository
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.knowledge_repository import DocumentChunkRepository
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_service import RetrievalService
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from app.shared.openai.embeddings import EmbeddingError, EmbeddingFailure
 from tests.fake_embeddings import BrokenEmbeddings, FakeEmbeddings

@@ -29,7 +29,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.db.models.agent import Agent
 from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription, SubscriptionStatus
-from app.db.models.knowledge import Document, KnowledgeBase
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.models import Document
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.invitation import TenantInvitation
 from app.modules.workspaces.models.tenant import Tenant

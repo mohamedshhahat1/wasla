@@ -38,12 +38,12 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.knowledge import DocumentIndexGeneration
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.audit.models import AuditLog
+from app.modules.rag.models import DocumentIndexGeneration
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.media_purge_repository import MediaPurgeLedger
 from app.services.media_service import MediaService
@@ -514,7 +514,7 @@ async def test_a_purge_deletes_the_workspaces_knowledge_originals(
 ) -> None:
     """A document's uploaded files - first upload and every replacement - are in
     the store under the workspace's prefix, and the purge owes their deletes."""
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
 
     tenant_id, _ = doomed
     store = _store()

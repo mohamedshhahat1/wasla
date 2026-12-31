@@ -42,21 +42,18 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import DocumentChunk, KnowledgeSearchGap
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import AI_PURPOSE_RERANK, EMBEDDING_PURPOSE_QUERY, UsageRecorder
-from app.repositories.knowledge_repository import (
+from app.modules.rag.embeddings.embedding_spaces import SpaceClients
+from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
+from app.modules.rag.ingestion.chunking import is_question_and_answer
+from app.modules.rag.ingestion.document_formats import ROW_SOURCES
+from app.modules.rag.models import DocumentChunk, KnowledgeSearchGap
+from app.modules.rag.repository import (
     DocumentChunkRepository,
     EmbeddingSpaceRepository,
     ScoredChunk,
 )
-from app.services.chunking import is_question_and_answer
-from app.services.document_formats import ROW_SOURCES
-from app.services.embedding_spaces import SpaceClients
-from app.services.knowledge_rerank import DISABLED, LlmReranker, Reranked
-from app.services.query_embedding_cache import QueryEmbeddingCache
-from app.services.retrieval_policy import RetrievalPolicy
-from app.services.retrieval_ranking import (
+from app.modules.rag.retrieval.policy import RetrievalPolicy
+from app.modules.rag.retrieval.ranking import (
     CHANNEL_CANDIDATES,
     LEXICAL,
     VECTOR,
@@ -73,7 +70,10 @@ from app.services.retrieval_ranking import (
     tsquery_text,
     within_margin,
 )
-from app.services.text_normalisation import for_matching, for_storage
+from app.modules.rag.retrieval.rerank import DISABLED, LlmReranker, Reranked
+from app.modules.rag.text_normalisation import for_matching, for_storage
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import AI_PURPOSE_RERANK, EMBEDDING_PURPOSE_QUERY, UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger

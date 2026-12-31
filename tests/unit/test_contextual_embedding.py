@@ -6,8 +6,12 @@ import uuid
 
 import pytest
 
-from app.services.contextual_embedding import LABEL_SEPARATOR, document_label, embedding_input
-from app.services.document_indexing import Claim, prepare
+from app.modules.rag.embeddings.contextual_embedding import (
+    LABEL_SEPARATOR,
+    document_label,
+    embedding_input,
+)
+from app.modules.rag.ingestion.document_indexing import Claim, prepare
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 

@@ -17,8 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.identity.models.user import User
+from app.modules.rag.retrieval.policy import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.retrieval_policy import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 

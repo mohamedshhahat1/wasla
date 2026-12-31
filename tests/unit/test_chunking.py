@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-import app.services.chunking as chunking_module
-from app.services.chunking import (
+import app.modules.rag.ingestion.chunking as chunking_module
+from app.modules.rag.ingestion.chunking import (
     CHUNK_OVERLAP_TOKENS,
     MAX_CHUNK_TOKENS,
     MIN_CHUNK_TOKENS,
@@ -22,7 +22,7 @@ from app.services.chunking import (
     normalise,
     split,
 )
-from app.services.text_normalisation import for_storage
+from app.modules.rag.text_normalisation import for_storage
 from app.shared.openai.tokens import estimate_tokens
 
 CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "rag" / "eval" / "corpus"
@@ -39,7 +39,7 @@ ARABIC_WORDS = (
 
 def test_the_chunker_under_test_is_this_worktrees() -> None:
     assert (
-        Path(chunking_module.__file__).resolve().parents[2] == Path(__file__).resolve().parents[2]
+        Path(chunking_module.__file__).resolve().parents[4] == Path(__file__).resolve().parents[2]
     )
 
 

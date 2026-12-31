@@ -168,7 +168,7 @@ async def test_a_sweep_sweeps_every_queue(redis: FakeQueueRedis) -> None:
         redis=as_redis_client(_FakeRedisClient(redis)), settings=build_settings()
     )
     long_ago = stale()
-    from app.workers.ingestion_queue import IngestionJob, IngestionQueue
+    from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
     from app.workers.media_queue import MediaJob, MediaQueue
 
     ingestion = IngestionQueue(as_redis(redis), visibility_timeout_seconds=TIMEOUT)
@@ -272,8 +272,8 @@ def test_every_queue_reports_under_the_name_the_registry_uses(redis: FakeQueueRe
     gauge was labelled `agent`, which would have split a queue into two
     unrelated series and made "recovered jobs on the agent queue" unanswerable.
     """
+    from app.modules.rag.ingestion.queue import IngestionQueue
     from app.shared.jobs.queue import QUEUES
-    from app.workers.ingestion_queue import IngestionQueue
     from app.workers.media_queue import MediaQueue
 
     for build in (AgentQueue, IngestionQueue, MediaQueue):

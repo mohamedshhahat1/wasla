@@ -27,17 +27,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 
-from app.api.dependencies import (
-    EntitlementServiceDep,
-    KnowledgePreviewDep,
-    KnowledgeServiceDep,
-    KnowledgeSettingsDep,
-)
+from app.api.dependencies import EntitlementServiceDep, KnowledgePreviewDep
 from app.db.models.billing import LimitKey
-from app.db.models.knowledge import DocumentSource, DocumentStatus
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
-from app.repositories.knowledge_repository import KnowledgeGapRepository
-from app.schemas.knowledge import (
+from app.modules.knowledge.dependencies import KnowledgeServiceDep, KnowledgeSettingsDep
+from app.modules.knowledge.schemas import (
     MAX_DOCUMENT_TITLE_LENGTH,
     DocumentCreateRequest,
     DocumentRead,
@@ -55,7 +48,10 @@ from app.schemas.knowledge import (
     SearchResponse,
     SourceLimitRead,
 )
-from app.services import document_formats
+from app.modules.rag.ingestion import document_formats
+from app.modules.rag.models import DocumentSource, DocumentStatus
+from app.modules.rag.repository import KnowledgeGapRepository
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.shared.documents import limits as document_limits
 from app.shared.exceptions import NotFoundError
 from app.shared.http.dependencies import SessionDep, SettingsDep

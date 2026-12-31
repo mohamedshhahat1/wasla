@@ -66,9 +66,9 @@ from app.db.models.billing import (
 )
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.knowledge import Document
 from app.db.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
 from app.db.models.topup import TopupSource
+from app.modules.rag.models import Document
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.repository import UsageEventRepository
 from app.modules.usage.service import UsageRecorder

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.pdf_structure import (
+from app.modules.rag.ingestion.pdf_structure import (
     ARABIC_INDIC_LEADING_ZERO,
     DIGITS_GLUED_TO_ARABIC,
     structure,

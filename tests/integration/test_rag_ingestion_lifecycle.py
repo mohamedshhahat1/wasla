@@ -36,22 +36,9 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
-from app.db.models.knowledge import (
-    EMBEDDING_DIMENSIONS,
-    DocumentIndexGeneration,
-    DocumentStatus,
-    GenerationState,
-)
 from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.usage.models import UsageEvent
-from app.modules.workspaces.models.enums import TenantStatus
-from app.repositories.knowledge_repository import (
-    TRIGGER_STALE_EMBEDDING,
-    DocumentChunkRepository,
-    IndexingSweep,
-    encode_cursor,
-)
-from app.services.document_indexing import (
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.document_indexing import (
     MAX_INDEXING_ATTEMPTS,
     DocumentIndexer,
     IndexingOutcome,
@@ -59,9 +46,22 @@ from app.services.document_indexing import (
     prepare,
     run_indexing,
 )
-from app.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.queue import IngestionJob
+from app.modules.rag.models import (
+    EMBEDDING_DIMENSIONS,
+    DocumentIndexGeneration,
+    DocumentStatus,
+    GenerationState,
+)
+from app.modules.rag.repository import (
+    TRIGGER_STALE_EMBEDDING,
+    DocumentChunkRepository,
+    IndexingSweep,
+    encode_cursor,
+)
+from app.modules.usage.models import UsageEvent
+from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.database.session import Database
-from app.workers.ingestion_queue import IngestionJob
 from tests.fake_embeddings import FAKE_MODEL
 from tests.integration.ai_harness import JsonObject, embedding_response
 from tests.integration.rag_harness import (

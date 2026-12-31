@@ -41,13 +41,13 @@ from datetime import UTC, datetime, timedelta
 
 from redis.exceptions import RedisError
 
-from app.repositories.knowledge_repository import IndexingSweep, KnowledgeGapSweep
-from app.services.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
+from app.modules.rag.ingestion.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
+from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
+from app.modules.rag.repository import IndexingSweep, KnowledgeGapSweep
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.redis import RedisClient
-from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)
 

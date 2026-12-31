@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from app.db.models.knowledge import KnowledgeBase
+from app.modules.knowledge.models import KnowledgeBase
 from app.modules.workspaces.models.tenant import Tenant
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -17,12 +17,12 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.db.models.knowledge import Document, DocumentSource
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_policy import resolve
-from app.services.retrieval_ranking import VECTOR
-from app.services.retrieval_service import RetrievalService
-from app.services.text_normalisation import for_matching
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import Document, DocumentSource
+from app.modules.rag.retrieval.policy import resolve
+from app.modules.rag.retrieval.ranking import VECTOR
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
+from app.modules.rag.text_normalisation import for_matching
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.rag_harness import Indexing

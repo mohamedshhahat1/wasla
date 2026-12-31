@@ -31,9 +31,9 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app.db.models.knowledge import DocumentChunk
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_service import RetrievalService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentChunk
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.rag_harness import Indexing
@@ -125,7 +125,7 @@ class Part3Run:
 async def _submit(
     indexing: Indexing, tenant_id: uuid.UUID, *, title: str, raw: str, source: str
 ) -> uuid.UUID | str:
-    from app.db.models.knowledge import DocumentSource
+    from app.modules.rag.models import DocumentSource
 
     try:
         chosen = DocumentSource(source)
@@ -146,7 +146,7 @@ async def _submit(
 async def _replace(
     indexing: Indexing, tenant_id: uuid.UUID, document_id: uuid.UUID, raw: str, source: str
 ) -> None:
-    from app.db.models.knowledge import DocumentSource
+    from app.modules.rag.models import DocumentSource
 
     async with indexing.database.session() as session:
         await KnowledgeService(

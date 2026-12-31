@@ -16,12 +16,12 @@ from typing import Any
 import pytest
 from sqlalchemy import select, update
 
-from app.db.models.knowledge import DocumentChunk, DocumentIndexGeneration, GenerationState
-from app.repositories.knowledge_repository import DocumentChunkRepository
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_policy import RetrievalPolicy
-from app.services.retrieval_ranking import LEXICAL, lexical_tokens, tsquery_text
-from app.services.retrieval_service import RetrievalService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentChunk, DocumentIndexGeneration, GenerationState
+from app.modules.rag.repository import DocumentChunkRepository
+from app.modules.rag.retrieval.policy import RetrievalPolicy
+from app.modules.rag.retrieval.ranking import LEXICAL, lexical_tokens, tsquery_text
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from tests.fake_embeddings import embed_text
 from tests.integration.rag_eval_part2 import IdentifierBlindEmbeddings, blind_provider
 from tests.integration.rag_harness import SMALL, Indexing

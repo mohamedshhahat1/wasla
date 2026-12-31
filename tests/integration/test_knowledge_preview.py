@@ -14,13 +14,13 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 
+from app.modules.knowledge.schemas import SearchRequest
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
+from app.modules.rag.retrieval.policy import RetrievalPolicy, resolve
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from app.modules.usage.models import UsageEvent, UsageEventType
-from app.schemas.knowledge import SearchRequest
 from app.services.knowledge_preview_service import KnowledgePreviewService
-from app.services.knowledge_service import KnowledgeService
-from app.services.knowledge_settings_service import KnowledgeSettingsService
-from app.services.retrieval_policy import RetrievalPolicy, resolve
-from app.services.retrieval_service import RetrievalService
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.ai_harness import settings_for

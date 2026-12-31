@@ -22,8 +22,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.knowledge_service import KnowledgeService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
@@ -129,7 +129,7 @@ def test_each_new_migration_refuses_to_discard_what_only_it_holds(database_url: 
 
 async def _seed_part_two(url: str) -> None:
     """A published chunk with lexical text, a workspace's settings and their audit row."""
-    from app.services.knowledge_settings_service import KnowledgeSettingsService
+    from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
     from app.shared.config.settings import Settings
     from tests.fake_embeddings import FakeEmbeddings
     from tests.fakes import as_embeddings
@@ -194,8 +194,8 @@ def test_part_two_migrations_refuse_to_discard_what_only_they_hold(database_url:
 
 async def _seed_part_three(url: str) -> None:
     """A CSV catalogue, a switch under way with a shadow owed, and a gap row."""
-    from app.db.models.knowledge import EMBEDDING_DIMENSIONS, DocumentSource, KnowledgeSearchGap
-    from app.services.embedding_switch import EmbeddingSwitch
+    from app.modules.rag.embeddings.embedding_switch import EmbeddingSwitch
+    from app.modules.rag.models import EMBEDDING_DIMENSIONS, DocumentSource, KnowledgeSearchGap
     from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
     from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
     from tests.fakes import as_embeddings

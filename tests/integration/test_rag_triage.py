@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.db.models.knowledge import Document
-from app.services.knowledge_service import KnowledgeService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import Document
 from scripts.rag_triage import triage
 from tests.integration.rag_harness import POLICY, Indexing
 

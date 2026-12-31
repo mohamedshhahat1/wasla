@@ -7,8 +7,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.db.models.knowledge import Document, DocumentSource, DocumentStatus
-from app.services.knowledge_service import KnowledgeService, content_hash
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.identity import content_hash
+from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.shared.exceptions import ConflictError
 from tests.integration.rag_harness import Indexing
 

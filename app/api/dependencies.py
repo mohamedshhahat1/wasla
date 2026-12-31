@@ -15,7 +15,6 @@ from fastapi import Depends
 
 from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.billing import LimitKey
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.billing import build_checkout_provider
 from app.integrations.whatsapp.onboarding import MetaOnboardingClient
 from app.integrations.whatsapp.ownership import MetaOwnershipVerifier
@@ -38,8 +37,6 @@ from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.invoice_service import InvoiceService
 from app.services.knowledge_preview_service import KnowledgePreviewService
-from app.services.knowledge_service import KnowledgeService
-from app.services.knowledge_settings_service import KnowledgeSettingsService
 from app.services.lead_service import LeadService
 from app.services.media_service import MediaService
 from app.services.messaging_limit_service import MessagingLimitService
@@ -54,11 +51,8 @@ from app.services.template_service import TemplateService
 from app.services.topup_service import TopupService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
-from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.providers import MediaStorageDep, ProviderHttpDep
-from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.shared.storage.storage import build_media_storage
-from app.workers.ingestion_queue import IngestionQueue
 
 
 def get_whatsapp_account_service(
@@ -271,43 +265,6 @@ def get_read_state_service(session: SessionDep, workspace: ActiveWorkspaceDep) -
 
 
 ReadStateServiceDep = Annotated[ReadStateService, Depends(get_read_state_service)]
-
-
-def get_knowledge_service(
-    session: SessionDep,
-    redis: RedisDep,
-    workspace: ActiveWorkspaceDep,
-    settings: SettingsDep,
-) -> KnowledgeService:
-    """Workspace-scoped, so no route can pass a tenant id of its own choosing."""
-    return KnowledgeService(
-        session=session,
-        tenant_id=workspace.tenant.id,
-        queue=IngestionQueue(redis.client),
-        space=EmbeddingSpace(
-            provider=OPENAI_PROVIDER,
-            model=settings.openai_embedding_model,
-            dimensions=EMBEDDING_DIMENSIONS,
-        ),
-        # Where uploaded originals are kept for re-extraction (RQ-23): the same
-        # store `get_media_storage` returns.
-        storage=build_media_storage(settings),
-    )
-
-
-KnowledgeServiceDep = Annotated[KnowledgeService, Depends(get_knowledge_service)]
-
-
-def get_knowledge_settings_service(
-    session: SessionDep, workspace: ActiveWorkspaceDep, settings: SettingsDep
-) -> KnowledgeSettingsService:
-    """Workspace-scoped retrieval switches (G9)."""
-    return KnowledgeSettingsService(
-        session=session, tenant_id=workspace.tenant.id, settings=settings
-    )
-
-
-KnowledgeSettingsDep = Annotated[KnowledgeSettingsService, Depends(get_knowledge_settings_service)]
 
 
 def get_knowledge_preview(
@@ -662,7 +619,3 @@ AgentSlotDep = Annotated[Entitlement, Depends(require_entitlement(LimitKey.AGENT
 # asked, and again under the lock in the activating transaction - and a scan of
 # every activation writer refuses one that sidesteps it.
 SeatDep = Annotated[Entitlement, Depends(require_entitlement(LimitKey.TEAM_MEMBERS))]
-DocumentSlotDep = Annotated[
-    Entitlement,
-    Depends(require_entitlement(LimitKey.KNOWLEDGE_DOCUMENTS)),
-]

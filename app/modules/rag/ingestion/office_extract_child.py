@@ -1,6 +1,6 @@
 """The process an Excel, Word or HTML knowledge document is parsed in, and nothing else.
 
-Run by `app.services.document_formats.extract_bounded` exactly as PDFs are run
+Run by `app.modules.rag.ingestion.document_formats.extract_bounded` exactly as PDFs are run
 by `extraction.extract_pdf_bounded` (RAG-02, RQ-21): a separate interpreter, the
 file on stdin, one JSON object on stdout, an environment holding no secrets,
 memory and CPU capped where the platform allows it, and a parent that kills it

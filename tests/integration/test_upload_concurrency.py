@@ -20,9 +20,9 @@ from sqlalchemy import func, select
 
 import app.shared.documents.extraction as extraction
 from app.db.models.billing import LimitKey
-from app.db.models.knowledge import DocumentSource
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentSource
 from app.services.entitlement_service import _lock_id
-from app.services.knowledge_service import KnowledgeService
 from tests.integration.rag_harness import Indexing
 
 pytestmark = pytest.mark.integration

@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import (
+from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
     Document,
     DocumentIndexGeneration,

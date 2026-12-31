@@ -25,6 +25,7 @@ from typing import Any
 
 import pytest
 
+from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
 from app.shared.jobs.queue import (
     DEFAULT_VISIBILITY_TIMEOUT_SECONDS,
     AgentJob,
@@ -42,7 +43,6 @@ from app.shared.jobs.retry import (
     RetryPolicy,
     classify,
 )
-from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 from app.workers.media_queue import MediaJob, MediaQueue
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis

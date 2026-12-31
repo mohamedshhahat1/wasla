@@ -7,7 +7,7 @@ import unicodedata
 
 import pytest
 
-from app.services.text_normalisation import (
+from app.modules.rag.text_normalisation import (
     for_lexical,
     for_matching,
     for_storage,

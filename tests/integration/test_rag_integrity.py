@@ -20,11 +20,11 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import DocumentIndexGeneration, GenerationState
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.models.user import User
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentIndexGeneration, GenerationState
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.knowledge_service import KnowledgeService
 from app.services.workspace_purge_service import PURGED_TABLES
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
@@ -244,7 +244,7 @@ async def test_only_the_active_generation_is_ever_searched(
     """
     from datetime import UTC, datetime
 
-    from app.repositories.knowledge_repository import DocumentChunkRepository
+    from app.modules.rag.repository import DocumentChunkRepository
     from tests.fake_embeddings import embed_text
     from tests.knowledge_seed import FAKE_SPACE
 

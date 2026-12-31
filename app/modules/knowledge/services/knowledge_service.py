@@ -1,7 +1,7 @@
 """Knowledge base administration, and the entry points into document indexing.
 
 Submitting a document records it and asks for an index; indexing extracts,
-chunks, embeds and publishes a generation (`app.services.document_indexing`).
+chunks, embeds and publishes a generation (`app.modules.rag.ingestion.document_indexing`).
 They are separate because embedding a document is slow and calls a provider, and
 no HTTP request - least of all a Meta webhook - should wait for that
 (claude.md §61).
@@ -27,9 +27,6 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import hashlib
-import re
-import unicodedata
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -43,19 +40,29 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey
-from app.db.models.knowledge import (
+from app.db.models.media_purge import MediaPurgeObject
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.knowledge.repository import KnowledgeBaseRepository
+from app.modules.rag.ingestion import document_formats, pdf_structure
+from app.modules.rag.ingestion.document_indexing import (
+    ClaimRefusal,
+    IndexingRun,
+    run_indexing,
+    session_units,
+)
+from app.modules.rag.ingestion.identity import content_hash, derive_source_key
+from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
+from app.modules.rag.models import (
     Document,
     DocumentIndexGeneration,
     DocumentSource,
     DocumentStatus,
     GenerationState,
-    KnowledgeBase,
 )
-from app.db.models.media_purge import MediaPurgeObject
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
-from app.modules.identity.models.user import User
-from app.repositories.knowledge_repository import (
+from app.modules.rag.repository import (
     TRIGGER_REINDEX,
     TRIGGER_REPLACED,
     TRIGGER_RESUBMITTED,
@@ -65,18 +72,10 @@ from app.repositories.knowledge_repository import (
     DocumentRepository,
     EmbeddingSpaceRepository,
     GenerationRepository,
-    KnowledgeBaseRepository,
     Snapshot,
 )
-from app.services import document_formats, pdf_structure
-from app.services.document_indexing import (
-    ClaimRefusal,
-    IndexingRun,
-    run_indexing,
-    session_units,
-)
+from app.modules.rag.text_normalisation import for_storage
 from app.services.entitlement_service import hold_limit_lock
-from app.services.text_normalisation import for_storage
 from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released
@@ -93,7 +92,6 @@ from app.shared.openai.embedding_space import EmbeddingSpace
 from app.shared.openai.embeddings import EmbeddingsClient
 from app.shared.storage.storage import MediaStorage, StorageError, build_key, write_object
 from app.shared.text.text_safety import has_visible_content, storable_problem
-from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)
 
@@ -143,16 +141,6 @@ class IngestionResult:
         return self.run.refusal is ClaimRefusal.NOTHING_OUTSTANDING
 
 
-def content_hash(text: str) -> str:
-    """SHA-256 of the text, hex encoded.
-
-    Computed over the extracted text rather than the uploaded bytes so that the
-    same content submitted as a file and as a paste is recognised as the same
-    document.
-    """
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
 def _refuse_unstorable(value: str, *, field: str) -> None:
     problem = storable_problem(value)
     if problem is not None:
@@ -163,21 +151,6 @@ def _refuse_unstorable(value: str, *, field: str) -> None:
 # durable ledger a workspace purge uses, drained by the purge worker.
 REPLACEMENT_OUTCOME_STARTED: Final = "replacement_started"
 REPLACEMENT_OUTCOME_METADATA_ONLY: Final = "metadata_only"
-_FILENAME_SPACE: Final = re.compile(r"\s+")
-
-
-def derive_source_key(source_key: str | None, filename: str | None) -> str | None:
-    """The document's stable identity in its knowledge base (RQ-07).
-
-    An explicit key wins; otherwise the filename, NFC-normalised, case-folded
-    and with whitespace collapsed, so `Pricing.PDF` and `pricing.pdf` are one
-    document. No key at all leaves identity to the content hash.
-    """
-    chosen = source_key if source_key is not None else filename
-    if chosen is None:
-        return None
-    key = _FILENAME_SPACE.sub(" ", unicodedata.normalize("NFC", chosen)).strip().casefold()
-    return key[:300] or None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1314,6 +1287,5 @@ __all__ = [
     "Extracted",
     "IngestionResult",
     "KnowledgeService",
-    "content_hash",
     "extract",
 ]

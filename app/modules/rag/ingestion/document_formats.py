@@ -36,8 +36,7 @@ import sys
 from pathlib import Path
 from typing import Final
 
-from app.db.models.knowledge import DocumentSource
-from app.services.knowledge_limits import (
+from app.modules.rag.ingestion.limits import (
     MAX_ARCHIVE_COMPRESSION_RATIO,
     MAX_ARCHIVE_ENTRIES,
     MAX_ARCHIVE_UNCOMPRESSED_BYTES,
@@ -47,7 +46,8 @@ from app.services.knowledge_limits import (
     MAX_TABLE_COLUMNS,
     MAX_TABLE_ROWS,
 )
-from app.services.office_extract_child import cell_text, render_row
+from app.modules.rag.ingestion.office_extract_child import cell_text, render_row
+from app.modules.rag.models import DocumentSource
 from app.shared.documents import extraction
 from app.shared.documents.extraction import DocumentTooLargeError, UnreadableDocumentError
 from app.shared.documents.limits import (

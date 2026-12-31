@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Response, status
 
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.services.metrics_service import MetricsService
 from app.shared.http.dependencies import DatabaseDep, RedisDep, SettingsDep
 from app.shared.http.route import CommittingRoute

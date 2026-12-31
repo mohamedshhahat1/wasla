@@ -44,7 +44,10 @@ from redis.exceptions import RedisError
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import (
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
+from app.modules.rag.models import (
     Document,
     DocumentChunk,
     DocumentIndexGeneration,
@@ -52,22 +55,19 @@ from app.db.models.knowledge import (
     GenerationState,
     WorkspaceEmbeddingSpace,
 )
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.knowledge_repository import (
+from app.modules.rag.repository import (
     TRIGGER_SHADOW,
     EmbeddingSpaceRepository,
     GenerationRepository,
     query_space_of,
     target_space_of,
 )
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger
 from app.shared.openai.embedding_space import EmbeddingSpace
-from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)
 

@@ -26,8 +26,8 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app.db.models.knowledge import DocumentChunk
-from app.services.knowledge_service import KnowledgeService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentChunk
 from tests.integration.rag_harness import Indexing
 
 SHARED = (

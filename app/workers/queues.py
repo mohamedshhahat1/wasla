@@ -72,22 +72,23 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.models.knowledge import (
+from app.modules.rag.ingestion.queue import IngestionQueue
+from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
     Document,
     DocumentIndexGeneration,
     DocumentSource,
     GenerationState,
 )
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import UnresolvedOutboundDirectory
-from app.repositories.knowledge_repository import (
+from app.modules.rag.repository import (
     TRIGGER_REINDEX,
     TRIGGER_STALE_EMBEDDING,
     IndexingSweep,
     encode_cursor,
 )
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
+from app.repositories.conversation_repository import UnresolvedOutboundDirectory
 from app.repositories.whatsapp_repository import InboundEventSweep
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database
@@ -97,10 +98,9 @@ from app.shared.observability.logging import configure_logging, get_logger
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import unprocessed_since
-from app.workers.ingestion_queue import IngestionQueue
 
 if TYPE_CHECKING:
-    from app.services.knowledge_service import DocumentView
+    from app.modules.knowledge.services.knowledge_service import DocumentView
 
 logger = get_logger(__name__)
 
@@ -486,7 +486,7 @@ async def _reindex(
 ) -> DocumentView:
     # Imported here: the service pulls in the indexing pipeline, which the
     # queue-only commands have no reason to load.
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
 
     async with database.session() as session:
         knowledge = KnowledgeService(
@@ -526,7 +526,7 @@ def _print_generations(
 
 async def source_keys_command(database: Database, *, dry_run: bool) -> int:
     """Key documents by filename where unique; list the ones the operator must decide."""
-    from app.workers.knowledge_repair import backfill_source_keys
+    from app.modules.knowledge.repair import backfill_source_keys
 
     report = await backfill_source_keys(database, dry_run=dry_run)
     verb = "would key" if dry_run else "keyed"
@@ -539,7 +539,7 @@ async def source_keys_command(database: Database, *, dry_run: bool) -> int:
 
 async def backfill_command(database: Database, *, dry_run: bool) -> int:
     """Run the normalisation back-fill and print what the operator must do next."""
-    from app.workers.knowledge_repair import backfill_normalised_content
+    from app.modules.knowledge.repair import backfill_normalised_content
 
     report = await backfill_normalised_content(database, dry_run=dry_run)
     verb = "would update" if dry_run else "updated"
@@ -563,7 +563,7 @@ async def reindex_all_command(
     dry_run: bool,
 ) -> int:
     """Run `reindex-all` and print the cursor to resume from."""
-    from app.workers.knowledge_repair import reindex_all
+    from app.modules.knowledge.repair import reindex_all
 
     report = await reindex_all(
         database,
@@ -617,7 +617,7 @@ async def embedding_switch_command(
     The supported way to change the embedding model (RV-11); see
     `docs/RUNBOOK.md` "Changing the embedding model".
     """
-    from app.services.embedding_switch import (
+    from app.modules.rag.embeddings.embedding_switch import (
         EmbeddingSwitch,
         SwitchError,
         build,

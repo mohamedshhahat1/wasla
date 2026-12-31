@@ -67,12 +67,6 @@ from app.db.models.conversation import (
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
-from app.db.models.knowledge import (
-    Document,
-    DocumentSource,
-    DocumentStatus,
-    KnowledgeBase,
-)
 from app.db.models.lead import Lead, LeadNote, LeadSource, LeadStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
@@ -82,6 +76,8 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.main import create_app
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.workspaces.models.enums import InvitationStatus, TenantStatus
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

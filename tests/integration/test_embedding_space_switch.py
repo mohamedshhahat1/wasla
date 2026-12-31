@@ -23,15 +23,15 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
-from app.db.models.knowledge import (
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.embeddings.embedding_switch import EmbeddingSwitch, SwitchError
+from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
     DocumentIndexGeneration,
     DocumentSource,
     GenerationState,
 )
-from app.services.embedding_switch import EmbeddingSwitch, SwitchError
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_service import RetrievalService
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.openai.embeddings import EmbeddingsClient
 from scripts.rag_invariants import rag_violations
@@ -412,7 +412,7 @@ async def test_the_background_rebuild_is_throttled_and_fair_across_workspaces(
     indexing: Indexing,
 ) -> None:
     """The throttled re-index: one document per workspace per turn, at the rate asked."""
-    from app.services.embedding_switch import build
+    from app.modules.rag.embeddings.embedding_switch import build
 
     indexing.configure(openai_embedding_model_next=LARGE)
     first, _ = await _seed(indexing)

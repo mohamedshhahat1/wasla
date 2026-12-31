@@ -10,9 +10,9 @@ import uuid
 
 import pytest
 
+from app.modules.rag.ingestion.queue import INGESTION_NAMESPACE
 from app.shared.jobs.queue import QUEUE_NAMESPACE, DeadLetterRecord, JobEnvelope, MalformedJobError
 from app.shared.jobs.retry import FailureCategory
-from app.workers.ingestion_queue import INGESTION_NAMESPACE
 from app.workers.media_queue import MEDIA_NAMESPACE, MediaJob, MediaQueue
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis

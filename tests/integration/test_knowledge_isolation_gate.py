@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from sqlalchemy import select, text
 
-from app.db.models.knowledge import DocumentChunk, DocumentSource
-from app.repositories.knowledge_repository import DocumentChunkRepository
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_service import RetrievalService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentChunk, DocumentSource
+from app.modules.rag.repository import DocumentChunkRepository
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings, embed_text
 from tests.fakes import as_embeddings
 from tests.integration.isolation_gate import MARKER, Twins, build_twins
@@ -74,7 +74,7 @@ async def test_retrieved_injection_text_stays_inside_the_data_field(indexing: In
 async def test_a_replacement_with_the_foreign_workspaces_text_reveals_nothing(
     indexing: Indexing,
 ) -> None:
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
 
     twins = await build_twins(indexing)
     held = "Delivery to Alexandria takes two working days for every order."
@@ -103,7 +103,7 @@ async def test_a_replacement_with_the_foreign_workspaces_text_reveals_nothing(
 
 
 async def test_source_keys_and_dedupe_look_only_inside_the_workspace(indexing: Indexing) -> None:
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
     from app.shared.exceptions import ConflictError
 
     twins = await build_twins(indexing)
@@ -135,7 +135,7 @@ async def test_source_keys_and_dedupe_look_only_inside_the_workspace(indexing: I
 async def test_listings_similar_documents_and_pages_hold_nothing_foreign(
     indexing: Indexing,
 ) -> None:
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
 
     twins = await build_twins(indexing)
     async with indexing.database.session() as session:
@@ -151,7 +151,7 @@ async def test_listings_similar_documents_and_pages_hold_nothing_foreign(
 
 
 async def test_a_foreign_document_id_is_not_found_on_any_new_route(indexing: Indexing) -> None:
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
     from app.shared.exceptions import TenantIsolationError
 
     twins = await build_twins(indexing)
@@ -175,7 +175,7 @@ async def test_a_foreign_document_id_is_not_found_on_any_new_route(indexing: Ind
 async def test_originals_are_kept_under_the_workspaces_own_prefix(
     indexing: Indexing, tmp_path: Path
 ) -> None:
-    from app.services.knowledge_service import KnowledgeService
+    from app.modules.knowledge.services.knowledge_service import KnowledgeService
     from app.shared.storage.storage import LocalMediaStorage
 
     twins = await build_twins(indexing)
@@ -196,7 +196,7 @@ async def test_originals_are_kept_under_the_workspaces_own_prefix(
 
 async def test_the_lexical_query_returns_nothing_foreign(indexing: Indexing) -> None:
     """The exact-word channel (RQ-15): the foreign chunk shares the viewer's exact tokens."""
-    from app.services.retrieval_ranking import lexical_tokens, tsquery_text
+    from app.modules.rag.retrieval.ranking import lexical_tokens, tsquery_text
 
     twins = await build_twins(indexing)
     async with indexing.database.session() as session:
@@ -360,7 +360,7 @@ async def test_the_throttled_rebuild_touches_only_workspaces_that_started_a_swit
     query-space row with no target (M-R67): the rebuild neither works through
     it nor reports it.
     """
-    from app.services.embedding_switch import build
+    from app.modules.rag.embeddings.embedding_switch import build
     from tests.integration.test_embedding_space_switch import LARGE, SMALL_SPACE, _step
 
     indexing.configure(openai_embedding_model_next=LARGE)
@@ -386,7 +386,7 @@ async def test_the_throttled_rebuild_touches_only_workspaces_that_started_a_swit
 
 async def _switch_rows(indexing: Indexing, tenant_id: uuid.UUID) -> tuple[int, int]:
     """A workspace's shadow generations (any state) and its query-space rows."""
-    from app.repositories.knowledge_repository import TRIGGER_SHADOW
+    from app.modules.rag.repository import TRIGGER_SHADOW
 
     async with indexing.database.session() as session:
         shadows = await session.scalar(

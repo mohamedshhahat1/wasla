@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from app.services.retrieval_ranking import (
+from app.modules.rag.retrieval.ranking import (
     LEXICAL,
     NEAR_DUPLICATE_OVERLAP,
     NONE,
@@ -235,7 +235,7 @@ def test_the_margin_is_inert_until_set() -> None:
 
 def test_a_question_naming_an_identifier_asks_the_exact_word_channel_for_it_alone() -> None:
     """M-R54: an identifier question queries its identifiers; others only when switched on."""
-    from app.services.retrieval_service import _lexical_query
+    from app.modules.rag.retrieval.retrieval_service import _lexical_query
 
     assert _lexical_query("WS-0035 sofa price", every_question=False) == ["ws-0035"]
     assert _lexical_query("sofa price delivery", every_question=False) == []

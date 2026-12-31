@@ -40,21 +40,21 @@ from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus, AgentTool
-from app.db.models.knowledge import (
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.models import (
     Document,
     DocumentChunk,
     DocumentIndexGeneration,
     DocumentSource,
     DocumentStatus,
     GenerationState,
-    KnowledgeBase,
     KnowledgeSearchGap,
     WorkspaceEmbeddingSpace,
 )
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
-from app.shared.exceptions import ConflictError, ValidationError
+from app.shared.exceptions import ValidationError
 from app.shared.openai.embedding_space import EmbeddingSpace
 
 # Why a generation exists. Short constants, stored on the row.
@@ -164,51 +164,6 @@ class ScoredChunk:
     # The document's format: a catalogue row (CSV, XLSX) is a whole answer,
     # never joined with its neighbours (RQ-21, RR-27).
     document_source: DocumentSource | None = None
-
-
-class KnowledgeBaseRepository(TenantScopedRepository[KnowledgeBase]):
-    """Knowledge bases of one workspace."""
-
-    model = KnowledgeBase
-
-    def _tenant_filter(self) -> ColumnElement[bool]:
-        return KnowledgeBase.tenant_id == self.tenant_id
-
-    async def get_by_id(self, knowledge_base_id: uuid.UUID) -> KnowledgeBase | None:
-        return await self._first(self._select().where(KnowledgeBase.id == knowledge_base_id))
-
-    async def require_by_id(self, knowledge_base_id: uuid.UUID) -> KnowledgeBase:
-        return await self._require(self._select().where(KnowledgeBase.id == knowledge_base_id))
-
-    async def get_by_name(self, name: str) -> KnowledgeBase | None:
-        return await self._first(self._select().where(KnowledgeBase.name == name))
-
-    async def page(self, *, limit: int, cursor: str | None = None) -> Page[KnowledgeBase]:
-        """Knowledge bases newest first, a page at a time (FX-2.4)."""
-        query = self._select().order_by(KnowledgeBase.created_at.desc(), KnowledgeBase.id.desc())
-        if cursor is not None:
-            moment, last = decode_cursor(cursor)
-            query = query.where(
-                or_(
-                    KnowledgeBase.created_at < moment,
-                    and_(KnowledgeBase.created_at == moment, KnowledgeBase.id < last),
-                )
-            )
-        rows = await self._all(query.limit(limit + 1))
-        return _page(rows, limit)
-
-    async def list_all(self, *, limit: int = 50) -> list[KnowledgeBase]:
-        return await self._all(self._select().order_by(KnowledgeBase.name).limit(limit))
-
-    async def create(self, *, name: str, description: str | None = None) -> KnowledgeBase:
-        """Create a knowledge base, refusing a duplicate name in this workspace.
-
-        The unique constraint is the real guarantee; this check exists to return
-        a useful message rather than a driver error.
-        """
-        if await self.get_by_name(name) is not None:
-            raise ConflictError("A knowledge base with that name already exists.")
-        return self.add(KnowledgeBase(tenant_id=self.tenant_id, name=name, description=description))
 
 
 class DocumentRepository(TenantScopedRepository[Document]):
@@ -1616,7 +1571,6 @@ __all__ = [
     "GenerationRepository",
     "IndexingBacklog",
     "IndexingSweep",
-    "KnowledgeBaseRepository",
     "ScoredChunk",
     "utcnow",
 ]

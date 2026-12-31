@@ -70,18 +70,24 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import (
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.rag.embeddings.contextual_embedding import embedding_input
+from app.modules.rag.embeddings.embedding_spaces import SpaceClients
+from app.modules.rag.ingestion import chunking
+from app.modules.rag.ingestion.chunking import Chunk
+from app.modules.rag.ingestion.document_formats import MARKDOWN_HEADED_SOURCES, ROW_SOURCES
+from app.modules.rag.ingestion.limits import (
+    MAX_CHUNKS_PER_DOCUMENT,
+    MAX_EMBEDDING_CHARACTERS_PER_DOCUMENT,
+)
+from app.modules.rag.models import (
     Document,
     DocumentIndexGeneration,
     DocumentStatus,
     GenerationState,
 )
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.modules.usage.service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.knowledge_repository import (
+from app.modules.rag.repository import (
     TRIGGER_REPLACED,
     TRIGGER_SHADOW,
     DocumentChunkRepository,
@@ -92,17 +98,11 @@ from app.repositories.knowledge_repository import (
     query_space_of,
     target_space_of,
 )
-from app.services import chunking
-from app.services.chunking import Chunk
-from app.services.contextual_embedding import embedding_input
-from app.services.document_formats import MARKDOWN_HEADED_SOURCES, ROW_SOURCES
-from app.services.embedding_spaces import SpaceClients
-from app.services.knowledge_limits import (
-    MAX_CHUNKS_PER_DOCUMENT,
-    MAX_EMBEDDING_CHARACTERS_PER_DOCUMENT,
-)
-from app.services.retrieval_ranking import lexical_tokens
-from app.services.text_normalisation import for_lexical
+from app.modules.rag.retrieval.ranking import lexical_tokens
+from app.modules.rag.text_normalisation import for_lexical
+from app.modules.usage.service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.session import Database
 from app.shared.exceptions import (
     DependencyUnavailableError,

@@ -15,9 +15,9 @@ from starlette.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api import health, metrics
 from app.api.v1 import api_router
-from app.api.v1.knowledge import NEXT_CURSOR_HEADER
 from app.bootstrap.realtime import install as install_events
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
+from app.modules.knowledge.api import NEXT_CURSOR_HEADER
 from app.modules.notifications.providers import (
     require_delivery_verification,
     warn_when_email_is_off,

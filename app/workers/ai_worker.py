@@ -67,8 +67,12 @@ from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.modules.analytics.models import AnalyticsSource
+from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
+from app.modules.rag.embeddings.embedding_spaces import next_space_client
+from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
+from app.modules.rag.retrieval.rerank import LlmReranker
 from app.modules.usage.service import AI_PURPOSE_AGENT, UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_repository import AgentRepository
@@ -78,13 +82,9 @@ from app.repositories.agent_turn_repository import (
 )
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.services.embedding_spaces import next_space_client
 from app.services.entitlement_service import EntitlementService
 from app.services.inbox_service import InboxService
-from app.services.knowledge_rerank import LlmReranker
-from app.services.knowledge_settings_service import KnowledgeSettingsService
 from app.services.messaging_service import MessagingService
-from app.services.query_embedding_cache import QueryEmbeddingCache
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings

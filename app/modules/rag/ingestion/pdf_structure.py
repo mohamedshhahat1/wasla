@@ -29,7 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Final
 
-from app.services.text_normalisation import for_storage
+from app.modules.rag.text_normalisation import for_storage
 
 #: Every warning code an extraction can raise, and nothing else.
 DIGITS_GLUED_TO_ARABIC: Final = "digits_glued_to_arabic"

@@ -21,13 +21,13 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import (
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
     Document,
     DocumentChunk,
     DocumentSource,
     DocumentStatus,
-    KnowledgeBase,
 )
 from app.modules.workspaces.models.tenant import Tenant
 from tests.knowledge_seed import add_generation

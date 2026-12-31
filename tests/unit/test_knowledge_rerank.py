@@ -16,8 +16,8 @@ from typing import Any
 import httpx
 import pytest
 
-from app.services.knowledge_rerank import ERROR, OK, TIMEOUT, LlmReranker
-from app.services.retrieval_ranking import VECTOR, Candidate
+from app.modules.rag.retrieval.ranking import VECTOR, Candidate
+from app.modules.rag.retrieval.rerank import ERROR, OK, TIMEOUT, LlmReranker
 from app.shared.openai.client import ResponsesClient
 from tests.integration.ai_harness import text_response
 

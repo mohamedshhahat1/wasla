@@ -17,13 +17,17 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import func, select
 
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.embeddings.embedding_switch import EmbeddingSwitch
+from app.modules.rag.embeddings.query_embedding_cache import (
+    KEY_PREFIX,
+    QueryEmbeddingCache,
+    cache_key,
+)
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
+from app.modules.rag.text_normalisation import for_matching
 from app.modules.usage.models import UsageEvent
-from app.services.embedding_switch import EmbeddingSwitch
-from app.services.knowledge_service import KnowledgeService
-from app.services.query_embedding_cache import KEY_PREFIX, QueryEmbeddingCache, cache_key
-from app.services.retrieval_service import RetrievalService
-from app.services.text_normalisation import for_matching
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.openai.embeddings import EmbeddingsClient
 from tests.fake_embeddings import FAKE_MODEL

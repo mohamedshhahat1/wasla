@@ -12,14 +12,14 @@ import asyncio
 
 import pytest
 
+from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
+from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.shared.config.settings import Settings
 from app.workers.ai_worker import AgentWorker
 from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.follow_up_worker import FollowUpWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.ingestion_recovery import IngestionRecoveryWorker
-from app.workers.ingestion_worker import IngestionWorker
 from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
 from app.workers.onboarding_worker import OnboardingWorker

@@ -148,6 +148,6 @@ def test_cached_and_reasoning_tokens_are_read_from_the_usage_details() -> None:
 
 def test_the_repository_names_the_knowledge_tool_as_the_registry_does() -> None:
     from app.agents import registry
-    from app.repositories import knowledge_repository
+    from app.modules.rag import repository as knowledge_repository
 
     assert knowledge_repository.SEARCH_KNOWLEDGE_TOOL == registry.SEARCH_KNOWLEDGE_TOOL

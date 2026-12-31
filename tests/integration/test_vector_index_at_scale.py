@@ -22,7 +22,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories.knowledge_repository import DocumentChunkRepository
+from app.modules.rag.repository import DocumentChunkRepository
 from tests.integration.test_vector_index import (
     TOP_K,
     _only_an_exact_scan,

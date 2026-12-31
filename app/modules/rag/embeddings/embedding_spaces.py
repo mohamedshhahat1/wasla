@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.shared.config.settings import Settings
 from app.shared.openai.embedding_space import EmbeddingSpace
 from app.shared.openai.embeddings import EMBED_INGEST, EmbeddingsClient

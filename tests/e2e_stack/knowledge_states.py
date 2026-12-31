@@ -60,7 +60,7 @@ def parse(argv: list[str]) -> tuple[str, uuid.UUID]:
 
 
 async def _document(session: AsyncSession, document_id: uuid.UUID):  # type: ignore[no-untyped-def]
-    from app.db.models.knowledge import Document
+    from app.modules.rag.models import Document
 
     document = await session.scalar(select(Document).where(Document.id == document_id))
     if document is None:
@@ -69,7 +69,7 @@ async def _document(session: AsyncSession, document_id: uuid.UUID):  # type: ign
 
 
 async def _active(session: AsyncSession, document_id: uuid.UUID):  # type: ignore[no-untyped-def]
-    from app.db.models.knowledge import DocumentIndexGeneration, GenerationState
+    from app.modules.rag.models import DocumentIndexGeneration, GenerationState
 
     generation = await session.scalar(
         select(DocumentIndexGeneration).where(
@@ -83,11 +83,7 @@ async def _active(session: AsyncSession, document_id: uuid.UUID):  # type: ignor
 
 
 async def apply(session: AsyncSession, command: str, document_id: uuid.UUID) -> dict[str, object]:
-    from app.db.models.knowledge import (
-        DocumentIndexGeneration,
-        DocumentStatus,
-        GenerationState,
-    )
+    from app.modules.rag.models import DocumentIndexGeneration, DocumentStatus, GenerationState
 
     document = await _document(session, document_id)
     made: dict[str, object] = {"document_id": str(document.id), "state": command}

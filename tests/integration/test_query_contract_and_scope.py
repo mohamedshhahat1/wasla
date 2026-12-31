@@ -16,8 +16,8 @@ import pytest
 from sqlalchemy import update
 
 from app.db.models.agent import AgentTool
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.services.agent_service import AgentService
-from app.services.knowledge_service import KnowledgeService
 from app.shared.exceptions import ValidationError
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings

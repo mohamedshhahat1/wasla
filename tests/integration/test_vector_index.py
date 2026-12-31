@@ -34,8 +34,8 @@ import pytest
 from sqlalchemy import inspect, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from app.db.models.knowledge import DocumentChunk
-from app.repositories.knowledge_repository import DocumentChunkRepository
+from app.modules.rag.models import DocumentChunk
+from app.modules.rag.repository import DocumentChunkRepository
 from tests.integration.vector_corpus import (
     ANN_INDEX,
     GENERATIONS,

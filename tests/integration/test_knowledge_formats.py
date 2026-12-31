@@ -22,17 +22,17 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.db.models.knowledge import DocumentChunk, DocumentSource, DocumentStatus
-from app.services import document_formats
-from app.services.document_formats import (
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion import document_formats
+from app.modules.rag.ingestion.document_formats import (
     DocumentLimitError,
     FormatMismatchError,
     extract_bounded,
     extract_csv,
 )
-from app.services.knowledge_limits import MAX_TABLE_COLUMNS, MAX_TABLE_ROWS
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_service import RetrievalService
+from app.modules.rag.ingestion.limits import MAX_TABLE_COLUMNS, MAX_TABLE_ROWS
+from app.modules.rag.models import DocumentChunk, DocumentSource, DocumentStatus
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from app.shared.exceptions import ConflictError, ValidationError
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings

@@ -62,16 +62,17 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.knowledge import Document, DocumentStatus, KnowledgeBase
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.ingestion.queue import IngestionJob
+from app.modules.rag.models import Document, DocumentStatus
+from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import AgentJob, AgentQueue, ReliableQueue
 from app.workers.ai_worker import AGENT_RETRY, AgentWorker
-from app.workers.ingestion_queue import IngestionJob
-from app.workers.ingestion_worker import IngestionWorker
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
 from tests.redis_url import redis_url_for

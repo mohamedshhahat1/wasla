@@ -34,6 +34,8 @@ from sqlalchemy.pool import QueuePool
 
 from app.channels.policy import ChannelState
 from app.channels.registry import default_registry
+from app.modules.rag.repository import IndexingBacklog, IndexingSweep
+from app.modules.rag.workers.ingestion_recovery import unindexed_since
 from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
     EngagedTurnSweep,
@@ -47,7 +49,6 @@ from app.repositories.channel_event_repository import InboundEventSweep
 from app.repositories.channel_repository import ConnectionHealthCensus
 from app.repositories.conversation_repository import UnresolvedOutboundDirectory
 from app.repositories.entitlement_census import ChannelCapacityCensus
-from app.repositories.knowledge_repository import IndexingBacklog, IndexingSweep
 from app.repositories.media_purge_repository import MediaPurgeLedger
 from app.repositories.media_repository import PlatformMediaRepository
 from app.services.backup_status import read_backup_status
@@ -74,7 +75,6 @@ from app.shared.observability.telemetry import (
 )
 from app.shared.openai.embedding_space import EmbeddingSpace
 from app.workers.inbound_recovery import unprocessed_since
-from app.workers.ingestion_recovery import unindexed_since
 from app.workers.runner import ALL_KINDS
 
 logger = get_logger(__name__)

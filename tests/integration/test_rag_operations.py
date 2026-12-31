@@ -26,16 +26,20 @@ import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import select, text
 
-from app.db.models.knowledge import GenerationState
 from app.modules.audit.models import AuditLog
-from app.services.document_indexing import committed_units, run_indexing
-from app.services.knowledge_service import KnowledgeService, content_hash
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.document_indexing import committed_units, run_indexing
+from app.modules.rag.ingestion.identity import content_hash
+from app.modules.rag.ingestion.queue import INGESTION_NAMESPACE
+from app.modules.rag.models import GenerationState
+from app.modules.rag.retrieval.retrieval_service import (
+    KnowledgeSearchUnavailableError,
+    RetrievalService,
+)
 from app.services.metrics_service import MetricsService
-from app.services.retrieval_service import KnowledgeSearchUnavailableError, RetrievalService
 from app.shared.observability.logging import JsonFormatter
 from app.shared.observability.telemetry import read_redis_counters, set_counter_sink
 from app.shared.redis import RedisClient
-from app.workers.ingestion_queue import INGESTION_NAMESPACE
 from app.workers.queues import (
     failed_documents,
     reindex_stale_embeddings,
@@ -370,7 +374,7 @@ async def test_a_search_records_its_best_distance_drops_and_context_without_text
     await indexing.submit(tenant_id, "Opening hours\n\nThe showroom opens at nine every morning.")
     await indexing.drain()
 
-    caplog.set_level(logging.INFO, logger="app.services.retrieval_service")
+    caplog.set_level(logging.INFO, logger="app.modules.rag.retrieval.retrieval_service")
     async with indexing.database.session() as session:
         found = await RetrievalService(
             session=session, tenant_id=tenant_id, embeddings=as_embeddings(FakeEmbeddings())

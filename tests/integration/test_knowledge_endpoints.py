@@ -19,11 +19,12 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_knowledge_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.knowledge import Document, DocumentSource, DocumentStatus, KnowledgeBase
+from app.modules.knowledge.dependencies import get_knowledge_service
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.knowledge.services.knowledge_service import DocumentView
+from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.services.knowledge_service import DocumentView
 from app.shared.exceptions import TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -458,7 +459,7 @@ async def test_a_document_read_reports_what_serves_and_what_is_being_tried(
     client: AsyncClient, app: FastAPI, knowledge: StubKnowledge
 ) -> None:
     """A failed re-index beside a serving generation reads as both facts (PD-RAG-1)."""
-    from app.db.models.knowledge import DocumentIndexGeneration, GenerationState
+    from app.modules.rag.models import DocumentIndexGeneration, GenerationState
 
     _as(app, TenantRole.MEMBER)
     active = DocumentIndexGeneration(
@@ -517,7 +518,7 @@ class StubPreview:
         self.requests: list[Any] = []
 
     async def search(self, request: Any) -> Any:
-        from app.schemas.knowledge import SearchResponse
+        from app.modules.knowledge.schemas import SearchResponse
 
         self.requests.append(request)
         return SearchResponse(passages=[], is_empty=True, model_context="none")
@@ -546,7 +547,7 @@ def preview(app: FastAPI) -> StubPreview:
 
 @pytest.fixture
 def switches(app: FastAPI) -> StubSwitches:
-    from app.api.dependencies import get_knowledge_settings_service
+    from app.modules.knowledge.dependencies import get_knowledge_settings_service
 
     stub = StubSwitches()
     app.dependency_overrides[get_knowledge_settings_service] = lambda: stub

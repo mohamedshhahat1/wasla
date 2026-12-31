@@ -19,7 +19,7 @@ from app.agents.registry import (
     validate_arguments,
 )
 from app.db.models.tool_execution import ToolExecutionReason
-from app.services.retrieval_service import MAX_TOP_K, effective_top_k
+from app.modules.rag.retrieval.retrieval_service import MAX_TOP_K, effective_top_k
 from tests.fakes import as_embeddings, as_session
 
 

@@ -15,11 +15,11 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.db.models.knowledge import DocumentChunk
-from app.services.knowledge_rerank import LlmReranker
-from app.services.knowledge_service import KnowledgeService
-from app.services.retrieval_policy import RetrievalPolicy
-from app.services.retrieval_service import MAX_CONTEXT_TOKENS, RetrievalService
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentChunk
+from app.modules.rag.retrieval.policy import RetrievalPolicy
+from app.modules.rag.retrieval.rerank import LlmReranker
+from app.modules.rag.retrieval.retrieval_service import MAX_CONTEXT_TOKENS, RetrievalService
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.tokens import estimate_tokens
 from tests.fake_embeddings import FakeEmbeddings

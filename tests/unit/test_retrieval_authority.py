@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.services.retrieval_service import (
+from app.modules.rag.retrieval.retrieval_service import (
     DEFAULT_TOP_K,
     MAX_CONTEXT_TOKENS,
     MAX_DISTANCE,

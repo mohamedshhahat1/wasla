@@ -28,8 +28,8 @@ import re
 from pathlib import PurePosixPath
 from typing import Final
 
-from app.services.chunking import BREADCRUMB_SEPARATOR
-from app.services.text_normalisation import for_matching
+from app.modules.rag.ingestion.chunking import BREADCRUMB_SEPARATOR
+from app.modules.rag.text_normalisation import for_matching
 
 LABEL_SEPARATOR: Final = " \N{SINGLE RIGHT-POINTING ANGLE QUOTATION MARK} "
 _FILENAME: Final = re.compile(

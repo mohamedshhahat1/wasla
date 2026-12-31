@@ -7,9 +7,9 @@ import uuid
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import DocumentStatus
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import DocumentStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.knowledge_service import KnowledgeService
 from tests.e2e_stack import knowledge_states
 from tests.workspace_timezone import TEST_TIMEZONE
 

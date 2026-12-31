@@ -9,7 +9,7 @@ for it would be retried by Meta (claude.md §61).
 the provider** (RAG-04). Each job runs `run_indexing` over *committed units* - a
 claim, a renewal and a meter per batch, and a publish or a failure record, each
 its own short transaction - with the embedding calls between them and no
-connection held. See `app.services.document_indexing` for the state machine.
+connection held. See `app.modules.rag.ingestion.document_indexing` for the state machine.
 
 **The queue's retry policy is not the document's retry budget** (RAG-01). A
 provider failure is recorded on the generation - retry later, or failed - and the
@@ -24,9 +24,14 @@ from __future__ import annotations
 
 import asyncio
 
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.services.document_indexing import IndexingOutcome, committed_units, run_indexing
-from app.services.embedding_spaces import next_space_client
+from app.modules.rag.embeddings.embedding_spaces import next_space_client
+from app.modules.rag.ingestion.document_indexing import (
+    IndexingOutcome,
+    committed_units,
+    run_indexing,
+)
+from app.modules.rag.ingestion.queue import BLOCK_SECONDS, IngestionJob, IngestionQueue
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.dispatch import (
@@ -43,11 +48,6 @@ from app.shared.observability.telemetry import record_ingestion_outcome
 from app.shared.observability.tracing import JOB_OUTCOME
 from app.shared.openai.embeddings import EMBED_INGEST, EmbeddingsClient, build_http_client
 from app.shared.redis import RedisClient
-from app.workers.ingestion_queue import (
-    BLOCK_SECONDS,
-    IngestionJob,
-    IngestionQueue,
-)
 
 logger = get_logger(__name__)
 

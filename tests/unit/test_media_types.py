@@ -239,7 +239,7 @@ def test_every_extension_the_store_knows_belongs_to_a_supported_type() -> None:
     Knowledge originals (RQ-21, RQ-23) are the store's second writer: their
     formats are supported there and nowhere else - HTML is not customer media.
     """
-    from app.services.document_formats import MEDIA_TYPES
+    from app.modules.rag.ingestion.document_formats import MEDIA_TYPES
     from app.shared.storage.storage import EXTENSIONS
 
     unknown = sorted(set(EXTENSIONS) - set(CANONICAL_TYPES) - set(MEDIA_TYPES.values()))

@@ -39,10 +39,10 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-import app.services.retrieval_service as retrieval_module
-from app.db.models.knowledge import Document, DocumentChunk
-from app.repositories.knowledge_repository import DocumentChunkRepository
-from app.services.retrieval_service import RetrievalService
+import app.modules.rag.retrieval.retrieval_service as retrieval_module
+from app.modules.rag.models import Document, DocumentChunk
+from app.modules.rag.repository import DocumentChunkRepository
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from tests.fake_embeddings import FakeEmbeddings, embed_text
 from tests.fakes import as_embeddings
 from tests.integration.rag_eval import EVAL, EvalRun, comparable, ingest, load
@@ -96,7 +96,7 @@ def _supports(name: str) -> bool:
 def _policy(hybrid: bool) -> dict[str, Any]:
     if "policy" not in inspect.signature(RetrievalService.__init__).parameters:
         return {}
-    from app.services.retrieval_policy import RetrievalPolicy
+    from app.modules.rag.retrieval.policy import RetrievalPolicy
 
     return {"policy": RetrievalPolicy(hybrid=hybrid)}
 
@@ -155,7 +155,7 @@ async def measure_part2(indexing: Indexing, tenant_id: uuid.UUID, run: EvalRun) 
     # Lexical channel alone.
     lexical = "n/a (no lexical channel)"
     if hasattr(DocumentChunkRepository, "lexical_search"):
-        from app.services.retrieval_ranking import lexical_tokens, tsquery_text
+        from app.modules.rag.retrieval.ranking import lexical_tokens, tsquery_text
 
         found = 0
         async with indexing.database.session() as session:

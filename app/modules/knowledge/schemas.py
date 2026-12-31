@@ -16,14 +16,14 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.db.models.knowledge import (
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.knowledge.services.knowledge_service import MAX_DOCUMENT_CHARACTERS, DocumentView
+from app.modules.rag.models import (
     DocumentIndexGeneration,
     DocumentSource,
     DocumentStatus,
     GenerationState,
-    KnowledgeBase,
 )
-from app.services.knowledge_service import MAX_DOCUMENT_CHARACTERS, DocumentView
 from app.shared.text.text_safety import has_visible_content, storable_problem
 
 #: The longest a document title may be, in every route that takes one.

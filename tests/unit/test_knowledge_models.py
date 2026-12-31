@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from sqlalchemy import ForeignKeyConstraint, Index, Table, UniqueConstraint
 
-from app.db.models.knowledge import (
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
     Document,
     DocumentChunk,
@@ -16,7 +17,6 @@ from app.db.models.knowledge import (
     DocumentSource,
     DocumentStatus,
     GenerationState,
-    KnowledgeBase,
 )
 from tests.fakes import as_table
 

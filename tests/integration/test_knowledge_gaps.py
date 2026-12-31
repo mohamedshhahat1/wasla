@@ -23,11 +23,11 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.db.models.knowledge import KnowledgeSearchGap
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.models import KnowledgeSearchGap
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.knowledge_service import KnowledgeService
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

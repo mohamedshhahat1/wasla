@@ -44,9 +44,19 @@ from app.db.models.tool_execution import ToolExecutionReason
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
+from app.modules.rag.retrieval.policy import RetrievalPolicy
+from app.modules.rag.retrieval.rerank import LlmReranker
+from app.modules.rag.retrieval.retrieval_service import (
+    DEFAULT_TOP_K,
+    MAX_QUERY_CHARACTERS,
+    MAX_TOP_K,
+    Retrieval,
+    RetrievalService,
+    effective_top_k,
+)
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
 from app.services.inbox_service import InboxService
-from app.services.knowledge_rerank import LlmReranker
 from app.services.lead_service import (
     MAX_BUDGET,
     MAX_EMAIL_LENGTH,
@@ -55,16 +65,6 @@ from app.services.lead_service import (
     MAX_PHONE_LENGTH,
     ExtractedLead,
     LeadService,
-)
-from app.services.query_embedding_cache import QueryEmbeddingCache
-from app.services.retrieval_policy import RetrievalPolicy
-from app.services.retrieval_service import (
-    DEFAULT_TOP_K,
-    MAX_QUERY_CHARACTERS,
-    MAX_TOP_K,
-    Retrieval,
-    RetrievalService,
-    effective_top_k,
 )
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger

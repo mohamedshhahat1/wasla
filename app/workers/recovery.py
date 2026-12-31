@@ -30,13 +30,13 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
+from app.modules.rag.ingestion.queue import IngestionQueue
 from app.shared.config.settings import Settings
 from app.shared.jobs.queue import LEASE_RENEWAL_FRACTION, AgentQueue, ReliableQueue
 from app.shared.jobs.retry import IDEMPOTENT_RETRY, RetryPolicy
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import JobOutcome, record_job_outcome
 from app.shared.redis import RedisClient
-from app.workers.ingestion_queue import IngestionQueue
 from app.workers.media_queue import MediaQueue
 
 logger = get_logger(__name__)

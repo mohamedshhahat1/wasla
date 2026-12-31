@@ -20,16 +20,17 @@ from pydantic import BaseModel
 
 from app.api.dependencies import get_entitlement_service
 from app.api.v1 import agents as agents_routes
-from app.api.v1 import knowledge as knowledge_routes
-from app.api.v1.knowledge import NEXT_CURSOR_HEADER
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.knowledge import DocumentSource
 from app.main import create_app
+from app.modules.knowledge import api as knowledge_routes
+from app.modules.knowledge.api import NEXT_CURSOR_HEADER
+from app.modules.knowledge.schemas import MAX_DOCUMENT_TITLE_LENGTH
+from app.modules.rag.ingestion import document_formats
+from app.modules.rag.ingestion import limits as knowledge_limits
+from app.modules.rag.models import DocumentSource
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.schemas import agent as agent_schema
 from app.schemas.agent import AgentCreate, AgentUpdate
-from app.schemas.knowledge import MAX_DOCUMENT_TITLE_LENGTH
-from app.services import document_formats, knowledge_limits
 from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.documents import limits as document_limits

@@ -51,6 +51,11 @@ from app.db.models.tool_execution import (
     ToolExecutionState,
     meta_for,
 )
+from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
+from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
+from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
+from app.modules.rag.retrieval.rerank import LlmReranker
+from app.modules.rag.retrieval.retrieval_service import MAX_QUERY_CHARACTERS
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.media_repository import MediaRepository
@@ -60,11 +65,6 @@ from app.repositories.tool_execution_repository import (
 )
 from app.services import number_grounding
 from app.services.follow_up_sequences import SequenceService
-from app.services.knowledge_rerank import LlmReranker
-from app.services.query_embedding_cache import QueryEmbeddingCache
-from app.services.retrieval_policy import KnowledgeSwitches, knowledge_scope
-from app.services.retrieval_ranking import PARTIAL, STRONG
-from app.services.retrieval_service import MAX_QUERY_CHARACTERS
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import PendingAssessment, SentimentService
 from app.shared.database.session import released

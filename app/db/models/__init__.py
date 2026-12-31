@@ -15,11 +15,23 @@ from app.modules.identity.models.identity import (
 )
 from app.modules.identity.models.password_reset import PasswordResetToken
 from app.modules.identity.models.user import User
+from app.modules.knowledge.models import KnowledgeBase
 from app.modules.notifications.models import (
     TERMINAL_EMAIL_STATUSES,
     EmailStatus,
     EmailSuppression,
     OutboundEmail,
+)
+from app.modules.rag.models import (
+    EMBEDDING_DIMENSIONS,
+    Document,
+    DocumentChunk,
+    DocumentIndexGeneration,
+    DocumentSource,
+    DocumentStatus,
+    GenerationState,
+    KnowledgeSearchGap,
+    WorkspaceEmbeddingSpace,
 )
 from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
 from app.modules.workspaces.models.enums import (
@@ -117,18 +129,6 @@ from .invoice import (
     InvoiceStatus,
     Payment,
     PaymentStatus,
-)
-from .knowledge import (
-    EMBEDDING_DIMENSIONS,
-    Document,
-    DocumentChunk,
-    DocumentIndexGeneration,
-    DocumentSource,
-    DocumentStatus,
-    GenerationState,
-    KnowledgeBase,
-    KnowledgeSearchGap,
-    WorkspaceEmbeddingSpace,
 )
 from .lead import (
     AGENT_WRITABLE_FIELDS,

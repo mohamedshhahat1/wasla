@@ -26,7 +26,9 @@ ENTRY_POINTS: Final = (
 
 #: Started as processes, and rightly without a single table.
 NO_DATABASE: Final = {
-    "app/services/office_extract_child.py": "parses one untrusted file under a memory cap",
+    "app/modules/rag/ingestion/office_extract_child.py": (
+        "parses one untrusted file under a memory cap"
+    ),
     "app/shared/documents/pdf_extract_child.py": "parses one untrusted file under a memory cap",
     "scripts/billing_calendar_properties.py": "checks pure date arithmetic",
     "scripts/check_installed_lock.py": "compares installed packages with the lock",

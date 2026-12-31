@@ -15,9 +15,13 @@ from pathlib import Path
 import pytest
 
 from app.agents.registry import SEARCH_KNOWLEDGE_DEFINITION
-from app.services import chunking
-from app.services.chunking import CHUNK_OVERLAP_TOKENS, MAX_CHUNK_TOKENS, MIN_CHUNK_TOKENS
-from app.services.retrieval_service import (
+from app.modules.rag.ingestion import chunking
+from app.modules.rag.ingestion.chunking import (
+    CHUNK_OVERLAP_TOKENS,
+    MAX_CHUNK_TOKENS,
+    MIN_CHUNK_TOKENS,
+)
+from app.modules.rag.retrieval.retrieval_service import (
     CONTEXT_ENVELOPE_TOKENS,
     MAX_CONTEXT_TOKENS,
     MAX_TOP_K,

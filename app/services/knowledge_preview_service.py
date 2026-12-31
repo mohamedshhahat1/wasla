@@ -22,14 +22,14 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.db.models.knowledge import EMBEDDING_DIMENSIONS
+from app.modules.knowledge.schemas import CandidateRead, PassageRead, SearchRequest, SearchResponse
+from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
+from app.modules.rag.embeddings.embedding_spaces import next_space_client
+from app.modules.rag.models import EMBEDDING_DIMENSIONS
+from app.modules.rag.retrieval.policy import knowledge_scope
+from app.modules.rag.retrieval.rerank import LlmReranker
+from app.modules.rag.retrieval.retrieval_service import RetrievalService
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.schemas.knowledge import CandidateRead, PassageRead, SearchRequest, SearchResponse
-from app.services.embedding_spaces import next_space_client
-from app.services.knowledge_rerank import LlmReranker
-from app.services.knowledge_settings_service import KnowledgeSettingsService
-from app.services.retrieval_policy import knowledge_scope
-from app.services.retrieval_service import RetrievalService
 from app.shared.config.settings import Settings
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.embeddings import EMBED_QUERY, EmbeddingsClient

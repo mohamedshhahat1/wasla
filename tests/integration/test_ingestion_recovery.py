@@ -34,21 +34,17 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import (
-    Document,
-    DocumentChunk,
-    DocumentStatus,
-    KnowledgeBase,
-)
 from app.modules.audit.models import AuditLog
+from app.modules.knowledge.models import KnowledgeBase
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.queue import INGESTION_NAMESPACE, IngestionJob, IngestionQueue
+from app.modules.rag.models import Document, DocumentChunk, DocumentStatus
+from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import JobEnvelope
 from app.shared.redis import RedisClient
-from app.workers.ingestion_queue import INGESTION_NAMESPACE, IngestionJob, IngestionQueue
-from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.redis_url import redis_url_for
@@ -339,8 +335,8 @@ async def test_a_claimed_document_is_invisible_to_another_sweeper_holding_it_ope
     the first transaction claims and *stays open*, and only then does the second
     look.
     """
-    from app.repositories.knowledge_repository import IndexingSweep
-    from app.services.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
+    from app.modules.rag.ingestion.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
+    from app.modules.rag.repository import IndexingSweep
 
     async with sweep_database.session() as session:
         tenant, base = await _workspace(session)

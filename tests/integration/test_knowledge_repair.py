@@ -15,14 +15,15 @@ import uuid
 import pytest
 from sqlalchemy import select, update
 
-from app.db.models.knowledge import Document, DocumentIndexGeneration, GenerationState
-from app.services.knowledge_service import KnowledgeService, content_hash
-from app.services.text_normalisation import for_storage
-from app.workers.knowledge_repair import (
+from app.modules.knowledge.repair import (
     backfill_normalised_content,
     backfill_source_keys,
     reindex_all,
 )
+from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.rag.ingestion.identity import content_hash
+from app.modules.rag.models import Document, DocumentIndexGeneration, GenerationState
+from app.modules.rag.text_normalisation import for_storage
 from tests.integration.rag_harness import Indexing, respond
 
 pytestmark = pytest.mark.integration
@@ -74,7 +75,7 @@ async def test_the_backfill_normalises_hashes_and_reports_collisions(indexing: I
 async def test_a_pdf_whose_stored_lines_look_reordered_is_listed_for_reupload(
     indexing: Indexing,
 ) -> None:
-    from app.db.models.knowledge import DocumentSource
+    from app.modules.rag.models import DocumentSource
 
     tenant_id = await indexing.workspace()
     document_id = await indexing.submit(tenant_id, "placeholder\n\nrewritten below")

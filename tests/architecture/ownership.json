@@ -25,7 +25,6 @@
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
   "app/api/v1/invoices.py": {"layer": "api", "target": "modules/billing/api/invoices"},
-  "app/api/v1/knowledge.py": {"layer": "api", "target": "modules/knowledge/api"},
   "app/api/v1/leads.py": {"layer": "api", "target": "modules/leads/api"},
   "app/api/v1/payment_webhooks.py": {"layer": "api", "target": "modules/billing/api/payment_webhooks"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
@@ -68,7 +67,6 @@
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
   "app/db/models/invoice.py": {"layer": "model", "target": "modules/billing/models/invoice"},
-  "app/db/models/knowledge.py": {"layer": "model", "target": "modules/rag/models"},
   "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
   "app/db/models/media.py": {"layer": "model", "target": "modules/media/models/media"},
   "app/db/models/media_purge.py": {"layer": "model", "target": "modules/media/models/media_purge"},
@@ -131,7 +129,6 @@
   "app/repositories/entitlement_census.py": {"layer": "repository", "target": "modules/channels/repositories/capacity_census"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
   "app/repositories/invoice_repository.py": {"layer": "repository", "target": "modules/billing/repositories/invoice_repository"},
-  "app/repositories/knowledge_repository.py": {"layer": "repository", "target": "modules/rag/repository"},
   "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
   "app/repositories/media_purge_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_purge_repository"},
   "app/repositories/media_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_repository"},
@@ -159,7 +156,6 @@
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
   "app/schemas/health.py": {"layer": "schema", "target": "operations/schemas"},
   "app/schemas/invoice.py": {"layer": "schema", "target": "modules/billing/schemas/invoice"},
-  "app/schemas/knowledge.py": {"layer": "schema", "target": "modules/knowledge/schemas"},
   "app/schemas/lead.py": {"layer": "schema", "target": "modules/leads/schemas"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
   "app/schemas/platform_billing.py": {"layer": "schema", "target": "modules/billing/schemas/platform_billing"},
@@ -192,24 +188,18 @@
   "app/services/channel_fit.py": {"layer": "entitlements", "target": "modules/billing/entitlements/channel_fit"},
   "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
   "app/services/checkout_service.py": {"layer": "service", "target": "modules/billing/services/checkout_service"},
-  "app/services/chunking.py": {"layer": "ingestion", "target": "modules/rag/ingestion/chunking"},
   "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
   "app/services/commercial_policy.py": {"layer": "rule", "target": "modules/billing/rules/commercial_policy"},
   "app/services/contact_cap.py": {"layer": "service", "target": "modules/contacts/services/contact_cap"},
   "app/services/contact_identity_service.py": {"layer": "service", "target": "modules/contacts/services/contact_identity_service"},
   "app/services/contact_picker.py": {"layer": "service", "target": "modules/campaigns/services/contact_picker"},
   "app/services/contact_service.py": {"layer": "service", "target": "modules/contacts/services/contact_service"},
-  "app/services/contextual_embedding.py": {"layer": "embeddings", "target": "modules/rag/embeddings/contextual_embedding"},
   "app/services/conversation_service.py": {"layer": "service", "target": "modules/conversations/services/projection_service"},
   "app/services/cost_estimate.py": {"layer": "service", "target": "modules/campaigns/services/cost_estimate"},
   "app/services/credential_service.py": {"layer": "service", "target": "modules/channels/services/credential_service"},
   "app/services/custom_plan_offer_ledger.py": {"layer": "service", "target": "modules/billing/services/custom_plan_offer_ledger"},
   "app/services/custom_plan_offer_service.py": {"layer": "service", "target": "modules/billing/services/custom_plan_offer_service"},
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
-  "app/services/document_formats.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_formats"},
-  "app/services/document_indexing.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_indexing"},
-  "app/services/embedding_spaces.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_spaces"},
-  "app/services/embedding_switch.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_switch"},
   "app/services/entitlement_service.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_service"},
   "app/services/entitlement_terms.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_terms"},
   "app/services/follow_up_sequences.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_sequences"},
@@ -219,11 +209,7 @@
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
   "app/services/inbox_service.py": {"layer": "service", "target": "modules/conversations/services/inbox_service"},
   "app/services/invoice_service.py": {"layer": "service", "target": "modules/billing/services/invoice_service"},
-  "app/services/knowledge_limits.py": {"layer": "ingestion", "target": "modules/rag/ingestion/limits"},
   "app/services/knowledge_preview_service.py": {"layer": "service", "target": "modules/agents/services/knowledge_preview"},
-  "app/services/knowledge_rerank.py": {"layer": "retrieval", "target": "modules/rag/retrieval/rerank"},
-  "app/services/knowledge_service.py": {"layer": "service", "target": "modules/knowledge/services/knowledge_service"},
-  "app/services/knowledge_settings_service.py": {"layer": "service", "target": "modules/knowledge/services/knowledge_settings_service"},
   "app/services/lead_service.py": {"layer": "service", "target": "modules/leads/service"},
   "app/services/media_horizons.py": {"layer": "rule", "target": "modules/media/rules/media_horizons"},
   "app/services/media_outcomes.py": {"layer": "rule", "target": "modules/media/rules/media_outcomes"},
@@ -237,28 +223,22 @@
   "app/services/messaging_service.py": {"layer": "service", "target": "modules/conversations/services/messaging_service"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
   "app/services/number_grounding.py": {"layer": "rule", "target": "modules/agents/rules/number_grounding"},
-  "app/services/office_extract_child.py": {"layer": "ingestion", "target": "modules/rag/ingestion/office_extract_child"},
   "app/services/opt_out.py": {"layer": "service", "target": "modules/contacts/services/opt_out"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/payment_method_service.py": {"layer": "service", "target": "modules/billing/services/payment_method_service"},
   "app/services/payment_reconciliation_service.py": {"layer": "service", "target": "modules/billing/services/payment_reconciliation_service"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
-  "app/services/pdf_structure.py": {"layer": "ingestion", "target": "modules/rag/ingestion/pdf_structure"},
   "app/services/personalisation.py": {"layer": "rule", "target": "modules/campaigns/rules/personalisation"},
   "app/services/plan_catalog.py": {"layer": "entitlements", "target": "modules/billing/entitlements/plan_catalog"},
   "app/services/pricing_markets.py": {"layer": "rule", "target": "modules/campaigns/rules/pricing_markets"},
   "app/services/provider_feedback.py": {"layer": "workflow", "target": "workflows/inbound_messages/delivery_feedback"},
-  "app/services/query_embedding_cache.py": {"layer": "embeddings", "target": "modules/rag/embeddings/query_embedding_cache"},
   "app/services/rate_card_service.py": {"layer": "service", "target": "modules/campaigns/services/rate_card_service"},
   "app/services/read_state_service.py": {"layer": "service", "target": "modules/conversations/services/read_state_service"},
   "app/services/realtime.py": {"layer": "domain", "target": "modules/realtime/hub"},
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
   "app/services/recurring_service.py": {"layer": "service", "target": "modules/billing/services/recurring_service"},
   "app/services/refund_service.py": {"layer": "service", "target": "modules/billing/services/refund_service"},
-  "app/services/retrieval_policy.py": {"layer": "retrieval", "target": "modules/rag/retrieval/policy"},
-  "app/services/retrieval_ranking.py": {"layer": "retrieval", "target": "modules/rag/retrieval/ranking"},
-  "app/services/retrieval_service.py": {"layer": "retrieval", "target": "modules/rag/retrieval/retrieval_service"},
   "app/services/sentiment_reader.py": {"layer": "service", "target": "modules/agents/services/sentiment_reader"},
   "app/services/sentiment_service.py": {"layer": "workflow", "target": "workflows/agent_turn/escalation"},
   "app/services/settlement_service.py": {"layer": "service", "target": "modules/billing/services/settlement_service"},
@@ -267,7 +247,6 @@
   "app/services/template_parameters.py": {"layer": "rule", "target": "modules/channels/rules/template_parameters"},
   "app/services/template_service.py": {"layer": "service", "target": "modules/channels/services/template_service"},
   "app/services/template_status_updates.py": {"layer": "service", "target": "modules/channels/services/template_status_updates"},
-  "app/services/text_normalisation.py": {"layer": "domain", "target": "modules/rag/text_normalisation"},
   "app/services/topup_ledger.py": {"layer": "service", "target": "modules/billing/services/topup_ledger"},
   "app/services/topup_service.py": {"layer": "service", "target": "modules/billing/services/topup_service"},
   "app/services/whatsapp_account_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_account_service"},
@@ -283,10 +262,6 @@
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
-  "app/workers/ingestion_queue.py": {"layer": "ingestion", "target": "modules/rag/ingestion/queue"},
-  "app/workers/ingestion_recovery.py": {"layer": "worker", "target": "modules/rag/workers/ingestion_recovery"},
-  "app/workers/ingestion_worker.py": {"layer": "worker", "target": "modules/rag/workers/ingestion_worker"},
-  "app/workers/knowledge_repair.py": {"layer": "domain", "target": "modules/knowledge/repair"},
   "app/workers/media_queue.py": {"layer": "worker", "target": "modules/media/workers/media_queue"},
   "app/workers/media_recovery.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery_worker"},
   "app/workers/media_worker.py": {"layer": "worker", "target": "workflows/inbound_media/worker"},
@@ -389,13 +364,6 @@
     "get_follow_up_service",
     "FollowUpServiceDep"
    ],
-   "modules/knowledge/dependencies": [
-    "get_knowledge_service",
-    "KnowledgeServiceDep",
-    "get_knowledge_settings_service",
-    "KnowledgeSettingsDep",
-    "DocumentSlotDep"
-   ],
    "modules/leads/dependencies": [
     "get_lead_service",
     "LeadServiceDep"
@@ -491,11 +459,6 @@
     "Contact"
    ]
   },
-  "app/db/models/knowledge.py": {
-   "modules/knowledge/models": [
-    "KnowledgeBase"
-   ]
-  },
   "app/db/models/media.py": {
    "modules/channels/contracts": [
     "MAX_MEDIA_HANDLE_LENGTH",
@@ -538,6 +501,11 @@
   "app/modules/notifications/services/email_outbox.py": {
    "modules/workspaces/services/owner_notices": [
     "EmailOutbox.enqueue_for_tenant_owners"
+   ]
+  },
+  "app/modules/rag/repository.py": {
+   "modules/agents/repositories/agent_repository": [
+    "knowledge_unreachable"
    ]
   },
   "app/modules/workspaces/api/workspaces.py": {
@@ -597,14 +565,6 @@
     "ContactRepository"
    ]
   },
-  "app/repositories/knowledge_repository.py": {
-   "modules/agents/repositories/agent_repository": [
-    "knowledge_unreachable"
-   ],
-   "modules/knowledge/repository": [
-    "KnowledgeBaseRepository"
-   ]
-  },
   "app/repositories/media_repository.py": {
    "workflows/inbound_media/repository": [
     "ConversationMediaGate",
@@ -642,13 +602,6 @@
   "app/services/follow_up_service.py": {
    "modules/follow_ups/reactions": [
     "release_follow_up_quiet_waits"
-   ]
-  },
-  "app/services/knowledge_service.py": {
-   "modules/rag/ingestion/identity": [
-    "content_hash",
-    "_FILENAME_SPACE",
-    "derive_source_key"
    ]
   },
   "app/services/messaging_limit_service.py": {

@@ -31,7 +31,7 @@ from decimal import Decimal, InvalidOperation
 from itertools import combinations_with_replacement
 from typing import Final
 
-from app.services.text_normalisation import for_matching
+from app.modules.rag.text_normalisation import for_matching
 
 CURRENCY: Final = "currency"
 PERCENT: Final = "percent"

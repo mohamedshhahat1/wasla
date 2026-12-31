@@ -16,9 +16,9 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.knowledge import Document, DocumentSource
-from app.services.document_formats import MAX_TEXT_UPLOAD_BYTES
-from app.services.knowledge_limits import MAX_BINARY_DOCUMENT_BYTES, MAX_TABLE_ROWS
+from app.modules.rag.ingestion.document_formats import MAX_TEXT_UPLOAD_BYTES
+from app.modules.rag.ingestion.limits import MAX_BINARY_DOCUMENT_BYTES, MAX_TABLE_ROWS
+from app.modules.rag.models import Document, DocumentSource
 from tests.integration.test_tenant_isolation import (  # noqa: F401 - fixtures
     Workspace,
     attacker,

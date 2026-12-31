@@ -12,10 +12,14 @@ import base64
 
 import pytest
 
-from app.db.models.knowledge import DocumentSource
-from app.services.document_indexing import IndexingError, IndexingFailure, split_within_limits
-from app.services.knowledge_limits import MAX_CHUNKS_PER_DOCUMENT
-from app.services.knowledge_service import extract
+from app.modules.knowledge.services.knowledge_service import extract
+from app.modules.rag.ingestion.document_indexing import (
+    IndexingError,
+    IndexingFailure,
+    split_within_limits,
+)
+from app.modules.rag.ingestion.limits import MAX_CHUNKS_PER_DOCUMENT
+from app.modules.rag.models import DocumentSource
 from app.shared.documents.limits import MAX_EXTRACTED_CHARACTERS, MAX_PDF_PAGES
 from app.shared.exceptions import ValidationError
 from tests.pdf_fixtures import paged_pdf
@@ -45,7 +49,7 @@ def test_a_document_at_the_text_limit_stays_under_the_chunk_limit() -> None:
 def test_a_document_that_splits_past_the_chunk_limit_is_refused_before_any_cost(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import app.services.document_indexing as indexing
+    import app.modules.rag.ingestion.document_indexing as indexing
 
     monkeypatch.setattr(indexing, "MAX_CHUNKS_PER_DOCUMENT", 3)
     text = "\n\n".join(f"Paragraph {n} " + "word " * 250 for n in range(10))
@@ -59,7 +63,7 @@ def test_a_document_that_splits_past_the_chunk_limit_is_refused_before_any_cost(
 def test_passage_characters_are_bounded_independently_of_the_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import app.services.document_indexing as indexing
+    import app.modules.rag.ingestion.document_indexing as indexing
 
     monkeypatch.setattr(indexing, "MAX_EMBEDDING_CHARACTERS_PER_DOCUMENT", 1_000)
     text = "\n\n".join("sentence " * 150 for _ in range(4))

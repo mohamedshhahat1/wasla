@@ -36,8 +36,11 @@ PURGE: Final = (
 #: (audit 8.1, answer 5), and the two that *are* how a session is opened.
 SESSION_OPENERS: Final = frozenset(
     {
-        "app/services/document_indexing.py",
-        "app/services/embedding_switch.py",
+        # Repairs the operator's queue command runs, a short session each. Its old
+        # place, app/workers/, said so by itself.
+        "app/modules/knowledge/repair.py",
+        "app/modules/rag/ingestion/document_indexing.py",
+        "app/modules/rag/embeddings/embedding_switch.py",
         "app/services/realtime.py",
         "app/services/metrics_service.py",
         "app/shared/database/session.py",

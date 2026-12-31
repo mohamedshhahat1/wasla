@@ -29,6 +29,8 @@ from typing import Final, Protocol
 import app.db.models  # noqa: F401 - registers every table
 from app.bootstrap.realtime import install as install_events
 from app.modules.notifications.worker import EmailWorker
+from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
+from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database
 from app.shared.jobs.heartbeat import DEFAULT_INTERVAL_SECONDS, Heartbeat, all_alive
@@ -49,8 +51,6 @@ from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.follow_up_worker import FollowUpWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.ingestion_recovery import IngestionRecoveryWorker
-from app.workers.ingestion_worker import IngestionWorker
 from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
 from app.workers.onboarding_worker import OnboardingWorker
