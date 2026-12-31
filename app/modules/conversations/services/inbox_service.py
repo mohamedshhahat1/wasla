@@ -46,7 +46,6 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
@@ -61,7 +60,10 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
     Unassigned,
 )
-from app.modules.conversations.repositories.participants import Participant
+from app.modules.conversations.repositories.participants import (
+    Participant,
+    ParticipantRepository,
+)
 from app.modules.conversations.repositories.read_state_repository import (
     ReadState,
     ReadStateRepository,
@@ -232,7 +234,7 @@ class InboxService:
         self._tenant_id = tenant_id
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
-        self._identities = ContactIdentityRepository(session, tenant_id=tenant_id)
+        self._participants = ParticipantRepository(session, tenant_id=tenant_id)
         self._media = MediaRepository(session, tenant_id=tenant_id)
         self._reads = ReadStateRepository(session, tenant_id=tenant_id)
         self._memberships = MembershipRepository(session, tenant_id=tenant_id)
@@ -325,7 +327,7 @@ class InboxService:
         workspace, contact and channel - so a missing entry is a broken
         invariant, not an empty state.
         """
-        return await self._identities.participants(
+        return await self._participants.by_identity(
             {conversation.participant_identity_id for conversation in conversations}
         )
 

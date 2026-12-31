@@ -27,11 +27,6 @@
     "CampaignService.clear_opt_out"
    ]
   },
-  "app/modules/contacts/repositories/identity_repository.py": {
-   "modules/conversations/repositories/participants": [
-    "ContactIdentityRepository.participants"
-   ]
-  },
   "app/modules/identity/services/account_service.py": {
    "workflows/workspace_lifecycle/account_closure": [
     "AccountService.delete",
