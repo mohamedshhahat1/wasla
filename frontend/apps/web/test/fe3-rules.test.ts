@@ -8,7 +8,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ApiError, EVENT_TYPES, queryKey } from "@wasla/api-client";
 
@@ -447,17 +447,26 @@ describe("ST-04: the handler table", () => {
   it("has an entry for every event type of the vocabulary and the control frames", () => {
     expect(Object.keys(FRAME_HANDLERS).sort()).toEqual([...EVENT_TYPES, "closed", "resync"].sort());
   });
-  it("message.created invalidates home's conversations; the others change nothing", () => {
+  it("a message or a conversation's change reads home's conversations; the others do not", () => {
+    vi.useFakeTimers();
     const queryClient = new QueryClient();
     const scope = { workspaceId: "ws-1", sessionGeneration: 3 };
     const key = queryKey(scope, HOME_CONVERSATIONS);
     queryClient.setQueryData(key, { items: [] });
-    for (const type of EVENT_TYPES.filter((item) => item !== "message.created")) {
+    for (const type of EVENT_TYPES.filter(
+      (item) => item !== "message.created" && item !== "conversation.updated",
+    )) {
       handleFrame({ type, id: "1-0", data: {} }, { queryClient, scope });
     }
+    vi.advanceTimersByTime(3000);
     expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
-    handleFrame({ type: "message.created", id: "2-0", data: {} }, { queryClient, scope });
-    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    for (const type of ["message.created", "conversation.updated"] as const) {
+      queryClient.setQueryData(key, { items: [] });
+      handleFrame({ type, id: "2-0", data: {} }, { queryClient, scope });
+      vi.advanceTimersByTime(3000);
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    }
+    vi.useRealTimers();
   });
 });
 

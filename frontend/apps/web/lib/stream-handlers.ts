@@ -46,11 +46,14 @@ export function registerInboxHooks(hooks: InboxFrameHooks): () => void {
   };
 }
 
-/** home's conversations card (HM-02). */
+/** home's conversations (HM-02), and the counts and the waiting list beside the inbox (ADR-206). */
 export const HOME_CONVERSATIONS = "home-conversations";
 
 /** RT-02: invalidations of one key within this window become one refetch. */
 export const COALESCE_MS = 250;
+
+/** The counts read a hundred rows each time: a busy minute reads them at most this often. */
+export const COUNTS_COALESCE_MS = 2000;
 
 const noop = () => undefined;
 
@@ -70,12 +73,12 @@ export class Coalescer {
     this.#cancel = cancel;
   }
 
-  add(key: string, run: () => void): void {
+  add(key: string, run: () => void, ms: number = COALESCE_MS): void {
     if (this.#pending.has(key)) return;
     const timer = this.#schedule(() => {
       this.#pending.delete(key);
       run();
-    }, COALESCE_MS);
+    }, ms);
     this.#pending.set(key, { timer, run });
   }
 
@@ -152,6 +155,7 @@ export function refreshAfterGap(
 ): void {
   refreshInboxLists(queryClient, scope);
   void queryClient.invalidateQueries({ queryKey: unreadSummaryKey(scope) });
+  void queryClient.invalidateQueries({ queryKey: queryKey(scope, HOME_CONVERSATIONS) });
   if (openConversationId) {
     void queryClient.invalidateQueries({ queryKey: conversationKey(scope, openConversationId) });
     queryClient.setQueryData<InfiniteData<unknown, unknown>>(
@@ -170,6 +174,16 @@ export function refreshAfterGap(
 
 function invalidateLists({ queryClient, scope }: FrameContext): void {
   coalescer.add(scopeKey(scope, "inbox"), () => refreshInboxLists(queryClient, scope));
+}
+
+function invalidateHome({ queryClient, scope }: FrameContext): void {
+  coalescer.add(
+    scopeKey(scope, "home"),
+    () => {
+      void queryClient.invalidateQueries({ queryKey: queryKey(scope, HOME_CONVERSATIONS) });
+    },
+    COUNTS_COALESCE_MS,
+  );
 }
 
 function invalidateSummary({ queryClient, scope }: FrameContext): void {
@@ -222,10 +236,7 @@ export const FRAME_HANDLERS: Record<
   (frame: StreamFrameOut, context: FrameContext) => void
 > = {
   "message.created": (frame, context) => {
-    // FE-3's home card (HM-02), unchanged and at once.
-    void context.queryClient.invalidateQueries({
-      queryKey: queryKey(context.scope, HOME_CONVERSATIONS),
-    });
+    invalidateHome(context);
     invalidateLists(context);
     invalidateSummary(context);
     const conversationId = idOf(frame, "conversation_id");
@@ -250,6 +261,7 @@ export const FRAME_HANDLERS: Record<
     const conversationId = idOf(frame, "conversation_id");
     if (conversationId) invalidateConversation(context, conversationId);
     invalidateLists(context);
+    invalidateHome(context);
     const fields = fieldsOf(frame);
     if (fields.includes("read") || fields.includes("status")) invalidateSummary(context);
     if (fields.includes("assignee") || fields.includes("owner")) {

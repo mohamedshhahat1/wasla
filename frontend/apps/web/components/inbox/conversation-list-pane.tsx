@@ -385,10 +385,10 @@ export function ConversationListPane({
         ) : null}
         <SegmentedControl
           label={t("look.tabs")}
-          value={tabOf(view)}
+          value={tabOf(view) ?? ""}
           onChange={(value) => go(viewOfTab(value as InboxTab, view))}
           options={[
-            { value: "all", label: t("status.all"), count: counts?.open ?? null },
+            { value: "open", label: t("status.default"), count: counts?.open ?? null },
             {
               value: "unread",
               label: t("look.tabUnread"),

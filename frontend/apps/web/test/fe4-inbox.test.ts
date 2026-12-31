@@ -62,7 +62,9 @@ import {
   type InboxView,
 } from "../lib/inbox/view";
 import {
+  COALESCE_MS,
   Coalescer,
+  COUNTS_COALESCE_MS,
   FRAME_HANDLERS,
   handleFrame,
   HOME_CONVERSATIONS,
@@ -659,11 +661,17 @@ describe("RT-01 .. RT-04: the stream's invalidation map", () => {
         { queryClient, scope, inbox: { catchUp } },
       );
     }
-    expect(queryClient.getQueryState(queryKey(scope, HOME_CONVERSATIONS))?.isInvalidated).toBe(
-      true,
-    );
+    const home = queryKey(scope, HOME_CONVERSATIONS);
+    expect(queryClient.getQueryState(home)?.isInvalidated).toBe(false);
     expect(catchUp).not.toHaveBeenCalled();
     flush();
+    // Home's conversations and the inbox's counts: five frames, one read (ADR-206).
+    expect(queryClient.getQueryState(home)?.isInvalidated).toBe(true);
+    expect(
+      invalidate.mock.calls.filter(
+        ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(home),
+      ),
+    ).toHaveLength(1);
     expect(catchUp).toHaveBeenCalledTimes(1);
     expect(catchUp).toHaveBeenCalledWith(ID);
     const lists = invalidate.mock.calls.filter(
@@ -672,6 +680,23 @@ describe("RT-01 .. RT-04: the stream's invalidation map", () => {
     expect(lists).toHaveLength(1);
     expect((queryClient.getQueryData(listKey) as { pages: unknown[] }).pages).toHaveLength(1);
     expect(queryClient.getQueryState(unreadSummaryKey(scope))?.isInvalidated).toBe(true);
+    setCoalescer(new Coalescer());
+  });
+  it("the counts wait longer than the lists: a busy minute reads them every 2 s at most", () => {
+    const waits: number[] = [];
+    setCoalescer(
+      new Coalescer(
+        (_run, ms) => waits.push(ms) as unknown as ReturnType<typeof setTimeout>,
+        () => undefined,
+      ),
+    );
+    const context = { queryClient: new QueryClient(), scope };
+    handleFrame({ type: "message.created", id: "1-0", data: {} }, context);
+    expect([...waits].sort((a, b) => a - b)).toEqual([
+      COALESCE_MS,
+      COALESCE_MS,
+      COUNTS_COALESCE_MS,
+    ]);
     setCoalescer(new Coalescer());
   });
   it("message.status patches the loaded message, no request (M-V25)", () => {

@@ -1,14 +1,15 @@
 import type { InboxView } from "./view";
 
 /** The list's five quick views (ADR-206); the other filters stay behind "More filters". */
-export type InboxTab = "all" | "unread" | "mine" | "unassigned" | "closed";
+export type InboxTab = "open" | "unread" | "mine" | "unassigned" | "closed";
 
-export function tabOf(view: InboxView): InboxTab {
+/** The tab a view stands on, or none (every status, or one behind "More filters"). */
+export function tabOf(view: InboxView): InboxTab | null {
   if (view.unread) return "unread";
   if (view.assignedTo === "me") return "mine";
   if (view.assignedTo === "none") return "unassigned";
   if (view.status === "closed") return "closed";
-  return "all";
+  return view.status === null ? "open" : null;
 }
 
 /** The view a tab opens: its own rule alone, keeping who handles it and the priority. */

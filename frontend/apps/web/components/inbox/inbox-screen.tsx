@@ -19,7 +19,7 @@ import { Icon, SidePanel, StatPill } from "@wasla/ui";
 import { layoutFor, panelStartsOpen } from "../../lib/inbox/layout";
 import { inboxHref, isConversationId, parseView } from "../../lib/inbox/view";
 import { refreshInboxLists } from "../../lib/stream-handlers";
-import { useUnreadSummary, useWaiting } from "../app/waiting";
+import { useUnreadSummary } from "../app/waiting";
 import { WaitingList } from "../app/waiting-list";
 import { useWorkspace } from "../app/workspace-context";
 import { useNumber } from "../customers/shared";
@@ -27,7 +27,7 @@ import { useSession } from "../session-provider";
 import { ConversationListPane } from "./conversation-list-pane";
 import { ConversationPane, useConversation } from "./conversation-pane";
 import { CustomerPanelBody } from "./customer-panel";
-import { useInboxCounts } from "./inbox-counts";
+import { useInboxCounts, useInboxWaiting } from "./inbox-counts";
 import { InboxRuntimeProvider } from "./inbox-runtime";
 
 function useWidth(): number {
@@ -113,8 +113,7 @@ function InboxHeader() {
 function WaitingPane() {
   const t = useTranslations("app.inbox");
   const dash = useTranslations("app.dash");
-  const waiting = useWaiting();
-  const rows = waiting.data?.items ?? [];
+  const rows = useInboxWaiting();
   return (
     <aside
       aria-labelledby="inbox-waiting-heading"
@@ -123,7 +122,7 @@ function WaitingPane() {
       <h2 id="inbox-waiting-heading" className="wasla-label m-0 px-2 pt-2 text-text-muted">
         {dash("whatsapp")}
       </h2>
-      {waiting.data ? (
+      {rows ? (
         rows.length ? (
           <WaitingList rows={rows} compact />
         ) : (
