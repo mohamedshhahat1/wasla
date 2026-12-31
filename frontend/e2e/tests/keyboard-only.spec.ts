@@ -39,9 +39,13 @@ type Target =
   | { field: string }
   | { planPrice: string };
 
-/** Tab (or Shift+Tab) until the focused element is the target, bounded; the fact is focus. */
+/**
+ * Tab (or Shift+Tab) until the focused element is the target; the fact is focus. Bounded by time,
+ * not by presses: 200 of them took a second and a half, on a page that was still loading.
+ */
 async function tabTo(page: Page, target: Target, reverse = false): Promise<void> {
-  for (let stop = 0; stop < 200; stop += 1) {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
     const hit = await page.evaluate((wanted) => {
       const el = document.activeElement;
       if (!el) return false;
@@ -57,6 +61,21 @@ async function tabTo(page: Page, target: Target, reverse = false): Promise<void>
     await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
   }
   throw new Error(`never reached by Tab: ${JSON.stringify(target)}`);
+}
+
+/**
+ * Enter in a text field submits its form (implicit submission): keys only. A browser does nothing
+ * with it while the form's button is disabled - a new agent's waits for its limits to load - so the
+ * fact is the button first.
+ */
+async function submitForm(page: Page): Promise<void> {
+  const ready = () =>
+    page.evaluate(() => {
+      const field = document.activeElement as HTMLInputElement | null;
+      return [...(field?.form?.elements ?? [])].some((el) => el.matches('[type="submit"]:enabled'));
+    });
+  await expect.poll(ready, { timeout: 30_000 }).toBe(true);
+  await page.keyboard.press("Enter");
 }
 
 for (const locale of ["en", "ar"] as const) {
@@ -96,9 +115,8 @@ for (const locale of ["en", "ar"] as const) {
     const created = page.waitForResponse(
       (r) => r.request().method() === "POST" && /\/api\/v1\/agents$/.test(r.url()),
     );
-    // Enter in a text field submits its form (implicit submission): keys only.
     await tabTo(page, { field: "agent-name" }, true);
-    await page.keyboard.press("Enter");
+    await submitForm(page);
     expect((await created).status()).toBe(201);
     await page.waitForURL(/\/ai\/agents\/[0-9a-f-]{36}$/);
     // The dialog's field is gone: the page's heading holds the focus (a fact, before any Tab).
@@ -133,7 +151,7 @@ for (const locale of ["en", "ar"] as const) {
     // A dialog focuses its first control (the close button); Tab moves on to the field.
     await tabTo(page, { field: "base-name" });
     await page.keyboard.type("Keys");
-    await page.keyboard.press("Enter");
+    await submitForm(page);
     await page.waitForURL(/\/knowledge\/[0-9a-f-]{36}$/);
     await expect(page.locator("#base-title")).toBeFocused();
     await tabTo(page, { action: "add-text" });
@@ -147,11 +165,14 @@ for (const locale of ["en", "ar"] as const) {
       (r) => r.request().method() === "POST" && /\/documents$/.test(new URL(r.url()).pathname),
     );
     await tabTo(page, { field: "text-title" }, true);
-    await page.keyboard.press("Enter");
+    await submitForm(page);
     expect((await added).status()).toBe(202);
+    // Until it has gone, the dialog still takes an Escape meant for the panel below.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await tabTo(page, { inside: "[data-document-row]" });
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/doc=/);
+    await expect(page.locator("#document-panel-heading")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page).not.toHaveURL(/doc=/);
 
@@ -182,7 +203,7 @@ for (const locale of ["en", "ar"] as const) {
     const invited = page.waitForResponse(
       (r) => r.request().method() === "POST" && /\/api\/v1\/invitations$/.test(r.url()),
     );
-    await page.keyboard.press("Enter");
+    await submitForm(page);
     expect((await invited).status()).toBe(201);
     await tabTo(page, { action: "revoke" });
     await page.keyboard.press("Enter");
