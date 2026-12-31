@@ -52,6 +52,7 @@ from app.modules.channels.gateway.adapter import (
     IdentityNotAddressableError,
     IdentityScopeRef,
     OutboundContent,
+    Participant,
     PreparedContent,
     ProviderReceipt,
     Recipient,
@@ -81,7 +82,6 @@ from app.modules.channels.gateway.policy import (
     WindowedPolicy,
 )
 from app.modules.channels.models.channel import ChannelConnection
-from app.modules.contacts.models.contact import ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
@@ -428,10 +428,14 @@ class SyntheticAdapter:
 
     # ------------------------------------------------------------ outbound
 
-    def address(self, identity: ContactIdentity) -> Recipient:
-        if identity.channel is not self.channel or identity.kind is not IdentityKind.IGSID:
+    def address(self, participant: Participant) -> Recipient:
+        if participant.channel is not self.channel or participant.kind is not IdentityKind.IGSID:
             raise IdentityNotAddressableError()
-        return Recipient(identity_id=identity.id, kind=identity.kind.value, value=identity.value)
+        return Recipient(
+            identity_id=participant.identity_id,
+            kind=participant.kind.value,
+            value=participant.value,
+        )
 
     @asynccontextmanager
     async def sender(

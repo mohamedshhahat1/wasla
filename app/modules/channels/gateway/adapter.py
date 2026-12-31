@@ -24,7 +24,7 @@ from typing import Any, Literal, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.contracts import IdentityScope, MessageOrigin
+from app.modules.channels.contracts import IdentityKind, IdentityScope, MessageOrigin
 from app.modules.channels.gateway.inbound import (
     AttachmentLocator,
     Identifier,
@@ -33,7 +33,6 @@ from app.modules.channels.gateway.inbound import (
 )
 from app.modules.channels.gateway.policy import ChannelPolicy, SendMechanism
 from app.modules.channels.models.channel import ChannelConnection
-from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
@@ -49,6 +48,16 @@ class IdentityNotAddressableError(ValidationError):
     """
 
     message = "This conversation's participant cannot be addressed on its channel."
+
+
+@dataclass(frozen=True, slots=True)
+class Participant:
+    """The identity a conversation is pinned to, before a channel says it can address it."""
+
+    identity_id: uuid.UUID
+    channel: Channel
+    kind: IdentityKind
+    value: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -216,8 +225,8 @@ class ChannelAdapter(Protocol):
         """Where `identifier` is unique, for a sender on `connection`."""
         ...
 
-    def address(self, identity: ContactIdentity) -> Recipient:
-        """The recipient for a conversation pinned to `identity`, or a refusal."""
+    def address(self, participant: Participant) -> Recipient:
+        """The recipient for a conversation pinned to `participant`, or a refusal."""
         ...
 
     async def marks_opt_out(
@@ -278,6 +287,7 @@ __all__ = [
     "IdentityScopeRef",
     "MediaContent",
     "OutboundContent",
+    "Participant",
     "PreparedContent",
     "ProviderReceipt",
     "Recipient",

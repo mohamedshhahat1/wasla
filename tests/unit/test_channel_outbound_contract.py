@@ -25,10 +25,11 @@ from typing import Any
 import httpx
 import pytest
 
-from app.modules.channels.contracts import IdentityKind, IdentityScope, MessageOrigin
+from app.modules.channels.contracts import IdentityKind, MessageOrigin
 from app.modules.channels.gateway import outcomes
 from app.modules.channels.gateway.adapter import (
     IdentityNotAddressableError,
+    Participant,
     PreparedContent,
     Recipient,
     SendContext,
@@ -39,7 +40,6 @@ from app.modules.channels.gateway.policy import SendMechanism
 from app.modules.channels.providers.whatsapp import client as whatsapp_client
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
-from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.exceptions import RateLimitedError
 
@@ -92,18 +92,8 @@ def _meta_error(status: int, code: int) -> httpx.Response:
     return httpx.Response(status, json={"error": {"message": "refused", "code": code}})
 
 
-def _identity(kind: IdentityKind, value: str, channel: Channel = Channel.WHATSAPP) -> Any:
-    identity = ContactIdentity(
-        id=uuid.uuid4(),
-        tenant_id=uuid.uuid4(),
-        contact_id=uuid.uuid4(),
-        channel=channel,
-        kind=kind,
-        scope=IdentityScope.WORKSPACE,
-        scope_ref="",
-        value=value,
-    )
-    return identity
+def _identity(kind: IdentityKind, value: str, channel: Channel = Channel.WHATSAPP) -> Participant:
+    return Participant(identity_id=uuid.uuid4(), channel=channel, kind=kind, value=value)
 
 
 # ------------------------------------------------------------- addressing

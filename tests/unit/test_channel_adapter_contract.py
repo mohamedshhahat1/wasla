@@ -25,15 +25,16 @@ import pytest
 
 from app.modules.channels.contracts import (
     IdentityKind,
-    IdentityScope,
-    IdentitySource,
     MessageStatus,
     ReplyActionSource,
 )
-from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityNotAddressableError
+from app.modules.channels.gateway.adapter import (
+    ChannelAdapter,
+    IdentityNotAddressableError,
+    Participant,
+)
 from app.modules.channels.gateway.inbound import InboundEvent, InboundKind, RefusalReason
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
-from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 
@@ -126,18 +127,8 @@ def case(request: pytest.FixtureRequest) -> Case:
     return request.param  # type: ignore[no-any-return]
 
 
-def _identity(channel: Channel, kind: IdentityKind, value: str) -> ContactIdentity:
-    return ContactIdentity(
-        id=uuid.uuid4(),
-        tenant_id=uuid.uuid4(),
-        contact_id=uuid.uuid4(),
-        channel=channel,
-        kind=kind,
-        scope=IdentityScope.WORKSPACE,
-        scope_ref="",
-        value=value,
-        source=IdentitySource.PROVIDER,
-    )
+def _identity(channel: Channel, kind: IdentityKind, value: str) -> Participant:
+    return Participant(identity_id=uuid.uuid4(), channel=channel, kind=kind, value=value)
 
 
 HOSTILE: list[Any] = [

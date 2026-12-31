@@ -48,6 +48,7 @@ from app.modules.channels.gateway.adapter import (
     IdentityScopeRef,
     MediaContent,
     OutboundContent,
+    Participant,
     PreparedContent,
     ProviderReceipt,
     Recipient,
@@ -87,7 +88,6 @@ from app.modules.channels.providers.whatsapp.policy import (
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.channels.services.credential_service import CredentialService, ResolvedCredential
-from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
@@ -449,18 +449,22 @@ class WhatsAppAdapter:
         account = await self.account(session, connection)
         return echoes_for(account.onboarding_mode)
 
-    def address(self, identity: ContactIdentity) -> Recipient:
-        """The recipient for a conversation pinned to `identity`.
+    def address(self, participant: Participant) -> Recipient:
+        """The recipient for a conversation pinned to `participant`.
 
         Refused for an identity of another channel or a kind WhatsApp cannot
         address: the send stops before anything is staged.
         """
-        if identity.channel is not Channel.WHATSAPP or identity.kind not in (
+        if participant.channel is not Channel.WHATSAPP or participant.kind not in (
             IdentityKind.PHONE,
             IdentityKind.BSUID,
         ):
             raise IdentityNotAddressableError()
-        return Recipient(identity_id=identity.id, kind=identity.kind.value, value=identity.value)
+        return Recipient(
+            identity_id=participant.identity_id,
+            kind=participant.kind.value,
+            value=participant.value,
+        )
 
     async def marks_opt_out(
         self,

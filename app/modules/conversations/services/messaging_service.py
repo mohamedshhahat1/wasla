@@ -53,6 +53,7 @@ from app.modules.channels.gateway.adapter import (
     ChannelSender,
     MediaContent,
     OutboundContent,
+    Participant,
     PreparedContent,
     ProviderReceipt,
     Recipient,
@@ -1067,7 +1068,14 @@ class MessagingService:
         if not connection.is_active:
             raise ValidationError(_DISABLED.get(connection.channel, "This connection is disabled."))
         participant = await self._identities.require_by_id(conversation.participant_identity_id)
-        recipient = adapter.address(participant)
+        recipient = adapter.address(
+            Participant(
+                identity_id=participant.id,
+                channel=participant.channel,
+                kind=participant.kind,
+                value=participant.value,
+            )
+        )
         # The connection's allowance, shared by every sender on it (ADR-123).
         # Before anything is staged: a refusal leaves no row to reconcile.
         await self._take_allowance(connection, origin=origin)

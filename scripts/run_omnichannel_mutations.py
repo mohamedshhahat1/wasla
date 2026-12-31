@@ -128,11 +128,11 @@ MUTANTS: tuple[Mutant, ...] = (
                 MESSAGING,
                 "        participant = await self._identities.require_by_id("
                 "conversation.participant_identity_id)\n"
-                "        recipient = adapter.address(participant)\n",
+                "        recipient = adapter.address(\n",
                 "        participant = await self._identities.phone_of(conversation.contact_id)"
                 " or await self._identities.require_by_id("
                 "conversation.participant_identity_id)\n"
-                "        recipient = adapter.address(participant)\n",
+                "        recipient = adapter.address(\n",
             ),
         ),
         (f"{IDENTITY}::test_a_reply_goes_to_the_participant_even_after_the_contact_gains_a_phone",),
