@@ -28,8 +28,8 @@ from app.modules.campaigns.models.campaign import (
 )
 from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.leads.models import Lead, LeadSource, LeadStatus
-from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository
 from app.modules.media.services.media_retention_service import MediaRetentionService
 from app.shared.database.session import Database
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage
@@ -338,10 +338,8 @@ async def test_a_file_named_only_by_a_running_campaign_s_recipient_is_kept(
             )
         assert not {row.id for row in claimed} & set(files.values())
         async with database.session_factory() as session:
-            assert await TemplateHeaderMediaService(
-                session,
-                tenant_id=workspace.tenant_id,
-                refresh=timedelta(days=25),
+            assert await CampaignHeaderMediaRepository(
+                session, tenant_id=workspace.tenant_id
             ).in_use(files["A"])
     finally:
         await erase(database)

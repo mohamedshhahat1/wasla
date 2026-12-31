@@ -21,7 +21,8 @@ LIVE_CAMPAIGN_STATUSES: frozenset[CampaignStatus] = frozenset(
 )
 
 
-def _named_by_live_campaign() -> ColumnElement[bool]:
+def named_by_live_campaign() -> ColumnElement[bool]:
+    """A campaign that may still send names the file: SQL over `CampaignHeaderMedia`."""
     # The campaign's own file, or one its rules froze on a recipient (HMR-03).
     own = exists().where(
         Campaign.tenant_id == CampaignHeaderMedia.tenant_id,
@@ -38,4 +39,4 @@ def _named_by_live_campaign() -> ColumnElement[bool]:
     return or_(own, recipients)
 
 
-__all__ = ["LIVE_CAMPAIGN_STATUSES"]
+__all__ = ["LIVE_CAMPAIGN_STATUSES", "named_by_live_campaign"]

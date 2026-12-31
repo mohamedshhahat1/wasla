@@ -13,14 +13,17 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.repositories.header_references import _named_by_live_campaign
-from app.modules.follow_ups.header_references import _named_by_pending_follow_up
+from app.modules.media import ports
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import MediaStorageState
 from app.shared.database.repository import TenantScopedRepository
+
+
+def _still_named() -> ColumnElement[bool]:
+    return or_(ports.named_by_campaign()(), ports.named_by_follow_up()())
 
 
 class CampaignHeaderMediaRepository(TenantScopedRepository[CampaignHeaderMedia]):
@@ -53,6 +56,13 @@ class CampaignHeaderMediaRepository(TenantScopedRepository[CampaignHeaderMedia])
             return {}
         rows = await self._all(self._select().where(CampaignHeaderMedia.id.in_(wanted)))
         return {row.id: row for row in rows}
+
+    async def in_use(self, asset_id: uuid.UUID) -> bool:
+        """A live campaign, a recipient of one, or a waiting follow-up names the file."""
+        named = select(_still_named()).where(
+            CampaignHeaderMedia.tenant_id == self.tenant_id, CampaignHeaderMedia.id == asset_id
+        )
+        return bool(await self._session.scalar(named))
 
     def create(
         self,
@@ -119,8 +129,7 @@ class PlatformCampaignMediaRepository:
             .where(
                 CampaignHeaderMedia.storage_state == MediaStorageState.STORED,
                 CampaignHeaderMedia.created_at < cutoff,
-                ~_named_by_live_campaign(),
-                ~_named_by_pending_follow_up(),
+                ~_still_named(),
             )
             .order_by(CampaignHeaderMedia.created_at, CampaignHeaderMedia.id)
             .limit(limit)
@@ -140,8 +149,7 @@ class PlatformCampaignMediaRepository:
             .where(
                 CampaignHeaderMedia.storage_state == MediaStorageState.STORED,
                 CampaignHeaderMedia.deleted_at.is_not(None),
-                ~_named_by_live_campaign(),
-                ~_named_by_pending_follow_up(),
+                ~_still_named(),
             )
             .order_by(CampaignHeaderMedia.deleted_at, CampaignHeaderMedia.id)
             .limit(limit)

@@ -23,12 +23,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
-from sqlalchemy import exists, or_, select
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient
-from app.modules.campaigns.repositories.header_references import LIVE_CAMPAIGN_STATUSES
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.rules.template_parameters import (
     FILE_HEADER_FORMATS,
@@ -36,7 +34,6 @@ from app.modules.channels.rules.template_parameters import (
     header_file_component,
     parameter_spec,
 )
-from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.media.library.header_files import CampaignHeaderMediaService
 from app.modules.media.models.header_files import (
     CampaignHeaderMedia,
@@ -259,35 +256,13 @@ class TemplateHeaderMediaService:
         asset = await self._assets.lock_by_id(asset_id)
         if asset is None or asset.deleted_at is not None:
             raise NotFoundError()
-        if await self.in_use(asset.id):
+        if await self._assets.in_use(asset.id):
             raise ConflictError(
                 "A live campaign or a waiting follow-up uses this file.",
                 error_code=HEADER_MEDIA_IN_USE_CODE,
             )
         asset.deleted_at = datetime.now(UTC)
         return asset
-
-    async def in_use(self, asset_id: uuid.UUID) -> bool:
-        """A live campaign, a recipient of one, or a waiting follow-up names the file."""
-        campaign = exists().where(
-            Campaign.tenant_id == self._tenant_id,
-            Campaign.header_media_id == asset_id,
-            Campaign.status.in_(LIVE_CAMPAIGN_STATUSES),
-        )
-        recipient = exists().where(
-            CampaignRecipient.tenant_id == self._tenant_id,
-            CampaignRecipient.header_media_id == asset_id,
-            Campaign.tenant_id == CampaignRecipient.tenant_id,
-            Campaign.id == CampaignRecipient.campaign_id,
-            Campaign.status.in_(LIVE_CAMPAIGN_STATUSES),
-        )
-        follow_up = exists().where(
-            FollowUp.tenant_id == self._tenant_id,
-            FollowUp.header_media_id == asset_id,
-            FollowUp.status == FollowUpStatus.PENDING,
-        )
-        used = await self._session.scalar(select(or_(campaign, recipient, follow_up)))
-        return bool(used)
 
 
 __all__ = [

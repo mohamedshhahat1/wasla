@@ -10,6 +10,7 @@ from __future__ import annotations
 from app.modules.agents import limits as agent_limits
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
+from app.modules.campaigns.repositories.header_references import named_by_live_campaign
 from app.modules.campaigns.services.campaign_results import attribute_opt_out, attribute_reply
 from app.modules.channels import limits as channel_limits
 from app.modules.channels import ports as channels
@@ -19,9 +20,11 @@ from app.modules.contacts import ports as contacts
 from app.modules.conversations import contact_view
 from app.modules.conversations import ports as conversations
 from app.modules.follow_ups import reactions as follow_up_reactions
+from app.modules.follow_ups.header_references import named_by_pending_follow_up
 from app.modules.leads import inbox_view
 from app.modules.leads import ports as leads
 from app.modules.media import limits as media_limits
+from app.modules.media import ports as media
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
 from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
@@ -41,6 +44,9 @@ def install() -> None:
 
     channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
     channels.cancel_waiting_follow_ups.fill(follow_up_reactions.cancel_for_connection)
+
+    media.named_by_campaign.fill(named_by_live_campaign)
+    media.named_by_follow_up.fill(named_by_pending_follow_up)
 
     contacts.stop_reminders.fill(follow_up_reactions.stop_for_opt_out)
     contacts.credit_opt_out.fill(attribute_opt_out)
