@@ -478,14 +478,44 @@ async def test_two_workers_make_one_collection_attempt_per_invoice(
 ) -> None:
     """GATE: no duplicate Paymob charge, counted at the provider.
 
-    The payment row's `UNIQUE(tenant_id, idempotency_key)` would catch a second
-    attempt, but only after the request had been made - and a request that was
-    made is money that moved. So the assertion is on the provider's own call
-    count, which is the only place a duplicate charge is visible before it
-    happens.
+    Two guards stand in front of a second charge, and each is enough alone: the
+    row lock that hands an invoice to one worker, and the payment row committed
+    under a unique key before the provider is asked. A request that was made is
+    money that moved, so what is counted is the provider's own calls. And
+    because the key would cover for a lost lock, the invoices the two workers
+    held at the same moment are compared too.
+
+    That moment is arranged rather than hoped for. Merely started together, one
+    worker on a busy machine swept the whole cohort before the other had asked
+    for a row. So each is stopped at its first claim, its invoice still locked,
+    until the other has a claim as well: which one starts first, and how late
+    the other is, then decide nothing.
     """
     provider = CountingProvider()
     monkeypatch.setattr(worker_module, "build_checkout_provider", lambda settings: provider)
+
+    held: list[uuid.UUID] = []
+    both_hold_one = asyncio.Event()
+    claim = PlatformInvoiceRepository.claim_by_id
+
+    async def claim_and_wait(
+        self: PlatformInvoiceRepository, invoice_id: uuid.UUID, *, max_attempts: int
+    ) -> Invoice | None:
+        invoice = await claim(self, invoice_id, max_attempts=max_attempts)
+        if invoice is not None and not both_hold_one.is_set():
+            # A worker waiting here claims nothing more, so the second entry is
+            # always the other worker's.
+            held.append(invoice.id)
+            if len(held) == 2:
+                both_hold_one.set()
+            try:
+                async with asyncio.timeout(30):
+                    await both_hold_one.wait()
+            except TimeoutError:
+                raise AssertionError("the other worker never claimed an invoice") from None
+        return invoice
+
+    monkeypatch.setattr(PlatformInvoiceRepository, "claim_by_id", claim_and_wait)
 
     invoices = []
     for tenant_id in tenants:
@@ -520,6 +550,7 @@ async def test_two_workers_make_one_collection_attempt_per_invoice(
     # visible before the money has moved.
     assert len(provider.charges) == COHORT
     assert len(set(provider.charges)) == COHORT, "one payment was charged twice"
+    assert len(set(held)) == 2, f"each worker should have held an invoice of its own: {held}"
     assert sum(handled) == COHORT
     assert min(handled) > 0, f"one worker did nothing: {handled}"
 
