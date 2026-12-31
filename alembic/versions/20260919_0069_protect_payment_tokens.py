@@ -15,8 +15,8 @@ import os
 import sqlalchemy as sa
 from alembic import op
 
-from app.core.crypto import CredentialCipher
-from app.services.payment_token_service import PaymentTokenProtector
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
+from app.shared.security.crypto import CredentialCipher
 
 revision = "0069"
 down_revision = "0068"

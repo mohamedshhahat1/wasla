@@ -49,7 +49,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import FromClause
 from starlette.requests import Request
 
-from app.core.crypto import generate_key
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
 from app.modules.agents.turn_queue import AgentQueue
 from app.modules.billing.providers.checkout import RecurringProvider
@@ -66,6 +65,7 @@ from app.shared.database.session import Database
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.embeddings import EmbeddingsClient
 from app.shared.redis import RedisClient
+from app.shared.security.crypto import generate_key
 from app.shared.storage.storage import MediaStorage, build_key
 from app.workflows.agent_turn.escalation import SentimentService
 

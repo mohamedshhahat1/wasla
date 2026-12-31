@@ -32,7 +32,6 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import CredentialDecryptionError
 from app.modules.campaigns.reactions import release_limit_waits
 from app.modules.channels.models.messaging_limit import (
     LimitSource,
@@ -53,6 +52,7 @@ from app.shared.observability.telemetry import (
     record_messaging_limit_alert,
     record_messaging_limit_unknown,
 )
+from app.shared.security.crypto import CredentialDecryptionError
 
 logger = get_logger(__name__)
 

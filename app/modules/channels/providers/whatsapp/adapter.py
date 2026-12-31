@@ -32,7 +32,6 @@ from typing import Any, Final, Literal, cast
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import CredentialDecryptionError
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -93,6 +92,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.observability.logging import get_logger
+from app.shared.security.crypto import CredentialDecryptionError
 from app.shared.storage.storage import MediaUrlGrant
 
 logger = get_logger(__name__)

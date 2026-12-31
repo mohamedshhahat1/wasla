@@ -29,7 +29,7 @@ from app.modules.billing.repositories.payment_method_repository import (
     PaymentMethodRepository,
     PlatformPaymentMethodRepository,
 )
-from app.services.payment_token_service import PaymentTokenProtector
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.observability.logging import get_logger

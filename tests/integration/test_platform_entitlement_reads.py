@@ -33,7 +33,6 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import generate_key
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.schemas.topup import TopupGrantWithdraw
@@ -50,6 +49,7 @@ from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.security.crypto import generate_key
 from tests.channel_fakes import SyntheticAdapter
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.integration.test_capacity_reductions import (  # noqa: F401 - fixtures

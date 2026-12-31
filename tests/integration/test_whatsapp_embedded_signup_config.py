@@ -14,7 +14,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.core.crypto import generate_key
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -27,6 +26,7 @@ from app.modules.channels.dependencies import get_whatsapp_onboarding_service
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_settings_from_state
+from app.shared.security.crypto import generate_key
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -17,13 +17,6 @@ from typing import Any
 
 import pytest
 
-from app.core.crypto import (
-    CONNECTION_BOUND,
-    CredentialCipher,
-    CredentialDecryptionError,
-    generate_key,
-    key_id,
-)
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.services.credential_service import (
     CredentialService,
@@ -33,6 +26,13 @@ from app.modules.channels.services.credential_service import (
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError, ValidationError
+from app.shared.security.crypto import (
+    CONNECTION_BOUND,
+    CredentialCipher,
+    CredentialDecryptionError,
+    generate_key,
+    key_id,
+)
 
 TENANT = str(uuid.uuid4())
 OTHER_TENANT = str(uuid.uuid4())

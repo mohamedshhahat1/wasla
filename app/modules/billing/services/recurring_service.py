@@ -88,10 +88,10 @@ from app.modules.billing.providers.checkout import (
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.modules.billing.repositories.payment_method_repository import PaymentMethodRepository
 from app.modules.billing.services.billing_incident_service import raise_incident
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
-from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_billing_renewal
