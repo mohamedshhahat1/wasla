@@ -10,7 +10,7 @@ from __future__ import annotations
 from app.modules.agents import limits as agent_limits
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
-from app.modules.campaigns.services.campaign_results import attribute_opt_out
+from app.modules.campaigns.services.campaign_results import attribute_opt_out, attribute_reply
 from app.modules.channels import limits as channel_limits
 from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
@@ -48,6 +48,7 @@ def install() -> None:
     conversations.assigned.fill(follow_up_reactions.conversation_assigned)
     conversations.closed.fill(follow_up_reactions.conversation_closed)
     conversations.replied.fill(follow_up_reactions.conversation_replied)
+    conversations.customer_wrote.fill(attribute_reply)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)

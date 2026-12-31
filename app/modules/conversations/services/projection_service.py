@@ -29,7 +29,6 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.services.campaign_results import attribute_reply
 from app.modules.channels.contracts import (
     MediaLocatorKind,
     MessageKind,
@@ -40,6 +39,7 @@ from app.modules.channels.gateway.inbound import InboundEvent
 from app.modules.channels.gateway.metering import message_meters
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.contacts.services.contact_identity_service import SenderResolution
+from app.modules.conversations import ports
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
@@ -196,7 +196,7 @@ class ConversationProjectionService:
         # A reply to the campaign this customer last received on this number,
         # if it reached them within the window (PG-10): one bounded UPDATE in
         # the transaction that stores the message.
-        await attribute_reply(
+        await ports.customer_wrote()(
             self._session,
             tenant_id=self._tenant_id,
             contact_id=conversation.contact_id,

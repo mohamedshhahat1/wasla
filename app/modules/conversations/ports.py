@@ -52,3 +52,20 @@ taken_over: Port[TakenOver] = Port("conversations.taken_over")
 assigned: Port[RemindersEnd] = Port("conversations.assigned")
 closed: Port[RemindersEnd] = Port("conversations.closed")
 replied: Port[Replied] = Port("conversations.replied")
+
+
+class CustomerWrote(Protocol):
+    """A new message from the customer: a reply to the campaign that reached them, if one did."""
+
+    async def __call__(
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: uuid.UUID,
+        contact_id: uuid.UUID,
+        account_id: uuid.UUID,
+        at: datetime,
+    ) -> bool: ...
+
+
+customer_wrote: Port[CustomerWrote] = Port("conversations.customer_wrote")

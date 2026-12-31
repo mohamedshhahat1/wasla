@@ -7,7 +7,6 @@
   "app/modules/audit/repository.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/conversations/repositories/participants.py | conversations -> leads | app.modules.leads.models:Lead": 1,
   "app/modules/conversations/repositories/participants.py | conversations -> leads | app.modules.leads.models:LeadStatus": 1,
-  "app/modules/conversations/services/projection_service.py | conversations -> campaigns | app.modules.campaigns.services.campaign_results:attribute_reply": 1,
   "app/modules/follow_ups/services/follow_up_settings_service.py | follow_ups -> campaigns | app.modules.campaigns.rules.personalisation:normalise": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.enums:TenantStatus": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.membership:Membership": 1,
