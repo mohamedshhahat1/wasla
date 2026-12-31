@@ -9,6 +9,7 @@ import { useState } from "react";
 import { dirOf, isLocale } from "@wasla/i18n";
 import { Button, ConfirmDialog, Icon, Popover, linkClasses } from "@wasla/ui";
 
+import { saveLocaleInOrder } from "../../lib/account/locale";
 import { FormAlert } from "../auth/form-alert";
 import { LanguageSwitcher } from "../language-switcher";
 import { useSession } from "../session-provider";
@@ -101,7 +102,9 @@ export function AccountMenu({
               current={locale}
               label={common("languageLabel")}
               beforeSubmit={(chosen) =>
-                session.api.PATCH("/api/v1/auth/me", { body: { locale: chosen } })
+                saveLocaleInOrder(() =>
+                  session.api.PATCH("/api/v1/auth/me", { body: { locale: chosen } }),
+                )
               }
             />
           </div>

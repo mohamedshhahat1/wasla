@@ -44,6 +44,24 @@ export function reconcileMemo(): { take(personId: string): boolean } {
   };
 }
 
+/**
+ * The account's language is saved one request at a time, in the order asked for. The page saves it
+ * by itself for an account that has none (reconcileLocale), and two requests open together can land
+ * in either order: the page's own could land last and undo what the person had just chosen. A save
+ * that failed does not hold back the next.
+ */
+export function inOrder(): <T>(send: () => Promise<T>) => Promise<T> {
+  let last: Promise<unknown> = Promise.resolve();
+  return (send) => {
+    const turn = last.then(send);
+    last = turn.catch(() => undefined);
+    return turn;
+  };
+}
+
+/** Every save of the account's language on this page goes through here. */
+export const saveLocaleInOrder = inOrder();
+
 /** Sets this device's language the way the switcher does: a form POST to /locale (AP-04). */
 export function postDeviceLocale(locale: Locale, next: string): void {
   const form = document.createElement("form");

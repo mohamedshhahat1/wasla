@@ -6,7 +6,12 @@ import { useEffect, useRef } from "react";
 
 import { isLocale } from "@wasla/i18n";
 
-import { postDeviceLocale, reconcileLocale, reconcileMemo } from "../../lib/account/locale";
+import {
+  postDeviceLocale,
+  reconcileLocale,
+  reconcileMemo,
+  saveLocaleInOrder,
+} from "../../lib/account/locale";
 import { useSession } from "../session-provider";
 
 const memo = reconcileMemo();
@@ -29,7 +34,9 @@ export function LocaleReconciler() {
     if (step.kind === "follow-account") {
       postDeviceLocale(step.locale, pathname);
     } else if (step.kind === "write-account") {
-      void session.api.PATCH("/api/v1/auth/me", { body: { locale: step.locale } });
+      saveLocaleInOrder(() =>
+        session.api.PATCH("/api/v1/auth/me", { body: { locale: step.locale } }),
+      ).catch(() => undefined);
     }
   }, [profile, requested, pathname, session]);
   return null;
