@@ -33,6 +33,7 @@ from app.modules.rag import ports as rag
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
 from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
+from app.workflows.workspace_lifecycle.member_departure import release_departing_member
 
 
 def install() -> None:
@@ -76,6 +77,7 @@ def install() -> None:
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)
+    workspaces.release_departing_member.fill(release_departing_member)
 
     empty = [port.name for port in Port.declared if not port.is_filled]
     if empty:

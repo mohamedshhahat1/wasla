@@ -33,13 +33,13 @@ from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
 from app.shared.observability.logging import get_logger
-from app.workflows.workspace_lifecycle.member_departure import release_departing_member
 
 logger = get_logger(__name__)
 
@@ -182,7 +182,7 @@ class MembershipService:
         # new can be handed to them and the release below sees everything that
         # was (CRM-11).
         await self._session.flush()
-        await release_departing_member(
+        await ports.release_departing_member()(
             self._session,
             tenant_id=self._tenant_id,
             user_id=user_id,
