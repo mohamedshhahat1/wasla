@@ -61,9 +61,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 from sqlalchemy.sql.compiler import IdentifierPreparer
 
-from app.core.pgvector_version import pgvector_problem
 from app.db.models import Base  # registers every table
-from app.db.session import utc_connect_args
+from app.shared.database.pgvector_version import pgvector_problem
+from app.shared.database.session import utc_connect_args
 
 REQUIRED_EXTENSIONS = ("vector", "pgcrypto")
 

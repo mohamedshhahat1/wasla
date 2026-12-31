@@ -21,7 +21,7 @@ from app.db.models.channel_capacity import (
     ChannelCapacityPreselection,
     ChannelCapacityReduction,
 )
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 class ChannelCapacityReductionRepository(TenantScopedRepository[ChannelCapacityReduction]):

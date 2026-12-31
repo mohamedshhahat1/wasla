@@ -38,11 +38,11 @@ from app.db.models.follow_up_sequence import FollowUpSequenceRun
 from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.integrations.openai.client import ResponsesClient
 from app.services.follow_up_writer import ModelStepWriter, StepWriter
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.database.session import Database
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.integration.ai_harness import text_response
 from tests.integration.campaign_harness import FakeMeta, Workspace, harness_settings, seed

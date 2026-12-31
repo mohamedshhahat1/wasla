@@ -24,7 +24,7 @@ from app.db.models.campaign import (
 )
 from app.db.models.enums import TenantRole
 from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for, member_of
 from tests.integration.campaign_harness import (
     FakeMeta,

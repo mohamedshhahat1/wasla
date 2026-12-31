@@ -19,7 +19,7 @@ import uuid
 
 import pytest
 
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
     FakeMeta,
     compose,

@@ -57,7 +57,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.billing import (
     CURRENCY_CHECK_SQL,
     CURRENCY_LENGTH,
@@ -73,8 +72,9 @@ from app.db.models.billing import (
     LimitKey,
 )
 from app.db.models.channel import CHANNEL_TYPE, Channel
-from app.db.models.enums import _enum_type
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
+from app.shared.database.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 # Shown for a platform grant, which has no product to name.
 PLATFORM_GRANT_NAME: Final = "Platform grant"

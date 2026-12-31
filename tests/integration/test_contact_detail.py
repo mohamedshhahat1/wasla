@@ -33,13 +33,13 @@ from app.db.models.channel import Channel
 from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
 from app.db.models.conversation import Contact, Conversation, ConversationStatus
 from app.db.models.lead import Lead, LeadStatus
-from app.repositories import base as repository_base
 from app.repositories.contact_picker_repository import ContactPickerRepository
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.lead_repository import LeadRepository
 from app.services import opt_out
 from app.services.contact_service import ContactService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.database import repository as repository_base
 from tests.app_modules import app_modules
 from tests.integration.test_inbox_contract import (
     BSUID,

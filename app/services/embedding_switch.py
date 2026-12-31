@@ -57,7 +57,6 @@ from app.db.models.knowledge import (
     WorkspaceEmbeddingSpace,
 )
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.repositories.knowledge_repository import (
     TRIGGER_SHADOW,
     EmbeddingSpaceRepository,
@@ -66,6 +65,7 @@ from app.repositories.knowledge_repository import (
     target_space_of,
 )
 from app.services.audit_service import AuditTrail
+from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 

@@ -33,7 +33,7 @@ EXPECTED_TABLES = 70
 PROBE = """
 import runpy, sys
 runpy.run_path(sys.argv[1], run_name="wasla_registration_probe")
-from app.db.base import Base
+from app.shared.database.base import Base
 print("TABLES " + ",".join(sorted(Base.metadata.tables)))
 """
 
@@ -106,7 +106,7 @@ def test_a_process_imports_the_registry_itself(path: str) -> None:
 
 def test_the_probe_sees_a_process_that_registers_nothing(tmp_path: Path) -> None:
     script = tmp_path / "forgetful.py"
-    script.write_text("from app.db.session import Database\n", encoding="utf-8")
+    script.write_text("from app.shared.database.session import Database\n", encoding="utf-8")
     assert _registered(_probe(script)) == set()
 
 

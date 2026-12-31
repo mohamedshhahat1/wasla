@@ -47,7 +47,6 @@ from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.db.models.user import User
-from app.db.session import Database
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.channel_capacity import (
@@ -59,6 +58,7 @@ from app.services.channel_connection_service import ChannelConnectionService
 from app.services.plan_catalog import PlanCatalog
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger

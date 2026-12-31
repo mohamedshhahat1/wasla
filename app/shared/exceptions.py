@@ -302,7 +302,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         # answered as such (DB-017); anything else PostgreSQL refuses is
         # unexpected and goes to the generic handler. No SQLSTATE, constraint
         # or statement reaches the caller: those describe the schema.
-        from app.db.errors import is_retryable, is_unique_violation, sqlstate
+        from app.shared.database.errors import is_retryable, is_unique_violation, sqlstate
 
         if is_retryable(exc):
             logger.warning(

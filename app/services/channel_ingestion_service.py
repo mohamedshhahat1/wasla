@@ -52,7 +52,6 @@ from app.core.telemetry import (
     record_opt_outs,
     record_status_resolutions,
 )
-from app.db.errors import is_data_exception
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import ChannelConnection
@@ -84,6 +83,7 @@ from app.services.inbox_service import InboxService
 from app.services.media_outcomes import MediaReason, status_for, text_for
 from app.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.services.owed_turns import owe_turn
+from app.shared.database.errors import is_data_exception
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 

@@ -37,7 +37,6 @@ from app.api.rate_limits import CHARGED_AFTER_ETAG, charge_deferred
 from app.api.route import CommittingRoute
 from app.api.uploads import read_capped
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.pagination import MAX_CURSOR_LENGTH
 from app.core.telemetry import record_campaign_event
 from app.core.timezones import local, local_midnight
 from app.db.models.campaign import (
@@ -83,6 +82,7 @@ from app.services.campaign_service import (
 )
 from app.services.cost_estimate import CampaignCostEstimator
 from app.services.personalisation import ParameterSource
+from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import ValidationError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/campaigns", tags=["campaigns"])

@@ -30,7 +30,6 @@ from app.db.models.conversation import (
 )
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.session import Database
 from app.repositories.agent_turn_repository import (
     INGESTION_HOLDER,
     AgentTurnRepository,
@@ -39,6 +38,7 @@ from app.repositories.agent_turn_repository import (
 from app.services.media_horizons import release_horizon
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.inbound_recovery import (
     LOST_TURN_HANDOFF_REASON,
     InboundRecoveryWorker,

@@ -39,9 +39,9 @@ from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.conversation import Contact
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.schemas.campaign import CampaignRead
 from app.services.campaign_service import CampaignService
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,

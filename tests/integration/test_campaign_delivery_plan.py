@@ -13,7 +13,7 @@ from sqlalchemy import select
 from app.core.timezones import zone
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.enums import TenantRole
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (
     FakeMeta,

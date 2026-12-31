@@ -22,7 +22,7 @@ from sqlalchemy import Boolean, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 #: The fewest and most minutes a reminder may wait: five minutes to 23 hours, so
 #: one step by itself can never be scheduled outside a 24-hour window.

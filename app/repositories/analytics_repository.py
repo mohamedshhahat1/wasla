@@ -20,7 +20,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, select
 
 from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 
 @dataclass(frozen=True, slots=True)

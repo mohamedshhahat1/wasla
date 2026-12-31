@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 
 class ContactConsentRepository(TenantScopedRepository[ContactChannelConsent]):

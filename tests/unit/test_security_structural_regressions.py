@@ -10,8 +10,8 @@ from fastapi import FastAPI
 
 from app.api.dependencies import get_lead_service
 from app.api.v1.leads import router as leads_router
-from app.core.pagination import Page
 from app.integrations.whatsapp.ownership import MetaOwnershipVerifier, NumberOwnershipError
+from app.shared.database.pagination import Page
 
 
 async def test_graph_redirect_never_receives_the_bearer_at_a_second_host() -> None:

@@ -27,7 +27,6 @@ from app.api.dependencies import (
     get_campaign_planner,
     get_campaign_service,
 )
-from app.core.pagination import Cursor, Page
 from app.db.models import (
     Membership,
     Tenant,
@@ -45,6 +44,7 @@ from app.repositories.campaign_repository import AudienceFilter, CampaignStatist
 from app.services.campaign_planner import Eta
 from app.services.delivery_plan import PlanInputs, plan
 from app.services.quiet_hours import QuietHours
+from app.shared.database.pagination import Cursor, Page
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

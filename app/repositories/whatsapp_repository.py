@@ -18,7 +18,6 @@ from app.db.models.whatsapp import (
     WhatsAppEvent,
     WhatsAppEventKind,
 )
-from app.repositories.base import BaseRepository, TenantScopedRepository
 
 # The inbound log's sweep and retention are channel-neutral; importable from
 # here under the names they have always had.
@@ -27,6 +26,7 @@ from app.repositories.channel_event_repository import (
     InboundEventSweep,
     WebhookPayloadRetention,
 )
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError
 
 if TYPE_CHECKING:

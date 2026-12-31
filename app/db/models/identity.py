@@ -30,8 +30,8 @@ from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 # OpenID Connect bounds a subject identifier at 255 ASCII characters. Google's
 # are 21-digit numbers today; sizing to the standard rather than to the

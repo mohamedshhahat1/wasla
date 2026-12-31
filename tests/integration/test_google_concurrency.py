@@ -21,12 +21,12 @@ from app.core.redis import RedisClient
 from app.core.security import hash_password
 from app.core.token_store import RefreshTokenStore
 from app.db.models import FederatedIdentity, Tenant, User
-from app.db.session import Database
 from app.integrations.google.client import GoogleOAuthClient
 from app.integrations.google.oidc import GoogleIdTokenVerifier
 from app.services.auth_service import AuthService, EmailAlreadyRegisteredError
 from app.services.google_auth_service import GoogleAuthService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from tests.integration.test_google_endpoints import (
     CLIENT_ID,

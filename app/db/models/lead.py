@@ -36,8 +36,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 # A lead score is a percentage of confidence, not an unbounded tally. Bounding
 # it in one place keeps a model that returns 900 from producing a lead that

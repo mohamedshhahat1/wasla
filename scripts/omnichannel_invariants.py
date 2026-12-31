@@ -73,9 +73,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.session import utc_connect_args
 from app.integrations.whatsapp.policy import SERVICE_WINDOW as WHATSAPP_SERVICE_WINDOW
 from app.repositories.entitlement_census import CAPACITY_CENSUS_SQL
+from app.shared.database.session import utc_connect_args
 
 # The deployment defaults the entitlement checks bind (`app.shared.config.settings`),
 # overridable from the environment the command runs in.

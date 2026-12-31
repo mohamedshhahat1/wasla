@@ -16,7 +16,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.pagination import Page
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -29,6 +28,7 @@ from app.db.models.conversation import (
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.inbox_service import InboxService
+from app.shared.database.pagination import Page
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

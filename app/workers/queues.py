@@ -84,7 +84,6 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.repositories.conversation_repository import UnresolvedOutboundDirectory
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,
@@ -94,6 +93,7 @@ from app.repositories.knowledge_repository import (
 )
 from app.repositories.whatsapp_repository import InboundEventSweep
 from app.shared.config.settings import Settings, get_settings
+from app.shared.database.session import Database
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_queue import IngestionQueue
 from app.workers.queue import QUEUES, ReliableQueue

@@ -41,13 +41,13 @@ from typing import Final
 from sqlalchemy import ColumnElement, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import advisory_locks
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
+from app.shared.database import advisory_locks
 from app.shared.exceptions import PermissionDeniedError, ValidationError
 
 # The advisory lock over the set of platform owners, in its own namespace
-# (`app.db.advisory_locks`). The key is a constant rather than derived: the
+# (`app.shared.database.advisory_locks`). The key is a constant rather than derived: the
 # resource being protected is "the set of platform owners", of which there is
 # one.
 _PLATFORM_LOCK_NAMESPACE: Final = advisory_locks.PLATFORM_OWNERS

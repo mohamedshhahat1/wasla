@@ -29,8 +29,8 @@ from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, Uniqu
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 MAX_TEMPLATE_NAME_LENGTH: Final = 512
 MAX_LANGUAGE_LENGTH: Final = 16

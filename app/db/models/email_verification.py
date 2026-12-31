@@ -44,7 +44,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 # Wrong answers a single challenge tolerates before it is spent. Five is enough
 # for somebody mistyping a code off their phone and nowhere near enough to

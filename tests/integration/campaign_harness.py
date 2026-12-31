@@ -56,7 +56,6 @@ from app.db.models.usage import UsageEvent, UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
@@ -64,6 +63,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.messaging_limit_service import MessagingLimitService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.billing_fixtures import erase_ledger
 from tests.channel_plans import EVERY_CHANNEL, allow_channels

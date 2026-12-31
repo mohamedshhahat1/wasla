@@ -106,7 +106,6 @@ from app.db.models.media import MediaStatus, MediaStorageState
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.db.models.whatsapp_template import TemplateCategory
-from app.db.session import released
 from app.integrations.whatsapp.client import TemplateWithdrawnError, build_http_client
 from app.integrations.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
 from app.repositories.channel_repository import (
@@ -139,6 +138,7 @@ from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.database.session import released
 from app.shared.exceptions import (
     ConflictError,
     ExternalServiceError,

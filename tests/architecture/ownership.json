@@ -79,8 +79,6 @@
   "app/core/oauth_binding.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_binding"},
   "app/core/oauth_flow.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_flow"},
   "app/core/object_store.py": {"layer": "shared", "target": "shared/storage/object_store"},
-  "app/core/pagination.py": {"layer": "shared", "target": "shared/database/pagination"},
-  "app/core/pgvector_version.py": {"layer": "shared", "target": "shared/database/pgvector_version"},
   "app/core/proxy.py": {"layer": "shared", "target": "shared/http/proxy"},
   "app/core/rate_limit.py": {"layer": "shared", "target": "shared/security/rate_limit"},
   "app/core/reauth.py": {"layer": "sessions", "target": "modules/identity/sessions/reauth"},
@@ -96,10 +94,6 @@
   "app/core/token_store.py": {"layer": "sessions", "target": "modules/identity/sessions/token_store"},
   "app/core/tracing.py": {"layer": "shared", "target": "shared/observability/tracing"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/db/advisory_locks.py": {"layer": "shared", "target": "shared/database/advisory_locks"},
-  "app/db/after_commit.py": {"layer": "shared", "target": "shared/database/after_commit"},
-  "app/db/base.py": {"layer": "shared", "target": "shared/database/base"},
-  "app/db/errors.py": {"layer": "shared", "target": "shared/database/errors"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
@@ -144,7 +138,6 @@
   "app/db/models/user.py": {"layer": "model", "target": "modules/identity/models/user"},
   "app/db/models/whatsapp.py": {"layer": "model", "target": "modules/channels/models/whatsapp"},
   "app/db/models/whatsapp_template.py": {"layer": "model", "target": "modules/channels/models/whatsapp_template"},
-  "app/db/session.py": {"layer": "shared", "target": "shared/database/session"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/integrations/billing/__init__.py": {"layer": "provider", "target": "modules/billing/providers/__init__"},
   "app/integrations/billing/base.py": {"layer": "provider", "target": "modules/billing/providers/base"},
@@ -198,7 +191,6 @@
   "app/repositories/agent_turn_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_turn_repository"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
   "app/repositories/audit_repository.py": {"layer": "repository", "target": "modules/audit/repository"},
-  "app/repositories/base.py": {"layer": "repository", "target": "shared/database/repository"},
   "app/repositories/billing_repository.py": {"layer": "repository", "target": "modules/billing/repositories/billing_repository"},
   "app/repositories/campaign_media_repository.py": {"layer": "repository", "target": "modules/media/repositories/header_files"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
@@ -740,11 +732,6 @@
    "modules/identity/models/enums": [
     "PlatformRole",
     "PLATFORM_ROLE_TYPE"
-   ],
-   "shared/database/enum_types": [
-    "DATABASE_LABEL_ORDER",
-    "_enum_type",
-    "ordered_type_ddl"
    ]
   },
   "app/db/models/knowledge.py": {

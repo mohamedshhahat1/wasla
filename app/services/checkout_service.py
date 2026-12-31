@@ -73,7 +73,6 @@ from app.db.models.invoice import (
 )
 from app.db.models.payment_event import MAX_DETAIL_LENGTH, PaymentEvent
 from app.db.models.user import User
-from app.db.session import released
 from app.integrations.billing.checkout import (
     CallbackEvent,
     CheckoutProvider,
@@ -101,6 +100,7 @@ from app.services.settlement_service import (
 )
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_ledger import TopupLedger
+from app.shared.database.session import released
 from app.shared.exceptions import (
     ConflictError,
     NotFoundError,

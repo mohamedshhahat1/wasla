@@ -35,13 +35,13 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.integrations.openai.embeddings import EmbeddingsClient
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
 )
 from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.ingestion_queue import IngestionQueue
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.workers.ingestion_worker import IngestionWorker

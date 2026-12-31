@@ -165,7 +165,7 @@ def test_a_re_export_does_not_hide_who_defined_it() -> None:
         ("from app.db.models import Base", True),
         ("from app.db.models.billing import Plan", False),
         ("def run():\n    import app.db.models", False),
-        ("from app.db.session import Database", False),
+        ("from app.shared.database.session import Database", False),
     ],
 )
 def test_only_the_registry_itself_registers(line: str, registers: bool) -> None:

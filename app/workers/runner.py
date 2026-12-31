@@ -35,8 +35,8 @@ from app.core.logging import configure_logging, get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import set_counter_sink
 from app.core.tracing import WORKER_SERVICE_NAME, configure_tracing, shutdown_tracing
-from app.db.session import Database
 from app.shared.config.settings import Settings, get_settings
+from app.shared.database.session import Database
 from app.workers.ai_worker import AgentWorker
 from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker

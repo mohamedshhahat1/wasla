@@ -49,11 +49,11 @@ from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.email import OutboundEmail
 from app.db.models.email_verification import EmailVerificationChallenge
 from app.db.models.password_reset import PasswordResetToken
-from app.db.session import Database
 from app.main import create_app
 from app.repositories.email_verification_repository import EmailVerificationRepository
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 
 pytestmark = pytest.mark.integration

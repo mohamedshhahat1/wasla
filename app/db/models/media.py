@@ -43,8 +43,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.filenames import MAX_FILENAME_LENGTH
 from app.core.media_types import MAX_MIME_TYPE_LENGTH
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 # How many times a file may be taken up by a worker before it is given up on.
 #

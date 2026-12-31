@@ -43,7 +43,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
-from app.core.pagination import Cursor, Page, paginate
 from app.db.models.conversation import Conversation, ConversationMode
 from app.db.models.follow_up_sequence import SequenceEndReason
 from app.db.models.lead import (
@@ -72,6 +71,7 @@ from app.repositories.lead_repository import (
 from app.repositories.membership_repository import MembershipRepository
 from app.services.follow_up_sequences import CLOSED_LEAD_STATUSES, SequenceService
 from app.services.usage_service import UsageRecorder
+from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 
 logger = get_logger(__name__)

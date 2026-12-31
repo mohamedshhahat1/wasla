@@ -24,7 +24,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
-from app.core.pagination import Cursor
 from app.core.telemetry import record_campaign_event
 from app.db.models.campaign import (
     Campaign,
@@ -35,8 +34,9 @@ from app.db.models.campaign import (
 )
 from app.db.models.conversation import Contact, Conversation, Message, MessageStatus
 from app.db.models.lead import Lead, LeadStatus
-from app.repositories.base import BaseRepository, TenantScopedRepository, escape_like
 from app.repositories.consent_repository import refused
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import BaseRepository, TenantScopedRepository, escape_like
 
 logger = get_logger(__name__)
 

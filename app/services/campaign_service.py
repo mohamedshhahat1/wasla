@@ -49,7 +49,6 @@ from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
 from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
 from app.core.logging import get_logger
-from app.core.pagination import Cursor, Page, paginate
 from app.core.storage import MediaStorage, StorageError
 from app.core.telemetry import (
     record_campaign_event,
@@ -58,7 +57,6 @@ from app.core.telemetry import (
     record_campaign_wait,
     record_template_header_upload,
 )
-from app.db import advisory_locks
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import (
@@ -99,7 +97,6 @@ from app.db.models.tenant import Tenant
 from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp_template import PLACEHOLDER, TemplateStatus
-from app.db.session import released
 from app.integrations.whatsapp.client import (
     MARKETING_OPTED_OUT_CODE,
     PAIR_RATE_LIMIT_CODE,
@@ -177,6 +174,9 @@ from app.services.template_parameters import (
 from app.services.template_parameters import refusal as parameter_refusal
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.database import advisory_locks
+from app.shared.database.pagination import Cursor, Page, paginate
+from app.shared.database.session import released
 from app.shared.exceptions import (
     ConflictError,
     DependencyUnavailableError,

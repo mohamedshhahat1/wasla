@@ -42,8 +42,8 @@ import app.db.models  # noqa: F401 - registers every table
 from app.core.embedding_space import EMBEDDING_SCHEMA_VERSION, OPENAI_PROVIDER
 from app.core.storage import MediaStorage
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.db.session import utc_connect_args
 from app.services.text_normalisation import for_storage
+from app.shared.database.session import utc_connect_args
 from scripts.omnichannel_invariants import Check
 
 RAG_INVARIANTS: Final[tuple[Check, ...]] = (

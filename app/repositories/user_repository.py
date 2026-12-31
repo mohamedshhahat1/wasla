@@ -7,7 +7,7 @@ import uuid
 from sqlalchemy import update
 
 from app.db.models import User
-from app.repositories.base import BaseRepository
+from app.shared.database.repository import BaseRepository
 from app.shared.exceptions import ConflictError
 
 

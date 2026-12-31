@@ -29,7 +29,6 @@ from app.core.redis import RedisClient
 from app.core.telemetry import record_ingestion_outcome
 from app.core.tracing import JOB_OUTCOME
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.db.session import Database
 from app.integrations.openai.embeddings import (
     EMBED_INGEST,
     EmbeddingsClient,
@@ -38,6 +37,7 @@ from app.integrations.openai.embeddings import (
 from app.services.document_indexing import IndexingOutcome, committed_units, run_indexing
 from app.services.embedding_spaces import next_space_client
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

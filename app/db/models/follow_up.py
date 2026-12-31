@@ -33,10 +33,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type
 from app.db.models.follow_up_sequence import FollowUpOrigin, SequenceSkipReason
 from app.db.models.lead import ACTOR_KIND_TYPE, ActorKind
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 # A nudge that has been retried this often is not going to succeed. Kept low:
 # each attempt is a message the customer might receive, so an over-eager retry

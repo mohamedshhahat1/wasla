@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.db.models import Base
 from app.db.models.billing import SubscriptionStatus
-from app.db.models.enums import DATABASE_LABEL_ORDER
+from app.shared.database.enum_types import DATABASE_LABEL_ORDER
 
 pytestmark = pytest.mark.integration
 
@@ -88,7 +88,7 @@ async def test_the_two_drifted_types_keep_their_production_order(
 
 
 def test_a_database_order_must_name_every_label_once() -> None:
-    from app.db.models.enums import _enum_type
+    from app.shared.database.enum_types import _enum_type
 
     with pytest.raises(ValueError):
         _enum_type(

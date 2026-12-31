@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.pgvector_version import MINIMUM_PGVECTOR_LABEL, parse_version, version_problem
+from app.shared.database.pgvector_version import (
+    MINIMUM_PGVECTOR_LABEL,
+    parse_version,
+    version_problem,
+)
 
 
 @pytest.mark.parametrize("version", ["0.6.0", "0.7.4", "0.7.99", "", "unknown"])

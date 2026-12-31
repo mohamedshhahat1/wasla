@@ -35,7 +35,7 @@ from app.agents.registry import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.core.telemetry import REDIS_COUNTERS, REDIS_HISTOGRAMS, set_counter_sink
 from app.db.models.tenant import Tenant
 from app.db.models.tool_execution import ToolExecutionState
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.ai_harness import (
     REDIS_URL,
     FakeProviders,

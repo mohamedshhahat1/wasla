@@ -49,7 +49,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.billing import (
     BILLING_INTERVAL_TYPE,
     CURRENCY_CHECK_SQL,
@@ -59,7 +58,8 @@ from app.db.models.billing import (
     BillingInterval,
 )
 from app.db.models.custom_plan_offer import INVOICE_OFFER_FUNCTION_SQL, INVOICE_OFFER_TRIGGER_SQL
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 MAX_REFERENCE_LENGTH: Final = 200
 MAX_DESCRIPTION_LENGTH: Final = 300

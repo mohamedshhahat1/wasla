@@ -27,7 +27,6 @@ from sqlalchemy import exists, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.pagination import Cursor, Page, paginate
 from app.core.storage import MediaStorage
 from app.core.telemetry import record_template_header_upload
 from app.db.models.campaign import Campaign, CampaignRecipient
@@ -49,6 +48,7 @@ from app.services.template_parameters import (
     header_file_component,
     parameter_spec,
 )
+from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 HEADER_MEDIA_MUST_BE_UPLOADED_CODE: Final = "header_media_must_be_uploaded"

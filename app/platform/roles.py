@@ -30,9 +30,9 @@ from collections.abc import Sequence
 import app.db.models  # noqa: F401 - registers every table
 from app.core.logging import configure_logging, get_logger
 from app.db.models.enums import PlatformRole
-from app.db.session import Database
 from app.platform.owner_service import PlatformRoleService
 from app.shared.config.settings import get_settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 
 logger = get_logger(__name__)

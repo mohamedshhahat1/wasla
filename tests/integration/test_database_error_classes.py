@@ -17,7 +17,7 @@ from sqlalchemy.exc import DataError, DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.errors import is_data_exception, sqlstate
+from app.shared.database.errors import is_data_exception, sqlstate
 
 pytestmark = pytest.mark.integration
 

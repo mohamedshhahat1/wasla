@@ -36,11 +36,11 @@ from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.main import create_app
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

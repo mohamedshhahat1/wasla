@@ -26,8 +26,8 @@ from app.core.redis import RedisClient
 from app.db.models import Membership, TenantRole
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
-from app.db.session import Database
 from app.main import create_app
+from app.shared.database.session import Database
 from tests.integration.campaign_harness import USER_DOMAIN, Workspace, harness_settings
 
 API = "/api/v1"

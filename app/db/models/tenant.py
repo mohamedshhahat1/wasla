@@ -22,8 +22,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.enums import TENANT_STATUS_TYPE, TenantStatus
+from app.shared.database.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 
 #: Quiet hours every workspace starts with (TZ-03): on, 22:00 to 09:00 in the
 #: workspace's own time zone - a window that crosses midnight.

@@ -33,10 +33,10 @@ from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
-from app.db.session import Database
 from app.main import create_app
 from app.services.opt_out import record_opt_out
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (
     PLATFORM_TOKEN,

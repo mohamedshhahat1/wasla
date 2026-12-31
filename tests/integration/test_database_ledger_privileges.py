@@ -36,7 +36,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from app.db.errors import sqlstate
+from app.shared.database.errors import sqlstate
 from scripts.provision_runtime_db_role import provision
 
 pytestmark = pytest.mark.integration

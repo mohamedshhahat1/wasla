@@ -19,13 +19,13 @@ from app.db.models.campaign import Campaign, CampaignStatus
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.session import Database
 from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
 from app.services.campaign_service import CampaignService
 from app.services.messaging_limit_service import MessagingLimitService, limit_for_account
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from scripts.read_messaging_limits import read_all
 from tests.channel_plans import allow_channels

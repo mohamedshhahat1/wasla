@@ -69,7 +69,6 @@ from app.db.models.conversation import (
     MessageOrigin,
 )
 from app.db.models.media import MediaStatus
-from app.db.session import Database
 from app.repositories.channel_event_repository import ChannelEventRepository, InboundEventSweep
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.repositories.conversation_repository import MessageRepository
@@ -78,6 +77,7 @@ from app.services.inbox_service import InboxService
 from app.services.media_horizons import release_horizon
 from app.services.owed_turns import answered_since, end_lost_turn, owe_turn, take_lost_turns
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import NotFoundError
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue

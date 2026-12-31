@@ -23,7 +23,6 @@ from fastapi import APIRouter, Query, status
 
 from app.api.dependencies import ActiveWorkspaceDep, FollowUpServiceDep
 from app.api.route import CommittingRoute
-from app.core.pagination import MAX_CURSOR_LENGTH
 from app.db.models.follow_up import FollowUpStatus
 from app.schemas.conversation import CursorPage
 from app.schemas.follow_up import (
@@ -31,6 +30,7 @@ from app.schemas.follow_up import (
     FollowUpCreateRequest,
     FollowUpRead,
 )
+from app.shared.database.pagination import MAX_CURSOR_LENGTH
 
 router = APIRouter(route_class=CommittingRoute, prefix="/follow-ups", tags=["follow-ups"])
 

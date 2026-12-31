@@ -32,7 +32,7 @@ from app.db.models.channel import (
 )
 from app.db.models.conversation import Contact, shown_name
 from app.db.models.lead import Lead, LeadStatus
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 logger = get_logger(__name__)
 

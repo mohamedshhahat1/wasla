@@ -20,7 +20,7 @@ from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.media import MediaStorageState
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 # The campaigns whose header file retention must keep (HM-07): anything that
 # may still send. A completed, cancelled or failed campaign's file follows

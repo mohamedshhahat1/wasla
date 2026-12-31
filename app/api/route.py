@@ -22,7 +22,7 @@ application call, teardown included, before handing back a response object.
 There is no ordering to observe. Only a real socket can tell the difference,
 which is why `tests/integration/test_commit_boundary.py` runs one.
 
-Rollback stays with the session context manager in `app.db.session`. An
+Rollback stays with the session context manager in `app.shared.database.session`. An
 exception unwinds through it and the transaction is discarded — that belongs
 outside the handler, because a handler that raised is in no position to decide
 anything.
@@ -39,7 +39,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import SESSION_STATE_ATTRIBUTE
-from app.db.after_commit import run_committed
+from app.shared.database.after_commit import run_committed
 
 
 class CommittingRoute(APIRoute):

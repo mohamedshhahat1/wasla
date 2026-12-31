@@ -14,7 +14,6 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from app.channels.inbound import ReplyAction
 from app.channels.policy import CHANNEL_DISPLAY_NAMES
-from app.core.pagination import Cursor
 from app.db.models.channel import Channel, ChannelConnection, ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Contact,
@@ -29,8 +28,9 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.sentiment import ConversationPriority
-from app.repositories.base import BaseRepository, TenantScopedRepository, contains_folded
 from app.repositories.read_state_repository import has_unread
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import BaseRepository, TenantScopedRepository, contains_folded
 
 # The constraint the idempotency claim races on. Named so the conflict handler
 # can recognise it: any *other* integrity failure on that insert is a bug.

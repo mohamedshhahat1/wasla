@@ -48,7 +48,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.campaign import (
     OPT_OUT_SOURCE_TYPE,
     OPT_OUT_VIA_TYPE,
@@ -56,7 +55,8 @@ from app.db.models.campaign import (
     OptOutVia,
 )
 from app.db.models.channel import CHANNEL_TYPE, Channel
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 
 class ContactChannelConsent(Base, TenantScopedMixin, TimestampMixin):

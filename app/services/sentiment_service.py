@@ -33,7 +33,6 @@ from app.db.models.sentiment import (
     is_at_least,
     raised_priority,
 )
-from app.db.session import released
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.sentiment_repository import SentimentRepository
@@ -41,6 +40,7 @@ from app.services.analytics_service import AnalyticsRecorder
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.services.usage_service import AI_PURPOSE_SENTIMENT, UsageRecorder
+from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError
 
 logger = get_logger(__name__)

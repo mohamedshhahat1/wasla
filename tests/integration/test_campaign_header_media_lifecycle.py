@@ -25,12 +25,12 @@ from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.media import MediaStorageState
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.services.campaign_service import HEADER_MEDIA_NOT_STORED_CODE, CampaignService
 from app.services.media_retention_service import MediaRetentionService
 from app.services.media_upload_service import MediaUploadReconciler, Verdict
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.purge_worker import PurgeWorker

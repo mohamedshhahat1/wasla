@@ -47,12 +47,12 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MessageMedia
-from app.db.session import Database
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentJob, AgentQueue

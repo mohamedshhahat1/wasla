@@ -18,7 +18,7 @@ import uuid
 from sqlalchemy import ColumnElement, Select, select
 
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 class MembershipRepository(TenantScopedRepository[Membership]):

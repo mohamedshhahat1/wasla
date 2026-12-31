@@ -24,7 +24,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_lead_service,
 )
-from app.core.pagination import Page
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.lead import (
     ActorKind,
@@ -37,6 +36,7 @@ from app.db.models.lead import (
 )
 from app.repositories.lead_repository import LeadFilters, LeadStatistics
 from app.services.lead_service import LeadUpdate
+from app.shared.database.pagination import Page
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 

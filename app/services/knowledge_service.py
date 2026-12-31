@@ -51,8 +51,6 @@ from app.core.telemetry import (
     record_replacement,
 )
 from app.core.text_safety import has_visible_content, storable_problem
-from app.db.after_commit import defer
-from app.db.errors import is_unique_violation
 from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import (
@@ -65,7 +63,6 @@ from app.db.models.knowledge import (
 )
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.user import User
-from app.db.session import released
 from app.integrations.openai.embeddings import EmbeddingsClient
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,
@@ -91,6 +88,9 @@ from app.services.document_indexing import (
 from app.services.entitlement_service import hold_limit_lock
 from app.services.knowledge_limits import MAX_EXTRACTED_CHARACTERS, MAX_SUBMITTED_CHARACTERS
 from app.services.text_normalisation import for_storage
+from app.shared.database.after_commit import defer
+from app.shared.database.errors import is_unique_violation
+from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ValidationError
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
@@ -1180,7 +1180,7 @@ class KnowledgeService:
         transaction could be claimed before the generation it names is visible -
         the worker then fails "not found" and retries - and a request that rolls
         back after the publish would leave a job for a document that never
-        existed. `app.db.after_commit` runs `_publish` after the commit of the
+        existed. `app.shared.database.after_commit` runs `_publish` after the commit of the
         request (`CommittingRoute`) or of the unit of work (`Database.session`),
         and drops it on a rollback.
         """

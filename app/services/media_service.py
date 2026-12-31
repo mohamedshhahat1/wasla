@@ -85,7 +85,6 @@ from app.db.models.media import (
 )
 from app.db.models.usage import UsageEventType
 from app.db.models.user import User
-from app.db.session import released
 from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.repositories.media_repository import MediaRepository
@@ -111,6 +110,7 @@ from app.services.media_reader import (
 )
 from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.database.session import released
 from app.shared.exceptions import (
     ExternalServiceError,
     NotFoundError,

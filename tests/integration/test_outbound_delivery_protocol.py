@@ -58,7 +58,6 @@ from app.db.models.conversation import (
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.integrations.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
 from app.integrations.whatsapp.client import (
     SendNotAttemptedError,
@@ -69,6 +68,7 @@ from app.integrations.whatsapp.client import (
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import RateLimitedError
 from tests.workspace_timezone import TEST_TIMEZONE
 

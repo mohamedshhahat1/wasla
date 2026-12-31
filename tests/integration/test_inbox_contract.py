@@ -56,10 +56,10 @@ from app.db.models.lead import Lead, LeadStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.main import create_app
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import FakeMeta, erase, seed, worker
 

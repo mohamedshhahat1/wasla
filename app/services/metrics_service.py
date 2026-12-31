@@ -49,7 +49,6 @@ from app.core.telemetry import (
     read_redis_histograms,
 )
 from app.db.models.channel import Channel
-from app.db.session import Database
 from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
     EngagedTurnSweep,
@@ -71,6 +70,7 @@ from app.services.business_initiated_ledger import utilisation_census
 from app.services.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
 from app.services.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.heartbeat import heartbeat_key
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_recovery import unindexed_since

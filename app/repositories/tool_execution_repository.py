@@ -27,7 +27,7 @@ from app.db.models.tool_execution import (
     ToolExecutionReason,
     ToolExecutionState,
 )
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 
 class ToolExecutionRepository(TenantScopedRepository[ToolExecution]):

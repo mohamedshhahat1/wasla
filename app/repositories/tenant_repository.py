@@ -6,7 +6,7 @@ import uuid
 
 from app.core.timezones import validated as validated_timezone
 from app.db.models import Tenant, TenantStatus
-from app.repositories.base import BaseRepository
+from app.shared.database.repository import BaseRepository
 from app.shared.exceptions import ConflictError, NotFoundError
 
 

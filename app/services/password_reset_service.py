@@ -36,7 +36,6 @@ from app.core.security import (
     validate_password_strength,
 )
 from app.core.telemetry import observe_auth_event
-from app.db import advisory_locks
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.user import User
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
@@ -45,13 +44,14 @@ from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings
+from app.shared.database import advisory_locks
 from app.shared.exceptions import AuthenticationError
 
 logger = get_logger(__name__)
 
 RESET_TOKEN_TTL_MINUTES: Final = 30
 # The advisory lock that serialises reset issuance per account, in its own
-# namespace (`app.db.advisory_locks`). It used to share the platform owners'
+# namespace (`app.shared.database.advisory_locks`). It used to share the platform owners'
 # value while claiming to be distinct (DB-016).
 _RESET_REQUEST_LOCK_NAMESPACE: Final = advisory_locks.PASSWORD_RESET_REQUEST
 # The one answer the request endpoint ever gives. Registered, unknown,

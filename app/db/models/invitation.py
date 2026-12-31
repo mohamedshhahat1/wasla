@@ -10,13 +10,13 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.locales import MAX_LOCALE_LENGTH, locale_check_sql
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.enums import (
     INVITATION_STATUS_TYPE,
     TENANT_ROLE_TYPE,
     InvitationStatus,
     TenantRole,
 )
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 
 
 class TenantInvitation(UUIDPrimaryKeyMixin, TimestampMixin, TenantScopedMixin, Base):

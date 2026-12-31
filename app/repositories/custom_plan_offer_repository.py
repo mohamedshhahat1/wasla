@@ -17,7 +17,7 @@ from app.db.models.custom_plan_offer import (
     CustomPlanOffer,
     CustomPlanOfferStatus,
 )
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 class CustomPlanOfferRepository(TenantScopedRepository[CustomPlanOffer]):

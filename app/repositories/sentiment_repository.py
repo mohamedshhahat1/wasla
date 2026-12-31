@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement
 from sqlalchemy.dialects.postgresql import insert
 
 from app.db.models.sentiment import MessageSentiment, SentimentLabel
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 
 

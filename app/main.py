@@ -30,12 +30,12 @@ from app.core.request_tracing import RequestTracingMiddleware
 from app.core.telemetry import set_counter_sink
 from app.core.tracing import API_SERVICE_NAME, configure_tracing, shutdown_tracing
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
-from app.db.session import Database
 from app.integrations.email import require_delivery_verification, warn_when_email_is_off
 from app.serve import stream_shutdown_active
 from app.services.realtime import stop_every_hub
 from app.shared.config.meta_versions import api_version_warning
 from app.shared.config.settings import Settings, get_settings
+from app.shared.database.session import Database
 from app.shared.exceptions import register_exception_handlers
 
 logger = get_logger(__name__)

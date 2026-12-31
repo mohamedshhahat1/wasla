@@ -1,6 +1,6 @@
 """Declarative models. Importing this package registers every table on `Base`."""
 
-from app.db.base import Base
+from app.shared.database.base import Base
 
 from .agent import Agent, AgentStatus, AgentTool
 from .agent_turn import (

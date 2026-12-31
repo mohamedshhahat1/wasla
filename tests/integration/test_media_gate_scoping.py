@@ -195,7 +195,7 @@ def test_the_gate_cannot_be_built_without_a_tenant() -> None:
     """
     import inspect
 
-    from app.repositories.base import TenantScopedRepository
+    from app.shared.database.repository import TenantScopedRepository
 
     assert issubclass(ConversationMediaGate, TenantScopedRepository)
     parameters = inspect.signature(ConversationMediaGate.__init__).parameters

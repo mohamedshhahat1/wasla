@@ -29,7 +29,7 @@ from typing import Final
 from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 MAX_TIER_LENGTH: Final = 40
 MAX_META_KEY_LENGTH: Final = 64

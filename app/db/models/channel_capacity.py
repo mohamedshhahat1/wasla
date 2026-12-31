@@ -48,14 +48,14 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import (
+from app.shared.database.base import (
     Base,
     RevisionedMixin,
     TenantScopedMixin,
     TimestampMixin,
     UUIDPrimaryKeyMixin,
 )
-from app.db.models.enums import _enum_type
+from app.shared.database.enum_types import _enum_type
 
 
 class CapacityReductionCause(StrEnum):

@@ -14,7 +14,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.core.pgvector_version import installed_version, pgvector_problem
+from app.shared.database.pgvector_version import installed_version, pgvector_problem
 from scripts.db_preflight import prerequisite_problems, verification_problems
 
 pytestmark = pytest.mark.integration
@@ -71,8 +71,8 @@ async def test_readiness_reports_postgresql_down_on_an_old_pgvector() -> None:
     # Settings built here rather than through the AI harness: CI's kept-data
     # sweep runs every file naming that harness and refuses any skip, and
     # this one skips wherever no old pgvector is configured.
-    from app.db.session import Database
     from app.shared.config.settings import Settings
+    from app.shared.database.session import Database
     from app.shared.exceptions import DependencyUnavailableError
 
     assert OLD_URL is not None

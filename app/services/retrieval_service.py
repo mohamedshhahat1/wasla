@@ -48,7 +48,6 @@ from app.core.logging import get_logger
 from app.core.telemetry import record_ai_stage, record_gap_search, record_rerank, record_retrieval
 from app.db.models.knowledge import DocumentChunk, KnowledgeSearchGap
 from app.db.models.usage import UsageEventType
-from app.db.session import released
 from app.integrations.openai.embeddings import EmbeddingBatch, EmbeddingsClient
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
@@ -84,6 +83,7 @@ from app.services.usage_service import (
     EMBEDDING_PURPOSE_QUERY,
     UsageRecorder,
 )
+from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 
 logger = get_logger(__name__)

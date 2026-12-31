@@ -43,10 +43,10 @@ from redis.exceptions import RedisError
 
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
-from app.db.session import Database
 from app.repositories.knowledge_repository import IndexingSweep, KnowledgeGapSweep
 from app.services.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)

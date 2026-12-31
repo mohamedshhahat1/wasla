@@ -29,7 +29,7 @@ from app.db.models.topup import (
     TopupSource,
     TopupStatus,
 )
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 def _active_at(moment: datetime) -> ColumnElement[bool]:

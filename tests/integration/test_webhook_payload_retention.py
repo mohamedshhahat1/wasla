@@ -29,13 +29,13 @@ from app.db.models import (
     WhatsAppEventKind,
     WhatsAppEventState,
 )
-from app.db.session import Database
 from app.repositories.whatsapp_repository import (
     WebhookPayloadRetention,
     WhatsAppAccountRepository,
     WhatsAppEventRepository,
 )
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.retention_worker import RetentionWorker
 from tests.channel_slots import whatsapp_slot
 from tests.fake_queue_redis import FakeQueueRedis

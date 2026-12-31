@@ -27,11 +27,11 @@ from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, 
 from app.db.models.enums import TenantRole
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
-from app.db.session import Database
 from app.services.campaign_service import CampaignService
 from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.quiet_hours import QuietHours
 from app.services.workspace_service import WorkspaceService
+from app.shared.database.session import Database
 from tests.clock_moments import next_local
 from tests.integration.campaign_harness import (
     FakeMeta,

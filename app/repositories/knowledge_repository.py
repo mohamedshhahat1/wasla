@@ -54,7 +54,7 @@ from app.db.models.knowledge import (
     WorkspaceEmbeddingSpace,
 )
 from app.db.models.tenant import Tenant
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError, ValidationError
 
 # Why a generation exists. Short constants, stored on the row.

@@ -19,13 +19,13 @@ from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.enums import (
     MEMBERSHIP_STATUS_TYPE,
     TENANT_ROLE_TYPE,
     MembershipStatus,
     TenantRole,
 )
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 
 
 class Membership(UUIDPrimaryKeyMixin, TimestampMixin, TenantScopedMixin, Base):

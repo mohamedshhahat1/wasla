@@ -51,9 +51,9 @@ from app.core.telemetry import EVENT_STREAMS_OPEN, record_events_stream_closed
 from app.db.models.enums import MembershipStatus
 from app.db.models.membership import Membership
 from app.db.models.user import User
-from app.db.session import Database
 from app.services import realtime_streams
 from app.services.workspace_serving import workspace_is_served
+from app.shared.database.session import Database
 
 logger = get_logger(__name__)
 

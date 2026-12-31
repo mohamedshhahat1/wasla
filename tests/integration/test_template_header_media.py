@@ -29,11 +29,11 @@ from app.db.models.enums import TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.db.models.whatsapp_template import WhatsAppTemplate
-from app.db.session import Database
 from app.main import create_app
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

@@ -34,7 +34,7 @@ from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, St
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, UUIDPrimaryKeyMixin
 
 #: Wide enough for any identity value Meta counts by.
 MAX_RECIPIENT_LENGTH: Final = 255

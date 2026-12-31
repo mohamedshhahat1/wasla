@@ -11,7 +11,7 @@ from app.db.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 
 class WhatsAppTemplateRepository(TenantScopedRepository[WhatsAppTemplate]):

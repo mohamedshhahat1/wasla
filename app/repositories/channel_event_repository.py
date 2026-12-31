@@ -35,7 +35,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from app.core.logging import get_logger
 from app.db.models.channel import Channel
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 logger = get_logger(__name__)
 

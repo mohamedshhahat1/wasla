@@ -34,7 +34,7 @@ from app.db.models.enums import TenantStatus
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead, LeadActivity, LeadSource, LeadStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.ai_harness import settings_for, wait_for_lock_waiter
 from tests.workspace_timezone import TEST_TIMEZONE
 

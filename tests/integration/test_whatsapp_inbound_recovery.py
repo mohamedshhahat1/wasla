@@ -47,10 +47,10 @@ from app.db.models.whatsapp import (
     WhatsAppEvent,
     WhatsAppEventState,
 )
-from app.db.session import Database
 from app.repositories.whatsapp_repository import InboundEventSweep
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.queue import QUEUE_NAMESPACE, AgentQueue
 from tests.redis_url import redis_url_for

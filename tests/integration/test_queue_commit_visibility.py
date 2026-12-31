@@ -66,8 +66,8 @@ from app.db.models.knowledge import Document, DocumentStatus, KnowledgeBase
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.ai_worker import AGENT_RETRY, AgentWorker
 from app.workers.ingestion_queue import IngestionJob
 from app.workers.ingestion_worker import IngestionWorker

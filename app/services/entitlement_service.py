@@ -216,7 +216,7 @@ def _refusal(entitlement: Entitlement) -> str:
 
 # The single-key form of PostgreSQL's advisory lock, whose key space is
 # separate from the two-key form every other lock here uses
-# (`app.db.advisory_locks`), so these cannot collide with those. The key is a
+# (`app.shared.database.advisory_locks`), so these cannot collide with those. The key is a
 # hash of the workspace and the limit being consumed. (A two-key namespace was
 # declared here once and never used; it was removed - DB-016.)
 

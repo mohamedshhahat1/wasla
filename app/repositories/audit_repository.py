@@ -19,7 +19,7 @@ from datetime import datetime
 from sqlalchemy import ColumnElement, Select, and_, literal, or_, select, tuple_
 
 from app.db.models.audit import AuditAction, AuditLog
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 def _filtered(

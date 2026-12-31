@@ -21,13 +21,13 @@ from typing import Final
 from sqlalchemy import ColumnElement, Select, SQLColumnExpression, and_, or_, select, text
 from sqlalchemy.orm import aliased
 
-from app.core.pagination import Cursor
 from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Conversation, shown_name
 from app.db.models.lead import Lead, LeadStatus
-from app.repositories.base import TenantScopedRepository, contains_folded, escape_like
 from app.repositories.consent_repository import refused
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import TenantScopedRepository, contains_folded, escape_like
 
 #: Why a contact on the number asked about cannot be sent a campaign from it.
 #: Everybody listed on a number has a conversation on it, so the one reason

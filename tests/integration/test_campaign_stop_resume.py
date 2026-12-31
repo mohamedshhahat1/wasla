@@ -34,9 +34,9 @@ from app.db.models.conversation import (
     MessageKind,
     MessageOrigin,
 )
-from app.db.session import Database
 from app.repositories.conversation_repository import MessageRepository
 from app.services.campaign_service import CampaignService
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,

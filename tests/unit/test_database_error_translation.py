@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.exc import DBAPIError
 
-from app.db.errors import RETRYABLE_STATES, is_retryable, is_unique_violation
+from app.shared.database.errors import RETRYABLE_STATES, is_retryable, is_unique_violation
 from app.shared.exceptions import register_exception_handlers
 
 

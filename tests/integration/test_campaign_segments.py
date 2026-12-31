@@ -19,7 +19,7 @@ from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Conversation
 from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import FakeMeta, Workspace, erase, quiesce, seed, worker
 

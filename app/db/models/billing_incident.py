@@ -42,9 +42,9 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.billing import CURRENCY_LENGTH, MAX_BILLING_REASON_LENGTH
-from app.db.models.enums import _enum_type
+from app.shared.database.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type
 
 MAX_INCIDENT_DETAIL_LENGTH: Final = 300
 MAX_INCIDENT_KEY_LENGTH: Final = 250

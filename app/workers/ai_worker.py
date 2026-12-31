@@ -72,14 +72,12 @@ from app.core.telemetry import (
     record_entitlement_refusal,
 )
 from app.core.tracing import JOB_OUTCOME
-from app.db.errors import is_retryable, sqlstate
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.integrations.openai.client import ResponsesClient, build_http_client
 from app.integrations.openai.embeddings import EMBED_QUERY, EmbeddingsClient
 from app.repositories.agent_repository import AgentRepository
@@ -100,6 +98,8 @@ from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.services.usage_service import AI_PURPOSE_AGENT, UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.database.errors import is_retryable, sqlstate
+from app.shared.database.session import Database
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,

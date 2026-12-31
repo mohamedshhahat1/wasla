@@ -39,10 +39,10 @@ from app.db.models.agent_turn import AgentTurn
 from app.db.models.conversation import Message
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.main import create_app
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.ai_worker import AgentWorker
 from app.workers.queue import AgentJob, AgentQueue
 from tests.redis_url import redis_url_for

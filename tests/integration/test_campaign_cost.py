@@ -20,7 +20,7 @@ from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.enums import PlatformRole, TenantRole
 from app.db.models.rate_card import WhatsAppRateCard
 from app.db.models.user import User
-from app.db.session import Database
+from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (
     USER_DOMAIN,

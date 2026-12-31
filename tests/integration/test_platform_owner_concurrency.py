@@ -43,12 +43,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.security import hash_password
 from app.db.models import PlatformRole, User
 from app.db.models.audit import AuditLog
-from app.db.session import Database
 from app.main import create_app
 from app.platform import hierarchy
 from app.platform.hierarchy import live_platform_role
 from app.platform.owner_service import PlatformRoleService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 

@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.pagination import MAX_CURSOR_LENGTH, Cursor, Page, paginate
+from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page, paginate
 from app.shared.exceptions import ValidationError
 
 MOMENT = datetime(2026, 8, 21, 12, 30, 45, 123456, tzinfo=UTC)

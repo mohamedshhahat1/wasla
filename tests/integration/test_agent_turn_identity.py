@@ -52,9 +52,9 @@ from app.db.models.whatsapp import (
     WhatsAppEventKind,
     WhatsAppEventState,
 )
-from app.db.session import Database
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.ai_worker import AgentWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.queue import AgentJob, AgentQueue

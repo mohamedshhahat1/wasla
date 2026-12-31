@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from app.db.base import Base, SoftDeleteMixin
-from app.db.session import Database
 from app.shared.config.settings import Settings
+from app.shared.database.base import Base, SoftDeleteMixin
+from app.shared.database.session import Database
 from app.shared.exceptions import DependencyUnavailableError
 
 

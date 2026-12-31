@@ -29,7 +29,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, UUIDPrimaryKeyMixin
 
 MAX_MARKET_LENGTH: Final = 80
 #: Rates are stored exactly: Meta publishes up to four decimals; six leave room.

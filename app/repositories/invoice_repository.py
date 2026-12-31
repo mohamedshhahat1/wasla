@@ -15,7 +15,6 @@ from decimal import Decimal
 from sqlalchemy import ColumnElement, Select, func, or_, select, update
 from sqlalchemy.orm import aliased
 
-from app.core.pagination import Cursor
 from app.db.models.billing import (
     SERVING_STATUSES,
     PlanPrice,
@@ -34,7 +33,8 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.tenant import Tenant
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 def _has_unresolved_attempt() -> ColumnElement[bool]:

@@ -54,11 +54,11 @@ from app.db.models.knowledge import Document, DocumentIndexGeneration, Knowledge
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.membership import Membership
 from app.db.models.user import User
-from app.db.session import Database
 from app.main import create_app
 from app.repositories.knowledge_repository import DocumentRepository
 from app.services.entitlement_service import _lock_id
 from app.services.knowledge_service import KnowledgeService
+from app.shared.database.session import Database
 from app.workers.ingestion_queue import IngestionQueue
 from tests.channel_plans import allow_channels
 from tests.integration.ai_harness import settings_for

@@ -22,8 +22,8 @@ from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.conversation import Contact
 from app.db.models.enums import TenantRole
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (
     FakeMeta,

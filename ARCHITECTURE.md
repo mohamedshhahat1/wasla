@@ -47,9 +47,11 @@ Persistence + Usage + Analytics
 wasla/
 |-- app/
 |   |-- main.py              application factory
-|   |-- shared/              config/ (settings, meta_versions); the rest of core/ follows in phase 1
-|   |-- core/                logging, exceptions, middleware, redis, storage, DI, security
-|   |-- db/                  declarative base, mixins, async session, models
+|   |-- shared/              config/ (settings, meta_versions); exceptions; database/ (engine and
+|   |                         sessions, declarative base, mixins, repository base, cursors,
+|   |                         locks); the rest of core/ follows in phase 1
+|   |-- core/                logging, middleware, redis, storage, DI, security
+|   |-- db/                  models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
 |   |-- schemas/             Pydantic request/response contracts
 |   |-- services/            business logic / use cases
@@ -155,7 +157,7 @@ The same customer writing to two workspaces produces two contacts and two conver
 
 ### 5.3 Paging the inbox
 
-**Status: Implemented** — `app/core/pagination.py`, exercised against PostgreSQL by `tests/integration/test_pagination.py`.
+**Status: Implemented** — `app/shared/database/pagination.py`, exercised against PostgreSQL by `tests/integration/test_pagination.py`.
 
 Conversations and messages are paged by keyset, not offset. An inbox is read while it is being written to, and an offset shifts under every insert: a conversation arriving between page one and page two pushes a row across the boundary, so the reader sees it twice or misses it. A cursor names the last row seen and asks for what follows, which is stable under concurrent writes.
 
@@ -956,7 +958,7 @@ happened.
 
 `app/api/route.py` holds `CommittingRoute`, which every router declares.
 `app/core/dependencies.get_session` parks the session on the request and does
-not commit; `app/db/session.Database.session` keeps the rollback, because an
+not commit; `app/shared/database/session.Database.session` keeps the rollback, because an
 exception should unwind past the handler rather than be interpreted by it. The
 workers use `Database.session` directly, where its commit *is* the unit of work.
 

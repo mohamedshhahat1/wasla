@@ -30,8 +30,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
 import app.db.models  # noqa: F401 - registers every table
-from app.core.pgvector_version import installed_version, version_problem
-from app.db.session import utc_connect_args
+from app.shared.database.pgvector_version import installed_version, version_problem
+from app.shared.database.session import utc_connect_args
 
 # Each answers (tenant_id, count). Titles are compared case-folded, which is
 # how a person would call two titles "the same".

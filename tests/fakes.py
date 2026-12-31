@@ -54,7 +54,6 @@ from app.core.oauth_flow import OAuthFlowStore
 from app.core.reauth import ReauthProofStore
 from app.core.redis import RedisClient
 from app.core.storage import MediaStorage, build_key
-from app.db.session import Database
 from app.integrations.billing.checkout import RecurringProvider
 from app.integrations.google.client import GoogleOAuthClient
 from app.integrations.google.oidc import GoogleIdTokenVerifier
@@ -66,6 +65,7 @@ from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentQueue
 

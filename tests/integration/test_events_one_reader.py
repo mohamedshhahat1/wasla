@@ -18,9 +18,9 @@ import pytest_asyncio
 
 from app.core.events import stream_key
 from app.core.redis import RedisClient
-from app.db.session import Database
 from app.services.realtime import StreamHub, Ticket
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.redis_url import shared_redis_url
 
 pytestmark = pytest.mark.integration

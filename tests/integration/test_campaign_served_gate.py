@@ -25,12 +25,12 @@ from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
-from app.db.session import Database
 from app.services.campaign_service import CampaignService
 from app.services.follow_up_service import FollowUpService
 from app.services.workspace_service import WorkspaceService
 from app.services.workspace_serving import WorkspaceServing
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
     FakeMeta,

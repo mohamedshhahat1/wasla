@@ -65,7 +65,6 @@ from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.usage import UsageEventType
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.integrations.billing.checkout import SavedMethodCharge, SavedPaymentMethod
 from app.integrations.openai.types import AgentReply, TokenUsage
 from app.repositories.billing_repository import SubscriptionRepository
@@ -73,6 +72,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.metrics_service import API_ROLE, MetricsService
 from app.services.recurring_service import RecurringService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.billing_fixtures import erase_ledger
 from tests.fakes import as_recurring, as_responses
 from tests.payment_tokens import PROTECTOR, saved_card

@@ -24,8 +24,8 @@ from sqlalchemy import func, select
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.integrations.whatsapp.client import WhatsAppClient
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,

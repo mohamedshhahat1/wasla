@@ -240,8 +240,8 @@ async def voice_note(session: AsyncSession, conversation_id: str) -> dict[str, o
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.db.session import Database
     from app.shared.config.settings import get_settings
+    from app.shared.database.session import Database
 
     command, target, state = parse(argv)
     database = Database(get_settings())

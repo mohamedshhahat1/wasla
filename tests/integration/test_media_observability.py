@@ -35,12 +35,12 @@ from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
-from app.db.session import Database
 from app.integrations.openai.transcription import TranscriptionClient
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import MediaReason
 from app.services.metrics_service import MetricsService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests import media_harness as h
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

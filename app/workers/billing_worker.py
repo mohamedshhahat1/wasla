@@ -53,7 +53,6 @@ from app.db.models.billing import (
 from app.db.models.campaign import CampaignStopReason
 from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.topup import TopupSource, TopupStatus
-from app.db.session import Database
 from app.integrations.billing import build_checkout_provider
 from app.integrations.billing.checkout import RecurringProvider
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
@@ -82,6 +81,7 @@ from app.services.settlement_service import InvoiceSettlement
 from app.services.subscription_service import roll_over
 from app.services.topup_ledger import move as move_topup
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 
 logger = get_logger(__name__)
 

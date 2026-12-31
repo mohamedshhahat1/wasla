@@ -29,7 +29,7 @@ from app.db.models.media import (
     MessageMedia,
 )
 from app.db.models.tenant import Tenant
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 @dataclass(frozen=True, slots=True)

@@ -24,7 +24,6 @@ from app.api.dependencies import (
     get_sentiment_service,
 )
 from app.channels.policy import ReplyPolicy
-from app.core.pagination import MAX_CURSOR_LENGTH, Cursor, Page
 from app.db.models import (
     Membership,
     Tenant,
@@ -52,6 +51,7 @@ from app.db.models.conversation import (
 from app.db.models.sentiment import ConversationPriority
 from app.integrations.whatsapp.policy import WhatsAppChannelPolicy
 from app.repositories.channel_repository import Participant
+from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

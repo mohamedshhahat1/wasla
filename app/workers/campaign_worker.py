@@ -40,7 +40,6 @@ from app.core.storage import MediaStorage, build_media_storage
 from app.core.telemetry import record_campaign_stop
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import Campaign, CampaignStopReason
-from app.db.session import Database
 from app.integrations.whatsapp.client import build_http_client
 from app.repositories.campaign_repository import (
     DEFAULT_CAMPAIGN_CLAIM_LIMIT,
@@ -50,6 +49,7 @@ from app.services.audit_service import AuditTrail
 from app.services.campaign_service import BatchOutcome, CampaignLease, CampaignService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 
 logger = get_logger(__name__)
 

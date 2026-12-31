@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import ast
 
-from app.db import advisory_locks
 from app.platform import hierarchy
 from app.services import password_reset_service, workspace_service
+from app.shared.database import advisory_locks
 from tests.app_modules import app_modules
 
 # The application's namespaces all start 0x5741_53.. ("WAS").

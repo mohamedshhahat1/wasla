@@ -134,8 +134,8 @@ async def apply(session: AsyncSession, command: str, document_id: uuid.UUID) -> 
 
 
 async def run(argv: list[str]) -> dict[str, object]:
-    from app.db.session import Database
     from app.shared.config.settings import get_settings
+    from app.shared.database.session import Database
 
     command, target = parse(argv)
     database = Database(get_settings())

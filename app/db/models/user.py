@@ -26,8 +26,8 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.locales import MAX_LOCALE_LENGTH, locale_check_sql
-from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.db.models.enums import PLATFORM_ROLE_TYPE, PlatformRole
+from app.shared.database.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 
 # The widths of the three columns an external identity provider can write into,
 # named because something outside this module has to check against them.

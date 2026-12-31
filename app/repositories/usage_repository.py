@@ -22,7 +22,7 @@ from sqlalchemy import ColumnElement, Select, func, select
 
 from app.db.models.channel import Channel
 from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit, unit_for
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 @dataclass(frozen=True, slots=True)

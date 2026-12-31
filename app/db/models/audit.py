@@ -33,8 +33,8 @@ from sqlalchemy import DateTime, ForeignKey, Index, String, event, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.base import Base, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type, ordered_type_ddl
+from app.shared.database.base import Base, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type, ordered_type_ddl
 
 MAX_ACTOR_LABEL_LENGTH: Final = 320
 MAX_TARGET_LABEL_LENGTH: Final = 200

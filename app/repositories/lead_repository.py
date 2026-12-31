@@ -13,7 +13,6 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 
-from app.core.pagination import Cursor
 from app.db.models.lead import (
     TERMINAL_STATUSES,
     ActorKind,
@@ -24,7 +23,8 @@ from app.db.models.lead import (
     LeadSource,
     LeadStatus,
 )
-from app.repositories.base import TenantScopedRepository, contains_folded
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import TenantScopedRepository, contains_folded
 
 
 @dataclass(frozen=True, slots=True)

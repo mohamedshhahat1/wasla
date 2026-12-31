@@ -25,7 +25,7 @@ from app.db.models.agent_turn import (
     TurnOutcome,
 )
 from app.db.models.conversation import Message, MessageDirection, MessageOrigin
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import NotFoundError, ValidationError
 
 logger = get_logger(__name__)

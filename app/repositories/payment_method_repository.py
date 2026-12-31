@@ -7,7 +7,7 @@ import uuid
 from sqlalchemy import ColumnElement
 
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
 class PaymentMethodRepository(TenantScopedRepository[PaymentMethod]):

@@ -46,12 +46,12 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.enums import TenantRole
-from app.db.session import Database
 from app.main import create_app
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt
 from app.services.messaging_service import MessagingService
 from app.services.read_state_service import ReadStateService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import FakeMeta, erase, harness_settings, seed, worker
 from tests.integration.test_inbox_contract import (

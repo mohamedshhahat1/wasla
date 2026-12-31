@@ -25,13 +25,13 @@ from sqlalchemy import select, update
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.db.models.conversation import Conversation, Message, MessageOrigin
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.services.campaign_service import TEMPLATE_CATEGORY_CODE, CampaignService
 from app.services.template_parameters import (
     TEMPLATE_NOT_SYNCED,
     TEMPLATE_PARAMETERS,
     TEMPLATE_UNSUPPORTED,
 )
+from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (

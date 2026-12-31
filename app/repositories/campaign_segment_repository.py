@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement, func, select, update
 
 from app.db.models.campaign import Campaign
 from app.db.models.campaign_segment import CampaignSegment
-from app.repositories.base import TenantScopedRepository
+from app.shared.database.repository import TenantScopedRepository
 
 
 class CampaignSegmentRepository(TenantScopedRepository[CampaignSegment]):

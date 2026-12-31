@@ -44,11 +44,11 @@ from typing import Final
 from sqlalchemy import and_, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import advisory_locks
 from app.db.models.business_initiated import BusinessInitiatedSend, LedgerSource
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services import messaging_limit_service as portfolio_limits
+from app.shared.database import advisory_locks
 
 #: Meta's moving window.
 WINDOW: Final = timedelta(hours=24)

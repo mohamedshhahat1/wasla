@@ -45,7 +45,6 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.usage import UsageEvent
-from app.db.session import Database
 from app.repositories.knowledge_repository import (
     TRIGGER_STALE_EMBEDDING,
     DocumentChunkRepository,
@@ -61,6 +60,7 @@ from app.services.document_indexing import (
     run_indexing,
 )
 from app.services.knowledge_service import KnowledgeService
+from app.shared.database.session import Database
 from app.workers.ingestion_queue import IngestionJob
 from tests.fake_embeddings import FAKE_MODEL
 from tests.integration.ai_harness import JsonObject, embedding_response

@@ -58,8 +58,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
-from app.db.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
-from app.db.models.enums import _enum_type, ordered_type_ddl
+from app.shared.database.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.enum_types import _enum_type, ordered_type_ddl
 
 MAX_PLAN_NAME_LENGTH: Final = 100
 MAX_PLAN_CODE_LENGTH: Final = 50

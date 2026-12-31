@@ -42,10 +42,10 @@ from app.core.metrics import MetricsRegistry
 from app.core.storage import LocalMediaStorage
 from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
 from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
-from app.db.session import Database
 from app.repositories.agent_turn_repository import MEDIA_RELEASE_HOLDER, OwedReleaseSweep
 from app.services.media_horizons import claim_lease, release_horizon
 from app.services.metrics_service import MetricsService
+from app.shared.database.session import Database
 from app.workers import media_recovery as media_recovery_module
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker

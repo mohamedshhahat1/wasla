@@ -47,13 +47,13 @@ from app.db.models.whatsapp import (
     WhatsAppEventKind,
     WhatsAppEventState,
 )
-from app.db.session import Database
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.services.media_horizons import claim_lease, unclaimed_horizon
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_reader import ReadResult
 from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
+from app.shared.database.session import Database
 from app.workers import media_worker as media_worker_module
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker

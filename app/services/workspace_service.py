@@ -53,7 +53,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.logging import get_logger
 from app.core.telemetry import observe_lifecycle_event
 from app.core.timezones import validated as validated_timezone
-from app.db import advisory_locks
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import CampaignStopReason
@@ -75,6 +74,7 @@ from app.services.subscription_service import (
 )
 from app.services.workspace_entitlement_service import WorkspaceEntitlementService
 from app.shared.config.settings import Settings, get_settings
+from app.shared.database import advisory_locks
 from app.shared.exceptions import (
     ConflictError,
     NotFoundError,
@@ -87,7 +87,7 @@ logger = get_logger(__name__)
 TENANT_SLUG_CONSTRAINT = "uq_tenants_slug"
 
 # The advisory lock that serialises workspace creation per account, in its own
-# namespace (`app.db.advisory_locks`).
+# namespace (`app.shared.database.advisory_locks`).
 _WORKSPACE_CREATION_LOCK_NAMESPACE = advisory_locks.WORKSPACE_CREATION
 
 # Stable machine-readable codes for the lifecycle conflicts a client has to be

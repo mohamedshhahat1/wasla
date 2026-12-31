@@ -43,11 +43,11 @@ from app.db.models.enums import TenantRole
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.db.session import Database
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     BODY_ONLY,

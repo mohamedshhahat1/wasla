@@ -83,7 +83,6 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
-from app.db.session import Database
 from app.integrations.openai.embeddings import (
     MAX_BATCH,
     EmbeddingBatch,
@@ -115,6 +114,7 @@ from app.services.knowledge_limits import (
 from app.services.retrieval_ranking import lexical_tokens
 from app.services.text_normalisation import for_lexical
 from app.services.usage_service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
+from app.shared.database.session import Database
 from app.shared.exceptions import (
     DependencyUnavailableError,
     TenantIsolationError,

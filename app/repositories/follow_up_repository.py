@@ -16,11 +16,11 @@ from typing import Any
 from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.pagination import Cursor
 from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.database.pagination import Cursor
+from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 # How many due follow-ups one sweep claims. Bounded so a backlog is worked
 # through in batches rather than loaded into memory whole, and so a worker that
