@@ -83,12 +83,17 @@ function harness(ticketStatuses: number[] = []) {
   const states: StreamState[] = [];
   const frames: Array<{ type: string; data: unknown }> = [];
   const time = manualTimer();
+  const refusals: Response[] = [];
   let tickets = 0;
   let refreshes = 0;
   const fetch = async (_input: RequestInfo | URL, init?: RequestInit) => {
     const status = ticketStatuses.shift() ?? 201;
     expect(new Headers(init?.headers).get("Authorization")).toMatch(/^Bearer /);
-    if (status !== 201) return new Response("{}", { status });
+    if (status !== 201) {
+      const response = new Response("{}", { status });
+      refusals.push(response);
+      return response;
+    }
     tickets += 1;
     return new Response(JSON.stringify({ ticket: `t${tickets}`, expires_at: "x" }), {
       status: 201,
@@ -114,6 +119,7 @@ function harness(ticketStatuses: number[] = []) {
   });
   return {
     sources,
+    refusals,
     states,
     frames,
     time,
@@ -216,6 +222,15 @@ describe("openEventStream (FX-07)", () => {
     const g = harness([401, 401]);
     await flush();
     expect(g.states.at(-1)).toEqual({ kind: "closed", reason: "unauthenticated" });
+  });
+
+  it("a refused ticket's answer is read to its end, so its connection is free again", async () => {
+    for (const statuses of [[403], [401, 401], [503]]) {
+      const count = statuses.length;
+      const h = harness(statuses);
+      await flush();
+      expect(h.refusals.map((response) => response.bodyUsed)).toEqual(Array(count).fill(true));
+    }
   });
 
   it("a 5xx on the ticket backs off and retries", async () => {
