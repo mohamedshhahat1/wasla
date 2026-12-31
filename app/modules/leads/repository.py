@@ -11,7 +11,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, Select, and_, func, or_, select
+from sqlalchemy import ColumnElement, ScalarSelect, Select, and_, func, or_, select
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.leads.models import (
     TERMINAL_STATUSES,
@@ -279,6 +280,24 @@ class LeadRepository(TenantScopedRepository[Lead]):
                 last_activity_at=last_activity_at,
             )
         )
+
+
+def open_lead(
+    tenant_id: InstrumentedAttribute[uuid.UUID], contact_id: InstrumentedAttribute[uuid.UUID]
+) -> ScalarSelect[uuid.UUID]:
+    """A contact's open lead, for a query that has the contact.
+
+    `uq_leads_active_contact` allows at most one, so the subquery never yields two.
+    """
+    return (
+        select(Lead.id)
+        .where(
+            Lead.tenant_id == tenant_id,
+            Lead.contact_id == contact_id,
+            Lead.status.not_in(TERMINAL_STATUSES),
+        )
+        .scalar_subquery()
+    )
 
 
 class LeadNoteRepository(TenantScopedRepository[LeadNote]):

@@ -19,6 +19,7 @@ from app.modules.contacts import ports as contacts
 from app.modules.conversations import contact_view
 from app.modules.conversations import ports as conversations
 from app.modules.follow_ups import reactions as follow_up_reactions
+from app.modules.leads import inbox_view
 from app.modules.media import limits as media_limits
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
@@ -51,6 +52,7 @@ def install() -> None:
     conversations.replied.fill(follow_up_reactions.conversation_replied)
     conversations.customer_wrote.fill(attribute_reply)
     conversations.delivery_failed.fill(act_on_failed_status)
+    conversations.open_lead.fill(inbox_view.open_lead)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)

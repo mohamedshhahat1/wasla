@@ -8,10 +8,13 @@ or not at all.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from datetime import datetime
 from typing import Protocol
 
+from sqlalchemy import ScalarSelect
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.channels.gateway.registry import ChannelRegistry
 from app.modules.conversations.models.conversation import Conversation, Message
@@ -88,3 +91,12 @@ class DeliveryFailed(Protocol):
 
 
 delivery_failed: Port[DeliveryFailed] = Port("conversations.delivery_failed")
+
+
+Column = InstrumentedAttribute[uuid.UUID]
+
+#: The open lead of the contact a query is on, as SQL, so a page of an inbox stays
+#: one statement. Takes the query's own workspace and contact columns.
+OpenLead = Callable[[Column, Column], ScalarSelect[uuid.UUID]]
+
+open_lead: Port[OpenLead] = Port("conversations.open_lead")

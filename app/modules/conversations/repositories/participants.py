@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from sqlalchemy import ColumnElement, and_, select
 
 from app.modules.contacts.models.contact import Contact, ContactIdentity, shown_name
-from app.modules.leads.models import Lead, LeadStatus
+from app.modules.conversations import ports
 from app.shared.database.repository import TenantScopedRepository
 
 
@@ -37,27 +37,23 @@ class ParticipantRepository(TenantScopedRepository[ContactIdentity]):
 
         The identity, its contact's name - the one a member gave, else the
         channel's (`shown_name`) - and the
-        contact's active lead - `uq_leads_active_contact` allows at most one,
-        so the outer join never repeats a row. Every join is held to this
-        workspace: the contact and the lead by their own tenant column.
+        contact's open lead, if it has one. Every table is held to this
+        workspace by its own tenant column.
         """
         if not identity_ids:
             return {}
         query = (
-            select(ContactIdentity, Contact.display_name, Contact.name, Lead.id)
+            select(
+                ContactIdentity,
+                Contact.display_name,
+                Contact.name,
+                ports.open_lead()(ContactIdentity.tenant_id, ContactIdentity.contact_id),
+            )
             .join(
                 Contact,
                 and_(
                     Contact.tenant_id == ContactIdentity.tenant_id,
                     Contact.id == ContactIdentity.contact_id,
-                ),
-            )
-            .outerjoin(
-                Lead,
-                and_(
-                    Lead.tenant_id == ContactIdentity.tenant_id,
-                    Lead.contact_id == ContactIdentity.contact_id,
-                    Lead.status.not_in([LeadStatus.WON, LeadStatus.LOST]),
                 ),
             )
             .where(self._tenant_filter(), ContactIdentity.id.in_(identity_ids))
