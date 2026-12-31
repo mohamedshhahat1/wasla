@@ -191,7 +191,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
         try {
           if (!(await more.isVisible())) return;
           await more.scrollIntoViewIfNeeded({ timeout: 2_000 });
-          if (await more.isEnabled()) await more.click({ timeout: 2_000 });
+          if (await more.isEnabled({ timeout: 2_000 })) await more.click({ timeout: 2_000 });
         } catch {
           // gone or busy: the next round looks again
         }
