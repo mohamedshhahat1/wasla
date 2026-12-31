@@ -44,11 +44,11 @@ from app.db.models import (
     User,
 )
 from app.db.models.billing import BillingInterval, LimitKey, Plan
-from app.db.models.email import OutboundEmail
 from app.db.models.enums import TenantStatus
 from app.db.models.password_reset import PasswordResetToken
 from app.main import create_app
 from app.modules.audit.models import AuditLog
+from app.modules.notifications.models import OutboundEmail
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

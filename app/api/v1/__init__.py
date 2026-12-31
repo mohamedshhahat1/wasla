@@ -36,7 +36,6 @@ from app.api.v1 import (
     contacts,
     conversations,
     email_verification,
-    email_webhooks,
     events,
     follow_ups,
     google_oauth,
@@ -59,6 +58,7 @@ from app.api.v1 import (
     workspaces,
 )
 from app.modules.audit import api as audit
+from app.modules.notifications import api as email_webhooks
 from app.modules.usage import api as usage
 from app.shared.http.rate_limits import campaign_rate_limit, workspace_rate_limit
 from app.shared.http.route import CommittingRoute

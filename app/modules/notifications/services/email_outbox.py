@@ -24,11 +24,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CredentialCipher
-from app.db.models import Membership, MembershipStatus, TenantRole, User
-from app.db.models.email import OutboundEmail
-from app.integrations.email.base import validate_address
-from app.repositories.email_repository import EmailOutboxRepository
-from app.services.email_templates import EmailTemplate, subject_for
+from app.db.models.enums import MembershipStatus, TenantRole
+from app.db.models.membership import Membership
+from app.db.models.user import User
+from app.modules.notifications.models import OutboundEmail
+from app.modules.notifications.providers.base import validate_address
+from app.modules.notifications.repository import EmailOutboxRepository
+from app.modules.notifications.services.email_templates import EmailTemplate, subject_for
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 from app.shared.text.locales import DEFAULT_LOCALE, SUPPORTED_LOCALES

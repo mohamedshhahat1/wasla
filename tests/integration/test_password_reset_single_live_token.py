@@ -44,9 +44,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models import User
-from app.db.models.email import OutboundEmail
 from app.db.models.password_reset import PasswordResetToken
 from app.main import create_app
+from app.modules.notifications.models import OutboundEmail
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -385,7 +385,7 @@ async def test_the_live_token_after_a_race_is_the_one_that_works(
                 ).all()
             assert len(live) == 1
 
-            from app.services.email_service import open_email_context
+            from app.modules.notifications.services.email_outbox import open_email_context
 
             async with maker() as session:
                 queued = (

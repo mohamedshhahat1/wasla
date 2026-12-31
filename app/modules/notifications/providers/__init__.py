@@ -7,14 +7,14 @@ that is a configuration value resolved here and nowhere else.
 
 from __future__ import annotations
 
-from app.integrations.email.base import (
+from app.modules.notifications.providers.base import (
     EmailMessage,
     EmailProvider,
     EmailSendResult,
     EmailSendState,
 )
-from app.integrations.email.fake import FakeEmailProvider
-from app.integrations.email.resend import ResendEmailProvider
+from app.modules.notifications.providers.fake import FakeEmailProvider
+from app.modules.notifications.providers.resend import ResendEmailProvider
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 

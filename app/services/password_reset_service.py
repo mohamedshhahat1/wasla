@@ -25,10 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.repositories.user_repository import UserRepository
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings
 from app.shared.database import advisory_locks
 from app.shared.exceptions import AuthenticationError

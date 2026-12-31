@@ -50,6 +50,8 @@ from app.integrations.billing import build_checkout_provider
 from app.integrations.billing.checkout import RecurringProvider
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.repositories.billing_repository import (
@@ -63,8 +65,6 @@ from app.repositories.topup_repository import PlatformTopupPurchaseRepository
 from app.services.billing_calendar import current_usage_period
 from app.services.campaign_service import CampaignService
 from app.services.capacity_reduction import ChannelCapacityReductions, needs_reduction
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.services.entitlement_service import EntitlementService
 from app.services.invoice_service import InvoiceService
 from app.services.payment_reconciliation_service import PaymentReconciler

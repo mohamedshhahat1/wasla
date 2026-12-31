@@ -36,8 +36,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import generate_key
 from app.db.models import User
-from app.db.models.email import OutboundEmail
 from app.main import create_app
+from app.modules.notifications.models import OutboundEmail
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from tests.conftest import FakeDependency

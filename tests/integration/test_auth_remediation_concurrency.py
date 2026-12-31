@@ -27,9 +27,9 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.email import OutboundEmail
 from app.db.models.enums import InvitationStatus
 from app.main import create_app
+from app.modules.notifications.models import OutboundEmail
 from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.user_repository import UserRepository

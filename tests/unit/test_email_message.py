@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from app.integrations.email.base import (
+from app.modules.notifications.providers.base import (
     MAX_ADDRESS_LENGTH,
     MAX_BODY_BYTES,
     MAX_RECIPIENTS,

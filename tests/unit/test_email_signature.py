@@ -7,7 +7,7 @@ import hashlib
 import hmac
 from typing import Any
 
-from app.integrations.email.signature import (
+from app.modules.notifications.providers.signature import (
     DEFAULT_TOLERANCE_SECONDS,
     compute_signature,
     verify_signature,

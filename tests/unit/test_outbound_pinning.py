@@ -49,9 +49,9 @@ import pytest
 
 import app as app_package
 from app.integrations.billing.paymob import PaymobProvider
-from app.integrations.email.base import EmailMessage, EmailSendState
-from app.integrations.email.resend import RESEND_ENDPOINT, ResendEmailProvider
 from app.integrations.whatsapp import client as whatsapp_client
+from app.modules.notifications.providers.base import EmailMessage, EmailSendState
+from app.modules.notifications.providers.resend import RESEND_ENDPOINT, ResendEmailProvider
 from app.shared.openai import client as openai_client
 from app.shared.openai import embeddings
 from app.shared.security.net import (
@@ -491,7 +491,7 @@ def _integration_clients() -> dict[str, httpx.AsyncClient]:
             hmac_secret="a-test-hmac-secret",
             integration_ids=[1],
         )._client(),
-        "app.integrations.email.resend": ResendEmailProvider(
+        "app.modules.notifications.providers.resend": ResendEmailProvider(
             api_key="re_notreal_000000000000000000",
         )._client(),
     }
@@ -509,7 +509,7 @@ def test_the_discovery_finds_the_modules_it_is_supposed_to() -> None:
 
     assert len(modules) >= 8, sorted(modules)
     assert modules["app.shared.security.net"] == {"constructs"}
-    assert "constructs" in modules["app.integrations.email.resend"]
+    assert "constructs" in modules["app.modules.notifications.providers.resend"]
     assert modules["app.integrations.google.oidc"] == {"guarded"}
 
 

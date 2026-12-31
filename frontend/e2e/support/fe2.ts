@@ -13,14 +13,14 @@ export const WEB = APPS.web.origin;
 export const PASSWORD = "Correct-Horse-Battery-9";
 export const REFRESH_COOKIES = ["wasla_rt", "__Host-wasla_rt"];
 /**
- * The verification mail's subject (app/services/email_templates.py, a constant). Codes are read
+ * The verification mail's subject (app/modules/notifications/services/email_templates.py, a constant). Codes are read
  * from these mails only: the mailbox lists every six-digit run of any mail as a code, and an
  * invitation's random token or slug can hold one (FEB-32, frontend.yml 43576090907).
  */
 export const VERIFICATION_SUBJECT = "Verify your email address for Wasla";
 /**
  * FE-7 (FEB-09): the mail is in the account's language, so a sign-up in Arabic, French or Turkish
- * gets its subject in that language (app/services/email_translations.py, drafts).
+ * gets its subject in that language (app/modules/notifications/services/email_translations.py, drafts).
  */
 export const VERIFICATION_SUBJECTS: ReadonlySet<string> = new Set([
   VERIFICATION_SUBJECT,

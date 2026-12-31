@@ -3,7 +3,7 @@
 Unauthenticated by necessity - a provider cannot hold a credential of ours -
 so the only thing this endpoint trusts is the Svix HMAC over the exact bytes
 that arrived. Everything after verification treats the payload as data rather
-than instruction; `app/services/email_event_service.py` states exactly what an
+than instruction; `app/modules/notifications/services/email_event_service.py` states exactly what an
 event is allowed to change, and it is deliberately very little.
 
 It answers 200 for everything it cannot act on, for the reason the WhatsApp
@@ -25,13 +25,13 @@ from typing import Any
 
 from fastapi import APIRouter, Request, status
 
-from app.integrations.email.signature import (
+from app.modules.notifications.providers.signature import (
     ID_HEADER,
     SIGNATURE_HEADER,
     TIMESTAMP_HEADER,
     verify_signature,
 )
-from app.services.email_event_service import EmailEventService
+from app.modules.notifications.services.email_event_service import EmailEventService
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute

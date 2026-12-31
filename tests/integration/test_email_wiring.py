@@ -36,10 +36,10 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.email import OutboundEmail
+from app.modules.notifications.models import OutboundEmail
+from app.modules.notifications.services.email_outbox import open_email_context, seal_email_context
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.services.account_service import AccountService
-from app.services.email_service import open_email_context, seal_email_context
-from app.services.email_templates import EmailTemplate
 from app.services.invitation_service import InvitationService
 from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
@@ -413,9 +413,9 @@ async def test_another_workspaces_owners_are_never_notified(db_session: AsyncSes
 
 async def test_no_reset_token_survives_a_completed_send(db_session: AsyncSession) -> None:
     """The context carries the link, and the send is where its life ends."""
-    from app.integrations.email.fake import FakeEmailProvider
-    from app.repositories.email_repository import EmailOutboxRepository
-    from app.workers.email_worker import EmailWorker
+    from app.modules.notifications.providers.fake import FakeEmailProvider
+    from app.modules.notifications.repository import EmailOutboxRepository
+    from app.modules.notifications.worker import EmailWorker
 
     person = await _user(db_session, "contained@example.com")
     settings = _settings()

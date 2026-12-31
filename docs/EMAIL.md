@@ -11,7 +11,7 @@ a given message gets sent.
 ## The rule
 
 No application or domain code calls a provider. Nothing outside
-`app/integrations/email/` imports `resend` or knows the name Resend.
+`app/modules/notifications/providers/` imports `resend` or knows the name Resend.
 
 A service that needs to send email queues a row:
 
@@ -32,15 +32,15 @@ address arbitrary text is a spam relay with a login page.
 
 | Layer | Module | Responsibility |
 | --- | --- | --- |
-| Provider port | `integrations/email/base.py` | `EmailProvider.send()`, the `EmailMessage` value object, validation |
-| Resend adapter | `integrations/email/resend.py` | HTTPS to `api.resend.com`, error classification |
-| Fake adapter | `integrations/email/fake.py` | Deterministic, records what it was asked to send |
-| Selection | `integrations/email/__init__.py` | `build_email_provider(settings)` |
-| Outbox | `services/email_service.py` | `EmailOutbox.enqueue()` - the only entry point for domain code |
-| Templates | `services/email_templates.py` | Closed vocabulary, text + HTML, all escaping |
-| Storage | `db/models/email.py`, `repositories/email_repository.py` | Rows, claiming, state transitions, suppression |
-| Delivery | `workers/email_worker.py` | Claim, send, classify, retry, back off |
-| Feedback | `api/v1/email_webhooks.py`, `services/email_event_service.py` | Verified provider events |
+| Provider port | `modules/notifications/providers/base.py` | `EmailProvider.send()`, the `EmailMessage` value object, validation |
+| Resend adapter | `modules/notifications/providers/resend.py` | HTTPS to `api.resend.com`, error classification |
+| Fake adapter | `modules/notifications/providers/fake.py` | Deterministic, records what it was asked to send |
+| Selection | `modules/notifications/providers/__init__.py` | `build_email_provider(settings)` |
+| Outbox | `modules/notifications/services/email_outbox.py` | `EmailOutbox.enqueue()` - the only entry point for domain code |
+| Templates | `modules/notifications/services/email_templates.py` | Closed vocabulary, text + HTML, all escaping |
+| Storage | `modules/notifications/models.py`, `modules/notifications/repository.py` | Rows, claiming, state transitions, suppression |
+| Delivery | `modules/notifications/worker.py` | Claim, send, classify, retry, back off |
+| Feedback | `modules/notifications/api.py`, `modules/notifications/services/email_event_service.py` | Verified provider events |
 
 Swapping providers is a new adapter plus one branch in
 `build_email_provider`. No service, template or migration changes.

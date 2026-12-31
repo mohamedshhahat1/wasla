@@ -23,11 +23,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.email import EmailStatus, EmailSuppression, OutboundEmail
-from app.integrations.email.signature import compute_signature
 from app.main import create_app
-from app.repositories.email_repository import EmailOutboxRepository
-from app.services.email_templates import EmailTemplate
+from app.modules.notifications.models import EmailStatus, EmailSuppression, OutboundEmail
+from app.modules.notifications.providers.signature import compute_signature
+from app.modules.notifications.repository import EmailOutboxRepository
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 

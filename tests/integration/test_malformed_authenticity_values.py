@@ -88,8 +88,8 @@ def downstream(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Refus
     app.dependency_overrides[get_settings_from_state] = lambda: settings
     app.dependency_overrides[get_ingestion_service] = lambda: spy
 
-    import app.api.v1.email_webhooks as email_route
     import app.api.v1.payment_webhooks as payment_route
+    import app.modules.notifications.api as email_route
 
     class _Service:
         def __init__(self, *args: Any, **kwargs: Any) -> None:

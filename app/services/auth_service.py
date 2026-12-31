@@ -17,12 +17,12 @@ from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.identity import IdentityProvider
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.identity_repository import FederatedIdentityRepository
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.user_repository import UserRepository
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.services.email_verification_service import EmailVerificationService
 from app.services.follow_up_settings_service import default_settings_row
 from app.services.subscription_service import bootstrap_default_subscription

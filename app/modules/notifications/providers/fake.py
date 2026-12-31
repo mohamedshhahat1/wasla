@@ -8,7 +8,7 @@ assertion that matters, since the body is where a leaked token would live.
 
 from __future__ import annotations
 
-from app.integrations.email.base import EmailMessage, EmailSendResult, EmailSendState
+from app.modules.notifications.providers.base import EmailMessage, EmailSendResult, EmailSendState
 
 
 class FakeEmailProvider:

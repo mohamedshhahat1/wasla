@@ -41,8 +41,8 @@ from sqlalchemy.sql import Executable
 from sqlalchemy.sql.expression import Insert
 
 from app.db.models import InvitationStatus, TenantRole, User
-from app.services.email_service import SEALED_CONTEXT_KEY, open_email_context
-from app.services.email_templates import EmailTemplate
+from app.modules.notifications.services.email_outbox import SEALED_CONTEXT_KEY, open_email_context
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.services.invitation_service import InvitationService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import PermissionDeniedError

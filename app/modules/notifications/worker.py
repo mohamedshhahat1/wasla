@@ -28,20 +28,17 @@ import random
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.db.models.email import OutboundEmail
-from app.integrations.email import build_email_provider
-from app.integrations.email.base import (
+from app.modules.notifications.models import OutboundEmail
+from app.modules.notifications.providers import build_email_provider
+from app.modules.notifications.providers.base import (
     EmailMessage,
     EmailProvider,
     EmailSendResult,
     EmailSendState,
 )
-from app.repositories.email_repository import (
-    DEFAULT_CLAIM_LIMIT,
-    EmailOutboxRepository,
-)
-from app.services.email_service import open_email_context, take_locale
-from app.services.email_templates import EmailTemplate, render
+from app.modules.notifications.repository import DEFAULT_CLAIM_LIMIT, EmailOutboxRepository
+from app.modules.notifications.services.email_outbox import open_email_context, take_locale
+from app.modules.notifications.services.email_templates import EmailTemplate, render
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

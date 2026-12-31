@@ -53,7 +53,6 @@ from app.db.models.billing import (
     SubscriptionStatus,
 )
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.email import OutboundEmail
 from app.db.models.enums import TenantRole
 from app.db.models.invoice import (
     CollectionState,
@@ -71,6 +70,7 @@ from app.integrations.billing import paymob
 from app.integrations.billing.paymob import hmac_signature
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.notifications.models import OutboundEmail
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.services.entitlement_service import EntitlementService

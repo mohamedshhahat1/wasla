@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VERIFIERS: dict[str, tuple[str, ...]] = {
     "app/integrations/meta/signature.py": ("verify_signature",),
     "app/api/v1/webhooks.py": ("verify_subscription",),
-    "app/integrations/email/signature.py": ("verify_signature",),
+    "app/modules/notifications/providers/signature.py": ("verify_signature",),
     "app/integrations/billing/paymob.py": ("verify_callback", "verify_token_callback"),
     "app/core/oauth_binding.py": ("matches",),
     "app/integrations/google/oidc.py": ("_check_nonce",),

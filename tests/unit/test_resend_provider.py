@@ -16,9 +16,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.email import build_email_provider
-from app.integrations.email.base import EmailMessage, EmailSendState
-from app.integrations.email.resend import RESEND_ENDPOINT, ResendEmailProvider
+from app.modules.notifications.providers import build_email_provider
+from app.modules.notifications.providers.base import EmailMessage, EmailSendState
+from app.modules.notifications.providers.resend import RESEND_ENDPOINT, ResendEmailProvider
 from tests.fakes import as_settings
 
 API_KEY = "re_test_key_do_not_use"

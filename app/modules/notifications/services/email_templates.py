@@ -151,7 +151,7 @@ def _checked_locale(locale: str) -> str:
 def subject_for(template: EmailTemplate, locale: str = DEFAULT_LOCALE) -> str:
     if _checked_locale(locale) == DEFAULT_LOCALE:
         return _SUBJECTS[template]
-    from app.services.email_translations import TRANSLATIONS
+    from app.modules.notifications.services.email_translations import TRANSLATIONS
 
     return TRANSLATIONS[locale][template].subject
 
@@ -568,7 +568,7 @@ def _render_translated(
     escaped into the HTML (and isolated in `<bdi>`, so an address or a name
     keeps its own direction inside Arabic), and every link is built by `_link`.
     """
-    from app.services.email_translations import CHROME, TRANSLATIONS
+    from app.modules.notifications.services.email_translations import CHROME, TRANSLATIONS
 
     translation = TRANSLATIONS[locale][template]
     keys = _REQUIRED_KEYS[template]

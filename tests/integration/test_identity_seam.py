@@ -38,11 +38,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
-from app.db.models.email import OutboundEmail
 from app.db.models.enums import TenantStatus
 from app.db.models.identity import FederatedIdentity, IdentityProvider
 from app.main import create_app
-from app.services.email_service import open_email_context
+from app.modules.notifications.models import OutboundEmail
+from app.modules.notifications.services.email_outbox import open_email_context
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from app.shared.security.security import create_access_token, hash_password, verify_password

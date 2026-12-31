@@ -24,7 +24,6 @@
   "app/api/v1/contacts.py": {"layer": "api", "target": "modules/contacts/api"},
   "app/api/v1/conversations.py": {"layer": "api", "target": "modules/conversations/api"},
   "app/api/v1/email_verification.py": {"layer": "api", "target": "modules/identity/api/email_verification"},
-  "app/api/v1/email_webhooks.py": {"layer": "api", "target": "modules/notifications/api"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
   "app/api/v1/google_oauth.py": {"layer": "api", "target": "modules/identity/api/google_oauth"},
@@ -76,7 +75,6 @@
   "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
   "app/db/models/custom_plan_offer.py": {"layer": "model", "target": "modules/billing/models/custom_plan_offer"},
-  "app/db/models/email.py": {"layer": "model", "target": "modules/notifications/models"},
   "app/db/models/email_verification.py": {"layer": "model", "target": "modules/identity/models/email_verification"},
   "app/db/models/enums.py": {"layer": "model", "target": "modules/workspaces/models/enums"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
@@ -108,11 +106,6 @@
   "app/integrations/billing/checkout.py": {"layer": "provider", "target": "modules/billing/providers/checkout"},
   "app/integrations/billing/manual.py": {"layer": "provider", "target": "modules/billing/providers/manual"},
   "app/integrations/billing/paymob.py": {"layer": "provider", "target": "modules/billing/providers/paymob"},
-  "app/integrations/email/__init__.py": {"layer": "provider", "target": "modules/notifications/providers/__init__"},
-  "app/integrations/email/base.py": {"layer": "provider", "target": "modules/notifications/providers/base"},
-  "app/integrations/email/fake.py": {"layer": "provider", "target": "modules/notifications/providers/fake"},
-  "app/integrations/email/resend.py": {"layer": "provider", "target": "modules/notifications/providers/resend"},
-  "app/integrations/email/signature.py": {"layer": "provider", "target": "modules/notifications/providers/signature"},
   "app/integrations/google/__init__.py": {"layer": "provider", "target": "modules/identity/providers/google/__init__"},
   "app/integrations/google/client.py": {"layer": "provider", "target": "modules/identity/providers/google/client"},
   "app/integrations/google/oidc.py": {"layer": "provider", "target": "modules/identity/providers/google/oidc"},
@@ -159,7 +152,6 @@
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
   "app/repositories/custom_plan_offer_repository.py": {"layer": "repository", "target": "modules/billing/repositories/custom_plan_offer_repository"},
-  "app/repositories/email_repository.py": {"layer": "repository", "target": "modules/notifications/repository"},
   "app/repositories/email_verification_repository.py": {"layer": "repository", "target": "modules/identity/repositories/email_verification_repository"},
   "app/repositories/entitlement_census.py": {"layer": "repository", "target": "modules/channels/repositories/capacity_census"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
@@ -257,10 +249,6 @@
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
   "app/services/document_formats.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_formats"},
   "app/services/document_indexing.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_indexing"},
-  "app/services/email_event_service.py": {"layer": "service", "target": "modules/notifications/services/email_event_service"},
-  "app/services/email_service.py": {"layer": "service", "target": "modules/notifications/services/email_outbox"},
-  "app/services/email_templates.py": {"layer": "service", "target": "modules/notifications/services/email_templates"},
-  "app/services/email_translations.py": {"layer": "service", "target": "modules/notifications/services/email_translations"},
   "app/services/email_verification_service.py": {"layer": "service", "target": "modules/identity/services/email_verification_service"},
   "app/services/embedding_spaces.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_spaces"},
   "app/services/embedding_switch.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_switch"},
@@ -341,7 +329,6 @@
   "app/workers/ai_worker.py": {"layer": "worker", "target": "workflows/agent_turn/worker"},
   "app/workers/billing_worker.py": {"layer": "worker", "target": "modules/billing/worker"},
   "app/workers/campaign_worker.py": {"layer": "worker", "target": "modules/campaigns/worker"},
-  "app/workers/email_worker.py": {"layer": "worker", "target": "modules/notifications/worker"},
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
@@ -639,6 +626,11 @@
     "raised_priority"
    ]
   },
+  "app/modules/notifications/services/email_outbox.py": {
+   "modules/workspaces/services/owner_notices": [
+    "EmailOutbox.enqueue_for_tenant_owners"
+   ]
+  },
   "app/repositories/campaign_media_repository.py": {
    "modules/campaigns/repositories/header_references": [
     "LIVE_CAMPAIGN_STATUSES",
@@ -726,11 +718,6 @@
   "app/services/campaign_settings_service.py": {
    "modules/campaigns/reactions": [
     "release_quiet_waits"
-   ]
-  },
-  "app/services/email_service.py": {
-   "modules/workspaces/services/owner_notices": [
-    "EmailOutbox.enqueue_for_tenant_owners"
    ]
   },
   "app/services/follow_up_service.py": {

@@ -29,9 +29,9 @@ from app.db.models.email_verification import (
 )
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.email_verification_repository import EmailVerificationRepository
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError, ValidationError
 from app.shared.observability.logging import get_logger

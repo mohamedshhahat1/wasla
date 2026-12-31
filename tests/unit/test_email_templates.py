@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from app.services.email_templates import (
+from app.modules.notifications.services.email_templates import (
     EmailTemplate,
     RenderedEmail,
     render,

@@ -2,6 +2,12 @@
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.notifications.models import (
+    TERMINAL_EMAIL_STATUSES,
+    EmailStatus,
+    EmailSuppression,
+    OutboundEmail,
+)
 from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
 from app.shared.channel import Channel
 from app.shared.database.base import Base
@@ -74,12 +80,6 @@ from .conversation import (
     MessageStatus,
 )
 from .custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
-from .email import (
-    TERMINAL_EMAIL_STATUSES,
-    EmailStatus,
-    EmailSuppression,
-    OutboundEmail,
-)
 from .email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,

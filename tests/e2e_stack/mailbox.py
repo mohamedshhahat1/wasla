@@ -26,9 +26,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.integrations.email.base import EmailMessage, EmailSendResult
-from app.integrations.email.fake import FakeEmailProvider
-from app.services.email_templates import EmailTemplate, subject_for
+from app.modules.notifications.providers.base import EmailMessage, EmailSendResult
+from app.modules.notifications.providers.fake import FakeEmailProvider
+from app.modules.notifications.services.email_templates import EmailTemplate, subject_for
 
 MAILBOX_FILE = Path(os.environ.get("WASLA_E2E_MAILBOX_FILE", "/mailbox/messages.jsonl"))
 _CODE = re.compile(r"(?<!\d)(\d{6})(?!\d)")

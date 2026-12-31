@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from app.db.models.email import EmailStatus
-from app.services.email_event_service import (
+from app.modules.notifications.models import EmailStatus
+from app.modules.notifications.services.email_event_service import (
     APPLIED,
     IGNORED,
     UNKNOWN,

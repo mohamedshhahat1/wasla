@@ -18,7 +18,10 @@ from app.api.v1 import api_router
 from app.api.v1.knowledge import NEXT_CURSOR_HEADER
 from app.bootstrap.realtime import install as install_events
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
-from app.integrations.email import require_delivery_verification, warn_when_email_is_off
+from app.modules.notifications.providers import (
+    require_delivery_verification,
+    warn_when_email_is_off,
+)
 from app.serve import stream_shutdown_active
 from app.services.realtime import stop_every_hub
 from app.shared.config.meta_versions import api_version_warning

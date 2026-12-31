@@ -7,14 +7,14 @@ import string
 
 import pytest
 
-from app.services.email_templates import (
+from app.modules.notifications.services.email_templates import (
     _REQUIRED_KEYS,
     _SUBJECTS,
     EmailTemplate,
     render,
     subject_for,
 )
-from app.services.email_translations import REVIEWED, TRANSLATIONS
+from app.modules.notifications.services.email_translations import REVIEWED, TRANSLATIONS
 from app.shared.text.locales import SUPPORTED_LOCALES
 
 PUBLIC_URL = "https://app.example.test"

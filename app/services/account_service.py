@@ -47,6 +47,8 @@ from app.db.models.enums import PlatformRole
 from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.platform.hierarchy import (
     require_platform_authority_over,
     require_surviving_platform_owner,
@@ -54,8 +56,6 @@ from app.platform.hierarchy import (
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.user_repository import UserRepository
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.services.member_departure import release_departing_member
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (

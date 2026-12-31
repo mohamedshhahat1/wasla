@@ -891,7 +891,7 @@ closed.
       the reachability is now asserted rather than inferred
 - [x] **The webhook secret reached a process that never reads it.**
       `RESEND_WEBHOOK_SECRET` is read in exactly one module,
-      `api/v1/email_webhooks.py`, but was required by the shared `Settings`
+      `modules/notifications/api.py`, but was required by the shared `Settings`
       validator — which every process builds — so the worker had to be handed it
       to boot at all. `docker-compose.prod.yml` said so in a comment, and
       `docs/DEPLOYMENT.md` already documented the opposite as the intent. Closed

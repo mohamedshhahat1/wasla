@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from app.services.email_templates import EmailTemplate as T
+from app.modules.notifications.services.email_templates import EmailTemplate as T
 
 # FEQ-08: none of these has been read by a native speaker the owner trusts.
 REVIEWED: Final[dict[str, bool]] = {"ar": False, "fr": False, "tr": False}

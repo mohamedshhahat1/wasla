@@ -18,7 +18,7 @@ from typing import Any, Final
 
 import httpx
 
-from app.integrations.email.base import EmailMessage, EmailSendResult, EmailSendState
+from app.modules.notifications.providers.base import EmailMessage, EmailSendResult, EmailSendState
 from app.shared.observability.logging import get_logger
 from app.shared.security.net import UnsafeUrlError, build_guarded_client
 

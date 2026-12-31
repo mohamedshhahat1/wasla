@@ -59,7 +59,7 @@ wasla/
 |   |                         text/ (file names, languages, time zones)
 |   |-- bootstrap/           puts the parts together when a process starts
 |   |-- modules/             the business modules, each with its own routes, services, repositories
-|   |                         and tables: analytics, audit, usage
+|   |                         and tables: analytics, audit, usage, notifications
 |   |-- core/                middleware, redis, storage, DI, security
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
@@ -68,8 +68,8 @@ wasla/
 |   |-- services/            business logic / use cases, of what has not moved yet
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
 |   |                         (the list of routers, and the routes that have not moved yet)
-|   |-- integrations/        provider clients that have not moved yet: billing, email, google,
-|   |                         meta, whatsapp
+|   |-- integrations/        provider clients that have not moved yet: billing, google, meta,
+|   |                         whatsapp
 |   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis

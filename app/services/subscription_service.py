@@ -58,13 +58,13 @@ from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.services import billing_calendar
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.commercial_policy import ChangeTiming, Terms, change_timing
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.services.plan_catalog import NO_SUCH_PRICE, PlanCatalog
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (

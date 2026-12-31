@@ -19,12 +19,12 @@ from app.db.models import (
 )
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.user_repository import UserRepository
-from app.services.email_service import EmailOutbox
-from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     AuthenticationError,

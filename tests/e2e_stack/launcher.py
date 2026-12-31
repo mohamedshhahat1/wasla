@@ -119,7 +119,8 @@ def _api() -> None:
 
 
 def _worker() -> None:
-    from app.workers import email_worker, runner
+    from app.modules.notifications import worker as email_worker
+    from app.workers import runner
     from tests.e2e_stack.mailbox import CapturingEmailProvider
 
     # Replaced where the email worker looks it up, as a test's monkeypatch would.

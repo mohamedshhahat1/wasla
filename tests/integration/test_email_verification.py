@@ -30,13 +30,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.email import EmailStatus, OutboundEmail
 from app.db.models.email_verification import EmailVerificationChallenge
 from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.notifications.models import EmailStatus, OutboundEmail
+from app.modules.notifications.services.email_outbox import open_email_context
+from app.modules.notifications.services.email_templates import EmailTemplate, render
 from app.repositories.email_verification_repository import EmailVerificationRepository
-from app.services.email_service import open_email_context
-from app.services.email_templates import EmailTemplate, render
 from app.services.email_verification_service import (
     INVALID_CODE,
     VERIFICATION_SENT_MESSAGE,

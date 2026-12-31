@@ -43,7 +43,6 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.email import OutboundEmail
 from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.invoice import Payment
@@ -56,6 +55,7 @@ from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.notifications.models import OutboundEmail
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
