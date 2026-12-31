@@ -46,7 +46,6 @@ from typing import Final
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import CONNECTION_BOUND, CredentialCipher
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.models.channel import ConnectionHealth
@@ -72,6 +71,7 @@ from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ExternalServiceError, WaslaError
 from app.shared.observability.logging import get_logger
 from app.shared.realtime import RealtimeEvent, stage
+from app.shared.security.crypto import CONNECTION_BOUND, CredentialCipher
 
 logger = get_logger(__name__)
 

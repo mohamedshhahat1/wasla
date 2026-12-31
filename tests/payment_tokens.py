@@ -7,7 +7,7 @@ import uuid
 from typing import Any
 
 from app.modules.billing.models.payment_method import PaymentMethod
-from app.services.payment_token_service import PaymentTokenProtector
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 
 ENCRYPTION_KEY = base64.b64encode(bytes(range(32))).decode()

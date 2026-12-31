@@ -66,10 +66,7 @@ wasla/
 |   |-- workflows/           work that several modules share: inbound_messages, inbound_media,
 |   |                         agent_turn, whatsapp_coexistence, workspace_lifecycle
 |   |-- operations/          health checks, backup status and metrics, as an operator reads them
-|   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry
-|   |-- services/            the protection of stored payment tokens, imported from here by a
-|   |                         migration
 |   |-- api/                 health and metrics routes, the platform guard; v1/ (the list of
 |   |                         routers)
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis

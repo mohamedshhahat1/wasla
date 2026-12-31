@@ -56,7 +56,7 @@ async def saved_card(
     Sealed with the deployment's own keys; a test passes its own settings.
     """
     from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
-    from app.services.payment_token_service import PaymentTokenProtector
+    from app.modules.billing.services.payment_token_service import PaymentTokenProtector
     from app.shared.config.settings import get_settings
 
     tenant_id = await _tenant_id(session, slug)

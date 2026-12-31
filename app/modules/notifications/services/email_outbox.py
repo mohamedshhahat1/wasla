@@ -23,7 +23,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import CredentialCipher
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.providers.base import validate_address
@@ -33,6 +32,7 @@ from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
+from app.shared.security.crypto import CredentialCipher
 from app.shared.text.locales import DEFAULT_LOCALE, SUPPORTED_LOCALES
 
 logger = get_logger(__name__)

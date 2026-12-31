@@ -26,7 +26,6 @@ from typing import Any
 
 import pytest
 
-from app.core.crypto import generate_key
 from app.main import create_app
 from app.modules.notifications.providers import (
     build_email_provider,
@@ -34,6 +33,7 @@ from app.modules.notifications.providers import (
     warn_when_email_is_off,
 )
 from app.shared.config.settings import Settings
+from app.shared.security.crypto import generate_key
 
 VALID_SECRET = "a" * 64
 

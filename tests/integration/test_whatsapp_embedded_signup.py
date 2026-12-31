@@ -20,7 +20,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import generate_key
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.modules.channels.contracts import MessageOrigin
@@ -61,6 +60,7 @@ from app.modules.conversations.models.conversation import (
 from app.modules.usage.models import UsageEvent
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ExternalServiceError
+from app.shared.security.crypto import generate_key
 from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from app.workflows.whatsapp_coexistence.coexistence import (
     CoexistenceProjector,

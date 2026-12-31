@@ -8,10 +8,10 @@ import hmac
 import uuid
 from dataclasses import dataclass
 
-from app.core.crypto import CredentialCipher
 from app.modules.billing.models.payment_method import PaymentMethod
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.security.crypto import CredentialCipher
 
 
 def _fingerprint_key(raw: str | None) -> bytes:

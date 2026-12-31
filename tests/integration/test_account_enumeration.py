@@ -34,12 +34,12 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.crypto import generate_key
 from app.db.models import User
 from app.main import create_app
 from app.modules.notifications.models import OutboundEmail
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
+from app.shared.security.crypto import generate_key
 from tests.conftest import FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
 

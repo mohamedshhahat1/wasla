@@ -40,7 +40,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.crypto import CredentialDecryptionError
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository
@@ -177,6 +176,7 @@ from app.shared.observability.telemetry import (
     record_campaign_wait,
     record_template_header_upload,
 )
+from app.shared.security.crypto import CredentialDecryptionError
 from app.shared.storage.storage import MediaStorage, StorageError
 
 logger = get_logger(__name__)

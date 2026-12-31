@@ -8,10 +8,10 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.crypto import CredentialDecryptionError, generate_key
 from app.modules.billing.models.payment_method import PaymentMethod
 from app.modules.billing.providers.checkout import SavedMethodCharge, SavedPaymentMethod
-from app.services.payment_token_service import PaymentTokenProtector
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
+from app.shared.security.crypto import CredentialDecryptionError, generate_key
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, PROTECTOR
 
 TOKEN = "synthetic-paymob-card-token"

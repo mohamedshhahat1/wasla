@@ -61,6 +61,7 @@ from app.modules.billing.repositories.topup_repository import PlatformTopupPurch
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
+from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMPTS, RecurringService
 from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
@@ -75,7 +76,6 @@ from app.modules.channels.repositories.channel_capacity_repository import (
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

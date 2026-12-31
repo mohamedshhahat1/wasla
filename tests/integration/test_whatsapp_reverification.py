@@ -307,9 +307,9 @@ async def test_re_verification_stores_the_credential_when_a_key_exists(
     """A legacy row had no way to acquire one: there is no update-credential
     endpoint, and `connect` refuses an already-claimed number. This is the only
     path by which such a number starts sending as itself."""
-    from app.core.crypto import generate_key
     from app.modules.channels.services.credential_service import CredentialService
     from app.shared.config.settings import Settings
+    from app.shared.security.crypto import generate_key
 
     settings = Settings(
         _env_file=None, environment="test", credential_encryption_keys=[generate_key()]
