@@ -7,6 +7,7 @@ PostgreSQL, Redis, Meta or OpenAI credentials.
 
 from __future__ import annotations
 
+import gc
 import ipaddress
 import os
 import pathlib
@@ -197,6 +198,24 @@ def _is_address_literal(host: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleaned_up_between_files() -> None:
+    """Python's own cleanup happens between test files, not in the middle of a timed test.
+
+    A full garbage collection stops the whole process, event loop included,
+    while it walks every live object. A CI shard ends with over a million of
+    them, and one walk took up to a second: enough to fail a test that gives a
+    worker a half-second lease, or allows the loop no pause of a second, for
+    something that is not in the code.
+
+    So each file starts with a collection, and what is still alive after it is
+    frozen. The ones that follow walk only what the file itself makes: 0.2 s at
+    most where it was measured.
+    """
+    gc.collect()
+    gc.freeze()
 
 
 @pytest.fixture(autouse=True)
