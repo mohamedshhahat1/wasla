@@ -223,7 +223,8 @@ function OwedPayments({ owed }: { owed: components["schemas"]["PaymentRequiredRe
   const t = useTranslations("app.billing");
   const money = useMoney();
   const date = useDate();
-  const { start, message } = useHostedPayment();
+  const { start, pay, message } = useHostedPayment();
+  const busy = start.isPending || start.isSuccess;
   return (
     <Card as="section" aria-labelledby="billing-owed" data-owed="">
       <h2 id="billing-owed" className="m-0 mb-3 text-lg font-semibold text-text">
@@ -243,10 +244,8 @@ function OwedPayments({ owed }: { owed: components["schemas"]["PaymentRequiredRe
               })}
             </span>
             <Button
-              {...busyProps(start.isPending)}
-              onClick={() =>
-                !start.isPending && start.mutate({ kind: "invoice", invoiceId: row.invoice_id })
-              }
+              {...busyProps(busy)}
+              onClick={() => !busy && pay({ kind: "invoice", invoiceId: row.invoice_id })}
               data-action="pay-owed"
             >
               {t("payNow")}
@@ -254,7 +253,7 @@ function OwedPayments({ owed }: { owed: components["schemas"]["PaymentRequiredRe
           </li>
         ))}
       </ul>
-      <HostedPaymentStatus pending={start.isPending || start.isSuccess} message={message} />
+      <HostedPaymentStatus pending={busy} message={message} />
     </Card>
   );
 }
@@ -288,7 +287,7 @@ function PlanList({ subscription, plans }: { subscription: Subscription | null; 
     onError: (error, input) => {
       // The API is the judge: a plan it says must be paid for goes to checkout with that price.
       if (error instanceof ApiError && error.code === "plan_requires_checkout") {
-        payment.start.mutate({
+        payment.pay({
           kind: "plan",
           planCode: input.plan.code,
           planPriceId: input.priceId,
@@ -304,7 +303,7 @@ function PlanList({ subscription, plans }: { subscription: Subscription | null; 
   const choose = (plan: Plan, priceId: string | null, action: PlanAction) => {
     if (busy) return;
     if (action.kind === "checkout") {
-      payment.start.mutate({ kind: "plan", planCode: plan.code, planPriceId: priceId });
+      payment.pay({ kind: "plan", planCode: plan.code, planPriceId: priceId });
     } else if (action.kind !== "current") {
       change.mutate({ action, plan, priceId });
     }
@@ -667,7 +666,7 @@ function OpenOffer({ offer }: { offer: Offer }) {
         <div className="mt-4 flex flex-wrap gap-3">
           <Button
             {...busyProps(busy)}
-            onClick={() => !busy && payment.start.mutate({ kind: "offer", offerId: offer.id })}
+            onClick={() => !busy && payment.pay({ kind: "offer", offerId: offer.id })}
             data-action="accept-offer"
           >
             {t("offer.accept")}

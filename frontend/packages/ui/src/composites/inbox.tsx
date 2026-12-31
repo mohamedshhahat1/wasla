@@ -31,6 +31,7 @@ import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
 import { Button } from "../primitives/button";
+import { noPressWhileClosing } from "../primitives/closing";
 import { Dialog } from "../primitives/dialog";
 import { IconButton } from "../primitives/icon-button";
 import { focusRing } from "../primitives/styles";
@@ -946,6 +947,7 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
           // the one Radix gives its Title - so the drawer names itself by that id.
           {...(headingId ? { "aria-labelledby": headingId } : {})}
           data-side-panel="drawer"
+          {...noPressWhileClosing}
           className="wasla-drawer fixed inset-y-0 end-0 z-(--z-modal) flex w-full max-w-inbox-panel flex-col overflow-y-auto border-s border-border bg-surface shadow-lg"
         >
           <div className="flex items-center justify-between gap-3 bg-secondary-subtle px-5 py-4">

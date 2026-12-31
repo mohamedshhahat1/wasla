@@ -261,6 +261,18 @@ for (const locale of ["en", "ar"] as Locale[]) {
       expect(Object.keys(await download!.allHeaders())).toContain("authorization");
       await expect(page.locator('[data-transcript="ready"]')).toBeVisible();
       await axe(page, "conversation with media");
+      // One that comes while the conversation is open: its message first, the photo once it is ready.
+      const files = page.locator("[data-media-id]");
+      const shown = await files.count();
+      await inbound(line, sender, {
+        type: "image",
+        image: { id: `e2e-media-${Date.now()}`, mime_type: "image/png" },
+      });
+      await expect(files).toHaveCount(shown + 1, { timeout: ARRIVAL_BOUND_MS });
+      await files.last().scrollIntoViewIfNeeded();
+      await expect(files.last().locator('[data-media-state="ready"] img')).toBeVisible({
+        timeout: ARRIVAL_BOUND_MS,
+      });
       expect(violations).toEqual([]);
       for (const request of requests) {
         const origin = new URL(request.url()).origin;

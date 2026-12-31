@@ -55,8 +55,10 @@ import {
   type LeadPatch,
 } from "../../lib/customers/lead-form";
 import { contactHref } from "../../lib/customers/view";
+import { inTurn, showSaved } from "../../lib/edits";
 import { leadKey } from "../../lib/inbox/keys";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
+import { loadMore, type PagedList } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -105,6 +107,7 @@ function FieldSection({
   const errors = useCodeText();
   const problemText = useProblemText();
   const { session } = useSession();
+  const { scope } = useWorkspace();
   const headingId = useId();
   const initial = useMemo(() => formOf(lead), [lead]);
   const [values, setValues] = useState<LeadFormValues>(initial);
@@ -115,6 +118,7 @@ function FieldSection({
   const problems = leadProblems(values, fields);
   const patch = leadPatch(initial, values, fields);
   const save = useMutation({
+    scope: inTurn(leadKey(scope, lead.id)),
     mutationFn: (body: LeadPatch) =>
       unwrap(
         session.api.PATCH("/api/v1/leads/{lead_id}", {
@@ -331,7 +335,7 @@ export function LeadDetail({ id }: { id: string }) {
 
   /** What is now stored replaces the cache; the lists and the timeline are read again. */
   const stored = (fresh: LeadRead) => {
-    queryClient.setQueryData(leadKey(scope, id), fresh);
+    showSaved(queryClient, leadKey(scope, id), fresh);
     void queryClient.invalidateQueries({ queryKey: leadActivityKey(scope, id) });
     void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEADS) });
     void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEAD_STATISTICS) });
@@ -339,6 +343,7 @@ export function LeadDetail({ id }: { id: string }) {
   };
 
   const score = useMutation({
+    scope: inTurn(leadKey(scope, id)),
     mutationFn: (value: number) =>
       unwrap(
         session.api.POST("/api/v1/leads/{lead_id}/score", {
@@ -349,11 +354,12 @@ export function LeadDetail({ id }: { id: string }) {
     onSuccess: stored,
   });
   const assign = useMutation({
-    mutationFn: (to: string | null) =>
+    scope: inTurn(leadKey(scope, id)),
+    mutationFn: (body: ReturnType<typeof assignmentBody>) =>
       unwrap(
         session.api.POST("/api/v1/leads/{lead_id}/assignment", {
           params: { path: { lead_id: id } },
-          body: assignmentBody(lead.data!, to),
+          body,
         }),
       ),
     onMutate: () => setStaleOwner(null),
@@ -434,16 +440,12 @@ export function LeadDetail({ id }: { id: string }) {
   const noteRows = notes.data?.pages.flatMap((page) => page.items) ?? [];
   const activityRows = activity.data?.pages.flatMap((page) => page.items) ?? [];
   const custom = Object.entries((data.custom_fields ?? {}) as Record<string, unknown>);
-  const more = (query: {
-    hasNextPage: boolean;
-    isFetchingNextPage: boolean;
-    fetchNextPage: () => unknown;
-  }) =>
+  const more = (query: PagedList & { hasNextPage: boolean; isFetchingNextPage: boolean }) =>
     query.hasNextPage ? (
       <Button
         variant="secondary"
         busy={query.isFetchingNextPage}
-        onClick={() => void query.fetchNextPage()}
+        onClick={() => void loadMore(query)}
       >
         {t("loadMore")}
       </Button>
@@ -655,7 +657,9 @@ export function LeadDetail({ id }: { id: string }) {
                     disabled={assign.isPending}
                     onValueChange={(value) => {
                       const to = value === NONE ? null : value;
-                      if (to !== (data.assigned_to_id ?? null)) assign.mutate(to);
+                      if (to !== (data.assigned_to_id ?? null)) {
+                        assign.mutate(assignmentBody(data, to));
+                      }
                     }}
                   />
                 </div>

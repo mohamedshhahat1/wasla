@@ -16,8 +16,10 @@ import { Button, KnowledgeScopePicker, ToolSwitchRow } from "@wasla/ui";
 
 import { knowledgeScopeConfig } from "../../lib/ai/agent-form";
 import { agentsKey, agentToolsKey, availableToolsKey } from "../../lib/ai/keys";
+import { inTurn } from "../../lib/edits";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey } from "../../lib/knowledge/keys";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -87,15 +89,12 @@ function ScopeEditor({
   }, [grant]);
   const rows = useMemo(() => bases.data?.pages.flatMap((page) => page.items) ?? [], [bases.data]);
   const save = useMutation({
-    mutationFn: () =>
+    scope: inTurn(agentToolsKey(scope, agentId)),
+    mutationFn: (config: ReturnType<typeof knowledgeScopeConfig>) =>
       unwrap(
         session.api.PUT("/api/v1/agents/{agent_id}/tools", {
           params: { path: { agent_id: agentId } },
-          body: {
-            name: SEARCH_KNOWLEDGE,
-            enabled: true,
-            config: knowledgeScopeConfig(choice, chosen),
-          },
+          body: { name: SEARCH_KNOWLEDGE, enabled: true, config },
         }),
       ),
     onSettled: () =>
@@ -151,7 +150,7 @@ function ScopeEditor({
             <Button
               variant="ghost"
               busy={bases.isFetchingNextPage}
-              onClick={() => void bases.fetchNextPage()}
+              onClick={() => void loadMore(bases)}
             >
               {t("scope.more")}
             </Button>
@@ -160,7 +159,7 @@ function ScopeEditor({
             variant="secondary"
             busy={save.isPending}
             disabled={noneChosen || unchanged}
-            onClick={() => save.mutate()}
+            onClick={() => save.mutate(knowledgeScopeConfig(choice, chosen))}
             data-action="save-scope"
           >
             {t("scope.save")}
@@ -191,10 +190,11 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
         }),
       ),
   });
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState<{ name: string; code: string | null } | null>(null);
 
   const toggle = useMutation({
+    scope: inTurn(agentToolsKey(scope, agentId)),
     mutationFn: async ({ name, on }: { name: string; on: boolean }) => {
       if (on) {
         return unwrap(
@@ -217,17 +217,16 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
       }
     },
     onMutate: ({ name }) => {
-      setPending(name);
+      setPending((names) => new Set(names).add(name));
       setFailed(null);
     },
     onError: (error, { name }) =>
       setFailed({ name, code: error instanceof ApiError ? error.code : null }),
-    onSettled: async () => {
-      setPending(null);
-      await Promise.all([
-        client.invalidateQueries({ queryKey: agentToolsKey(scope, agentId) }),
-        client.invalidateQueries({ queryKey: agentsKey(scope) }),
-      ]);
+    onSettled: async (_answer, _error, { name }) => {
+      void client.invalidateQueries({ queryKey: agentsKey(scope) });
+      await client.invalidateQueries({ queryKey: agentToolsKey(scope, agentId) });
+      // Until then the switch shows its old state, and a press would send the same change again.
+      setPending((names) => new Set([...names].filter((other) => other !== name)));
     },
   });
 
@@ -288,7 +287,7 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
               on={on}
               readOnly={!admin}
               stateLabel={on ? t("on") : t("off")}
-              busy={pending === spec.name}
+              busy={pending.has(spec.name)}
               error={failed?.name === spec.name ? errors(failed.code) : undefined}
               onChange={(next) => toggle.mutate({ name: spec.name, on: next })}
             >
@@ -317,7 +316,7 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
                   admin ? (
                     <Button
                       variant="secondary"
-                      busy={pending === grant.name}
+                      busy={pending.has(grant.name)}
                       onClick={() => toggle.mutate({ name: grant.name, on: false })}
                     >
                       {t("tools.remove")}

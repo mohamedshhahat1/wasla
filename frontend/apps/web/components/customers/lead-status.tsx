@@ -24,6 +24,7 @@ import {
 } from "../../lib/customers/keys";
 import { statusMoveBody } from "../../lib/customers/lead-form";
 import { leadHref, OPEN_LEAD_STATUSES } from "../../lib/customers/view";
+import { inTurn, showSaved } from "../../lib/edits";
 import { leadKey } from "../../lib/inbox/keys";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
@@ -48,7 +49,7 @@ export function useLeadStatusMove(lead: LeadRead) {
       const fresh = await unwrap(
         session.api.GET("/api/v1/leads/{lead_id}", { params: { path: { lead_id: lead.id } } }),
       );
-      queryClient.setQueryData(leadKey(scope, lead.id), fresh);
+      showSaved(queryClient, leadKey(scope, lead.id), fresh);
       return fresh;
     } catch {
       return null;
@@ -56,17 +57,18 @@ export function useLeadStatusMove(lead: LeadRead) {
   };
 
   const move = useMutation({
-    mutationFn: (to: Status) =>
+    scope: inTurn(leadKey(scope, lead.id)),
+    mutationFn: (body: ReturnType<typeof statusMoveBody<Status>>) =>
       unwrap(
         session.api.POST("/api/v1/leads/{lead_id}/status", {
           params: { path: { lead_id: lead.id } },
-          body: statusMoveBody(lead, to),
+          body,
         }),
       ),
     onMutate: () => setNotice(null),
     // The answer replaces the cache - never a guess written before it (LD-09).
     onSuccess: (fresh) => {
-      queryClient.setQueryData(leadKey(scope, lead.id), fresh);
+      showSaved(queryClient, leadKey(scope, lead.id), fresh);
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEADS) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEAD_STATISTICS) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEAD_ACTIVITY) });
@@ -136,7 +138,7 @@ export function LeadStatusControl({ lead }: { lead: LeadRead }) {
         closedLabel={closed}
         busy={move.isPending}
         onMove={(value) => {
-          if (!move.isPending) move.mutate(value as Status);
+          if (!move.isPending) move.mutate(statusMoveBody(lead, value as Status));
         }}
       />
       {notice ? (

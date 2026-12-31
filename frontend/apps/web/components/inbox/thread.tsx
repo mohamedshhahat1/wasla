@@ -31,16 +31,18 @@ import {
   type DeliveryState,
 } from "@wasla/ui";
 
+import { showSaved } from "../../lib/edits";
 import { conversationKey, messagesKey } from "../../lib/inbox/keys";
 import { mayMarkRead, READ_DEBOUNCE_MS } from "../../lib/inbox/live";
 import { dedupeById, type PendingSend } from "../../lib/inbox/send-queue";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
 import { clockTime, dayLabel, fullTime, threadItems } from "../../lib/inbox/time";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
 import { useInboxRuntime } from "./inbox-runtime";
-import { MessageMedia } from "./media";
+import { MessageMedia, useReadUntilReady } from "./media";
 import { whoOf, type ConversationRead, type MessageRead } from "./people";
 
 export const MESSAGE_PAGE = 30;
@@ -127,6 +129,8 @@ export function Thread({
     [loaded, runtime.queue],
   );
 
+  useReadUntilReady(loaded, visible, history.refetch);
+
   const drawn: Drawn[] = useMemo(() => {
     const settled = new Set(loaded.map((message) => message.id));
     return [
@@ -155,11 +159,15 @@ export function Thread({
   const [newCount, setNewCount] = useState(0);
   const firstLoad = useRef(true);
   const lastNewest = useRef<string | null>(null);
+  const lastCount = useRef(0);
   const prepend = useRef<{ height: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
+    // What the customer wrote just before a reply comes in above it: the newest stays the same.
+    const grew = drawn.length > lastCount.current;
+    lastCount.current = drawn.length;
     if (prepend.current) {
       node.scrollTop = node.scrollHeight - prepend.current.height + prepend.current.top;
       prepend.current = null;
@@ -169,9 +177,10 @@ export function Thread({
     if (firstLoad.current && drawn.length) {
       node.scrollTop = node.scrollHeight;
       firstLoad.current = false;
-    } else if (newest !== lastNewest.current) {
-      if (atBottom) node.scrollTop = node.scrollHeight;
-      else if (drawn.at(-1)?.side === "in") setNewCount((count) => count + 1);
+    } else if (atBottom && (grew || newest !== lastNewest.current)) {
+      node.scrollTop = node.scrollHeight;
+    } else if (newest !== lastNewest.current && drawn.at(-1)?.side === "in") {
+      setNewCount((count) => count + 1);
     }
     lastNewest.current = newest;
   }, [drawn, atBottom]);
@@ -184,11 +193,11 @@ export function Thread({
     if (near) setNewCount(0);
   };
 
-  const loadEarlier = () => {
-    const node = box.current;
-    if (node) prepend.current = { height: node.scrollHeight, top: node.scrollTop };
-    void history.fetchNextPage();
-  };
+  const loadEarlier = () =>
+    void loadMore(history, () => {
+      const node = box.current;
+      if (node) prepend.current = { height: node.scrollHeight, top: node.scrollTop };
+    });
 
   // IL-07: mark read once the newest message is in view in a visible tab.
   const newestServer = loaded.at(-1)?.id ?? null;
@@ -202,12 +211,11 @@ export function Thread({
         }),
       ),
     onSuccess: (answer) => {
-      queryClient.setQueryData<ConversationRead>(
+      showSaved<ConversationRead>(
+        queryClient,
         conversationKey(scope, conversation.id),
         (current) =>
-          current
-            ? { ...current, unread_count: answer.unread_count, read: answer.read ?? null }
-            : current,
+          current && { ...current, unread_count: answer.unread_count, read: answer.read ?? null },
       );
     },
   });
@@ -307,7 +315,7 @@ export function Thread({
           <p role="status" className="m-0 text-sm text-text-muted">
             {t("thread.loading")}
           </p>
-        ) : history.isError ? (
+        ) : history.isLoadingError ? (
           <div className="flex flex-col items-start gap-2">
             <p className="m-0 text-sm text-text">{t("thread.error")}</p>
             <Button variant="secondary" onClick={() => void history.refetch()}>
@@ -368,8 +376,9 @@ export function Thread({
                       (message.media ?? []).length ? (
                         <>
                           {(message.media ?? []).map((media) => (
+                            // Drawn afresh when it has become ready, or is gone.
                             <MessageMedia
-                              key={media.id}
+                              key={`${media.id}:${media.status}`}
                               conversationId={conversation.id}
                               media={media}
                               from={customer}

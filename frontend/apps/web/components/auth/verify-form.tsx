@@ -13,6 +13,7 @@ import { afterSignIn } from "../../lib/routing";
 import { z } from "../../lib/zod";
 import { AuthCard } from "../page-gate";
 import { useSession } from "../session-provider";
+import { busyProps } from "../team/screen-head";
 import { TextField } from "./fields";
 import { FormAlert, FormNote } from "./form-alert";
 
@@ -40,6 +41,7 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
   const router = useRouter();
   const [error, setError] = useState<unknown>(null);
   const [resendError, setResendError] = useState<unknown>(null);
+  const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [, tick] = useState(0);
@@ -66,7 +68,10 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
     }
   });
 
+  // One at a time: a new code makes the one before it wrong.
   const resend = async () => {
+    if (sending) return;
+    setSending(true);
     setResendError(null);
     setResent(false);
     try {
@@ -78,6 +83,8 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
       } else {
         setResendError(caught);
       }
+    } finally {
+      setSending(false);
     }
   };
 
@@ -119,7 +126,12 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
         </Button>
       </form>
       <div className="flex flex-col gap-3">
-        <Button variant="secondary" onClick={() => void resend()} disabled={left > 0}>
+        <Button
+          variant="secondary"
+          {...busyProps(sending)}
+          onClick={() => void resend()}
+          disabled={left > 0}
+        >
           {t("verify.resend")}
         </Button>
         {left > 0 ? (

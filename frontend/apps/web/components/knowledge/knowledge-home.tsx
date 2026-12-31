@@ -35,9 +35,11 @@ import {
   Textarea,
 } from "@wasla/ui";
 
+import { showSaved } from "../../lib/edits";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey, gapsKey, settingsKey } from "../../lib/knowledge/keys";
 import { knowledgeBaseHref } from "../../lib/knowledge/view";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, rowLink, useCounter, useIsAdmin, useNumber, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -258,7 +260,7 @@ function AnswerSettings() {
   const change = useMutation({
     mutationFn: (body: Record<string, boolean | string | null>) =>
       unwrap(session.api.PATCH("/api/v1/knowledge/settings", { body })),
-    onSuccess: (data) => client.setQueryData(settingsKey(scope), data),
+    onSuccess: (data) => showSaved(client, settingsKey(scope), data),
   });
   if (settings.isPending) return <Loading />;
   if (settings.isError)
@@ -552,7 +554,7 @@ function KnowledgeScreen() {
               <Button
                 variant="secondary"
                 busy={bases.isFetchingNextPage}
-                onClick={() => void bases.fetchNextPage()}
+                onClick={() => void loadMore(bases)}
               >
                 {t("loadMore")}
               </Button>

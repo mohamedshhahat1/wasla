@@ -115,9 +115,7 @@ function InvoicesScreen() {
                 {invoice.status === "open" ? (
                   <Button
                     {...busyProps(busy)}
-                    onClick={() =>
-                      !busy && payment.start.mutate({ kind: "invoice", invoiceId: invoice.id })
-                    }
+                    onClick={() => !busy && payment.pay({ kind: "invoice", invoiceId: invoice.id })}
                     aria-label={t("invoices.payOf", {
                       amount: money(invoice.outstanding, invoice.currency),
                     })}
@@ -236,9 +234,7 @@ function InvoiceScreen({ id }: { id: string }) {
               {data.status === "open" ? (
                 <Button
                   {...busyProps(busy)}
-                  onClick={() =>
-                    !busy && payment.start.mutate({ kind: "invoice", invoiceId: data.id })
-                  }
+                  onClick={() => !busy && payment.pay({ kind: "invoice", invoiceId: data.id })}
                   data-action="pay-invoice"
                 >
                   {t("payNow")}

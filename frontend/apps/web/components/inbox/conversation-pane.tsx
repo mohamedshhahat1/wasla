@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, unwrap } from "@wasla/api-client";
 import { Badge, Button, DropdownMenu, EmptyState, IconButton, type MenuEntry } from "@wasla/ui";
 
+import { inTurn, showSaved } from "../../lib/edits";
 import { conversationKey } from "../../lib/inbox/keys";
 import { refreshInboxLists } from "../../lib/stream-handlers";
 import { useWorkspace } from "../app/workspace-context";
@@ -73,11 +74,12 @@ export function ConversationPane({
   }, [id, runtime]);
 
   const apply = (next: ConversationRead) => {
-    queryClient.setQueryData(conversationKey(scope, id), next);
+    showSaved(queryClient, conversationKey(scope, id), next);
     refreshInboxLists(queryClient, scope);
   };
 
   const action = useMutation({
+    scope: inTurn(conversationKey(scope, id)),
     mutationFn: async (
       input:
         | { kind: "mode"; mode: "ai" | "human" }
@@ -130,24 +132,17 @@ export function ConversationPane({
         (error.code === "stale_assignment" || error.status === 409)
       ) {
         // CX-02: never a silent overwrite - read it again and say who has it now.
-        const fresh = await queryClient.fetchQuery({
-          queryKey: conversationKey(scope, id),
-          queryFn: () =>
-            unwrap(
-              session.api.GET("/api/v1/conversations/{conversation_id}", {
-                params: { path: { conversation_id: id } },
-              }),
-            ),
-          staleTime: 0,
-        });
-        const owner = fresh.assigned_to_id;
-        const name = owner
-          ? owner === profile?.id
-            ? t("assignee.you")
-            : (members.byId.get(owner)?.name ?? t("assignee.someone"))
-          : t("assignee.none");
-        setNotice(t("staleAssignee", { name }));
-        return;
+        const fresh = await conversation.refetch();
+        if (fresh.isSuccess) {
+          const owner = fresh.data.assigned_to_id;
+          const name = owner
+            ? owner === profile?.id
+              ? t("assignee.you")
+              : (members.byId.get(owner)?.name ?? t("assignee.someone"))
+            : t("assignee.none");
+          setNotice(t("staleAssignee", { name }));
+          return;
+        }
       }
       setNotice(error instanceof ApiError ? errors(error.code) : errors(null));
     },

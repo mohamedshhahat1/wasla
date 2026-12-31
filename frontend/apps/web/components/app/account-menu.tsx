@@ -156,6 +156,7 @@ export function AccountMenu({
         confirmLabel={auth("home.signOutEverywhere")}
         cancelLabel={auth("cancel")}
         closeLabel={common("close")}
+        busy={busy}
         onConfirm={() =>
           void run(async () => {
             await session.signOutEverywhere();

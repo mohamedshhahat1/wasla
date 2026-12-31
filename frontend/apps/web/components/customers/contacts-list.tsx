@@ -35,6 +35,7 @@ import {
   parseContactsView,
   SEARCH_DEBOUNCE_MS,
 } from "../../lib/customers/view";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -164,7 +165,7 @@ export function ContactsList() {
               <Button
                 variant="secondary"
                 busy={list.isFetchingNextPage}
-                onClick={() => void list.fetchNextPage()}
+                onClick={() => void loadMore(list)}
               >
                 {t("loadMore")}
               </Button>

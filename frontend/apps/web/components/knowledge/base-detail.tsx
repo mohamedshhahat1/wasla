@@ -48,8 +48,8 @@ import {
   Textarea,
 } from "@wasla/ui";
 
+import { inTurn, showSaved } from "../../lib/edits";
 import { focusIfLost } from "../../lib/focus";
-import { NEXT_PAGE_KEEPS_REFETCH } from "../../lib/inbox/live";
 import {
   basesKey,
   baseKey,
@@ -80,6 +80,7 @@ import {
   parseDocumentsView,
   type DocumentsView,
 } from "../../lib/knowledge/view";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import {
   codeOf,
@@ -646,6 +647,7 @@ function BaseScreen({ id }: { id: string }) {
   const changedDocs = useDocumentsChanged();
 
   const rename = useMutation({
+    scope: inTurn(baseKey(scope, id)),
     mutationFn: (body: { name?: string; description?: string }) =>
       unwrap(
         session.api.PATCH("/api/v1/knowledge/bases/{knowledge_base_id}", {
@@ -654,7 +656,7 @@ function BaseScreen({ id }: { id: string }) {
         }),
       ),
     onSuccess: async (updated) => {
-      client.setQueryData(baseKey(scope, id), updated);
+      showSaved(client, baseKey(scope, id), updated);
       await client.invalidateQueries({ queryKey: basesKey(scope) });
     },
   });
@@ -753,7 +755,7 @@ function BaseScreen({ id }: { id: string }) {
           <Button
             variant="secondary"
             busy={documents.isFetchingNextPage}
-            onClick={() => void documents.fetchNextPage(NEXT_PAGE_KEEPS_REFETCH)}
+            onClick={() => void loadMore(documents)}
           >
             {t("loadMore")}
           </Button>
@@ -968,6 +970,7 @@ function BaseScreen({ id }: { id: string }) {
         confirmationLabel={t("delete.typeName")}
         confirmLabel={t("delete.confirm")}
         cancelLabel={t("edit.cancel")}
+        busy={remove.isPending}
         onConfirm={() => remove.mutate(true)}
       />
     </div>

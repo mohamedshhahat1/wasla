@@ -19,10 +19,12 @@ import {
 
 import { unwrap, type components } from "@wasla/api-client";
 
+import { applyChange } from "../../lib/apply-change";
 import { messagesKey, unreadSummaryKey } from "../../lib/inbox/keys";
 import { downSince, pollInterval, shouldPoll, StreamWatch } from "../../lib/inbox/live";
 import { countingUrls, Gate, MediaRegistry, type CountingUrls } from "../../lib/inbox/media";
 import { SendQueue } from "../../lib/inbox/send-queue";
+import { CATCH_UP_PAGE, newestRead, withAfter, withTick } from "../../lib/inbox/transcript";
 import { refreshAfterGap, refreshInboxLists, registerInboxHooks } from "../../lib/stream-handlers";
 import { appNow, hooksOn } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
@@ -90,28 +92,32 @@ export function InboxRuntimeProvider({ children }: { children: ReactNode }) {
   const catchUp = useMemo(
     () => async (conversationId: string) => {
       const key = messagesKey(scope, conversationId);
-      const data = queryClient.getQueryData<InfiniteData<MessagePage, string | null>>(key);
-      const newest = data?.pages[0]?.items[0];
-      if (!data || !newest) {
+      const from = newestRead(
+        queryClient.getQueryData<InfiniteData<MessagePage, string | null>>(key),
+        runtime.queue.settledIds(),
+      );
+      if (!from) {
         await queryClient.invalidateQueries({ queryKey: key });
         return;
       }
       const page = await unwrap(
         session.api.GET("/api/v1/conversations/{conversation_id}/messages", {
-          params: { path: { conversation_id: conversationId }, query: { after: newest.id } },
+          params: {
+            path: { conversation_id: conversationId },
+            query: { after: from.id, limit: CATCH_UP_PAGE },
+          },
         }),
       );
       if (!page.items.length) return;
-      // The after= page is oldest first; the first loaded page is newest first.
-      const fresh = [...page.items].reverse();
-      queryClient.setQueryData<InfiniteData<MessagePage, string | null>>(key, (current) => {
-        if (!current) return current;
-        const known = new Set(current.pages.flatMap((p) => p.items.map((item) => item.id)));
-        const added = fresh.filter((item) => !known.has(item.id));
-        if (!added.length) return current;
-        const [first, ...rest] = current.pages;
-        return { ...current, pages: [{ ...first!, items: [...added, ...first!.items] }, ...rest] };
-      });
+      // The oldest ones come first: a full page may not have the newest.
+      if (page.items.length === CATCH_UP_PAGE) {
+        await queryClient.invalidateQueries({ queryKey: key });
+        return;
+      }
+      const after = page.items.map((item) => withTick(queryClient, scope, conversationId, item));
+      applyChange<InfiniteData<MessagePage, string | null>>(queryClient, key, (current) =>
+        withAfter(current, from.id, after),
+      );
       runtime.queue.reconcile(page.items.map((item) => item.id));
     },
     [queryClient, scope, session, runtime.queue],

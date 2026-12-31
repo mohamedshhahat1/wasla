@@ -21,6 +21,7 @@ import {
   Textarea,
 } from "@wasla/ui";
 
+import { applyChange } from "../../lib/apply-change";
 import {
   composerMode,
   counterVisible,
@@ -35,6 +36,7 @@ import { conversationKey, messagesKey, templatesKey } from "../../lib/inbox/keys
 import { checkFileToSend, SEND_TYPES } from "../../lib/inbox/media";
 import { isRetryable, type PendingSend } from "../../lib/inbox/send-queue";
 import { durationParts } from "../../lib/inbox/time";
+import { withSent, withTick } from "../../lib/inbox/transcript";
 import { appNow } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
@@ -102,18 +104,11 @@ export function useSender(conversation: ConversationRead) {
             );
           }
           // The bubble becomes the server's message; a frame or a refetch with this id draws nothing new.
-          queryClient.setQueryData<InfiniteData<Page, string | null>>(
+          const shown = withTick(queryClient, scope, conversation.id, message);
+          applyChange<InfiniteData<Page, string | null>>(
+            queryClient,
             messagesKey(scope, conversation.id),
-            (data) => {
-              if (!data) return data;
-              if (data.pages.some((page) => page.items.some((item) => item.id === message.id)))
-                return data;
-              const [first, ...rest] = data.pages;
-              return {
-                ...data,
-                pages: [{ ...first!, items: [message, ...first!.items] }, ...rest],
-              };
-            },
+            (data) => withSent(data, shown),
           );
           runtime.queue.settle(pending.clientId, message.id);
           files.current.delete(pending.clientId);

@@ -6,6 +6,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Button } from "./button";
+import { noPressWhileClosing } from "./closing";
 import { IconButton } from "./icon-button";
 import { Input } from "./input";
 
@@ -55,6 +56,7 @@ export function Dialog({
             "wasla-dialog max-h-full overflow-y-auto rounded-xl border border-border bg-surface-raised p-7 shadow-lg",
           )}
           {...(description ? {} : { "aria-describedby": undefined })}
+          {...noPressWhileClosing}
           onOpenAutoFocus={() => {
             const active = document.activeElement;
             opener.current =
@@ -98,6 +100,8 @@ export interface ConfirmDialogProps extends Omit<DialogProps, "children" | "foot
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
+  /** The confirmed action is running: the button says so and takes no second press. */
+  busy?: boolean;
 }
 
 /** A dialog for irreversible actions: the action stays disabled until the target is typed. */
@@ -107,6 +111,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   onConfirm,
+  busy = false,
   onOpenChange,
   ...dialog
 }: ConfirmDialogProps) {
@@ -126,7 +131,15 @@ export function ConfirmDialog({
           <DialogPrimitive.Close asChild>
             <Button variant="secondary">{cancelLabel}</Button>
           </DialogPrimitive.Close>
-          <Button variant="danger" disabled={!matches} onClick={() => matches && onConfirm()}>
+          {/* Busy without `disabled`: Firefox takes the focus from a button that is disabled under
+              it, and the keyboard with it (KY-02). */}
+          <Button
+            variant="danger"
+            disabled={!matches}
+            aria-disabled={busy || undefined}
+            aria-busy={busy || undefined}
+            onClick={() => matches && !busy && onConfirm()}
+          >
             {confirmLabel}
           </Button>
         </>

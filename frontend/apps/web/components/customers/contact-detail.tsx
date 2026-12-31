@@ -44,6 +44,7 @@ import { CONTACT_NAME_MAX } from "../../lib/customers/lead-form";
 import { leadHref, OPEN_LEAD_STATUSES } from "../../lib/customers/view";
 import { CONVERSATION, INBOX } from "../../lib/inbox/keys";
 import { fullTime } from "../../lib/inbox/time";
+import { loadMore, type PagedList } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -273,16 +274,12 @@ export function ContactDetail({ id }: { id: string }) {
   const hasOpenLead = leadRows.some((lead) =>
     (OPEN_LEAD_STATUSES as readonly string[]).includes(lead.status),
   );
-  const more = (query: {
-    hasNextPage: boolean;
-    isFetchingNextPage: boolean;
-    fetchNextPage: () => unknown;
-  }) =>
+  const more = (query: PagedList & { hasNextPage: boolean; isFetchingNextPage: boolean }) =>
     query.hasNextPage ? (
       <Button
         variant="secondary"
         busy={query.isFetchingNextPage}
-        onClick={() => void query.fetchNextPage()}
+        onClick={() => void loadMore(query)}
       >
         {t("loadMore")}
       </Button>

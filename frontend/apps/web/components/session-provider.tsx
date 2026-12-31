@@ -22,6 +22,7 @@ import { Toast } from "@wasla/ui";
 import { publicEnv } from "../lib/env";
 import { clearDrafts } from "../lib/inbox/composer";
 import { draftStorage } from "../lib/inbox/draft-storage";
+import { NewestAnswer } from "../lib/newest-answer";
 import { answerIsCurrent, failureIsAnAnswer } from "../lib/session/profile-answer";
 import { sessionTransports } from "../lib/session/transports";
 import { WebSession, type SessionStatus } from "../lib/session/web-session";
@@ -88,26 +89,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => session.close();
   }, [session]);
 
+  const [reads] = useState(() => new NewestAnswer());
   const reloadProfile = useCallback(async () => {
     const key = keyRef.current;
     if (!session.holder.state) {
       setLoaded({ key, profile: null });
       return null;
     }
-    try {
-      const me = await unwrap(session.api.GET("/api/v1/auth/me"));
+    const isNewest = reads.ask();
+    const file = (profile: Profile | null) => {
       // FEF-43: an answer for an earlier session state is dropped; that state's successor
       // loads its own profile.
-      if (answerIsCurrent(key, keyRef.current)) setLoaded({ key, profile: me });
+      if (answerIsCurrent(key, keyRef.current) && isNewest()) setLoaded({ key, profile });
+    };
+    try {
+      const me = await unwrap(session.api.GET("/api/v1/auth/me"));
+      file(me);
       return me;
     } catch (error) {
-      const code = error instanceof ApiError ? error.code : null;
-      if (answerIsCurrent(key, keyRef.current) && failureIsAnAnswer(code)) {
-        setLoaded({ key, profile: null });
-      }
+      if (failureIsAnAnswer(error instanceof ApiError ? error.code : null)) file(null);
       return null;
     }
-  }, [session]);
+  }, [session, reads]);
 
   // A new generation (switch, sign-out): nothing cached under the old one is read again - and no
   // composer draft of the old workspace or session stays (FE-4, CP-01). Not on the first render:

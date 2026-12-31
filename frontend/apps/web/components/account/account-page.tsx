@@ -379,6 +379,7 @@ function SessionsSection() {
   const router = useRouter();
   const { session, profile } = useSession();
   const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!profile) return null;
   return (
@@ -406,13 +407,16 @@ function SessionsSection() {
         confirmLabel={auth("home.signOutEverywhere")}
         cancelLabel={auth("cancel")}
         closeLabel={common("close")}
+        busy={leaving}
         onConfirm={() =>
           void (async () => {
+            setLeaving(true);
             try {
               await session.signOutEverywhere();
               router.replace("/login?note=signed_out_everywhere");
             } catch (caught) {
               setError(errors(caught instanceof ApiError ? caught.code : null));
+              setLeaving(false);
             }
           })()
         }

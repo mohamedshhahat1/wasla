@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { noPressWhileClosing } from "../primitives/closing";
 import { focusRing, itemBase, popupSurface } from "../primitives/styles";
 
 export interface SwitcherWorkspace {
@@ -69,6 +70,7 @@ export function SwitcherMenu({
           sideOffset={4}
           className={cn(popupSurface, "max-w-prose")}
           data-switcher-menu=""
+          {...noPressWhileClosing}
         >
           <MenuPrimitive.Label className="px-4 py-2 text-sm text-text-muted">
             {label}

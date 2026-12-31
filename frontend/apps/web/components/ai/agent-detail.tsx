@@ -61,6 +61,7 @@ import {
   type AgentAction,
 } from "../../lib/ai/agent-status";
 import { agentKey, agentsKey } from "../../lib/ai/keys";
+import { inTurn, showSaved } from "../../lib/edits";
 import { focusIfLost } from "../../lib/focus";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, isNotFound, useCounter, useIsAdmin, useNumber } from "../customers/shared";
@@ -247,15 +248,16 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
   };
 
   const save = useMutation({
-    mutationFn: () =>
+    scope: inTurn(agentKey(scope, agent.id)),
+    mutationFn: (body: ReturnType<typeof agentPatch>) =>
       unwrap(
         session.api.PATCH("/api/v1/agents/{agent_id}", {
           params: { path: { agent_id: agent.id } },
-          body: agentPatch(agent, values),
+          body,
         }),
       ),
     onSuccess: async (updated) => {
-      client.setQueryData(agentKey(scope, agent.id), updated);
+      showSaved(client, agentKey(scope, agent.id), updated);
       setSaved(true);
       await client.invalidateQueries({ queryKey: agentsKey(scope) });
     },
@@ -288,8 +290,8 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
     event.preventDefault();
     setTried(true);
     if (Object.keys(problems).length || save.isPending) return;
-    if (!Object.keys(agentPatch(agent, values)).length) return;
-    save.mutate();
+    const patch = agentPatch(agent, values);
+    if (Object.keys(patch).length) save.mutate(patch);
   };
   const discard = () => {
     setValues(formOf(agent));
@@ -556,6 +558,7 @@ function StatusSection({ agent }: { agent: AgentRead }) {
   const panel = useRef<HTMLDivElement>(null);
   const pressed = useRef(false);
   const act = useMutation({
+    scope: inTurn(agentKey(scope, agent.id)),
     mutationFn: (action: AgentAction) => {
       const body = actionBody(action);
       return body

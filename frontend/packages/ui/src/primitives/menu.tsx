@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { noPressWhileClosing } from "./closing";
 import { itemBase, popupSurface } from "./styles";
 
 export type MenuEntry =
@@ -67,7 +68,12 @@ export function DropdownMenu({ trigger, items, defaultOpen }: DropdownMenuProps)
     <MenuPrimitive.Root modal={false} {...(defaultOpen === undefined ? {} : { defaultOpen })}>
       <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
-        <MenuPrimitive.Content align="start" sideOffset={4} className={popupSurface}>
+        <MenuPrimitive.Content
+          align="start"
+          sideOffset={4}
+          className={popupSurface}
+          {...noPressWhileClosing}
+        >
           <Entries items={items} />
         </MenuPrimitive.Content>
       </MenuPrimitive.Portal>

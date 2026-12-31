@@ -4,6 +4,7 @@ import { Popover as PopoverPrimitive, Tooltip as TooltipPrimitive } from "radix-
 import type { ReactNode } from "react";
 
 import { cn } from "../cn";
+import { noPressWhileClosing } from "./closing";
 import { popupSurface } from "./styles";
 
 export type LogicalSide = "top" | "bottom" | "inline-start" | "inline-end";
@@ -60,6 +61,7 @@ export function Popover({
           sideOffset={6}
           aria-label={label}
           className={cn(popupSurface, "max-w-prose p-5")}
+          {...noPressWhileClosing}
         >
           {children}
         </PopoverPrimitive.Content>

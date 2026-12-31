@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ApiError, unwrap, type components } from "@wasla/api-client";
 import { Button, Card, Combobox, ErrorState, FormField, Input, Textarea, cn } from "@wasla/ui";
 
+import { showSaved } from "../../lib/edits";
 import { workspaceKey } from "../../lib/team/keys";
 import { isAdminRole, workspacePatch, type WorkspaceDraft } from "../../lib/team/rules";
 import { useWorkspace } from "../app/workspace-context";
@@ -99,7 +100,7 @@ export function WorkspaceSettings() {
   const save = useMutation({
     mutationFn: () => unwrap(session.api.PATCH("/api/v1/workspace", { body: patch })),
     onSuccess: async (next) => {
-      client.setQueryData(workspaceKey(scope), next);
+      showSaved(client, workspaceKey(scope), next);
       setSaved(true);
       // The name and address live in the profile's workspace list too (the switcher, the menu).
       if ("name" in patch || "slug" in patch) await reloadProfile();
