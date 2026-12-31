@@ -247,7 +247,7 @@ async def _tenant(session: AsyncSession, slug: str = "acme") -> Tenant:
 async def _owner(session: AsyncSession, tenant: Tenant) -> User:
     """Somebody for a notice to be addressed to.
 
-    `EmailOutbox.enqueue_for_tenant_owners` writes one row per *active owner*,
+    `OwnerNotices.enqueue` writes one row per *active owner*,
     so a workspace with no membership produces no mail however correct the
     transition is. The tests that count notices need a real recipient.
     """

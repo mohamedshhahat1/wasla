@@ -20,7 +20,6 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Final
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.models.user import User
@@ -28,8 +27,6 @@ from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.providers.base import validate_address
 from app.modules.notifications.repository import EmailOutboxRepository
 from app.modules.notifications.services.email_templates import EmailTemplate, subject_for
-from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
-from app.modules.workspaces.models.membership import Membership
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 from app.shared.security.crypto import CredentialCipher
@@ -253,44 +250,3 @@ class EmailOutbox:
                 },
             )
         return row
-
-    async def enqueue_for_tenant_owners(
-        self,
-        *,
-        tenant_id: uuid.UUID,
-        template: EmailTemplate,
-        idempotency_prefix: str,
-        context: Mapping[str, object] | None = None,
-    ) -> int:
-        """Queue one email per active owner of a workspace.
-
-        Owners rather than every member, because billing and lifecycle notices
-        are for the people who can act on them. The idempotency key is the
-        caller's prefix plus the owner's id, so the same event notifies each
-        owner exactly once however often it is replayed - and an owner added
-        after the event does not receive history.
-        """
-        statement = (
-            select(User)
-            .join(Membership, Membership.user_id == User.id)
-            .where(
-                Membership.tenant_id == tenant_id,
-                Membership.role == TenantRole.TENANT_OWNER,
-                Membership.status == MembershipStatus.ACTIVE,
-                User.is_active.is_(True),
-            )
-        )
-        owners = list((await self._session.execute(statement)).scalars())
-        queued = 0
-        for owner in owners:
-            row = await self.enqueue(
-                template=template,
-                recipient=owner.email,
-                idempotency_key=f"{idempotency_prefix}:{owner.id}",
-                context=context,
-                tenant_id=tenant_id,
-                user_id=owner.id,
-            )
-            if row is not None:
-                queued += 1
-        return queued

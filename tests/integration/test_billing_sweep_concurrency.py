@@ -662,7 +662,7 @@ async def test_two_overdue_invoices_of_one_workspace_produce_one_transition(
     the audit row and the notice.
     """
     tenant_id = tenants[0]
-    # `enqueue_for_tenant_owners` writes one row per *active owner*, so a
+    # `OwnerNotices.enqueue` writes one row per *active owner*, so a
     # workspace with nobody in it produces no mail however correct the
     # transition is - and the notice is what could double here.
     await owner(tenant_id)

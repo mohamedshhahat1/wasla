@@ -44,11 +44,6 @@
     "AuthService._start_subscription"
    ]
   },
-  "app/modules/notifications/services/email_outbox.py": {
-   "modules/workspaces/services/owner_notices": [
-    "EmailOutbox.enqueue_for_tenant_owners"
-   ]
-  },
   "app/modules/workspaces/services/workspace_service.py": {
    "workflows/workspace_lifecycle/lifecycle": [
     "WorkspaceService.create",

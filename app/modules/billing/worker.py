@@ -73,9 +73,9 @@ from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.channels.repositories.channel_capacity_repository import (
     PlatformCapacityReductionRepository,
 )
-from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
@@ -579,12 +579,12 @@ class BillingWorker:
         """
         sent = 0
         async with self._database.session() as session:
-            outbox = EmailOutbox(session, self._settings)
+            notices = OwnerNotices(session, self._settings)
             reductions = PlatformCapacityReductionRepository(session)
             tenants = TenantRepository(session)
             for reduction in await reductions.claim_unnotified(limit=self._claim_limit):
                 tenant = await tenants.get_by_id(reduction.tenant_id)
-                await outbox.enqueue_for_tenant_owners(
+                await notices.enqueue(
                     tenant_id=reduction.tenant_id,
                     template=EmailTemplate.CHANNEL_CAPACITY_REDUCTION_STARTED,
                     idempotency_prefix=f"capacity-reduction-started:{reduction.id}",
@@ -611,7 +611,7 @@ class BillingWorker:
                 now=now, ahead=CAPACITY_WARNING_AHEAD, limit=self._claim_limit
             ):
                 tenant = await tenants.get_by_id(reduction.tenant_id)
-                await outbox.enqueue_for_tenant_owners(
+                await notices.enqueue(
                     tenant_id=reduction.tenant_id,
                     template=EmailTemplate.CHANNEL_CAPACITY_REDUCTION_WARNING,
                     idempotency_prefix=f"capacity-reduction-warning:{reduction.id}",
@@ -622,11 +622,11 @@ class BillingWorker:
                 )
                 reduction.warned_at = now
                 sent += 1
-            sent += await self._notify_scheduled_misfits(session, outbox, tenants)
+            sent += await self._notify_scheduled_misfits(session, notices, tenants)
         return sent
 
     async def _notify_scheduled_misfits(
-        self, session: AsyncSession, outbox: EmailOutbox, tenants: TenantRepository
+        self, session: AsyncSession, notices: OwnerNotices, tenants: TenantRepository
     ) -> int:
         """Owners whose scheduled change will not hold their connections, told once per change."""
         sent = 0
@@ -644,7 +644,7 @@ class BillingWorker:
             if ahead is None or not needs_reduction(ahead, active):
                 continue
             tenant = await tenants.get_by_id(subscription.tenant_id)
-            queued = await outbox.enqueue_for_tenant_owners(
+            queued = await notices.enqueue(
                 tenant_id=subscription.tenant_id,
                 template=EmailTemplate.CHANNEL_CAPACITY_SCHEDULED,
                 idempotency_prefix=(
@@ -1084,7 +1084,7 @@ class BillingWorker:
             )
             # Keyed to the invoice, so a workspace that stays behind is told
             # once about this bill rather than once every sweep.
-            await EmailOutbox(session, self._settings).enqueue_for_tenant_owners(
+            await OwnerNotices(session, self._settings).enqueue(
                 tenant_id=subscription.tenant_id,
                 template=template,
                 idempotency_prefix=prefix,
@@ -1274,7 +1274,7 @@ class BillingWorker:
             # same period notifies once. No payment link: the template says so
             # and means it, because a bill with a link in it is the shape every
             # invoice-phishing email takes.
-            await EmailOutbox(session, self._settings).enqueue_for_tenant_owners(
+            await OwnerNotices(session, self._settings).enqueue(
                 tenant_id=subscription.tenant_id,
                 template=EmailTemplate.INVOICE_ISSUED,
                 idempotency_prefix=f"invoice-issued:{invoice.id}",
@@ -1315,7 +1315,7 @@ class BillingWorker:
         once, so a sweep replayed against the same row must not send twice.
         """
         tenant = await TenantRepository(session).get_by_id(subscription.tenant_id)
-        await EmailOutbox(session, self._settings).enqueue_for_tenant_owners(
+        await OwnerNotices(session, self._settings).enqueue(
             tenant_id=subscription.tenant_id,
             template=EmailTemplate.TRIAL_EXPIRED,
             idempotency_prefix=f"trial-expired:{subscription.id}",

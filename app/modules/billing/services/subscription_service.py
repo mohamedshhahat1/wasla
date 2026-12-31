@@ -66,9 +66,9 @@ from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, cha
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.identity.models.user import User
-from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     ConflictError,
@@ -175,7 +175,9 @@ class SubscriptionService:
         self._audit = AuditTrail(session, tenant_id=tenant_id)
         # Defaulted rather than required so existing construction sites keep
         # working; the request-scoped provider passes the real settings in.
-        self._outbox = EmailOutbox(session, settings if settings is not None else get_settings())
+        self._owner_notices = OwnerNotices(
+            session, settings if settings is not None else get_settings()
+        )
 
     async def _workspace_name(self) -> str:
         """The tenant's own name, for a template that mentions it.
@@ -697,7 +699,7 @@ class SubscriptionService:
         # Queued on this session, so the notice and the cancellation commit
         # together (ADR-042). Keyed on the moment it happened, so cancelling
         # again after a resume notifies again while a retried request does not.
-        await self._outbox.enqueue_for_tenant_owners(
+        await self._owner_notices.enqueue(
             tenant_id=self._tenant_id,
             template=EmailTemplate.SUBSCRIPTION_CANCELLED,
             idempotency_prefix=f"subscription-cancelled:{subscription.id}:{moment.isoformat()}",
