@@ -125,7 +125,7 @@ def reaches(path: str, root: Path = ROOT) -> set[str]:
 
 def reaches_a_port(path: str, root: Path = ROOT) -> bool:
     return any(
-        file.startswith("app/modules/") and file.endswith("/ports.py")
+        file.startswith(("app/modules/", "app/workflows/")) and file.endswith("/ports.py")
         for file in reaches(path, root)
     )
 

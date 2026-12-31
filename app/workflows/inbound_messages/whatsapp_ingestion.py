@@ -35,15 +35,12 @@ from app.modules.channels.services.messaging_limit_service import MessagingLimit
 from app.modules.channels.services.template_status_updates import apply_template_status_events
 from app.modules.media.workers.media_queue import MediaQueue
 from app.shared.config.settings import get_settings
+from app.workflows.inbound_messages import ports
 from app.workflows.inbound_messages.channel_ingestion import (
     AGENT_NOT_QUEUED,
     MEDIA_NOT_QUEUED,
     ChannelIngestionService,
     IngestionOutcome,
-)
-from app.workflows.whatsapp_coexistence.coexistence import (
-    apply_account_updates,
-    store_coexistence_deliveries,
 )
 
 
@@ -88,8 +85,8 @@ class WhatsAppIngestionService:
         # Coexistence (ADR-204): history and contacts are captured whole for the
         # onboarding worker (HI-01, CT-01); Meta disconnecting a number is
         # applied to the connections on that Messaging account (AU).
-        await store_coexistence_deliveries(self._session, coexistence_deliveries(payload))
-        await apply_account_updates(self._session, account_update_events(payload))
+        await ports.store_coexistence()(self._session, coexistence_deliveries(payload))
+        await ports.apply_account_updates()(self._session, account_update_events(payload))
         return outcome
 
 

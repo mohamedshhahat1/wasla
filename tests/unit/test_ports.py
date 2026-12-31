@@ -70,7 +70,7 @@ def test_a_port_is_named_after_the_place_that_declares_it() -> None:
     written = {
         f"{path.split('/')[2]}.{node.target.id}": ast.unparse(node.value.args[0])
         for path, file in Project.load().files.items()
-        if path.startswith("app/modules/") and path.endswith("/ports.py")
+        if path.startswith(("app/modules/", "app/workflows/")) and path.endswith("/ports.py")
         for node in file.tree.body
         if isinstance(node, ast.AnnAssign)
         and isinstance(node.target, ast.Name)
