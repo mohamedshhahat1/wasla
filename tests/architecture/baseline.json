@@ -1,7 +1,6 @@
 {
  "R1": {},
  "R2": {
-  "app/modules/analytics/repository.py | analytics -> reporting | app.modules.reporting.repositories.analytics_repository:EventCount": 1,
   "app/modules/audit/platform_access.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/recorder.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/repository.py | audit -> identity | app.modules.identity.models.user:User": 1,
@@ -163,7 +162,6 @@
  "R6": {
   "app/modules/agents/repositories/agent_repository.py | agents -> rag | app.modules.rag.repository:_answering_agent_can_search": 1,
   "app/modules/agents/services/agent_service.py | agents -> knowledge | app.modules.knowledge.repository:KnowledgeBaseRepository": 1,
-  "app/modules/analytics/repository.py | analytics -> reporting | app.modules.reporting.repositories.analytics_repository:EventCount": 1,
   "app/modules/billing/entitlements/entitlement_service.py | billing -> usage | app.modules.usage.repository:UsageEventRepository": 1,
   "app/modules/billing/entitlements/workspace_allowance.py | billing -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
   "app/modules/billing/services/invoice_service.py | billing -> usage | app.modules.usage.repository:UsageEventRepository": 1,
@@ -227,6 +225,7 @@
   "app/modules/reporting/platform/platform_usage.py | reporting -> usage | app.modules.usage.repository:TenantUsageTotal": 1,
   "app/modules/reporting/platform/platform_usage.py | reporting -> usage | app.modules.usage.repository:UsageTotal": 1,
   "app/modules/reporting/service.py | reporting -> analytics | app.modules.analytics.repository:AnalyticsEventRepository": 1,
+  "app/modules/reporting/service.py | reporting -> analytics | app.modules.analytics.repository:EventCount": 1,
   "app/modules/workspaces/repositories/invitation_repository.py | workspaces -> identity | app.modules.identity.repositories.user_repository:normalise_email": 1,
   "app/modules/workspaces/services/invitation_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,
   "app/modules/workspaces/services/membership_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,

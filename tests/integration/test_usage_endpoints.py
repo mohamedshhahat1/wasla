@@ -24,10 +24,10 @@ from httpx import AsyncClient
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.analytics.repository import EventCount
 from app.modules.conversations.dependencies import get_inbox_service
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.reporting.dependencies import get_analytics_service
-from app.modules.reporting.repositories.analytics_repository import EventCount
 from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
     ConversationMetrics,

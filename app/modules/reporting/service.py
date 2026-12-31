@@ -22,8 +22,7 @@ from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
-from app.modules.analytics.repository import AnalyticsEventRepository
-from app.modules.reporting.repositories.analytics_repository import EventCount
+from app.modules.analytics.repository import AnalyticsEventRepository, EventCount
 from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
     ChannelMetrics,

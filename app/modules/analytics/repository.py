@@ -1,17 +1,35 @@
-"""The analytics events of one workspace."""
+"""The analytics events of one workspace.
+
+Writes are staged, never committed, exactly as usage is: an event describes
+something that happened in the caller's transaction, so it lives or dies with
+it. A handoff that rolled back did not happen.
+
+Reads are aggregates. The one exception is the per-conversation history, which
+is genuinely a list of rows - "why did this conversation end up with a person"
+is answered by reading them, not by counting them.
+"""
 
 from __future__ import annotations
 
 import uuid
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, select
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
-from app.modules.reporting.repositories.analytics_repository import EventCount
 from app.shared.database.repository import TenantScopedRepository
+
+
+@dataclass(frozen=True, slots=True)
+class EventCount:
+    """How many of one kind of event, from one kind of source."""
+
+    event_type: AnalyticsEventType
+    source: AnalyticsSource
+    count: int
 
 
 class AnalyticsEventRepository(TenantScopedRepository[AnalyticsEvent]):
