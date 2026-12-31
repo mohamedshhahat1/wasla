@@ -32,7 +32,7 @@ import {
 } from "@wasla/ui";
 
 import { noteGoogleFlow } from "../../lib/account/google-flow";
-import { postDeviceLocale } from "../../lib/account/locale";
+import { postDeviceLocale, saveLocaleInOrder } from "../../lib/account/locale";
 import { accountModes, signInFacts } from "../../lib/account/methods";
 import { tabFlags } from "../../lib/account/tab-flags";
 import { googleEnabled } from "../../lib/env";
@@ -76,7 +76,7 @@ function LanguageSection() {
   const [choice, setChoice] = useState<Locale>(current);
   const save = useMutation({
     mutationFn: (locale: Locale) =>
-      unwrap(session.api.PATCH("/api/v1/auth/me", { body: { locale } })),
+      saveLocaleInOrder(() => unwrap(session.api.PATCH("/api/v1/auth/me", { body: { locale } }))),
     // The account first, then this device: the page reloads in the new language and direction.
     onSuccess: (profile) =>
       postDeviceLocale((profile.locale as Locale | null) ?? choice, "/settings/account"),
