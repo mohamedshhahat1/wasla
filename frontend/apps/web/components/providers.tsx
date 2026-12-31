@@ -9,6 +9,7 @@ import { ToastViewport, UiProvider } from "@wasla/ui";
 
 import { createQueryClient } from "../lib/query-client";
 import { SessionProvider } from "./session-provider";
+import "../lib/notify-at-once";
 
 /** TanStack Query, the design system's root with the server's dir, and the session (FE-2). */
 export function Providers({

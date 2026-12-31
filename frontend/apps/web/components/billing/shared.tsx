@@ -9,7 +9,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import {
   ApiError,
@@ -204,11 +204,15 @@ export type HostedPayment =
  * One function for every hosted payment (CK-01): a fresh idempotency key per press, the one POST,
  * then a top-level navigation to the URL the API returned - only after CK-03's check. Nothing of
  * the answer is stored, logged or rendered. A refusal keeps focus where it was (focusIfLost).
+ *
+ * Every attempt writes an invoice and a payment, so `pay` takes one press until that one is refused:
+ * from the press itself, not from when the button is drawn busy.
  */
 export function useHostedPayment(options?: { onRefused?: () => void }) {
   const { session } = useSession();
   const t = useTranslations("app.billing");
   const errors = useCodeText();
+  const opening = useRef(false);
   const start = useMutation({
     mutationFn: async (payment: HostedPayment) => {
       const key = newAttemptKey();
@@ -249,17 +253,34 @@ export function useHostedPayment(options?: { onRefused?: () => void }) {
       window.location.assign(url);
     },
     onError: () => {
+      opening.current = false;
       options?.onRefused?.();
       requestAnimationFrame(() => focusIfLost(document.getElementById(BILLING_HEADING)));
     },
   });
+  const pay = (payment: HostedPayment) => {
+    if (opening.current) return;
+    opening.current = true;
+    start.mutate(payment);
+  };
+  // Back from the payment page can show this one as it was left, still "opening".
+  const { reset } = start;
+  useEffect(() => {
+    const shown = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      opening.current = false;
+      reset();
+    };
+    window.addEventListener("pageshow", shown);
+    return () => window.removeEventListener("pageshow", shown);
+  }, [reset]);
   const code = start.error instanceof ApiError ? start.error.code : null;
   const message = start.isError
     ? start.error instanceof BadCheckoutUrl
       ? t("checkout.badUrl")
       : errors(code)
     : null;
-  return { start, message, code };
+  return { start, pay, message, code };
 }
 
 export class BadCheckoutUrl extends Error {

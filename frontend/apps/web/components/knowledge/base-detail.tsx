@@ -968,6 +968,7 @@ function BaseScreen({ id }: { id: string }) {
         confirmationLabel={t("delete.typeName")}
         confirmLabel={t("delete.confirm")}
         cancelLabel={t("edit.cancel")}
+        busy={remove.isPending}
         onConfirm={() => remove.mutate(true)}
       />
     </div>

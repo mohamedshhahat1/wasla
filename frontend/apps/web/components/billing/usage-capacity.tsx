@@ -261,9 +261,7 @@ function CapacityScreen() {
                     {owner ? (
                       <Button
                         {...busyProps(busy)}
-                        onClick={() =>
-                          !busy && payment.start.mutate({ kind: "topup", topupId: product.id })
-                        }
+                        onClick={() => !busy && payment.pay({ kind: "topup", topupId: product.id })}
                         aria-label={t("topups.buyOf", { name: product.name, price })}
                         data-action="buy-topup"
                       >
