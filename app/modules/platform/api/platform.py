@@ -75,6 +75,7 @@ from app.modules.workspaces.schemas.workspace import WorkspaceRead as WorkspaceS
 from app.shared.exceptions import ValidationError
 from app.shared.http.route import CommittingRoute
 from app.shared.text.text import StorableText
+from app.workflows.workspace_lifecycle.dependencies import AccountClosureDep
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform", tags=["platform"])
 
@@ -311,10 +312,10 @@ async def enable_user(
 async def delete_user(
     user_id: uuid.UUID,
     staff: PlatformAccountTargetDep,
-    accounts: AccountServiceDep,
+    closure: AccountClosureDep,
 ) -> AccountStateResponse:
     """Platform lifecycle operation; deleted identities are never reusable."""
-    user = await accounts.delete(user_id=user_id, actor=staff.user)
+    user = await closure.delete(user_id=user_id, actor=staff.user)
     return AccountStateResponse(
         id=user.id,
         email=user.email,

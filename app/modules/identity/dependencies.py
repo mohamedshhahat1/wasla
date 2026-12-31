@@ -16,7 +16,6 @@ from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.identity.services.account_service import AccountService
 from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.services.platform_authority import require_platform_authority_over
-from app.modules.identity.sessions.reauth import ReauthProofStore
 from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
@@ -57,7 +56,6 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 def get_account_service(
     settings: SettingsDep,
     session: SessionDep,
-    redis: RedisDep,
 ) -> AccountService:
     """Account lifecycle and session revocation (ADR-036).
 
@@ -70,9 +68,7 @@ def get_account_service(
     (ADR-042), not a call to a provider, so the service still reaches nothing
     outside PostgreSQL.
     """
-    # The proof store is wired here rather than left to the service to build,
-    # so the one route that closes an account cannot be the one that forgot.
-    return AccountService(session, settings=settings, reauth=ReauthProofStore(redis))
+    return AccountService(session, settings=settings)
 
 
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]

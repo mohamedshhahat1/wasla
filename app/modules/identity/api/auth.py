@@ -44,6 +44,7 @@ from app.modules.identity.services.password_reset_service import (
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.rate_limits import AuthRateLimit, RateLimiterDep
 from app.shared.http.route import CommittingRoute
+from app.workflows.workspace_lifecycle.dependencies import AccountClosureDep
 
 router = APIRouter(route_class=CommittingRoute, prefix="/auth", tags=["Authentication"])
 
@@ -351,7 +352,7 @@ async def set_password(
 async def delete_account(
     payload: AccountDeleteRequest,
     current_user: CurrentUserDep,
-    accounts: AccountServiceDep,
+    closure: AccountClosureDep,
     # Counted per client address like the rest of the credential surface: this
     # route verifies a password, so it is guessable in principle, and what it
     # does on success cannot be undone.
@@ -395,7 +396,7 @@ async def delete_account(
     row, so it cannot be re-registered and cannot be used to claim the deleted
     account's history. Nobody else's account is touched.
     """
-    user = await accounts.delete_self(
+    user = await closure.delete_self(
         user=current_user.user,
         current_password=payload.current_password,
         reauthentication_token=payload.reauthentication_token,

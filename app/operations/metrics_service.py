@@ -666,7 +666,7 @@ class MetricsService:
         One today: **active workspaces with no active owner**. Every code path
         that could produce one is supposed to prevent it - the tenant lock in
         `WorkspaceService`, the last-owner refusals in `MembershipService`, the
-        automatic suspension in `AccountService._withdraw_memberships` - and
+        automatic suspension in `AccountClosure._withdraw_memberships` - and
         this is what notices when one of them stops working, or when somebody
         produces the state with SQL.
 

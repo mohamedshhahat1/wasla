@@ -20,15 +20,6 @@
   "app/workers/runner.py": {"layer": "entry", "target": "(stays)"}
  },
  "symbols": {
-  "app/modules/identity/services/account_service.py": {
-   "workflows/workspace_lifecycle/account_closure": [
-    "AccountService.delete",
-    "AccountService.delete_self",
-    "AccountService._sole_ownerships",
-    "AccountService._withdraw_memberships",
-    "AccountService._tombstone"
-   ]
-  },
   "app/modules/identity/services/auth_service.py": {
    "workflows/workspace_lifecycle/registration": [
     "AuthService.register",

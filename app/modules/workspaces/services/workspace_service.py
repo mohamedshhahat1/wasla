@@ -929,7 +929,7 @@ class WorkspaceService:
         """Give an ownerless workspace an owner again. Platform staff only.
 
         The smallest operation that makes the suspension in
-        `AccountService._withdraw_memberships` recoverable, and deliberately no
+        `AccountClosure._withdraw_memberships` recoverable, and deliberately no
         larger. Platform staff acquire exactly one new power here - putting a
         workspace back under somebody's control - and specifically **not** a
         general ability to edit memberships, add themselves to a customer's

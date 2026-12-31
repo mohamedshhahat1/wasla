@@ -273,9 +273,6 @@
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> conversations | app.modules.conversations.repositories.conversation_repository:MessageRepository": 1,
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> leads | app.modules.leads.repository:LeadRepository": 1,
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
-  "app/modules/identity/services/account_service.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
-  "app/modules/identity/services/account_service.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
-  "app/modules/identity/services/account_service.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/modules/identity/services/auth_service.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
@@ -354,6 +351,9 @@
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> channels | app.modules.channels.repositories.channel_repository:ChannelConnectionRepository": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> contacts | app.modules.contacts.repositories.contact_repository:ContactRepository": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> contacts | app.modules.contacts.repositories.identity_repository:ContactIdentityRepository": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py | workflows/workspace_lifecycle -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/workflows/workspace_lifecycle/purge_worker.py | workflows/workspace_lifecycle -> media | app.modules.media.repositories.media_purge_repository:MediaPurgeLedger": 1
  },
  "R7": {
@@ -368,13 +368,6 @@
   "app/modules/conversations/services/messaging_service.py::MessagingService._record_attachment | conversations -> media | sets message_media.storage_key": 1,
   "app/modules/conversations/services/messaging_service.py::MessagingService._record_attachment | conversations -> media | sets message_media.storage_state": 2,
   "app/modules/conversations/services/messaging_service.py::MessagingService._record_attachment | conversations -> media | sets message_media.upload_started_at": 1,
-  "app/modules/identity/services/account_service.py::AccountService._tombstone | workflows/workspace_lifecycle -> identity | sets users.deleted_at": 1,
-  "app/modules/identity/services/account_service.py::AccountService._tombstone | workflows/workspace_lifecycle -> identity | sets users.is_active": 1,
-  "app/modules/identity/services/account_service.py::AccountService._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.revoked_at": 1,
-  "app/modules/identity/services/account_service.py::AccountService._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.revoked_by_id": 1,
-  "app/modules/identity/services/account_service.py::AccountService._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.status": 1,
-  "app/modules/identity/services/account_service.py::AccountService._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets tenants.status": 1,
-  "app/modules/identity/services/account_service.py::AccountService.delete | workflows/workspace_lifecycle -> identity | updates users": 1,
   "app/modules/identity/services/auth_service.py::AuthService._register | workflows/workspace_lifecycle -> identity | sets users.locale": 1,
   "app/modules/knowledge/repair.py::_backfill_one | knowledge -> rag | sets documents.content": 1,
   "app/modules/knowledge/repair.py::_backfill_one | knowledge -> rag | sets documents.content_hash": 1,
@@ -467,7 +460,14 @@
   "app/workflows/whatsapp_coexistence/coexistence.py::_record | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.contacts_sync_requested_at": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::_record | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.history_sync_request_id": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::_record | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.history_sync_requested_at": 1,
-  "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.sync_next_attempt_at": 5
+  "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.sync_next_attempt_at": 5,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._tombstone | workflows/workspace_lifecycle -> identity | sets users.deleted_at": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._tombstone | workflows/workspace_lifecycle -> identity | sets users.is_active": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.revoked_at": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.revoked_by_id": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets memberships.status": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure._withdraw_memberships | workflows/workspace_lifecycle -> workspaces | sets tenants.status": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure.delete | workflows/workspace_lifecycle -> identity | updates users": 1
  },
  "R8": {
   "app/modules/billing/api/billing.py::_purchase_read | reads payments across workspaces": 1,
@@ -770,7 +770,6 @@
   "app/modules/follow_ups/services/follow_up_service.py::FollowUpService._quiet_hours | select(Tenant)": 1,
   "app/modules/follow_ups/services/follow_up_settings_service.py::FollowUpSettingsService.update | select(FollowUpSettings)": 1,
   "app/modules/follow_ups/services/follow_up_settings_service.py::read_settings | select(FollowUpSettings)": 1,
-  "app/modules/identity/services/account_service.py::AccountService.delete | update(User)": 1,
   "app/modules/identity/services/auth_service.py::AuthService._remember_choice | update(User)": 1,
   "app/modules/identity/services/password_reset_service.py::PasswordResetService._lock_account | text()": 1,
   "app/modules/identity/services/platform_authority.py::live_platform_owners | select(User)": 1,
@@ -844,6 +843,7 @@
   "app/workflows/whatsapp_coexistence/coexistence.py::_live_account | select(WhatsAppAccount)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::apply_account_updates | select(WhatsAppAccount)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | select(WhatsAppAccount)": 1,
+  "app/workflows/workspace_lifecycle/account_closure.py::AccountClosure.delete | update(User)": 1,
   "app/workflows/workspace_lifecycle/purge.py::WorkspacePurgeService.claim_due | select(Tenant)": 1,
   "app/workflows/workspace_lifecycle/purge.py::WorkspacePurgeService.purge | text()": 4
  }
