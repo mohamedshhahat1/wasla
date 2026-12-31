@@ -49,10 +49,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.campaigns.reactions import release_quiet_waits
-from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
@@ -219,8 +218,8 @@ class WorkspaceService:
             # Quiet hours move with the zone; a campaign waiting for the old
             # window's end asks the new one at its next batch (TZ-01, TZ-03),
             # and so does a template follow-up (FQH-03).
-            await release_quiet_waits(self._session, tenant.id)
-            await release_follow_up_quiet_waits(self._session, tenant.id)
+            await ports.release_quiet_campaigns()(self._session, tenant.id)
+            await ports.release_quiet_follow_ups()(self._session, tenant.id)
 
         if changed:
             # The address and the time zone leave a trail. Auditing a rename

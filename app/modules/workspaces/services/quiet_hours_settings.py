@@ -20,9 +20,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.campaigns.reactions import release_quiet_waits
-from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
 from app.modules.identity.models.user import User
+from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import PermissionDeniedError, ValidationError
@@ -103,10 +102,10 @@ class CampaignSettingsService:
                 "current": _summary(after),
             },
         )
-        released = await release_quiet_waits(self._session, tenant.id)
+        released = await ports.release_quiet_campaigns()(self._session, tenant.id)
         # Template follow-ups waiting for the night ask the new window at the
         # next sweep too (FQH-03).
-        released_follow_ups = await release_follow_up_quiet_waits(self._session, tenant.id)
+        released_follow_ups = await ports.release_quiet_follow_ups()(self._session, tenant.id)
         logger.info(
             "workspace.campaign_settings_updated",
             extra={

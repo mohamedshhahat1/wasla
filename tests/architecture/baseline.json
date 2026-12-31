@@ -46,11 +46,7 @@
   "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:Agent": 1,
   "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:AgentStatus": 1,
   "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:AgentTool": 1,
-  "app/modules/rag/repository.py | rag -> knowledge | app.modules.knowledge.models:KnowledgeBase": 1,
-  "app/modules/workspaces/services/quiet_hours_settings.py | workspaces -> campaigns | app.modules.campaigns.reactions:release_quiet_waits": 1,
-  "app/modules/workspaces/services/quiet_hours_settings.py | workspaces -> follow_ups | app.modules.follow_ups.reactions:release_follow_up_quiet_waits": 1,
-  "app/modules/workspaces/services/workspace_service.py | workspaces -> campaigns | app.modules.campaigns.reactions:release_quiet_waits": 1,
-  "app/modules/workspaces/services/workspace_service.py | workspaces -> follow_ups | app.modules.follow_ups.reactions:release_follow_up_quiet_waits": 1
+  "app/modules/rag/repository.py | rag -> knowledge | app.modules.knowledge.models:KnowledgeBase": 1
  },
  "R3": {
   "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1,
