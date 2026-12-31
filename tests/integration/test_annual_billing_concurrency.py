@@ -30,17 +30,23 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models.billing import BillingInterval, Plan, PlanPrice, Subscription, SubscriptionStatus
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
-from app.db.models.payment_method import PaymentMethodStatus
 from app.modules.audit.models import AuditLog
+from app.modules.billing import worker as worker_module
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    PlanPrice,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.rules import billing_calendar
+from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services import billing_calendar
-from app.services.checkout_service import APPLIED, CheckoutService
-from app.services.plan_catalog import PlanCatalog
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner, erase_ledger
 from tests.fakes import as_database
 from tests.integration.test_billing_remediation_journeys import Paymob, _callback

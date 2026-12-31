@@ -21,18 +21,22 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service, get_plan_catalog, get_subscription_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.billing import (
+from app.modules.billing.dependencies import (
+    get_entitlement_service,
+    get_plan_catalog,
+    get_subscription_service,
+)
+from app.modules.billing.entitlements.entitlement_service import Entitlement
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
+from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.services.entitlement_service import Entitlement
-from app.services.subscription_service import SubscriptionService
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from tests.integration.plan_catalogue import own_plan
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -309,7 +313,7 @@ async def test_a_workspace_with_no_subscription_has_nothing_to_cancel(
 
 async def test_a_new_plans_limits_apply_at_once(db_session: AsyncSession) -> None:
     """The point of an upgrade: the allowance arrives when the customer pays."""
-    from app.services.entitlement_service import EntitlementService
+    from app.modules.billing.entitlements.entitlement_service import EntitlementService
 
     tenant = await _tenant(db_session)
     await _plan(db_session, {LimitKey.AGENTS: 1}, code="starter", price="0.00")

@@ -11,8 +11,13 @@ from decimal import Decimal
 
 import pytest
 
-from app.db.models.billing import BillingInterval, PlanPrice, PlanVersion
-from app.services.commercial_policy import ChangeTiming, Terms, annualised, change_timing
+from app.modules.billing.models.billing import BillingInterval, PlanPrice, PlanVersion
+from app.modules.billing.rules.commercial_policy import (
+    ChangeTiming,
+    Terms,
+    annualised,
+    change_timing,
+)
 
 PRO, BUSINESS, STARTER = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
 

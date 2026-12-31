@@ -39,10 +39,11 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey
 from app.db.models.media_purge import MediaPurgeObject
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.entitlements.entitlement_service import hold_limit_lock
+from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.user import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
@@ -75,7 +76,6 @@ from app.modules.rag.repository import (
     Snapshot,
 )
 from app.modules.rag.text_normalisation import for_storage
-from app.services.entitlement_service import hold_limit_lock
 from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released

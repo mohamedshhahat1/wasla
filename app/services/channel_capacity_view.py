@@ -19,9 +19,10 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey
-from app.repositories.billing_repository import SubscriptionRepository
-from app.schemas.billing import ChannelCapacityBreakdown
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.schemas.billing import ChannelCapacityBreakdown
 from app.schemas.channel_capacity import (
     CapacityReductionRead,
     ChannelCapacityRead,
@@ -31,7 +32,6 @@ from app.schemas.channel_capacity import (
 from app.schemas.channel_connection import ChannelConnectionRead
 from app.services.capacity_reduction import ChannelCapacityReductions, needs_reduction
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.entitlement_service import EntitlementService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 

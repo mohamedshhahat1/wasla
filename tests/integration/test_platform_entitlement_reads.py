@@ -40,12 +40,12 @@ from app.core.crypto import generate_key
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.schemas.topup import TopupGrantWithdraw
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.topup_admin import TopupAdmin
-from app.schemas.topup import TopupGrantWithdraw
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.channel import Channel

@@ -17,18 +17,22 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import TOPUP_LIMITS, BillingInterval, LimitKey, PlanScope
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import TOPUP_LIMITS, BillingInterval, LimitKey, PlanScope
+from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import (
+    ChangeMode,
+    PlanCreate,
+    SubscriptionChangePlan,
+)
+from app.modules.billing.schemas.topup import TopupGrantCreate
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.platform.topup_admin import TopupAdmin
-from app.schemas.custom_plan import CustomPlanOfferCreate
-from app.schemas.platform_billing import ChangeMode, PlanCreate, SubscriptionChangePlan
-from app.schemas.topup import TopupGrantCreate
-from app.services.entitlement_service import EntitlementService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.integration.topup_harness import (

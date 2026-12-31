@@ -27,13 +27,19 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
-from app.db.models.billing import BillingInterval, LimitKey, Plan
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.db.models.payment_method import PaymentMethod
-from app.integrations.billing.paymob import hmac_signature, token_hmac_signature
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.models.payment_method import PaymentMethod
+from app.modules.billing.providers.paymob import hmac_signature, token_hmac_signature
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

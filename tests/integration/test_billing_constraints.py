@@ -18,10 +18,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, Plan, PlanVersion
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import BillingInterval, Plan, PlanVersion
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.plan_catalog import PlanCatalog
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

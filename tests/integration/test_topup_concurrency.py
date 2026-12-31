@@ -26,7 +26,22 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.billing import (
+from app.db.models.campaign import Campaign, CampaignStatus
+from app.db.models.conversation import (
+    Contact,
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+)
+from app.db.models.whatsapp import WhatsAppAccount
+from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -35,17 +50,16 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.campaign import Campaign, CampaignStatus
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.db.models.topup import (
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.models.topup import (
     TopupEntitlement,
     TopupProduct,
     TopupPurchase,
@@ -53,33 +67,30 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.schemas.platform_billing import (
+    ChangeMode,
+    PlanCreate,
+    PlanVersionCreate,
+    SubscriptionChangePlan,
+)
+from app.modules.billing.schemas.topup import TopupGrantCreate
+from app.modules.billing.services.checkout_service import (
+    APPLIED,
+    DUPLICATE,
+    REFUSED,
+    CheckoutService,
+)
+from app.modules.billing.services.topup_ledger import TopupLedger
+from app.modules.billing.services.topup_service import TopupService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.platform.topup_admin import TopupAdmin
 from app.repositories.campaign_repository import AudienceFilter
-from app.schemas.platform_billing import (
-    ChangeMode,
-    PlanCreate,
-    PlanVersionCreate,
-    SubscriptionChangePlan,
-)
-from app.schemas.topup import TopupGrantCreate
 from app.services.campaign_service import CampaignService
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
-from app.services.checkout_service import APPLIED, DUPLICATE, REFUSED, CheckoutService
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import PlanCatalog
-from app.services.topup_ledger import TopupLedger
-from app.services.topup_service import TopupService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PlanLimitExceededError

@@ -28,6 +28,7 @@ from typing import Final, Protocol
 
 import app.db.models  # noqa: F401 - registers every table
 from app.bootstrap.realtime import install as install_events
+from app.modules.billing.worker import BillingWorker
 from app.modules.notifications.worker import EmailWorker
 from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.modules.rag.workers.ingestion_worker import IngestionWorker
@@ -47,7 +48,6 @@ from app.shared.realtime import set_event_sink
 from app.shared.redis import RedisClient
 from app.shared.resilience.circuit import set_circuit_store
 from app.workers.ai_worker import AgentWorker
-from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.follow_up_worker import FollowUpWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker

@@ -24,8 +24,8 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
-from app.db.models.billing import LimitKey
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import LimitKey
 from app.modules.rag.models import Document
 from tests.integration.test_plan_enforcement import ExhaustedEntitlements
 from tests.integration.test_tenant_isolation import (  # noqa: F401 - fixtures

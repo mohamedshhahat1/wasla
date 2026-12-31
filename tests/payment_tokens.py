@@ -6,7 +6,7 @@ import base64
 import uuid
 from typing import Any
 
-from app.db.models.payment_method import PaymentMethod
+from app.modules.billing.models.payment_method import PaymentMethod
 from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 

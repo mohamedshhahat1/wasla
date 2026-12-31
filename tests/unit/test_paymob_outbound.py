@@ -37,9 +37,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.billing.base import ProviderError
-from app.integrations.billing.checkout import CheckoutRequest
-from app.integrations.billing.paymob import REGIONS, PaymobProvider
+from app.modules.billing.providers.base import ProviderError
+from app.modules.billing.providers.checkout import CheckoutRequest
+from app.modules.billing.providers.paymob import REGIONS, PaymobProvider
 from app.shared.security.net import GuardedTransport, UnsafeUrlError
 from tests.paymob_orders import order_from_request
 

@@ -60,7 +60,7 @@ wasla/
 |   |-- bootstrap/           puts the parts together when a process starts
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
-|   |                         workspaces, rag, knowledge
+|   |                         workspaces, rag, knowledge, billing
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
@@ -69,7 +69,7 @@ wasla/
 |   |-- services/            business logic / use cases, of what has not moved yet
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
 |   |                         (the list of routers, and the routes that have not moved yet)
-|   |-- integrations/        provider clients that have not moved yet: billing, meta, whatsapp
+|   |-- integrations/        provider clients that have not moved yet: meta, whatsapp
 |   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
@@ -703,7 +703,7 @@ Cross-tenant reads answer `not_found`, never `forbidden`, so error codes cannot 
 
 Platform roles (`PLATFORM_OWNER`, `PLATFORM_ADMIN`) are separate from tenant roles (`TENANT_OWNER`, `TENANT_ADMIN`, `MEMBER`) and are never conflated: a platform role grants nothing inside a workspace, and owning a workspace grants nothing across the platform. Both directions are tested. Within the platform the two roles are ranked — an admin cannot disable, delete or demote a platform owner — and one live platform owner must always remain; `app/modules/identity/services/platform_authority.py` holds both rules and the single definition of "live" they share.
 
-`app/platform/` is a package rather than a few methods on existing services, and that is the point: every other query in this codebase is built so it *cannot* cross a tenant boundary, so the exception belongs somewhere a reviewer looks for it. A cross-tenant read outside this package is a bug.
+`app/platform/` and `app/modules/billing/admin/` are packages rather than a few methods on existing services, and that is the point: every other query in this codebase is built so it *cannot* cross a tenant boundary, so the exception belongs somewhere a reviewer looks for it. A cross-tenant read outside them is a bug.
 
 What it answers today, under `/api/v1/platform/*` and behind the platform-role dependency: how many workspaces exist and in what state, how many WhatsApp numbers are connected and live, what the platform consumed in a window, and what each workspace consumed — the last computed from the same counters that workspace sees, so an operator and a customer quote the same number.
 

@@ -35,9 +35,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, Plan, PlanVersion
-from app.services.entitlement_terms import LEGACY_CHANNEL_TYPES, ordered
-from app.services.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT
+from app.modules.billing.entitlements.entitlement_terms import LEGACY_CHANNEL_TYPES, ordered
+from app.modules.billing.entitlements.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT
+from app.modules.billing.models.billing import BillingInterval, Plan, PlanVersion
 
 #: What a plan is when the caller did not say. Matches the model defaults rather
 #: than the migration's catalogue, so a fixture that names only a code gets a

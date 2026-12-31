@@ -288,7 +288,7 @@ def r11_processes_register_every_table(processes: dict[str, str]) -> list[Violat
 def registers_models(tree: ast.Module) -> bool:
     """Whether a file imports the registry *itself*, at the top level.
 
-    `from app.db.models.billing import X` does not count. It registers every
+    `from app.modules.billing.models.billing import X` does not count. It registers every
     table today only because it happens to run the package first, which is the
     accident R11 exists to stop relying on.
     """

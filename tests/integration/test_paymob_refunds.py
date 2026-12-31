@@ -30,15 +30,19 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, LimitKey
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.integrations.billing.base import ProviderError
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import (
+from app.modules.billing.models.billing import BillingInterval, LimitKey
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.providers.base import ProviderError
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DUPLICATE,
     MISMATCHED,
@@ -47,7 +51,9 @@ from app.services.checkout_service import (
     UNMATCHED,
     CheckoutService,
 )
-from app.services.refund_service import RefundService
+from app.modules.billing.services.refund_service import RefundService
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import ConflictError, NotFoundError
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for

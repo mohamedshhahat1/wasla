@@ -29,9 +29,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.invoice import (
+from app.modules.billing import worker as worker_module
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoicePurpose,
@@ -39,32 +42,29 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethodStatus
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.repositories.invoice_repository import PlatformInvoiceRepository
-from app.schemas.platform_billing import PlanMigrationCreate, PlanVersionCreate
-from app.services.checkout_service import (
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
+from app.modules.billing.schemas.platform_billing import PlanMigrationCreate, PlanVersionCreate
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DUPLICATE,
     MISMATCHED,
     CheckoutService,
 )
-from app.services.entitlement_service import EntitlementService
-from app.services.invoice_service import InvoiceService
-from app.services.recurring_service import (
+from app.modules.billing.services.invoice_service import InvoiceService
+from app.modules.billing.services.recurring_service import (
     MAX_COLLECTION_ATTEMPTS,
     PERMANENT_FAILURE,
     RecurringService,
 )
-from app.services.subscription_service import SubscriptionService
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.worker import BillingWorker
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner
 from tests.fakes import as_database
 from tests.integration.plan_catalogue import own_plan
@@ -980,7 +980,7 @@ async def test_voiding_an_overdue_renewal_needs_an_explicit_policy(
     db_session: AsyncSession,
 ) -> None:
     """BILL-10: a void never silently reactivates; `waive` is recorded as a waiver."""
-    from app.db.models.billing import BillingAdjustment, BillingAdjustmentKind
+    from app.modules.billing.models.billing import BillingAdjustment, BillingAdjustmentKind
     from app.shared.exceptions import ValidationError
 
     tenant, owner = await _workspace(db_session)
@@ -1022,8 +1022,8 @@ async def test_a_hosted_payment_whose_callback_was_lost_is_recovered_by_inquiry(
     sent, a resolved incident recording the recovery, and the saved card
     recovered by Card Token Inquiry.
     """
-    from app.db.models.payment_method import PaymentMethod
-    from app.services.payment_reconciliation_service import PaymentReconciler
+    from app.modules.billing.models.payment_method import PaymentMethod
+    from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
 
     tenant, owner = await _workspace(db_session)
     paymob = Paymob()

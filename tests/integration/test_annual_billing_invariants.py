@@ -25,7 +25,9 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -34,12 +36,15 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
+from app.modules.billing.models.topup import (
+    TopupEntitlement,
+    TopupPurchase,
+    TopupSource,
+    TopupStatus,
+)
+from app.modules.billing.rules import billing_calendar
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
-from app.services import billing_calendar
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import PlanCatalog
 from tests.integration.annual_billing_oracle import ledger_violations, oracle_entitlement
 from tests.integration.plan_catalogue import own_plan
 from tests.workspace_timezone import TEST_TIMEZONE

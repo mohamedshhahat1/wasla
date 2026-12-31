@@ -24,13 +24,13 @@ import pytest_asyncio
 from sqlalchemy import func, select, update
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.repositories.campaign_repository import (
     AudienceFilter,
     AudienceRepository,
     CampaignRecipientRepository,
 )
 from app.services.campaign_service import CHANNEL_NOT_IN_PLAN_CODE, CampaignService
-from app.services.entitlement_service import EntitlementService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.exceptions import PlanLimitExceededError, ValidationError

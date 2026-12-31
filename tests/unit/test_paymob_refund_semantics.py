@@ -28,8 +28,8 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.billing.checkout import EventKind, InquiryVerdict
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.providers.checkout import EventKind, InquiryVerdict
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
 
 HMAC_SECRET = "refund-semantics-hmac"
 PARENT = 542754263

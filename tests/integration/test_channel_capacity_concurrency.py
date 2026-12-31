@@ -34,16 +34,28 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.topup import (
+    TopupEntitlement,
+    TopupPurchase,
+    TopupSource,
+    TopupStatus,
+)
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
@@ -55,13 +67,11 @@ from app.services.channel_capacity import (
     ChannelSlot,
 )
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.plan_catalog import PlanCatalog
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger
 from tests.channel_fakes import SyntheticAdapter
 from tests.fake_ownership import FakeOwnershipVerifier

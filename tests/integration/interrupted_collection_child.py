@@ -37,10 +37,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.models.billing import Subscription
-from app.db.models.invoice import Invoice, InvoiceStatus
-from app.integrations.billing.checkout import SavedMethodCharge, SavedPaymentMethod
-from app.services.recurring_service import RecurringService
+from app.modules.billing.models.billing import Subscription
+from app.modules.billing.models.invoice import Invoice, InvoiceStatus
+from app.modules.billing.providers.checkout import SavedMethodCharge, SavedPaymentMethod
+from app.modules.billing.services.recurring_service import RecurringService
 from tests.payment_tokens import PROTECTOR
 
 

@@ -42,10 +42,11 @@ import pytest_asyncio
 from fastapi import FastAPI
 from sqlalchemy import delete, func, select, text
 
-from app.db.models.billing import LimitKey
 from app.db.models.media_purge import MediaPurgeObject
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.entitlements.entitlement_service import _lock_id
+from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.user import User
 from app.modules.knowledge.dependencies import get_knowledge_service
 from app.modules.knowledge.models import KnowledgeBase
@@ -56,7 +57,6 @@ from app.modules.rag.repository import DocumentRepository
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
-from app.services.entitlement_service import _lock_id
 from app.shared.database.session import Database
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.shared.redis import RedisClient

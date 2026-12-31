@@ -32,22 +32,22 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models.billing import LimitKey
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.topup import TopupPurchase, TopupStatus
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.models.topup import TopupPurchase, TopupStatus
+from app.modules.billing.schemas.topup import TopupGrantWithdraw
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
-from app.platform.topup_admin import TopupAdmin
-from app.schemas.topup import TopupGrantWithdraw
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.entitlement_service import EntitlementService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError

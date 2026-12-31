@@ -41,11 +41,10 @@ from app.modules.workspaces.dependencies import (
     ActiveWorkspaceDep,
     TenantAdminDep,
     TenantOwnerDep,
-    WorkspaceMembershipDep,
     WorkspaceServiceDep,
 )
 from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.rate_limits import WorkspaceGatesRateLimit, WorkspaceRateLimit
+from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.modules.workspaces.schemas.workspace import (
     CampaignSettingsRead,
     CampaignSettingsUpdateRequest,
@@ -66,8 +65,6 @@ from app.modules.workspaces.services.quiet_hours_settings import (
     CampaignSettings,
     CampaignSettingsService,
 )
-from app.schemas.workspace_gates import WorkspaceGates
-from app.services import workspace_gates_service
 from app.services.follow_up_settings_service import (
     FollowUpSettingsService,
     SequenceSettings,
@@ -75,7 +72,7 @@ from app.services.follow_up_settings_service import (
     clean_guidance,
 )
 from app.shared.exceptions import ValidationError
-from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.dependencies import SessionDep
 from app.shared.http.rate_limits import AuthRateLimit
 from app.shared.http.route import CommittingRoute
 from app.shared.text.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
@@ -153,35 +150,6 @@ async def read_workspace(
 ) -> WorkspaceRead:
     """Open to any member. Knowing which workspace you are in is not privileged."""
     return _read(workspace.tenant)
-
-
-@router.get(
-    "/workspace/gates",
-    response_model=WorkspaceGates,
-    summary="What every member may know to draw the workspace's banners",
-)
-async def read_workspace_gates(
-    workspace: WorkspaceMembershipDep,
-    session: SessionDep,
-    settings: SettingsDep,
-    response: Response,
-    limit: WorkspaceGatesRateLimit,
-) -> WorkspaceGates:
-    """Open to any member, and answers for a suspended workspace too (FEB-07, ADR-194).
-
-    Status, whether a renewal is owed, the subscription's status, the trial's
-    end and two channel-capacity flags - and nothing a member may not see: no
-    amount, price, invoice, card or limit. It is the one workspace route a
-    suspended workspace still answers, because it is the call the suspended
-    banner needs; it reads, and writes nothing.
-
-    A revoked member gets 403 `membership_revoked`; somebody who never belonged,
-    404.
-    """
-    response.headers["Cache-Control"] = "no-store"
-    return await workspace_gates_service.read_workspace_gates(
-        session, tenant=workspace.tenant, settings=settings
-    )
 
 
 @router.patch(

@@ -68,6 +68,7 @@ from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
 from app.modules.analytics.models import AnalyticsSource
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.embeddings.embedding_spaces import next_space_client
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
@@ -82,7 +83,6 @@ from app.repositories.agent_turn_repository import (
 )
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.services.entitlement_service import EntitlementService
 from app.services.inbox_service import InboxService
 from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer

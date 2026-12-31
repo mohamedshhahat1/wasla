@@ -19,15 +19,15 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, Plan
 from app.db.models.whatsapp import WhatsAppAccountStatus
-from app.integrations.billing import MANUAL_PROVIDER
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository, PlatformAuditLogRepository
+from app.modules.billing.models.billing import BillingInterval, Plan
+from app.modules.billing.providers import MANUAL_PROVIDER
+from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.subscription_service import SubscriptionService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -286,8 +286,8 @@ async def test_a_platform_payment_appears_in_the_workspaces_own_trail(
     db_session: AsyncSession,
 ) -> None:
     """The customer is entitled to see who marked their invoice paid."""
-    from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
-    from app.platform.platform_billing import PlatformBillingService
+    from app.modules.billing.admin.platform_billing import PlatformBillingService
+    from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 
     tenant = await _tenant(db_session)
     staff = await _user(db_session, email="staff@example.com")

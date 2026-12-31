@@ -20,9 +20,9 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.schemas.billing import ChannelCapacityBreakdown, TypedSlotRead
-from app.services.channel_fit import ChannelCapacity
-from app.services.entitlement_terms import ordered
+from app.modules.billing.entitlements.channel_fit import ChannelCapacity
+from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.schemas.billing import ChannelCapacityBreakdown, TypedSlotRead
 from app.shared.channel import Channel
 
 #: The most connections one selection may name. A request bound, not a product rule.

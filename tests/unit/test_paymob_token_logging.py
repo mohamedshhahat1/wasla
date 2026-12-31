@@ -18,8 +18,8 @@ from decimal import Decimal
 import httpx
 import pytest
 
-from app.integrations.billing.checkout import SavedMethodCharge
-from app.integrations.billing.paymob import (
+from app.modules.billing.providers.checkout import SavedMethodCharge
+from app.modules.billing.providers.paymob import (
     CARD_TOKEN_INQUIRY_PATH,
     INQUIRY_AUTH_PATH,
     INTENTION_PATH,
@@ -132,7 +132,7 @@ async def test_a_card_token_inquiry_logs_no_bearer_value(
 async def test_the_sentinel_search_would_see_a_leak(caplog: pytest.LogCaptureFixture) -> None:
     """The control: the same search over a record that does carry a token."""
     with caplog.at_level(logging.INFO):
-        logging.getLogger("app.integrations.billing.paymob").info(
+        logging.getLogger("app.modules.billing.providers.paymob").info(
             "billing.paymob_saved_method_charged", extra={"token": CARD_TOKEN}
         )
     assert _leaks(caplog.records) != []

@@ -31,25 +31,25 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     Invoice,
     InvoicePurpose,
     InvoiceStatus,
     Payment,
     PaymentStatus,
 )
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import APPLIED, DUPLICATE, CheckoutService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import APPLIED, DUPLICATE, CheckoutService
-from app.services.entitlement_service import EntitlementService
 from tests.billing_fixtures import pin
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for

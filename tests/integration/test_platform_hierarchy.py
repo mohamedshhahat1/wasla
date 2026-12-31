@@ -34,10 +34,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import PlatformRole, User
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.identity.services.platform_authority import live_platform_role
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

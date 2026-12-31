@@ -21,13 +21,13 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import Plan, PlanVersion, Subscription
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import Plan, PlanVersion, Subscription
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.plan_catalog import PlanCatalog
 
 
 async def add_owner(

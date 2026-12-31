@@ -10,7 +10,7 @@ before the application is imported:
 - the two provider URLs a *browser* is sent to, so they point at the fakes
   service's published port instead of Google and Paymob:
   `app.modules.identity.providers.google.client.GOOGLE_AUTHORIZATION_URL` and the checkout
-  host of `app.integrations.billing.paymob.REGIONS["egypt"]`;
+  host of `app.modules.billing.providers.paymob.REGIONS["egypt"]`;
 - api only: WhatsApp ownership verification uses
   `tests.fake_ownership.FakeOwnershipVerifier`, which owns every phone number id
   starting ``PNID-E2E`` - for the access-token form and for Embedded Signup;
@@ -56,7 +56,7 @@ class _OwnsTheE2ENumbers(dict[str, str]):
 
 
 def _browser_urls() -> None:
-    from app.integrations.billing import paymob
+    from app.modules.billing.providers import paymob
     from app.modules.identity.providers.google import client as google_client
 
     google_client.GOOGLE_AUTHORIZATION_URL = f"{FAKES_PUBLIC}/google/authorize"  # type: ignore[misc]

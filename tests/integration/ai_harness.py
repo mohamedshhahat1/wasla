@@ -38,7 +38,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.agents.registry import ToolRegistry
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import AgentTurn
-from app.db.models.billing import BillingInterval, Plan
 from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead
@@ -46,6 +45,7 @@ from app.db.models.tool_execution import ToolExecution
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.analytics.models import AnalyticsEvent
 from app.modules.audit.models import AuditLog
+from app.modules.billing.models.billing import BillingInterval, Plan
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent
 from app.modules.workspaces.models.tenant import Tenant

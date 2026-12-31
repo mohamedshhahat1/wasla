@@ -48,7 +48,6 @@ from app.channels.outcomes import (
 from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
 from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
-from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_CAMPAIGN_NAME_LENGTH,
@@ -92,6 +91,12 @@ from app.integrations.whatsapp.client import (
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository
+from app.modules.billing.entitlements.entitlement_service import (
+    CHANNEL_NOT_IN_PLAN_DETAIL,
+    EntitlementService,
+    hold_limit_lock,
+)
+from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -134,11 +139,6 @@ from app.services.campaign_header_media_service import (
 )
 from app.services.campaign_segment_service import CampaignSegmentService, narrowed
 from app.services.contact_cap import ContactFrequencyCapError
-from app.services.entitlement_service import (
-    CHANNEL_NOT_IN_PLAN_DETAIL,
-    EntitlementService,
-    hold_limit_lock,
-)
 from app.services.messaging_service import (
     MessagingService,
     TemplateRefusedError,

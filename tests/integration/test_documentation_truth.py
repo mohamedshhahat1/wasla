@@ -173,9 +173,9 @@ def test_the_billing_subsystem_the_documentation_describes_is_importable() -> No
     describes something absent *and* when it denies something present, and the
     cheapest guard against the second is to import what it names.
     """
-    from app.services.checkout_service import CheckoutService
-    from app.services.recurring_service import RecurringService
-    from app.services.refund_service import RefundService
+    from app.modules.billing.services.checkout_service import CheckoutService
+    from app.modules.billing.services.recurring_service import RecurringService
+    from app.modules.billing.services.refund_service import RefundService
 
     named = (CheckoutService, RecurringService, RefundService)
     assert [service.__name__ for service in named] == [

@@ -17,7 +17,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.billing import (
+from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
     ACCOUNT_LIMITS,
     BillingInterval,
     LimitKey,
@@ -25,15 +27,16 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.billing.repositories.billing_repository import (
+    PlanRepository,
+    SubscriptionRepository,
+)
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
-from app.services.entitlement_service import EntitlementService
 from app.shared.exceptions import PlanLimitExceededError
 from tests.integration.conftest import built_from_migrations
 from tests.integration.plan_catalogue import own_plan

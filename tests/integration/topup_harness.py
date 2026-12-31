@@ -20,23 +20,23 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey, Plan, Subscription
-from app.db.models.invoice import Payment
-from app.db.models.topup import (
+from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import LimitKey, Plan, Subscription
+from app.modules.billing.models.invoice import Payment
+from app.modules.billing.models.topup import (
     TopupEntitlement,
     TopupProduct,
     TopupProductPlan,
     TopupScope,
     TopupValidity,
 )
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import CheckoutService
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.services.topup_service import StartedTopupCheckout, TopupService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import CheckoutService
-from app.services.entitlement_service import Entitlement, EntitlementService
-from app.services.plan_catalog import PlanCatalog
-from app.services.subscription_service import SubscriptionService
-from app.services.topup_service import StartedTopupCheckout, TopupService
 from app.shared.channel import Channel
 from tests.billing_fixtures import add_owner
 from tests.integration.plan_catalogue import own_plan

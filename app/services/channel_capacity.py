@@ -40,10 +40,10 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey
-from app.services.channel_fit import ChannelCapacity
-from app.services.entitlement_service import EntitlementService, hold_limit_lock
-from app.services.entitlement_terms import ordered
+from app.modules.billing.entitlements.channel_fit import ChannelCapacity
+from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
+from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.models.billing import LimitKey
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger

@@ -40,40 +40,40 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
-from app.db.models.billing import (
+from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.db.models.whatsapp import WhatsAppAccount
+from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoiceStatus,
     Payment,
     PaymentStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.integrations.billing import paymob
-from app.integrations.billing.paymob import hmac_signature
-from app.main import create_app
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.providers import paymob
+from app.modules.billing.providers.paymob import hmac_signature
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.billing_repository import SubscriptionRepository
-from app.repositories.invoice_repository import InvoiceRepository
-from app.services.entitlement_service import EntitlementService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, get_session
-from app.workers.billing_worker import BillingWorker
 from tests.conftest import AllowingEntitlements
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for, order_from_request
@@ -973,7 +973,7 @@ async def test_a_suspended_workspace_cannot_change_its_way_out_of_the_bill(
     which is false for a workspace that owes money and would send somebody down
     a path that does not fix their problem.
     """
-    from app.services.subscription_service import SubscriptionService
+    from app.modules.billing.services.subscription_service import SubscriptionService
     from app.shared.exceptions import ConflictError
 
     tenant = await _tenant(db_session)

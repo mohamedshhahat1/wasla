@@ -81,7 +81,6 @@ from app.channels.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.db.models.billing import LimitKey
 from app.db.models.business_initiated import LedgerSource
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import ChannelConnection, ConnectionHealth, IdentityKind
@@ -99,6 +98,8 @@ from app.integrations.whatsapp.client import TemplateWithdrawnError, build_http_
 from app.integrations.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.user import User
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
@@ -123,7 +124,6 @@ from app.services.business_initiated_ledger import (
     PortfolioLimitReachedError,
 )
 from app.services.credential_service import CredentialService
-from app.services.entitlement_service import EntitlementService
 from app.services.follow_up_sequences import SequenceService
 from app.services.media_service import content_hash as media_content_hash
 from app.services.opt_out import record_opt_out

@@ -29,21 +29,14 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
-    BillingInterval,
-    LimitKey,
-    Plan,
-    SubscriptionStatus,
-)
-from app.db.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.integrations.billing.checkout import CallbackEvent
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.billing_repository import SubscriptionRepository
-from app.repositories.invoice_repository import InvoiceRepository
-from app.services.checkout_service import (
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan, SubscriptionStatus
+from app.modules.billing.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.providers.checkout import CallbackEvent
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DECLINED,
     DUPLICATE,
@@ -54,6 +47,8 @@ from app.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from tests.billing_fixtures import renewal_invoice
 from tests.fakes import as_table
@@ -331,7 +326,7 @@ async def test_a_provider_failure_does_not_look_like_a_payment(db_session: Async
     await _plan(db_session)
     broken = httpx.MockTransport(lambda request: httpx.Response(500, json={"detail": "boom"}))
 
-    from app.integrations.billing.base import ProviderError
+    from app.modules.billing.providers.base import ProviderError
 
     with pytest.raises(ProviderError):
         await _service(db_session, tenant, transport=broken).start(plan_code="pro", actor=user)
@@ -347,7 +342,7 @@ async def test_a_response_without_a_client_secret_is_a_provider_failure(
     await _plan(db_session)
     empty = httpx.MockTransport(lambda request: httpx.Response(201, json={"id": "pi_x"}))
 
-    from app.integrations.billing.base import ProviderError
+    from app.modules.billing.providers.base import ProviderError
 
     with pytest.raises(ProviderError):
         await _service(db_session, tenant, transport=empty).start(plan_code="pro", actor=user)
@@ -550,7 +545,7 @@ async def test_a_payment_does_not_revive_a_cancelled_subscription(db_session: As
     cancellation). The money is held and a durable incident asks an operator
     to refund it - never silently taken for nothing (BILL-01).
     """
-    from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
+    from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
 
     tenant = await _tenant(db_session)
     user = await _user(db_session)
@@ -824,7 +819,7 @@ async def test_a_second_payment_against_a_settled_invoice_is_refused(
     Without the invoice transition table this added `amount_paid` a second
     time, leaving an invoice recording 198.00 collected against 99.00 due.
     """
-    from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
+    from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
 
     tenant = await _tenant(db_session)
     user = await _user(db_session)
@@ -1051,7 +1046,7 @@ def test_the_client_secret_is_not_a_field_on_anything_persisted() -> None:
     """
     from dataclasses import fields
 
-    from app.services.checkout_service import StartedCheckout
+    from app.modules.billing.services.checkout_service import StartedCheckout
 
     names = {field.name for field in fields(StartedCheckout)}
     assert not {name for name in names if "secret" in name}

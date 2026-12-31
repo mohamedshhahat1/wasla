@@ -47,20 +47,20 @@ from app.db.models.agent_turn import (
     AITurnReleaseReason,
     TurnOutcome,
 )
-from app.db.models.billing import LimitKey
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.worker import BillingWorker
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.repositories.agent_turn_repository import AgentTurnRepository, ExpiredHoldSweep
 from app.services.ai_turn_charge import AITurnCharge, SettleResult
 from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.entitlement_service import Entitlement, EntitlementService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.jobs.queue import AgentQueue
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
-from app.workers.billing_worker import BillingWorker
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,
@@ -249,7 +249,7 @@ class DecisionGate:
 @pytest.fixture
 def decision_gate(monkeypatch: pytest.MonkeyPatch) -> Callable[[Database, int], DecisionGate]:
     """Install a `DecisionGate` behind the AI turn count of `EntitlementService`."""
-    import app.services.entitlement_service as entitlement_module
+    import app.modules.billing.entitlements.entitlement_service as entitlement_module
 
     original = EntitlementService._used_and_held
     original_hold = EntitlementService.hold_ai_turn
@@ -580,7 +580,7 @@ async def test_a_turn_that_cannot_get_the_allowance_lock_is_retried_not_lost(
     dead-lettered unanswered. Here the lock is held by another transaction for
     longer than the hold may wait.
     """
-    import app.services.entitlement_service as entitlement_module
+    import app.modules.billing.entitlements.entitlement_service as entitlement_module
 
     await ai_turns.plan({TURNS: 5})
     workspace = await ai_turns.workspace()

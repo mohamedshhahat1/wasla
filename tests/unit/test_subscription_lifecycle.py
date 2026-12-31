@@ -13,13 +13,13 @@ from decimal import Decimal
 
 import pytest
 
-from app.db.models.billing import (
+from app.modules.billing.models.billing import (
     BillingInterval,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.services.subscription_service import add_interval, roll_over
+from app.modules.billing.services.subscription_service import add_interval, roll_over
 
 JANUARY_31 = datetime(2026, 1, 31, 9, 0, tzinfo=UTC)
 NOW = datetime(2026, 8, 23, 12, 0, tzinfo=UTC)

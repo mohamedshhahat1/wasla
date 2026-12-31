@@ -30,7 +30,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.lifecycle import outcome_for, serving_state
-from app.api.dependencies import get_channel_registry, get_entitlement_service
+from app.api.dependencies import get_channel_registry
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelPausedError, ChannelRegistry
 from app.db.models import Membership, Tenant, TenantRole, User
@@ -42,6 +42,7 @@ from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService

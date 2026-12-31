@@ -15,11 +15,9 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.db.models.billing import BillingInterval, PlanScope, ScheduledChangeSource
-from app.modules.workspaces.models.enums import TenantStatus
-from app.schemas.billing import EntitlementRead
-from app.schemas.channel_capacity import CapacityReductionRead
-from app.schemas.platform_billing import (
+from app.modules.billing.models.billing import BillingInterval, PlanScope, ScheduledChangeSource
+from app.modules.billing.schemas.billing import EntitlementRead
+from app.modules.billing.schemas.platform_billing import (
     IncidentRead,
     PlanVersionRead,
     PlatformInvoiceRead,
@@ -27,7 +25,9 @@ from app.schemas.platform_billing import (
     PlatformSubscriptionRead,
     TimelineEntry,
 )
-from app.schemas.topup import PlatformTopupPurchaseRead
+from app.modules.billing.schemas.topup import PlatformTopupPurchaseRead
+from app.modules.workspaces.models.enums import TenantStatus
+from app.schemas.channel_capacity import CapacityReductionRead
 
 #: How many of each recent collection the summary carries.
 SUMMARY_RECENT = 10

@@ -43,9 +43,9 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.integrations.billing import paymob
-from app.integrations.billing.paymob import hmac_signature
 from app.main import create_app
+from app.modules.billing.providers import paymob
+from app.modules.billing.providers.paymob import hmac_signature
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.redis import RedisClient

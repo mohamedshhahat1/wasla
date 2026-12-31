@@ -38,24 +38,30 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, User
-from app.db.models.billing import (
+from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import (
     BillingInterval,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.main import create_app
-from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.workspaces.models.enums import TenantStatus
-from app.repositories.billing_repository import (
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
+from app.modules.billing.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,
 )
-from app.repositories.invoice_repository import PlatformInvoiceRepository
+from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
+from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import hash_password

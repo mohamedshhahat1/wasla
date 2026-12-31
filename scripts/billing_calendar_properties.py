@@ -2,7 +2,7 @@
 
 ADR-116 puts two clocks on one anchor: a billing term of one price's length (a
 month or twelve) and a usage cycle of one calendar month inside it. This checks
-`app.services.billing_calendar` against an oracle written a different way:
+`app.modules.billing.rules.billing_calendar` against an oracle written a different way:
 
 - the oracle finds "the same date N months on" by stepping from the first of
   the anchor's month through first-of-month dates with day arithmetic (add 32
@@ -39,8 +39,8 @@ from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
-from app.db.models.billing import BillingInterval
-from app.services import billing_calendar
+from app.modules.billing.models.billing import BillingInterval
+from app.modules.billing.rules import billing_calendar
 
 # ------------------------------------------------------------------- oracle
 

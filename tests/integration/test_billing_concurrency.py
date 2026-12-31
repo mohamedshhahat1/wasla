@@ -41,17 +41,23 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.billing import BillingInterval, LimitKey, Plan
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import (
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DUPLICATE,
     CheckoutService,
     StartedCheckout,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for, order_from_request

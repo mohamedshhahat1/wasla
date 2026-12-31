@@ -18,8 +18,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn, AITurnReleaseReason
-from app.db.models.billing import LimitKey, SubscriptionStatus
-from app.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.models.billing import LimitKey, SubscriptionStatus
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.worker import BillingWorker
 from app.repositories.entitlement_census import ChannelCapacityCensus
 from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
 from app.services.channel_capacity import (
@@ -38,7 +39,6 @@ from app.shared.observability.telemetry import (
     record_entitlement_refusal,
     set_counter_sink,
 )
-from app.workers.billing_worker import BillingWorker
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,
     FakeProviders,

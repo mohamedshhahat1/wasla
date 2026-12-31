@@ -29,24 +29,23 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoiceStatus,
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethodStatus
-from app.integrations.billing.paymob import PaymobProvider
-from app.modules.workspaces.models.tenant import Tenant
-from app.services.recurring_service import (
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.providers.paymob import PaymobProvider
+from app.modules.billing.services.recurring_service import (
     ABANDON_BACKOFF,
     ATTEMPTS_EXHAUSTED,
     MAX_COLLECTION_ATTEMPTS,
@@ -55,6 +54,7 @@ from app.services.recurring_service import (
     NOT_SUPPORTED,
     RecurringService,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from tests.billing_fixtures import add_owner, renewal_invoice
 from tests.payment_tokens import PROTECTOR, saved_card
 from tests.paymob_orders import order_from_request

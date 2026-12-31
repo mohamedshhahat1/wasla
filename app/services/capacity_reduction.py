@@ -36,7 +36,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey, Subscription
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
@@ -45,13 +44,14 @@ from app.db.models.channel_capacity import (
 )
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.entitlements.channel_fit import ChannelCapacity
+from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
+from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.models.billing import LimitKey, Subscription
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.identity.models.user import User
-from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.channel_capacity_repository import ChannelCapacityReductionRepository
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.channel_fit import ChannelCapacity
-from app.services.entitlement_service import EntitlementService, hold_limit_lock
-from app.services.entitlement_terms import ordered
 from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

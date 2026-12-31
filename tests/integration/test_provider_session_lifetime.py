@@ -41,13 +41,6 @@ from sqlalchemy.pool import QueuePool
 from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
 from app.agents.registry import ToolRegistry
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.billing import (
-    BillingInterval,
-    LimitKey,
-    Plan,
-    Subscription,
-    SubscriptionStatus,
-)
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -59,16 +52,23 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
-from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.billing.checkout import SavedMethodCharge, SavedPaymentMethod
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    LimitKey,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.providers.checkout import SavedMethodCharge, SavedPaymentMethod
+from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.billing.services.recurring_service import RecurringService
 from app.modules.usage.models import UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.billing_repository import SubscriptionRepository
-from app.services.entitlement_service import EntitlementService
 from app.services.metrics_service import API_ROLE, MetricsService
-from app.services.recurring_service import RecurringService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.metrics import MetricsRegistry

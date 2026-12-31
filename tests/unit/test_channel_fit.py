@@ -13,15 +13,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.db.models.billing import LimitKey
-from app.db.models.topup import TopupEntitlement
-from app.services.channel_fit import ChannelCapacity
-from app.services.entitlement_terms import (
+from app.modules.billing.entitlements.channel_fit import ChannelCapacity
+from app.modules.billing.entitlements.entitlement_terms import (
     LEGACY_CHANNEL_TYPES,
     term_channel_types,
     term_limit,
     topup_slot_channel,
 )
+from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.models.topup import TopupEntitlement
 from app.shared.channel import Channel
 
 WA, IG, MS, TG, TT = (

@@ -163,7 +163,7 @@ def test_a_re_export_does_not_hide_who_defined_it() -> None:
         ("import app.db.models", True),
         ("from app.db import models as _registered_tables", True),
         ("from app.db.models import Base", True),
-        ("from app.db.models.billing import Plan", False),
+        ("from app.modules.billing.models.billing import Plan", False),
         ("def run():\n    import app.db.models", False),
         ("from app.shared.database.session import Database", False),
     ],

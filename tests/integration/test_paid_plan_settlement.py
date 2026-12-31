@@ -33,24 +33,30 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
-from app.db.models.billing import (
+from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.integrations.billing.paymob import hmac_signature
-from app.main import create_app
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.providers.paymob import hmac_signature
+from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.entitlement_service import EntitlementService
-from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import PaymentRequiredError
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, get_session

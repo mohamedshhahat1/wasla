@@ -34,12 +34,12 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import Plan, PlanScope, PlanVersion
-from app.db.models.invoice import Invoice, Payment
-from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS, TopupEntitlement
-from app.integrations.billing import paymob
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.models.billing import Plan, PlanScope, PlanVersion
+from app.modules.billing.models.invoice import Invoice, Payment
+from app.modules.billing.models.topup import SELLABLE_TOPUP_ENTITLEMENTS, TopupEntitlement
+from app.modules.billing.providers import paymob
 from app.modules.identity.dependencies import CurrentUser, get_current_user
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User

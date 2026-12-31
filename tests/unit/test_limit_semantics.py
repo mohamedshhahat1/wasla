@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.db.models.billing import validated_limit
+from app.modules.billing.models.billing import validated_limit
 
 
 @pytest.mark.parametrize(

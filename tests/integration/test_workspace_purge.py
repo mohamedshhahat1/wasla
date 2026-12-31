@@ -34,11 +34,22 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.conversation import Contact, Conversation, MessageDeliveryState
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.workspace_purge_service import (
     PURGED_TABLES,

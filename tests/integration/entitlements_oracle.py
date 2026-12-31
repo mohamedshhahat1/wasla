@@ -38,7 +38,7 @@ from typing import Any, Final
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey
+from app.modules.billing.models.billing import LimitKey
 from tests.integration.annual_billing_oracle import oracle_entitlement
 
 SERVING: Final = ("trialing", "active", "past_due")

@@ -32,22 +32,19 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey, Plan, Subscription
-from app.db.models.billing_incident import (
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.models.billing import LimitKey, Plan, Subscription
+from app.modules.billing.models.billing_incident import (
     BillingIncident,
     BillingIncidentKind,
     BillingIncidentStatus,
 )
-from app.db.models.custom_plan_offer import CustomPlanOfferStatus
-from app.db.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_event import PaymentEvent
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import (
+from app.modules.billing.models.custom_plan_offer import CustomPlanOfferStatus
+from app.modules.billing.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
+from app.modules.billing.models.payment_event import PaymentEvent
+from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DUPLICATE,
     MISMATCHED,
@@ -56,9 +53,12 @@ from app.services.checkout_service import (
     UNMATCHED,
     CheckoutService,
 )
-from app.services.payment_reconciliation_service import PaymentReconciler
-from app.services.refund_service import RefundService
-from app.services.topup_service import TopupService
+from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
+from app.modules.billing.services.refund_service import RefundService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import ConflictError, NotFoundError
 from tests.integration.test_billing_remediation_journeys import (
     HMAC_SECRET,

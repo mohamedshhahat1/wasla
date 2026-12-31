@@ -40,9 +40,9 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.identity.api import google_oauth as google_routes
 from app.modules.identity.models.identity import (
     MAX_PROVIDER_SUBJECT_LENGTH,

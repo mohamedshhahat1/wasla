@@ -32,7 +32,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.adapter import ChannelAdapter
 from app.channels.metering import RECEIVED, SENT
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError
-from app.db.models.billing import LimitKey
 from app.db.models.channel import (
     ChannelConnection,
     ConnectionStatus,
@@ -51,12 +50,13 @@ from app.db.models.conversation import (
 from app.db.models.media import MediaLocatorKind, MessageMedia
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome
-from app.services.entitlement_service import EntitlementService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel

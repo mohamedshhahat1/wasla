@@ -28,7 +28,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.media import MediaStorageState
@@ -36,6 +35,7 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.providers import get_media_storage

@@ -36,28 +36,28 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.sql import Executable
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing import worker as worker_module
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
-from app.db.models.payment_method import PaymentMethodStatus
-from app.integrations.billing.checkout import SavedMethodCharge
-from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.providers.checkout import SavedMethodCharge
+from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
+from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMPTS
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.invoice_repository import PlatformInvoiceRepository
-from app.services.plan_catalog import PlanCatalog
-from app.services.recurring_service import MAX_COLLECTION_ATTEMPTS
 from app.shared.config.settings import Settings
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger, price_terms
 from tests.fakes import as_database
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, saved_card

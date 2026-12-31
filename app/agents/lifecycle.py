@@ -48,9 +48,9 @@ from app.db.models.agent_turn import TurnOutcome
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.tool_execution import ToolExecutionReason
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.entitlement_service import EntitlementService
 from app.shared.channel import Channel
 
 

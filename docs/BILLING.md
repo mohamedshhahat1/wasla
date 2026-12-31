@@ -1058,7 +1058,7 @@ it is still working.
 Payment statuses arrive from outside — a processor decides what a payment did
 and tells us — so a signed callback is checked against what we already believe
 before it is applied. `PAYMENT_TRANSITIONS` and `INVOICE_TRANSITIONS` in
-`db/models/invoice.py` are the rules.
+`modules/billing/models/invoice.py` are the rules.
 
 | From | May become |
 | --- | --- |

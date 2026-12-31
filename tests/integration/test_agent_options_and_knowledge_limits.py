@@ -18,10 +18,10 @@ from fastapi.routing import APIRoute
 from httpx import ASGITransport, AsyncClient
 from pydantic import BaseModel
 
-from app.api.dependencies import get_entitlement_service
 from app.api.v1 import agents as agents_routes
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.knowledge import api as knowledge_routes
 from app.modules.knowledge.api import NEXT_CURSOR_HEADER
 from app.modules.knowledge.schemas import MAX_DOCUMENT_TITLE_LENGTH

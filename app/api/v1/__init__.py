@@ -28,7 +28,6 @@ from app.api.platform_guard import platform_guard
 from app.api.v1 import (
     agents,
     analytics,
-    billing,
     campaign_segments,
     campaigns,
     channel_connections,
@@ -36,13 +35,8 @@ from app.api.v1 import (
     conversations,
     events,
     follow_ups,
-    invoices,
     leads,
-    payment_webhooks,
     platform,
-    platform_billing,
-    platform_commercial,
-    platform_entitlements,
     platform_rate_cards,
     template_header_media,
     templates,
@@ -50,6 +44,10 @@ from app.api.v1 import (
     whatsapp,
 )
 from app.modules.audit import api as audit
+from app.modules.billing.admin.api import billing as platform_billing
+from app.modules.billing.admin.api import commercial as platform_commercial
+from app.modules.billing.admin.api import entitlements as platform_entitlements
+from app.modules.billing.api import billing, gates, invoices, payment_webhooks
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
 from app.modules.notifications import api as email_webhooks
@@ -101,8 +99,8 @@ WORKSPACE_ROUTERS = (
 # resolves `ActiveWorkspaceDep` made the first request of Google-first
 # onboarding answer "No workspace is selected for this session", which is the
 # dead end the route exists to fix. Its other three routes are workspace-scoped
-# and carry the workspace limit individually.
-MIXED_ROUTERS = (invitations.router, workspaces.router)
+# and carry the workspace limit individually. `gates` was one of them.
+MIXED_ROUTERS = (invitations.router, workspaces.router, gates.router)
 
 # Expensive and rare: a broadcast, a template sync against Meta.
 CAMPAIGN_ROUTERS = (

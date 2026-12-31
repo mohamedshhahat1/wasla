@@ -22,8 +22,8 @@ from typing import Final
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import RESOURCE_LIMITS, LimitKey
-from app.services.entitlement_service import PERIOD_METERS
+from app.modules.billing.entitlements.entitlement_service import PERIOD_METERS
+from app.modules.billing.models.billing import RESOURCE_LIMITS, LimitKey
 
 LEDGER: Final[dict[str, str]] = {
     "subscription price is not a price of its version": """

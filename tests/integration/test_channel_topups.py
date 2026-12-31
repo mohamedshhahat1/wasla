@@ -43,10 +43,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.invoice import Invoice, InvoicePurpose, Payment
-from app.db.models.topup import (
+from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan, Subscription
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, Payment
+from app.modules.billing.models.topup import (
     TopupEntitlement,
     TopupProduct,
     TopupPurchase,
@@ -55,28 +60,28 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.platform.topup_admin import TopupAdmin
-from app.repositories.whatsapp_repository import WhatsAppAccountRepository
-from app.schemas.platform_billing import PlanPriceCreate
-from app.schemas.topup import (
+from app.modules.billing.rules.billing_calendar import current_usage_period
+from app.modules.billing.schemas.platform_billing import PlanPriceCreate
+from app.modules.billing.schemas.topup import (
     TopupGrantCreate,
     TopupProductCreate,
     TopupProductUpdate,
     TopupRefundReview,
 )
-from app.services.billing_calendar import current_usage_period
+from app.modules.billing.services.checkout_service import (
+    APPLIED,
+    DECLINED,
+    DUPLICATE,
+    CheckoutService,
+)
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
+from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, CheckoutService
-from app.services.plan_catalog import PlanCatalog
-from app.services.subscription_service import SubscriptionService
-from app.services.topup_service import TopupService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (

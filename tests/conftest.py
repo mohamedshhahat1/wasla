@@ -33,10 +33,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 # Aliased: the fixture below is also called `app`, and one name for both
 # made the module unreachable from inside it.
 import app as app_package
-from app.api.dependencies import get_entitlement_service
-from app.db.models.billing import LimitKey
 from app.main import create_app
-from app.services.entitlement_service import Entitlement
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.entitlements.entitlement_service import Entitlement
+from app.modules.billing.models.billing import LimitKey
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
 

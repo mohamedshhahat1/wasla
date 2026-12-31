@@ -34,7 +34,6 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.billing import LimitKey, Plan, ScheduledChangeSource, SubscriptionStatus
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
@@ -43,13 +42,27 @@ from app.db.models.channel_capacity import (
 )
 from app.db.models.conversation import Contact, Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.invoice import Payment
 from app.db.models.lead import ActorKind
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    LimitKey,
+    Plan,
+    ScheduledChangeSource,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import Payment
+from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.schemas.platform_billing import PlanMigrationCreate
+from app.modules.billing.schemas.topup import TopupGrantCreate, TopupRefundReview
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
@@ -57,11 +70,7 @@ from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_work
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.platform.topup_admin import TopupAdmin
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
-from app.schemas.platform_billing import PlanMigrationCreate
-from app.schemas.topup import TopupGrantCreate, TopupRefundReview
 from app.services.capacity_reduction import CapacitySelectionError, ChannelCapacityReductions
 from app.services.channel_capacity import (
     ChannelCapacityExceededError,
@@ -69,15 +78,11 @@ from app.services.channel_capacity import (
     ChannelTypeNotAllowedError,
 )
 from app.services.channel_connection_service import ChannelConnectionService
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import PlanCatalog
-from app.services.subscription_service import SubscriptionService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.http.dependencies import get_session
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner
 from tests.channel_fakes import SyntheticAdapter
 from tests.fakes import as_database

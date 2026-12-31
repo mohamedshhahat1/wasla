@@ -16,14 +16,14 @@ from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.services.entitlement_terms import ordered
-from app.services.plan_catalog import PlanCatalog
 from app.shared.channel import Channel
 
 EVERY_CHANNEL: tuple[Channel, ...] = tuple(Channel)

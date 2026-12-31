@@ -15,9 +15,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.billing_incident_service import raise_incident
 from app.shared.observability import telemetry
 from tests.workspace_timezone import TEST_TIMEZONE
 

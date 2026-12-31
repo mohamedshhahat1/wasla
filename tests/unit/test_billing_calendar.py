@@ -11,8 +11,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.db.models.billing import BillingInterval
-from app.services.billing_calendar import add_interval, anniversary, next_boundary
+from app.modules.billing.models.billing import BillingInterval
+from app.modules.billing.rules.billing_calendar import add_interval, anniversary, next_boundary
 
 
 def _cycle(anchor: datetime, count: int, interval: BillingInterval) -> list[datetime]:

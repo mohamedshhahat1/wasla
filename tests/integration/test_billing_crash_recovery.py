@@ -66,14 +66,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditLog
+from app.modules.billing import worker as worker_module
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoicePurpose,
@@ -81,17 +84,14 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethodStatus
-from app.integrations.billing.checkout import SavedMethodCharge
-from app.modules.audit.models import AuditLog
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.providers.checkout import SavedMethodCharge
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import erase_ledger, price_terms
 from tests.fakes import as_database
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, saved_card

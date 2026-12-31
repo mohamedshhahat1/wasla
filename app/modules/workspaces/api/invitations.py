@@ -6,7 +6,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.dependencies import SeatDep
+from app.modules.billing.dependencies import SeatDep
 from app.modules.identity.models.user import User
 from app.modules.identity.schemas.auth import WorkspaceSummary
 from app.modules.workspaces.dependencies import InvitationServiceDep, TenantAdminDep

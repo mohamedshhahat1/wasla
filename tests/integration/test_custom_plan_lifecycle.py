@@ -26,32 +26,32 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, LimitKey, PlanScope, PlanVersion
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.schemas.custom_plan import CustomPlanOfferCreate
-from app.schemas.platform_billing import (
+from app.modules.billing import worker as worker_module
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import BillingInterval, LimitKey, PlanScope, PlanVersion
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
+from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import (
     ChangeMode,
     PlanCreate,
     PlanVersionCreate,
     SubscriptionChangePlan,
 )
-from app.services.checkout_service import APPLIED, CheckoutService
-from app.services.custom_plan_offer_service import CustomPlanOfferService
-from app.services.invoice_service import InvoiceService
-from app.services.plan_catalog import PlanCatalog
-from app.services.subscription_service import SubscriptionService
+from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
+from app.modules.billing.services.invoice_service import InvoiceService
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.worker import BillingWorker
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import CustomPlanNotAvailableError, ValidationError
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.fakes import as_database
 from tests.integration.topup_harness import (
     GIB,

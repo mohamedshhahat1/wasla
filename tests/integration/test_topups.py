@@ -30,9 +30,15 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import LimitKey, SubscriptionStatus
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.invoice import (
+from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing import worker as worker_module
+from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import LimitKey, SubscriptionStatus
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoicePurpose,
@@ -40,33 +46,36 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.topup import (
+from app.modules.billing.models.topup import (
     SELLABLE_TOPUP_ENTITLEMENTS,
     TopupEntitlement,
     TopupPurchase,
     TopupSource,
     TopupStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
+from app.modules.billing.schemas.topup import (
+    TopupGrantCreate,
+    TopupProductUpdate,
+    TopupRefundReview,
+)
+from app.modules.billing.services.checkout_service import (
+    APPLIED,
+    DECLINED,
+    DUPLICATE,
+    CheckoutService,
+)
+from app.modules.billing.services.invoice_service import InvoiceService
+from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMPTS
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
-from app.platform.topup_admin import TopupAdmin
-from app.repositories.invoice_repository import PlatformInvoiceRepository
-from app.schemas.topup import TopupGrantCreate, TopupProductUpdate, TopupRefundReview
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
-from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, CheckoutService
-from app.services.entitlement_service import EntitlementService
-from app.services.invoice_service import InvoiceService
-from app.services.plan_catalog import PlanCatalog
-from app.services.recurring_service import MAX_COLLECTION_ATTEMPTS
-from app.services.subscription_service import SubscriptionService
-from app.services.topup_service import TopupService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
-from app.workers import billing_worker as worker_module
-from app.workers.billing_worker import BillingWorker
 from tests.fakes import as_database
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.topup_harness import (

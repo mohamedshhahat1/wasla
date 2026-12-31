@@ -16,7 +16,6 @@
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/agents.py": {"layer": "api", "target": "modules/agents/api"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
-  "app/api/v1/billing.py": {"layer": "api", "target": "modules/billing/api/billing"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
   "app/api/v1/channel_connections.py": {"layer": "api", "target": "modules/channels/api/channel_connections"},
@@ -24,13 +23,8 @@
   "app/api/v1/conversations.py": {"layer": "api", "target": "modules/conversations/api"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
-  "app/api/v1/invoices.py": {"layer": "api", "target": "modules/billing/api/invoices"},
   "app/api/v1/leads.py": {"layer": "api", "target": "modules/leads/api"},
-  "app/api/v1/payment_webhooks.py": {"layer": "api", "target": "modules/billing/api/payment_webhooks"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
-  "app/api/v1/platform_billing.py": {"layer": "admin", "target": "modules/billing/admin/api/billing"},
-  "app/api/v1/platform_commercial.py": {"layer": "admin", "target": "modules/billing/admin/api/commercial"},
-  "app/api/v1/platform_entitlements.py": {"layer": "admin", "target": "modules/billing/admin/api/entitlements"},
   "app/api/v1/platform_rate_cards.py": {"layer": "api", "target": "modules/campaigns/api/admin_rate_cards"},
   "app/api/v1/template_header_media.py": {"layer": "api", "target": "modules/media/api"},
   "app/api/v1/templates.py": {"layer": "api", "target": "modules/channels/api/templates"},
@@ -51,8 +45,6 @@
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
-  "app/db/models/billing.py": {"layer": "model", "target": "modules/billing/models/billing"},
-  "app/db/models/billing_incident.py": {"layer": "model", "target": "modules/billing/models/billing_incident"},
   "app/db/models/business_initiated.py": {"layer": "model", "target": "modules/channels/models/business_initiated"},
   "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
   "app/db/models/campaign_media.py": {"layer": "model", "target": "modules/media/models/header_files"},
@@ -62,29 +54,19 @@
   "app/db/models/channel_event.py": {"layer": "model", "target": "modules/channels/models/channel_event"},
   "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
-  "app/db/models/custom_plan_offer.py": {"layer": "model", "target": "modules/billing/models/custom_plan_offer"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
-  "app/db/models/invoice.py": {"layer": "model", "target": "modules/billing/models/invoice"},
   "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
   "app/db/models/media.py": {"layer": "model", "target": "modules/media/models/media"},
   "app/db/models/media_purge.py": {"layer": "model", "target": "modules/media/models/media_purge"},
   "app/db/models/messaging_limit.py": {"layer": "model", "target": "modules/channels/models/messaging_limit"},
-  "app/db/models/payment_event.py": {"layer": "model", "target": "modules/billing/models/payment_event"},
-  "app/db/models/payment_method.py": {"layer": "model", "target": "modules/billing/models/payment_method"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
   "app/db/models/sentiment.py": {"layer": "model", "target": "modules/agents/models/sentiment"},
   "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
-  "app/db/models/topup.py": {"layer": "model", "target": "modules/billing/models/topup"},
   "app/db/models/whatsapp.py": {"layer": "model", "target": "modules/channels/models/whatsapp"},
   "app/db/models/whatsapp_template.py": {"layer": "model", "target": "modules/channels/models/whatsapp_template"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/integrations/billing/__init__.py": {"layer": "provider", "target": "modules/billing/providers/__init__"},
-  "app/integrations/billing/base.py": {"layer": "provider", "target": "modules/billing/providers/base"},
-  "app/integrations/billing/checkout.py": {"layer": "provider", "target": "modules/billing/providers/checkout"},
-  "app/integrations/billing/manual.py": {"layer": "provider", "target": "modules/billing/providers/manual"},
-  "app/integrations/billing/paymob.py": {"layer": "provider", "target": "modules/billing/providers/paymob"},
   "app/integrations/meta/__init__.py": {"layer": "provider", "target": "modules/channels/providers/meta/__init__"},
   "app/integrations/meta/errors.py": {"layer": "provider", "target": "modules/channels/providers/meta/errors"},
   "app/integrations/meta/signature.py": {"layer": "provider", "target": "modules/channels/providers/meta/signature"},
@@ -99,23 +81,15 @@
   "app/integrations/whatsapp/signature.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/signature"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/__init__.py": {"layer": "domain", "target": "modules/platform/__init__"},
-  "app/platform/billing_audit.py": {"layer": "admin", "target": "modules/billing/admin/billing_audit"},
-  "app/platform/billing_operations.py": {"layer": "admin", "target": "modules/billing/admin/billing_operations"},
   "app/platform/capacity_reduction_queue.py": {"layer": "api", "target": "modules/channels/api/admin_capacity_view"},
-  "app/platform/custom_plan_admin.py": {"layer": "admin", "target": "modules/billing/admin/custom_plan_admin"},
-  "app/platform/custom_plan_offers.py": {"layer": "admin", "target": "modules/billing/admin/custom_plan_offers"},
-  "app/platform/plan_admin.py": {"layer": "admin", "target": "modules/billing/admin/plan_admin"},
   "app/platform/platform_analytics.py": {"layer": "domain", "target": "modules/reporting/platform/platform_analytics"},
-  "app/platform/platform_billing.py": {"layer": "admin", "target": "modules/billing/admin/platform_billing"},
   "app/platform/platform_usage.py": {"layer": "domain", "target": "modules/reporting/platform/platform_usage"},
   "app/platform/roles.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/tenant_billing_summary.py": {"layer": "api", "target": "modules/platform/api/tenant_billing_summary"},
-  "app/platform/topup_admin.py": {"layer": "admin", "target": "modules/billing/admin/topup_admin"},
   "app/repositories/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/repositories/agent_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_repository"},
   "app/repositories/agent_turn_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_turn_repository"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
-  "app/repositories/billing_repository.py": {"layer": "repository", "target": "modules/billing/repositories/billing_repository"},
   "app/repositories/campaign_media_repository.py": {"layer": "repository", "target": "modules/media/repositories/header_files"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
@@ -125,25 +99,20 @@
   "app/repositories/consent_repository.py": {"layer": "repository", "target": "modules/contacts/repositories/consent_repository"},
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
-  "app/repositories/custom_plan_offer_repository.py": {"layer": "repository", "target": "modules/billing/repositories/custom_plan_offer_repository"},
   "app/repositories/entitlement_census.py": {"layer": "repository", "target": "modules/channels/repositories/capacity_census"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
-  "app/repositories/invoice_repository.py": {"layer": "repository", "target": "modules/billing/repositories/invoice_repository"},
   "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
   "app/repositories/media_purge_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_purge_repository"},
   "app/repositories/media_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
-  "app/repositories/payment_method_repository.py": {"layer": "repository", "target": "modules/billing/repositories/payment_method_repository"},
   "app/repositories/read_state_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/read_state_repository"},
   "app/repositories/sentiment_repository.py": {"layer": "repository", "target": "modules/agents/repositories/sentiment_repository"},
   "app/repositories/template_repository.py": {"layer": "repository", "target": "modules/channels/repositories/template_repository"},
   "app/repositories/tool_execution_repository.py": {"layer": "repository", "target": "modules/agents/repositories/tool_execution_repository"},
-  "app/repositories/topup_repository.py": {"layer": "repository", "target": "modules/billing/repositories/topup_repository"},
   "app/repositories/whatsapp_repository.py": {"layer": "repository", "target": "modules/channels/repositories/whatsapp_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/agent.py": {"layer": "schema", "target": "modules/agents/schemas"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
-  "app/schemas/billing.py": {"layer": "schema", "target": "modules/billing/schemas/billing"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
   "app/schemas/campaign_segment.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign_segment"},
@@ -151,28 +120,20 @@
   "app/schemas/channel_connection.py": {"layer": "schema", "target": "modules/channels/schemas/channel_connection"},
   "app/schemas/contact.py": {"layer": "schema", "target": "modules/contacts/schemas"},
   "app/schemas/conversation.py": {"layer": "schema", "target": "modules/conversations/schemas"},
-  "app/schemas/custom_plan.py": {"layer": "schema", "target": "modules/billing/schemas/custom_plan"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
   "app/schemas/health.py": {"layer": "schema", "target": "operations/schemas"},
-  "app/schemas/invoice.py": {"layer": "schema", "target": "modules/billing/schemas/invoice"},
   "app/schemas/lead.py": {"layer": "schema", "target": "modules/leads/schemas"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
-  "app/schemas/platform_billing.py": {"layer": "schema", "target": "modules/billing/schemas/platform_billing"},
-  "app/schemas/platform_entitlements.py": {"layer": "schema", "target": "modules/billing/schemas/platform_entitlements"},
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
-  "app/schemas/topup.py": {"layer": "schema", "target": "modules/billing/schemas/topup"},
   "app/schemas/whatsapp.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp"},
   "app/schemas/whatsapp_template.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp_template"},
-  "app/schemas/workspace_gates.py": {"layer": "schema", "target": "modules/billing/schemas/workspace_gates"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
-  "app/services/billing_calendar.py": {"layer": "rule", "target": "modules/billing/rules/billing_calendar"},
-  "app/services/billing_incident_service.py": {"layer": "service", "target": "modules/billing/services/billing_incident_service"},
   "app/services/business_initiated_ledger.py": {"layer": "service", "target": "modules/channels/services/business_initiated_ledger"},
   "app/services/campaign_activity.py": {"layer": "service", "target": "modules/campaigns/services/campaign_activity"},
   "app/services/campaign_export.py": {"layer": "service", "target": "modules/campaigns/services/campaign_export"},
@@ -185,11 +146,8 @@
   "app/services/channel_capacity.py": {"layer": "capacity", "target": "modules/channels/capacity/guard"},
   "app/services/channel_capacity_view.py": {"layer": "capacity", "target": "modules/channels/capacity/view"},
   "app/services/channel_connection_service.py": {"layer": "service", "target": "modules/channels/services/channel_connection_service"},
-  "app/services/channel_fit.py": {"layer": "entitlements", "target": "modules/billing/entitlements/channel_fit"},
   "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
-  "app/services/checkout_service.py": {"layer": "service", "target": "modules/billing/services/checkout_service"},
   "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
-  "app/services/commercial_policy.py": {"layer": "rule", "target": "modules/billing/rules/commercial_policy"},
   "app/services/contact_cap.py": {"layer": "service", "target": "modules/contacts/services/contact_cap"},
   "app/services/contact_identity_service.py": {"layer": "service", "target": "modules/contacts/services/contact_identity_service"},
   "app/services/contact_picker.py": {"layer": "service", "target": "modules/campaigns/services/contact_picker"},
@@ -197,18 +155,13 @@
   "app/services/conversation_service.py": {"layer": "service", "target": "modules/conversations/services/projection_service"},
   "app/services/cost_estimate.py": {"layer": "service", "target": "modules/campaigns/services/cost_estimate"},
   "app/services/credential_service.py": {"layer": "service", "target": "modules/channels/services/credential_service"},
-  "app/services/custom_plan_offer_ledger.py": {"layer": "service", "target": "modules/billing/services/custom_plan_offer_ledger"},
-  "app/services/custom_plan_offer_service.py": {"layer": "service", "target": "modules/billing/services/custom_plan_offer_service"},
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
-  "app/services/entitlement_service.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_service"},
-  "app/services/entitlement_terms.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_terms"},
   "app/services/follow_up_sequences.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_sequences"},
   "app/services/follow_up_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_service"},
   "app/services/follow_up_settings_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_settings_service"},
   "app/services/follow_up_writer.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_writer"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
   "app/services/inbox_service.py": {"layer": "service", "target": "modules/conversations/services/inbox_service"},
-  "app/services/invoice_service.py": {"layer": "service", "target": "modules/billing/services/invoice_service"},
   "app/services/knowledge_preview_service.py": {"layer": "service", "target": "modules/agents/services/knowledge_preview"},
   "app/services/lead_service.py": {"layer": "service", "target": "modules/leads/service"},
   "app/services/media_horizons.py": {"layer": "rule", "target": "modules/media/rules/media_horizons"},
@@ -226,38 +179,26 @@
   "app/services/opt_out.py": {"layer": "service", "target": "modules/contacts/services/opt_out"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
-  "app/services/payment_method_service.py": {"layer": "service", "target": "modules/billing/services/payment_method_service"},
-  "app/services/payment_reconciliation_service.py": {"layer": "service", "target": "modules/billing/services/payment_reconciliation_service"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
   "app/services/personalisation.py": {"layer": "rule", "target": "modules/campaigns/rules/personalisation"},
-  "app/services/plan_catalog.py": {"layer": "entitlements", "target": "modules/billing/entitlements/plan_catalog"},
   "app/services/pricing_markets.py": {"layer": "rule", "target": "modules/campaigns/rules/pricing_markets"},
   "app/services/provider_feedback.py": {"layer": "workflow", "target": "workflows/inbound_messages/delivery_feedback"},
   "app/services/rate_card_service.py": {"layer": "service", "target": "modules/campaigns/services/rate_card_service"},
   "app/services/read_state_service.py": {"layer": "service", "target": "modules/conversations/services/read_state_service"},
   "app/services/realtime.py": {"layer": "domain", "target": "modules/realtime/hub"},
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
-  "app/services/recurring_service.py": {"layer": "service", "target": "modules/billing/services/recurring_service"},
-  "app/services/refund_service.py": {"layer": "service", "target": "modules/billing/services/refund_service"},
   "app/services/sentiment_reader.py": {"layer": "service", "target": "modules/agents/services/sentiment_reader"},
   "app/services/sentiment_service.py": {"layer": "workflow", "target": "workflows/agent_turn/escalation"},
-  "app/services/settlement_service.py": {"layer": "service", "target": "modules/billing/services/settlement_service"},
-  "app/services/subscription_service.py": {"layer": "service", "target": "modules/billing/services/subscription_service"},
   "app/services/template_header_media.py": {"layer": "library", "target": "modules/media/library/template_headers"},
   "app/services/template_parameters.py": {"layer": "rule", "target": "modules/channels/rules/template_parameters"},
   "app/services/template_service.py": {"layer": "service", "target": "modules/channels/services/template_service"},
   "app/services/template_status_updates.py": {"layer": "service", "target": "modules/channels/services/template_status_updates"},
-  "app/services/topup_ledger.py": {"layer": "service", "target": "modules/billing/services/topup_ledger"},
-  "app/services/topup_service.py": {"layer": "service", "target": "modules/billing/services/topup_service"},
   "app/services/whatsapp_account_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_account_service"},
   "app/services/whatsapp_onboarding_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_onboarding_service"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
-  "app/services/workspace_entitlement_service.py": {"layer": "entitlements", "target": "modules/billing/entitlements/workspace_allowance"},
-  "app/services/workspace_gates_service.py": {"layer": "api", "target": "modules/billing/api/gates_view"},
   "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/ai_worker.py": {"layer": "worker", "target": "workflows/agent_turn/worker"},
-  "app/workers/billing_worker.py": {"layer": "worker", "target": "modules/billing/worker"},
   "app/workers/campaign_worker.py": {"layer": "worker", "target": "modules/campaigns/worker"},
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
@@ -303,32 +244,6 @@
     "get_knowledge_preview",
     "KnowledgePreviewDep",
     "AgentSlotDep"
-   ],
-   "modules/billing/dependencies": [
-    "get_plan_repository",
-    "PlanRepositoryDep",
-    "get_plan_catalog",
-    "PlanCatalogDep",
-    "get_subscription_service",
-    "SubscriptionServiceDep",
-    "get_entitlement_service",
-    "EntitlementServiceDep",
-    "get_invoice_service",
-    "InvoiceServiceDep",
-    "get_checkout_service",
-    "CheckoutServiceDep",
-    "get_topup_service",
-    "TopupServiceDep",
-    "get_custom_plan_offer_service",
-    "CustomPlanOfferServiceDep",
-    "get_refund_service",
-    "RefundServiceDep",
-    "get_payment_method_service",
-    "PaymentMethodServiceDep",
-    "get_platform_billing_service",
-    "PlatformInvoiceServiceDep",
-    "require_entitlement",
-    "SeatDep"
    ],
    "modules/campaigns/dependencies": [
     "get_campaign_service",
@@ -385,12 +300,6 @@
     "SentimentServiceDep"
    ]
   },
-  "app/api/v1/billing.py": {
-   "modules/channels/api/capacity": [
-    "read_channel_capacity",
-    "select_channel_connections"
-   ]
-  },
   "app/api/v1/contacts.py": {
    "modules/campaigns/api/contact_picker": [
     "PickedContactLead",
@@ -402,11 +311,6 @@
    "modules/follow_ups/api/conversation_follow_ups": [
     "list_conversation_follow_ups",
     "stop_conversation_follow_ups"
-   ]
-  },
-  "app/api/v1/platform_entitlements.py": {
-   "modules/channels/api/admin_capacity": [
-    "list_channel_types"
    ]
   },
   "app/db/models/campaign.py": {
@@ -481,6 +385,23 @@
     "raised_priority"
    ]
   },
+  "app/modules/billing/admin/api/entitlements.py": {
+   "modules/channels/api/admin_capacity": [
+    "list_channel_types"
+   ]
+  },
+  "app/modules/billing/api/billing.py": {
+   "modules/channels/api/capacity": [
+    "read_channel_capacity",
+    "select_channel_connections"
+   ]
+  },
+  "app/modules/billing/schemas/platform_entitlements.py": {
+   "modules/channels/schemas/admin_capacity": [
+    "PlatformCapacityReductionRead",
+    "PlatformCapacityReductionDetail"
+   ]
+  },
   "app/modules/identity/services/account_service.py": {
    "workflows/workspace_lifecycle/account_closure": [
     "AccountService.delete",
@@ -509,9 +430,6 @@
    ]
   },
   "app/modules/workspaces/api/workspaces.py": {
-   "modules/billing/api/gates": [
-    "read_workspace_gates"
-   ],
    "modules/follow_ups/api/settings": [
     "_follow_up_settings_read",
     "read_follow_up_settings",
@@ -584,12 +502,6 @@
    "modules/media/schemas": [
     "HeaderMediaRead",
     "HeaderMediaUploadRead"
-   ]
-  },
-  "app/schemas/platform_entitlements.py": {
-   "modules/channels/schemas/admin_capacity": [
-    "PlatformCapacityReductionRead",
-    "PlatformCapacityReductionDetail"
    ]
   },
   "app/services/campaign_service.py": {

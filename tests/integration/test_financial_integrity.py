@@ -27,8 +27,17 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, Plan, PlanScope, Subscription, SubscriptionStatus
-from app.db.models.invoice import (
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    PlanScope,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoicePurpose,
@@ -36,16 +45,13 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethod
-from app.db.models.topup import TopupEntitlement
+from app.modules.billing.models.payment_method import PaymentMethod
+from app.modules.billing.models.topup import TopupEntitlement
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import PlanCreate
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.schemas.custom_plan import CustomPlanOfferCreate
-from app.schemas.platform_billing import PlanCreate
-from app.services.plan_catalog import PlanCatalog
 from app.shared.channel import Channel
 from app.shared.database.errors import sqlstate
 from tests.billing_fixtures import price_terms

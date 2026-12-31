@@ -16,7 +16,7 @@ import uuid
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import SeatDep
+from app.modules.billing.dependencies import SeatDep
 from app.modules.workspaces.dependencies import (
     ActiveWorkspaceDep,
     MembershipServiceDep,

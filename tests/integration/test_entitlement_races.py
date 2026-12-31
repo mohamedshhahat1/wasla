@@ -28,14 +28,20 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.agent import Agent
-from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription, SubscriptionStatus
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    LimitKey,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.rag.models import Document
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.invitation import TenantInvitation
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import PlanCatalog
 from app.shared.exceptions import PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -215,7 +221,7 @@ async def test_every_creating_route_uses_the_locked_guard() -> None:
     """The routes declare `require_entitlement`, and it must reserve, not merely check."""
     import inspect
 
-    from app.api import dependencies
+    from app.modules.billing import dependencies
 
     source = inspect.getsource(dependencies.require_entitlement)
     assert "reserve_or_refuse" in source

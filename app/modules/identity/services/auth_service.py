@@ -14,6 +14,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.services.subscription_service import bootstrap_default_subscription
 from app.modules.identity.models.identity import IdentityProvider
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.identity_repository import FederatedIdentityRepository
@@ -31,7 +32,6 @@ from app.modules.workspaces.repositories.membership_repository import (
 )
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.services.follow_up_settings_service import default_settings_row
-from app.services.subscription_service import bootstrap_default_subscription
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,

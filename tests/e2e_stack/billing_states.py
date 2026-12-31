@@ -55,7 +55,7 @@ async def saved_card(
 
     Sealed with the deployment's own keys; a test passes its own settings.
     """
-    from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
+    from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
     from app.services.payment_token_service import PaymentTokenProtector
     from app.shared.config.settings import get_settings
 
@@ -93,7 +93,7 @@ async def saved_card(
 
 async def refunded(session: AsyncSession, slug: str) -> dict[str, object]:
     """A paid checkout invoice whose one payment was refunded in full."""
-    from app.db.models.invoice import (
+    from app.modules.billing.models.invoice import (
         Invoice,
         InvoicePurpose,
         InvoiceStatus,

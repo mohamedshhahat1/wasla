@@ -30,18 +30,23 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingAdjustment, Plan, Subscription, SubscriptionStatus
-from app.db.models.invoice import InvoiceStatus, Payment, PaymentStatus
-from app.integrations.billing import paymob
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.models.billing import (
+    BillingAdjustment,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.invoice import InvoiceStatus, Payment, PaymentStatus
+from app.modules.billing.providers import paymob
+from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.identity.dependencies import CurrentUser, get_current_user
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import TokenClaims, TokenType
@@ -512,7 +517,7 @@ async def test_a_referenced_plan_cannot_be_deleted(
 async def test_the_feature_catalogue_names_only_real_keys(
     db_session: AsyncSession, app: FastAPI, http: AsyncClient
 ) -> None:
-    from app.db.models.billing import LimitKey
+    from app.modules.billing.models.billing import LimitKey
 
     _act_as(app, await _user(db_session, role=PlatformRole.PLATFORM_ADMIN))
     features = (await http.get(f"{BASE}/features")).json()
@@ -547,7 +552,7 @@ async def test_an_operator_cannot_grant_a_priced_plan_for_nothing(
     assert subscription is not None
     pro = await db_session.scalar(select(Plan).where(Plan.code == "pro"))
     assert pro is not None
-    from app.services.plan_catalog import PlanCatalog
+    from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 
     version = await PlanCatalog(db_session).current_version(pro)
     assert version is not None

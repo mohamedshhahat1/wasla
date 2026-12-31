@@ -45,7 +45,7 @@ RUNNER_TEST = "tests/unit/test_kept_data_sweep.py"
 ORCHESTRATOR = "app/agents/orchestrator.py"
 AI_WORKER = "app/workers/ai_worker.py"
 TURNS = "app/repositories/agent_turn_repository.py"
-ENTITLEMENTS = "app/services/entitlement_service.py"
+ENTITLEMENTS = "app/modules/billing/entitlements/entitlement_service.py"
 SWEEP_SCRIPT = "scripts/kept_data_sweep.py"
 
 STRANDED = "AI turn holds nothing settled, released or expired within the TTL and a sweep"

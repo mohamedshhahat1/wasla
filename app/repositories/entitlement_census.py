@@ -37,7 +37,7 @@ from datetime import datetime
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import SERVING_STATUSES
+from app.modules.billing.models.billing import SERVING_STATUSES
 
 _SERVING = ", ".join(f"'{status.value}'" for status in sorted(SERVING_STATUSES))
 

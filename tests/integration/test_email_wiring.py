@@ -30,18 +30,18 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.db.models.billing import (
+from app.modules.billing.models.billing import (
     BillingInterval,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
+from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.identity.services.account_service import AccountService
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.services.email_outbox import open_email_context, seal_email_context
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.services.invitation_service import InvitationService
-from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
 from app.shared.security.security import hash_password
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_database

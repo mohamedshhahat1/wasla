@@ -6,14 +6,14 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.api.dependencies import require_entitlement
-from app.db.models.billing import LimitKey
+from app.modules.billing.dependencies import require_entitlement
+from app.modules.billing.entitlements.entitlement_service import Entitlement
+from app.modules.billing.models.billing import LimitKey
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.services.entitlement_service import Entitlement
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.storage.storage import build_media_storage

@@ -25,8 +25,8 @@ from typing import Any
 
 import pytest
 
-from app.integrations.billing.checkout import CallbackVerificationError
-from app.integrations.billing.paymob import (
+from app.modules.billing.providers.checkout import CallbackVerificationError
+from app.modules.billing.providers.paymob import (
     TOKEN_HMAC_FIELDS,
     PaymobProvider,
     token_hmac_message,
@@ -147,7 +147,7 @@ def test_a_transaction_signature_does_not_verify_a_token_callback() -> None:
     fields were never actually checked - the failure mode that looks like
     working code.
     """
-    from app.integrations.billing.paymob import hmac_signature
+    from app.modules.billing.providers.paymob import hmac_signature
 
     body = json.dumps({"type": "TOKEN", "obj": DOCUMENTED_TOKEN}).encode("utf-8")
     wrong_scheme = hmac_signature(DOCUMENTED_TOKEN, secret=SECRET)
@@ -219,7 +219,7 @@ def test_no_card_number_is_read_out_of_the_callback() -> None:
     """
     from dataclasses import fields
 
-    from app.integrations.billing.checkout import SavedPaymentMethod
+    from app.modules.billing.providers.checkout import SavedPaymentMethod
 
     names = {f.name for f in fields(SavedPaymentMethod)}
     assert not (names & {"pan", "card_number", "cvv", "expiry"})

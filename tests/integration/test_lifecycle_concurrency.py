@@ -43,9 +43,9 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.main import create_app
 from app.modules.audit.models import AuditLog
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan
 from app.modules.identity.models.password_reset import PasswordResetToken
 from app.modules.identity.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.modules.notifications.models import OutboundEmail

@@ -22,27 +22,27 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.models.billing import (
     BillingInterval,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoiceStatus
-from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.integrations.billing.paymob import PaymobProvider
-from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.services.auth_service import AuthService
-from app.modules.identity.sessions.token_store import RefreshTokenStore
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.billing_repository import (
+from app.modules.billing.models.invoice import Invoice, InvoiceStatus
+from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
+from app.modules.billing.providers.paymob import PaymobProvider
+from app.modules.billing.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,
 )
-from app.repositories.invoice_repository import InvoiceRepository
-from app.services.subscription_service import SubscriptionService
+from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.worker import BillingWorker
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.sessions.token_store import RefreshTokenStore
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
-from app.workers.billing_worker import BillingWorker
 from tests.billing_fixtures import add_owner, renewal_invoice
 from tests.fakes import as_database, as_redis_client
 from tests.integration.plan_catalogue import own_plan
@@ -405,8 +405,8 @@ async def test_the_sweep_bills_the_period_it_opens(db_session: AsyncSession) -> 
     checkout, or the previous renewal. Billing it again in arrears is how the
     first paid month came to be charged twice.
     """
-    from app.db.models.invoice import InvoicePurpose
-    from app.repositories.invoice_repository import InvoiceRepository
+    from app.modules.billing.models.invoice import InvoicePurpose
+    from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 
     tenant = await _tenant(db_session)
     plan = await _plan(db_session)
@@ -432,7 +432,7 @@ async def test_the_sweep_bills_the_period_it_opens(db_session: AsyncSession) -> 
 async def test_a_trial_is_never_invoiced(db_session: AsyncSession) -> None:
     """Nobody agreed to pay for it, and a bill saying "Pro plan" for a period
     the customer was told was free is a bill for something nobody sold."""
-    from app.repositories.invoice_repository import InvoiceRepository
+    from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 
     tenant = await _tenant(db_session)
     plan = await _plan(db_session, trial_days=14)
@@ -447,7 +447,7 @@ async def test_a_trial_is_never_invoiced(db_session: AsyncSession) -> None:
 async def test_two_sweeps_bill_the_period_once(db_session: AsyncSession) -> None:
     """The constraint makes it impossible; the service check makes the second
     sweep a no-op rather than an integrity error."""
-    from app.repositories.invoice_repository import InvoiceRepository
+    from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 
     tenant = await _tenant(db_session)
     plan = await _plan(db_session)
@@ -469,7 +469,7 @@ async def test_an_invoice_that_cannot_be_issued_does_not_stop_the_roll_over(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A billing problem must not become a customer whose plan never renews."""
-    from app.workers import billing_worker as worker_module
+    from app.modules.billing import worker as worker_module
 
     tenant = await _tenant(db_session)
     plan = await _plan(db_session)

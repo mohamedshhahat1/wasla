@@ -51,7 +51,12 @@ from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.billing import (
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.platform_billing import PlatformBillingService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -59,25 +64,31 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.topup import TopupEntitlement, TopupProduct, TopupScope, TopupValidity
-from app.integrations.billing.checkout import ChargeInquiry, InquiryVerdict
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.topup import (
+    TopupEntitlement,
+    TopupProduct,
+    TopupScope,
+    TopupValidity,
+)
+from app.modules.billing.providers.checkout import ChargeInquiry, InquiryVerdict
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import ManualPaymentCreate, PlanCreate
+from app.modules.billing.services.checkout_service import APPLIED, REFUSED, CheckoutService
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
+from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
+from app.modules.billing.services.settlement_service import InvoiceSettlement
+from app.modules.billing.services.topup_service import TopupService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.platform.platform_billing import PlatformBillingService
-from app.schemas.custom_plan import CustomPlanOfferCreate
-from app.schemas.platform_billing import ManualPaymentCreate, PlanCreate
-from app.services.checkout_service import APPLIED, REFUSED, CheckoutService
-from app.services.custom_plan_offer_service import CustomPlanOfferService
-from app.services.payment_reconciliation_service import PaymentReconciler
-from app.services.plan_catalog import PlanCatalog
-from app.services.settlement_service import InvoiceSettlement
-from app.services.topup_service import TopupService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.errors import sqlstate
@@ -781,7 +792,7 @@ def without_the_settlement_lock() -> Iterator[None]:
     original = InvoiceSettlement.lock
 
     async def unlocked(self: InvoiceSettlement, **kwargs: Any) -> Any:
-        from app.services.settlement_service import SettlementRows
+        from app.modules.billing.services.settlement_service import SettlementRows
 
         session = self._session
         payment_id = kwargs.get("payment_id")

@@ -18,9 +18,9 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 import app.modules.workspaces.services.workspace_serving as serving_module
-from app.db.models.billing import Subscription, SubscriptionStatus
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.billing.models.billing import Subscription, SubscriptionStatus
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole

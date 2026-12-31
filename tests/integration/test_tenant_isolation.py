@@ -45,7 +45,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import (
     Membership,
     PlatformRole,
@@ -66,7 +65,6 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.db.models.lead import Lead, LeadNote, LeadSource, LeadStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
@@ -76,6 +74,8 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.workspaces.models.enums import InvitationStatus, TenantStatus

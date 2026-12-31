@@ -41,12 +41,12 @@ from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
+from app.modules.billing.entitlements.entitlement_terms import ordered
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
 from app.services.campaign_activity import ActivityEntry, ActivityKind
 from app.services.campaign_planner import Eta
 from app.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.services.delivery_plan import DeliveryPlan, EtaBasis, PlanNotice
-from app.services.entitlement_terms import ordered
 from app.services.personalisation import (
     MAX_CUSTOM_FIELD_KEY_LENGTH,
     Mapping,

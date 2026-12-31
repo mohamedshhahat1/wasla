@@ -36,7 +36,17 @@ from app.db.models.agent_turn import (
     AITurnChargeState,
     AITurnReleaseReason,
 )
-from app.db.models.billing import (
+from app.db.models.channel import ChannelConnection, ConnectionStatus
+from app.db.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
+)
+from app.db.models.conversation import Contact, Conversation
+from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT, PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -45,15 +55,8 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
-from app.db.models.conversation import Contact, Conversation
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
-from app.db.models.topup import (
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
+from app.modules.billing.models.topup import (
     TopupEntitlement,
     TopupProduct,
     TopupPurchase,
@@ -62,13 +65,10 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.billing.rules import billing_calendar
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.entitlement_census import CapacityCensusRow, ChannelCapacityCensus
-from app.services import billing_calendar
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT, PlanCatalog
 from app.shared.channel import Channel
 from tests.integration.entitlements_oracle import (
     OracleCapacity,

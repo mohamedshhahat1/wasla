@@ -40,13 +40,19 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.billing import BillingInterval, LimitKey, Plan
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.integrations.billing import paymob
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
+from app.modules.billing.providers import paymob
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
@@ -512,7 +518,7 @@ async def test_an_owner_refund_is_a_request_that_moves_no_money(
     202 `review_requested`, the provider is never called, the payment is
     untouched, and an open refund-request incident is waiting for an operator.
     """
-    from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
+    from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
 
     tenant, user = await _workspace_rows(db_session, "acme")
     _, payment = await _collected(db_session, tenant)

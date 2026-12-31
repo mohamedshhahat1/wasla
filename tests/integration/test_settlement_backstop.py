@@ -24,15 +24,26 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.integrations.billing.checkout import CallbackEvent
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    Subscription,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.providers.checkout import CallbackEvent
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
+from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import APPLIED, CheckoutService
-from app.services.invoice_service import InvoiceService
-from app.services.plan_catalog import PlanCatalog
 from app.shared.database.errors import sqlstate
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import price_terms

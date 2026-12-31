@@ -48,7 +48,14 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.custom_plan_admin import CustomPlanAdmin
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -57,29 +64,15 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import (
-    Invoice,
-    InvoicePurpose,
-    InvoiceStatus,
-    Payment,
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.schemas.custom_plan import (
+    CustomPlanBasis,
+    CustomPlanCreate,
+    CustomPlanOfferCreate,
 )
-from app.db.models.payment_method import PaymentMethodStatus
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.dependencies import CurrentUser, get_current_user
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
-from app.modules.workspaces.models.enums import TenantRole
-from app.modules.workspaces.models.membership import Membership
-from app.modules.workspaces.models.tenant import Tenant
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.custom_plan_admin import CustomPlanAdmin
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.schemas.custom_plan import CustomPlanBasis, CustomPlanCreate, CustomPlanOfferCreate
-from app.schemas.platform_billing import (
+from app.modules.billing.schemas.platform_billing import (
     ChangeMode,
     FinancialBasis,
     PlanPriceCreate,
@@ -88,12 +81,23 @@ from app.schemas.platform_billing import (
     PriceSpec,
     SubscriptionChangePlan,
 )
-from app.services.checkout_service import APPLIED, DUPLICATE, CheckoutService, StartedCheckout
-from app.services.custom_plan_offer_service import CustomPlanOfferService
-from app.services.entitlement_service import EntitlementService
-from app.services.plan_catalog import PlanCatalog
-from app.services.subscription_service import SubscriptionService
-from app.services.topup_service import TopupService
+from app.modules.billing.services.checkout_service import (
+    APPLIED,
+    DUPLICATE,
+    CheckoutService,
+    StartedCheckout,
+)
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
+from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.identity.dependencies import CurrentUser, get_current_user
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, PaymentRequiredError, ValidationError
 from app.shared.security.security import TokenClaims, TokenType
@@ -507,7 +511,7 @@ async def test_a_version_is_published_with_every_price_it_is_sold_at(
 
 
 def _plan_create(code: str, *, prices: list[PriceSpec]) -> Any:
-    from app.schemas.platform_billing import PlanCreate
+    from app.modules.billing.schemas.platform_billing import PlanCreate
 
     return PlanCreate(
         code=code,
@@ -1283,7 +1287,7 @@ async def test_an_open_annual_page_settles_at_the_price_it_was_opened_at(
 async def test_a_migration_keeps_each_subscriber_on_their_billing_term(
     db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from app.schemas.platform_billing import PlanMigrationCreate
+    from app.modules.billing.schemas.platform_billing import PlanMigrationCreate
 
     staff = await _staff(db_session)
     prices = await _catalogue(db_session, staff)
@@ -1578,7 +1582,7 @@ async def test_an_offer_names_its_price_and_the_customer_cannot_change_it(
         )
     from pydantic import ValidationError as SchemaError
 
-    from app.schemas.custom_plan import CustomPlanOfferAccept
+    from app.modules.billing.schemas.custom_plan import CustomPlanOfferAccept
 
     for tamper in (
         {"billing_interval": "monthly"},

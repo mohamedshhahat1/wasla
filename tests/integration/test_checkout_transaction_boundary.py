@@ -27,7 +27,10 @@ from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.billing import (
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
@@ -35,19 +38,22 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.integrations.billing.checkout import CheckoutRequest, CheckoutSession
-from app.integrations.billing.paymob import PaymobProvider
+from app.modules.billing.models.invoice import (
+    Invoice,
+    InvoicePurpose,
+    InvoiceStatus,
+    Payment,
+    PaymentStatus,
+)
+from app.modules.billing.providers.checkout import CheckoutRequest, CheckoutSession
+from app.modules.billing.providers.paymob import PaymobProvider
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import PlanCreate
+from app.modules.billing.services.checkout_service import CheckoutService
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.schemas.custom_plan import CustomPlanOfferCreate
-from app.schemas.platform_billing import PlanCreate
-from app.services.checkout_service import CheckoutService
-from app.services.custom_plan_offer_service import CustomPlanOfferService
-from app.services.plan_catalog import PlanCatalog
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms

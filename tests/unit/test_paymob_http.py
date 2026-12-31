@@ -32,9 +32,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.billing.base import ProviderError
-from app.integrations.billing.checkout import CheckoutRequest, RefundRequest
-from app.integrations.billing.paymob import (
+from app.modules.billing.providers.base import ProviderError
+from app.modules.billing.providers.checkout import CheckoutRequest, RefundRequest
+from app.modules.billing.providers.paymob import (
     INTENTION_PATH,
     REFUND_PATH,
     REGIONS,

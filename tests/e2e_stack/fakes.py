@@ -62,7 +62,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from app.integrations.billing.paymob import hmac_signature
+from app.modules.billing.providers.paymob import hmac_signature
 from tests.integration.ai_harness import SENTIMENT_FORMAT, embedding_response, text_response
 from tests.paymob_orders import order_for
 

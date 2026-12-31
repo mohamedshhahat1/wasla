@@ -27,12 +27,12 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.modules.workspaces.models.tenant import Tenant
-from app.schemas.channel_capacity import FallbackPreviewRead
-from app.schemas.platform_entitlements import (
+from app.modules.billing.schemas.platform_entitlements import (
     PlatformCapacityReductionDetail,
     PlatformCapacityReductionRead,
 )
+from app.modules.workspaces.models.tenant import Tenant
+from app.schemas.channel_capacity import FallbackPreviewRead
 from app.services.channel_capacity_view import capacity_reductions
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError

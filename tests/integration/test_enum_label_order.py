@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.db.models import Base
-from app.db.models.billing import SubscriptionStatus
+from app.modules.billing.models.billing import SubscriptionStatus
 from app.shared.database.enum_types import DATABASE_LABEL_ORDER
 
 pytestmark = pytest.mark.integration

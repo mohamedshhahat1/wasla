@@ -28,10 +28,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.api.v1 import api_router
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.identity.models.email_verification import EmailVerificationChallenge
 from app.modules.identity.models.user import User
 from app.modules.identity.services.email_verification_service import (

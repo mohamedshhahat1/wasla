@@ -38,7 +38,6 @@ from app.db.models.agent_turn import (
     AITurnReleaseReason,
     TurnOutcome,
 )
-from app.db.models.billing import BillingInterval, Plan, PlanVersion, SubscriptionStatus
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
 from app.db.models.channel_capacity import (
@@ -56,9 +55,20 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.models.billing import (
+    BillingInterval,
+    Plan,
+    PlanVersion,
+    SubscriptionStatus,
+)
+from app.modules.billing.models.topup import (
+    TopupEntitlement,
+    TopupPurchase,
+    TopupSource,
+    TopupStatus,
+)
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService

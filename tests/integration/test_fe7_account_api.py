@@ -31,8 +31,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.services.email_outbox import (
     LOCALE_CONTEXT_KEY,

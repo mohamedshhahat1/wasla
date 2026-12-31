@@ -180,14 +180,14 @@ MUTANTS = (
     ),
     Mutant(
         "R20",
-        "app/api/v1/payment_webhooks.py",
+        "app/modules/billing/api/payment_webhooks.py",
         '        "billing.card_token_processed",',
         '        f"billing.card_token_processed {saved.token}",',
         f"{PAYMOB}::test_signed_card_token_is_stored_encrypted_and_retries_once",
     ),
     Mutant(
         "R21",
-        "app/integrations/billing/paymob.py",
+        "app/modules/billing/providers/paymob.py",
         "if not signature or not secrets_match(expected, signature):",
         "if False:",
         "tests/unit/test_paymob_card_tokens.py::test_changing_any_signed_field_invalidates_the_token",
@@ -195,7 +195,7 @@ MUTANTS = (
     ),
     Mutant(
         "R22",
-        "app/api/v1/payment_webhooks.py",
+        "app/modules/billing/api/payment_webhooks.py",
         ".where(Payment.provider_intent_reference == str(order_reference))",
         '.where(Payment.provider == "paymob")',
         f"{PAYMOB}::test_card_token_hmac_or_order_mismatch_stores_nothing",

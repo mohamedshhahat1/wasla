@@ -31,7 +31,6 @@ from fastapi.routing import APIRoute, _IncludedRouter
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -42,6 +41,7 @@ from app.db.models import (
 )
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.workspaces.dependencies import get_active_workspace, get_workspace_membership
 from app.modules.workspaces.repositories.membership_repository import (
     MembershipRepository,

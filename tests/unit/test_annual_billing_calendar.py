@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from app.db.models.billing import BillingInterval
-from app.services import billing_calendar
+from app.modules.billing.models.billing import BillingInterval
+from app.modules.billing.rules import billing_calendar
 from scripts.billing_calendar_properties import oracle_months_after, run
 
 

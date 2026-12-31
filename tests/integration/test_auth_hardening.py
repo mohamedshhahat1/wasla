@@ -37,7 +37,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.orchestrator import AgentOrchestrator
 from app.agents.registry import ToolContext, ToolDefinition, ToolRegistry
-from app.api.dependencies import get_entitlement_service
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.conversation import (
     Contact,
@@ -47,6 +46,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

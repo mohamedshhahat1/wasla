@@ -9,7 +9,7 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.crypto import CredentialCipher
-from app.db.models.payment_method import PaymentMethod
+from app.modules.billing.models.payment_method import PaymentMethod
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
 

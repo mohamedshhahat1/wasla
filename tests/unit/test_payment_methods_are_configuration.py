@@ -38,9 +38,9 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.crypto import generate_key
-from app.integrations.billing import build_checkout_provider
-from app.integrations.billing.checkout import CheckoutRequest
-from app.integrations.billing.paymob import PaymobProvider
+from app.modules.billing.providers import build_checkout_provider
+from app.modules.billing.providers.checkout import CheckoutRequest
+from app.modules.billing.providers.paymob import PaymobProvider
 from app.shared.config.settings import Settings
 from tests.paymob_orders import order_from_request
 
@@ -318,18 +318,18 @@ def test_the_provider_is_built_from_settings_alone() -> None:
 # of these grows an opinion about payment methods, changing methods stops being
 # a configuration change.
 DOMAIN_MODULES = [
-    "app/services/checkout_service.py",
-    "app/services/refund_service.py",
-    "app/services/invoice_service.py",
-    "app/services/subscription_service.py",
-    "app/services/entitlement_service.py",
-    "app/api/v1/billing.py",
-    "app/api/v1/payment_webhooks.py",
-    "app/db/models/invoice.py",
-    "app/db/models/billing.py",
-    "app/db/models/payment_event.py",
-    "app/workers/billing_worker.py",
-    "app/integrations/billing/checkout.py",
+    "app/modules/billing/services/checkout_service.py",
+    "app/modules/billing/services/refund_service.py",
+    "app/modules/billing/services/invoice_service.py",
+    "app/modules/billing/services/subscription_service.py",
+    "app/modules/billing/entitlements/entitlement_service.py",
+    "app/modules/billing/api/billing.py",
+    "app/modules/billing/api/payment_webhooks.py",
+    "app/modules/billing/models/invoice.py",
+    "app/modules/billing/models/billing.py",
+    "app/modules/billing/models/payment_event.py",
+    "app/modules/billing/worker.py",
+    "app/modules/billing/providers/checkout.py",
 ]
 
 # Method names that would indicate the domain had learned what it is selling.
@@ -381,7 +381,7 @@ def test_the_checkout_service_never_sees_an_integration_id() -> None:
     currency, a reference and a description. There is no field on it for a
     payment method, and that absence is the architectural guarantee.
     """
-    from app.services import checkout_service
+    from app.modules.billing.services import checkout_service
 
     source = checkout_service.__file__ and Path(checkout_service.__file__).read_text(
         encoding="utf-8"
@@ -436,7 +436,7 @@ def test_the_paymob_adapter_is_the_only_module_that_names_payment_methods() -> N
     say a method that requires an extra intention field - lands in the adapter
     rather than leaking into the domain.
     """
-    import app.services.checkout_service as service
+    import app.modules.billing.services.checkout_service as service
 
     signature = inspect.signature(service.CheckoutService.start)
 

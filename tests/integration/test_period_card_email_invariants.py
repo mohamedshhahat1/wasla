@@ -26,10 +26,13 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.integrations.billing.checkout import SavedPaymentMethod
+from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
+from app.modules.billing.providers.checkout import SavedPaymentMethod
+from app.modules.billing.services.payment_method_service import (
+    PaymentMethodService,
+    remember_saved_method,
+)
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.payment_method_service import PaymentMethodService, remember_saved_method
 from app.shared.database.errors import sqlstate
 from tests.payment_tokens import SETTINGS, saved_card
 from tests.workspace_timezone import TEST_TIMEZONE

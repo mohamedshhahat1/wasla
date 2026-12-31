@@ -12,8 +12,8 @@ import yaml
 from pydantic import ValidationError
 
 from app.core.crypto import generate_key
-from app.integrations.billing import CALLBACK_PATH, build_checkout_provider
-from app.integrations.billing.paymob import PaymobProvider
+from app.modules.billing.providers import CALLBACK_PATH, build_checkout_provider
+from app.modules.billing.providers.paymob import PaymobProvider
 from app.shared.config.settings import Settings, get_settings
 
 # Long enough to satisfy the signing-key rule, which now applies in every

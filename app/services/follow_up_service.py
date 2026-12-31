@@ -98,6 +98,10 @@ from app.db.models.follow_up_sequence import (
     end_reason_for,
 )
 from app.db.models.lead import ActorKind
+from app.modules.billing.entitlements.entitlement_service import (
+    CHANNEL_NOT_IN_PLAN_DETAIL,
+    EntitlementService,
+)
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
@@ -115,10 +119,6 @@ from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.business_initiated_ledger import PortfolioLimitReachedError
-from app.services.entitlement_service import (
-    CHANNEL_NOT_IN_PLAN_DETAIL,
-    EntitlementService,
-)
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.services.messaging_service import MessagingService

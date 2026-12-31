@@ -28,15 +28,15 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.billing import SubscriptionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
 from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import SubscriptionStatus
 from app.modules.workspaces.models.enums import MembershipStatus
 from app.schemas.channel_capacity import ChannelCapacityRead
 from app.services import channel_capacity_view

@@ -22,9 +22,9 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.rag.models import KnowledgeSearchGap
 from app.modules.workspaces.models.tenant import Tenant

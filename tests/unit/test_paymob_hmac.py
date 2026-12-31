@@ -34,13 +34,13 @@ from typing import Any
 
 import pytest
 
-from app.db.models.invoice import PaymentStatus
-from app.integrations.billing.checkout import (
+from app.modules.billing.models.invoice import PaymentStatus
+from app.modules.billing.providers.checkout import (
     CallbackEvent,
     CallbackVerificationError,
     EventKind,
 )
-from app.integrations.billing.paymob import (
+from app.modules.billing.providers.paymob import (
     HMAC_FIELDS,
     PaymobProvider,
     hmac_message,

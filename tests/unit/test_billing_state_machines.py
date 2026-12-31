@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     INVOICE_TRANSITIONS,
     PAYMENT_TRANSITIONS,
     InvoiceStatus,

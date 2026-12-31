@@ -38,41 +38,38 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.admin.billing_operations import PlatformBillingOperations
+from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     PlanScope,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
-from app.db.models.invoice import (
+from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentKind
+from app.modules.billing.models.custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
+from app.modules.billing.models.invoice import (
     Invoice,
     InvoicePurpose,
     InvoiceStatus,
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethodStatus
-from app.db.models.topup import TopupEntitlement
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature
-from app.modules.audit.models import AuditAction, AuditLog
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.platform.billing_operations import PlatformBillingOperations
-from app.platform.custom_plan_offers import PlatformCustomPlanOffers
-from app.platform.plan_admin import PlanCatalogAdmin
-from app.repositories.invoice_repository import InvoiceRepository
-from app.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
-from app.schemas.platform_billing import (
+from app.modules.billing.models.payment_method import PaymentMethodStatus
+from app.modules.billing.models.topup import TopupEntitlement
+from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
+from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
+from app.modules.billing.schemas.platform_billing import (
     ChangeMode,
     PlanCreate,
     PlanVersionCreate,
     SubscriptionChangePlan,
 )
-from app.services.checkout_service import (
+from app.modules.billing.services.checkout_service import (
     APPLIED,
     DECLINED,
     DUPLICATE,
@@ -81,8 +78,11 @@ from app.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
-from app.services.custom_plan_offer_service import CustomPlanOfferService
-from app.services.topup_service import TopupService
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.test_billing_remediation_journeys import (

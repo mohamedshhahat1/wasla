@@ -24,14 +24,15 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.billing import (
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     Plan,
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.invoice import (
+from app.modules.billing.models.invoice import (
     CollectionState,
     Invoice,
     InvoicePurpose,
@@ -39,12 +40,24 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.integrations.billing.paymob import PaymobProvider, hmac_signature, token_hmac_signature
+from app.modules.billing.models.payment_method import PaymentMethod, PaymentMethodStatus
+from app.modules.billing.providers.paymob import (
+    PaymobProvider,
+    hmac_signature,
+    token_hmac_signature,
+)
+from app.modules.billing.services.checkout_service import (
+    APPLIED,
+    DECLINED,
+    DUPLICATE,
+    NO_CHANGE,
+    CheckoutService,
+)
+from app.modules.billing.services.payment_method_service import (
+    PaymentMethodService,
+    remember_saved_method,
+)
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, NO_CHANGE, CheckoutService
-from app.services.entitlement_service import EntitlementService
-from app.services.payment_method_service import PaymentMethodService, remember_saved_method
 from tests.fakes import as_table
 from tests.payment_tokens import PROTECTOR, SETTINGS
 from tests.paymob_orders import MOTO_INTEGRATION_ID, order_for
@@ -244,7 +257,7 @@ async def test_a_decline_is_recorded_as_its_own_event(db_session: AsyncSession) 
     )
     await db_session.flush()
 
-    from app.db.models.payment_event import PaymentEvent
+    from app.modules.billing.models.payment_event import PaymentEvent
 
     event = (
         await db_session.execute(select(PaymentEvent).where(PaymentEvent.payment_id == payment.id))
@@ -278,7 +291,7 @@ async def test_a_success_after_a_decline_on_the_same_page_settles_once(
     Now: the invoice is paid exactly once, the plan outcome is granted exactly
     once, and both transactions stay in the ledger.
     """
-    from app.db.models.payment_event import PaymentEvent
+    from app.modules.billing.models.payment_event import PaymentEvent
 
     tenant, subscription, invoice, payment = await _workspace(db_session)
     declined = await _apply(
@@ -400,7 +413,7 @@ async def test_pending_then_success_are_two_events_and_settle_once(
     assert invoice.amount_paid == Decimal("25.00")
     assert subscription.status is SubscriptionStatus.ACTIVE
 
-    from app.db.models.payment_event import PaymentEvent
+    from app.modules.billing.models.payment_event import PaymentEvent
 
     events = (
         (

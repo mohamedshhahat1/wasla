@@ -33,10 +33,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_entitlement_service
 from app.db.models import Tenant, User
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.identity.models.identity import FederatedIdentity, IdentityProvider
 from app.modules.identity.providers.google.oidc import GoogleIdentityClaims
 from app.modules.identity.services.auth_service import AuthService

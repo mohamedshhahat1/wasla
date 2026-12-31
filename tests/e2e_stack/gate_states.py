@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     import uuid
 
     from app.db.models import Tenant
-    from app.db.models.billing import Subscription
+    from app.modules.billing.models.billing import Subscription
 
 USAGE = (
     "usage: python -m tests.e2e_stack.gate_states "
@@ -52,7 +52,7 @@ async def _tenant(session: AsyncSession, slug: str) -> Tenant:
 
 
 async def _subscription(session: AsyncSession, tenant_id: uuid.UUID) -> Subscription:
-    from app.repositories.billing_repository import SubscriptionRepository
+    from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 
     subscription = await SubscriptionRepository(session, tenant_id=tenant_id).get()
     if subscription is None:
@@ -62,7 +62,7 @@ async def _subscription(session: AsyncSession, tenant_id: uuid.UUID) -> Subscrip
 
 async def trialing(session: AsyncSession, slug: str, days: int) -> None:
     """The subscription is a trial that ends in ``days`` days."""
-    from app.db.models.billing import SubscriptionStatus
+    from app.modules.billing.models.billing import SubscriptionStatus
 
     tenant = await _tenant(session, slug)
     subscription = await _subscription(session, tenant.id)
@@ -74,9 +74,9 @@ async def trialing(session: AsyncSession, slug: str, days: int) -> None:
 
 async def past_due(session: AsyncSession, slug: str) -> None:
     """The subscription is past due and one issued renewal is still owed."""
-    from app.db.models.billing import SubscriptionStatus
-    from app.db.models.invoice import InvoicePurpose, InvoiceStatus
-    from app.repositories.invoice_repository import InvoiceRepository
+    from app.modules.billing.models.billing import SubscriptionStatus
+    from app.modules.billing.models.invoice import InvoicePurpose, InvoiceStatus
+    from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 
     tenant = await _tenant(session, slug)
     subscription = await _subscription(session, tenant.id)
@@ -98,10 +98,10 @@ async def past_due(session: AsyncSession, slug: str) -> None:
 
 async def ai_allowance_used(session: AsyncSession, slug: str) -> None:
     """This period's AI turns are all used: one usage event per remaining turn."""
-    from app.db.models.billing import LimitKey
+    from app.modules.billing.entitlements.entitlement_service import EntitlementService
+    from app.modules.billing.models.billing import LimitKey
     from app.modules.usage.models import UsageEventType
     from app.modules.usage.service import UsageRecorder
-    from app.services.entitlement_service import EntitlementService
 
     tenant = await _tenant(session, slug)
     entitlement = await EntitlementService(session, tenant_id=tenant.id).check(
@@ -116,7 +116,7 @@ async def ai_allowance_used(session: AsyncSession, slug: str) -> None:
 
 
 async def _gates(session: AsyncSession, slug: str) -> dict[str, object]:
-    from app.services.workspace_gates_service import read_workspace_gates
+    from app.modules.billing.api.gates_view import read_workspace_gates
     from app.shared.config.settings import get_settings
 
     tenant = await _tenant(session, slug)

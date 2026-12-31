@@ -8,8 +8,8 @@ held equal here.
 
 from __future__ import annotations
 
+from app.modules.billing.worker import POLL_SECONDS
 from app.shared.config.settings import Settings
-from app.workers.billing_worker import POLL_SECONDS
 from scripts.omnichannel_invariants import DEFAULT_HOLD_TTL_SECONDS, SWEEP_SECONDS, Bindings
 
 

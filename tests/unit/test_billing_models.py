@@ -12,7 +12,8 @@ from typing import Any
 
 import pytest
 
-from app.db.models.billing import (
+from app.modules.billing.entitlements.entitlement_service import PERIOD_METERS
+from app.modules.billing.models.billing import (
     ACCOUNT_LIMITS,
     PERIOD_LIMITS,
     RESOURCE_LIMITS,
@@ -24,7 +25,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.services.entitlement_service import PERIOD_METERS
 from tests.fakes import as_table
 
 MOMENT = datetime(2026, 8, 23, tzinfo=UTC)
