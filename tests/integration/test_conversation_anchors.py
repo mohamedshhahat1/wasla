@@ -25,8 +25,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Conversation, ConversationStatus
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.policy import WhatsAppChannelPolicy
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository
 from app.services.whatsapp_service import WhatsAppIngestionService

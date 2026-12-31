@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.integrations.whatsapp.onboarding import (
+from app.modules.channels.providers.whatsapp.onboarding import (
     EmbeddedSignupCodeExpiredError,
     EmbeddedSignupCodeInvalidError,
     ExchangedToken,

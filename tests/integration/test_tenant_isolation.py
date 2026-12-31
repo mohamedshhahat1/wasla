@@ -55,27 +55,20 @@ from app.db.models import (
 )
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import Lead, LeadNote, LeadSource, LeadStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.whatsapp_template import (
+from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
-from app.main import create_app
-from app.modules.billing.dependencies import get_entitlement_service
-from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.workspaces.models.enums import InvitationStatus, TenantStatus

@@ -22,26 +22,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.channel import (
-    ChannelConnection,
-    ConnectionStatus,
-    ContactIdentity,
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.db.models.media import MessageMedia
+from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
     IdentitySource,
-)
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
     MessageKind,
     MessageOrigin,
 )
-from app.db.models.media import MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.whatsapp_template import (
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,

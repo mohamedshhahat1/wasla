@@ -36,7 +36,6 @@ from typing import Final, Protocol
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import CampaignStopReason
-from app.db.models.channel_capacity import CapacityReductionCause
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
@@ -66,13 +65,16 @@ from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMP
 from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions, needs_reduction
+from app.modules.channels.models.channel_capacity import CapacityReductionCause
+from app.modules.channels.repositories.channel_capacity_repository import (
+    PlatformCapacityReductionRepository,
+)
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.repositories.agent_turn_repository import ExpiredHoldSweep
-from app.repositories.channel_capacity_repository import PlatformCapacityReductionRepository
 from app.services.campaign_service import CampaignService
-from app.services.capacity_reduction import ChannelCapacityReductions, needs_reduction
 from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

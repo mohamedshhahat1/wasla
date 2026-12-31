@@ -27,12 +27,27 @@ APP = Path(__file__).resolve().parents[2] / "app"
 
 #: Every function that writes a connection active today, and why it is safe.
 KNOWN_WRITERS: dict[tuple[str, str], str] = {
-    ("repositories/whatsapp_repository.py", "connect"): "takes the guard's ChannelSlot",
-    ("services/whatsapp_account_service.py", "set_status"): "reserve_or_refuse on enable",
-    ("services/channel_connection_service.py", "connect"): "reserve_or_refuse before insert",
-    ("services/channel_connection_service.py", "_write_status"): "takes the guard's ChannelSlot",
+    (
+        "modules/channels/repositories/whatsapp_repository.py",
+        "connect",
+    ): "takes the guard's ChannelSlot",
+    (
+        "modules/channels/services/whatsapp_account_service.py",
+        "set_status",
+    ): "reserve_or_refuse on enable",
+    (
+        "modules/channels/services/channel_connection_service.py",
+        "connect",
+    ): "reserve_or_refuse before insert",
+    (
+        "modules/channels/services/channel_connection_service.py",
+        "_write_status",
+    ): "takes the guard's ChannelSlot",
     # An Embedded Signup re-link of a number Meta disconnected (ADR-204, RL-05).
-    ("services/whatsapp_onboarding_service.py", "_relink"): "reserve_or_refuse on enable",
+    (
+        "modules/channels/services/whatsapp_onboarding_service.py",
+        "_relink",
+    ): "reserve_or_refuse on enable",
 }
 
 STATUS_TYPES = {"WhatsAppAccountStatus", "ConnectionStatus"}

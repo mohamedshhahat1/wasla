@@ -1430,7 +1430,7 @@ async def test_a_usage_top_up_on_an_annual_plan_ends_with_its_month(
 async def test_a_capacity_top_up_on_an_annual_plan_lasts_the_year_and_deletes_nothing(
     db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from app.db.models.whatsapp import WhatsAppAccount
+    from app.modules.channels.models.whatsapp import WhatsAppAccount
 
     staff = await _staff(db_session)
     prices = await _catalogue(db_session, staff)

@@ -17,18 +17,11 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
 from app.db.models.media import MediaStatus, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.media_reader import ReadResult
 from app.shared.config.settings import Settings

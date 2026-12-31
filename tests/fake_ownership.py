@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.integrations.whatsapp.ownership import NumberOwnershipError, VerifiedNumber
+from app.modules.channels.providers.whatsapp.ownership import NumberOwnershipError, VerifiedNumber
 
 
 @dataclass

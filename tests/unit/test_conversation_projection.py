@@ -6,8 +6,8 @@ statuses before anything shared sees them (OMNI-006). The ordering rule is the
 projection's own, and channel-neutral.
 """
 
-from app.db.models.conversation import MessageKind, MessageStatus
-from app.integrations.whatsapp.adapter import DELIVERY_STATUSES, MESSAGE_KINDS
+from app.modules.channels.contracts import MessageKind, MessageStatus
+from app.modules.channels.providers.whatsapp.adapter import DELIVERY_STATUSES, MESSAGE_KINDS
 from app.repositories.conversation_repository import _STATUS_ORDER
 
 # The four statuses Meta reports for a message a business sent.

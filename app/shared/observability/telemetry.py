@@ -721,7 +721,7 @@ REDIS_COUNTERS: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
 }
 
 # Closed domains of the two inbound counters. `app.core` imports nothing from
-# `app.channels`, so they are restated here; a test holds them equal to
+# `app.modules.channels.gateway`, so they are restated here; a test holds them equal to
 # `Channel` and `RefusalReason`. Anything else is counted as `other`.
 INBOUND_CHANNELS: Final = frozenset({"whatsapp", "instagram", "messenger"})
 INBOUND_REFUSAL_REASONS: Final = frozenset(

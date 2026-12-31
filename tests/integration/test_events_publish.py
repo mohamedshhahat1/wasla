@@ -19,14 +19,10 @@ import pytest_asyncio
 from redis.asyncio import Redis
 
 from app.bootstrap import realtime as realtime_wiring
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    MessageDirection,
-    MessageOrigin,
-)
+from app.db.models.conversation import Conversation, ConversationMode, MessageDirection
 from app.db.models.lead import ActorKind
 from app.db.models.sentiment import ConversationPriority
+from app.modules.channels.contracts import MessageOrigin
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant

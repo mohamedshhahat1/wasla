@@ -33,8 +33,6 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.billing_operations import PlatformBillingOperations
 from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
@@ -82,6 +80,13 @@ from app.modules.billing.services.checkout_service import (
 )
 from app.modules.billing.services.topup_ledger import TopupLedger
 from app.modules.billing.services.topup_service import TopupService
+from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
@@ -90,7 +95,6 @@ from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
-from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PlanLimitExceededError

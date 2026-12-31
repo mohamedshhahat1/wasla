@@ -26,8 +26,8 @@ from sqlalchemy import select
 
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.conversation import Conversation
-from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.main import create_app
+from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership

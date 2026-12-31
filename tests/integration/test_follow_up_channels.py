@@ -26,12 +26,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.registry import SCHEDULE_FOLLOW_UP_TOOL, build_default_registry
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService

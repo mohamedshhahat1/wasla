@@ -36,14 +36,7 @@ from app.db.models.agent_turn import (
     AITurnChargeState,
     AITurnReleaseReason,
 )
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT, PlanCatalog
 from app.modules.billing.models.billing import (
@@ -66,9 +59,19 @@ from app.modules.billing.models.topup import (
     TopupValidity,
 )
 from app.modules.billing.rules import billing_calendar
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
+)
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.repositories.capacity_census import (
+    CapacityCensusRow,
+    ChannelCapacityCensus,
+)
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.entitlement_census import CapacityCensusRow, ChannelCapacityCensus
 from app.shared.channel import Channel
 from tests.integration.entitlements_oracle import (
     OracleCapacity,

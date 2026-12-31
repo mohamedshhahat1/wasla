@@ -45,77 +45,35 @@ from app.db.models.campaign import (
     OptOutSource,
     OptOutVia,
 )
-from app.db.models.conversation import Message, MessageOrigin
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
-from app.integrations.whatsapp.client import MARKETING_OPTED_OUT_CODE, TEMPLATE_WITHDRAWN_CODES
+from app.db.models.conversation import Message
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.whatsapp_template import TemplateCategory
+from app.modules.channels.providers.whatsapp.client import MARKETING_OPTED_OUT_CODE
+from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.services.template_service import (
+    STATUS_WEBHOOK,
+    TEMPLATE_WITHDRAWN,
+    withdraw_template,
+)
 from app.repositories.conversation_repository import ConversationRepository
-from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
 from app.services.opt_out import record_opt_out
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
-from app.shared.observability.telemetry import (
-    record_campaign_stop,
-    record_opt_outs,
-    record_template_status_update,
-)
+from app.shared.observability.telemetry import record_campaign_stop, record_opt_outs
 
 logger = get_logger(__name__)
 
 #: Meta's code for a person who stopped marketing messages, and its codes for a
 #: template that may not be sent - the client's own constants, one definition.
 MARKETING_OPTED_OUT: Final = MARKETING_OPTED_OUT_CODE
-TEMPLATE_WITHDRAWN: Final = TEMPLATE_WITHDRAWN_CODES
 
 #: A held message dropped after Meta's portfolio review (LIM-08), and Meta's
 #: per-user marketing limit (LIM-08, FREQ-01).
 QUALITY_REVIEW_DROPPED: Final = 135000
 MARKETING_LIMIT_PER_USER: Final = 131049
-
-SEND_WRITEBACK: Final = "send_writeback"
-STATUS_WEBHOOK: Final = "status_webhook"
-
-
-async def withdraw_template(
-    session: AsyncSession,
-    *,
-    tenant_id: uuid.UUID,
-    name: str,
-    language: str,
-    code: int,
-    source: str,
-) -> bool:
-    """Write Meta's refusal of a template back onto the registry row, if we hold one.
-
-    Only a template the registry already knows is updated. Creating a row for
-    one it has never heard of would turn a single refusal into a permanent
-    local block on a name this workspace may never have synced, and "unknown"
-    is deliberately allowed to send (`refusal_reason_for`).
-
-    `PAUSED` rather than `REJECTED` or `DISABLED`, whatever the code: pausing
-    is the reversible state, and a sync is what establishes which of the three
-    Meta actually means. Returns whether the registry changed.
-    """
-    template = await WhatsAppTemplateRepository(session, tenant_id=tenant_id).find_anywhere(
-        name=name, language=language
-    )
-    if template is None or template.status is TemplateStatus.PAUSED:
-        return False
-    template.status = TemplateStatus.PAUSED
-    template.rejection_reason = f"WhatsApp refused this template (code {code})."
-    logger.warning(
-        "whatsapp.template_withdrawn",
-        extra={
-            "event": "whatsapp.template_withdrawn",
-            "template_id": str(template.id),
-            "meta_code": code,
-            "source": source,
-        },
-    )
-    await record_template_status_update(source)
-    return True
 
 
 async def _is_marketing(session: AsyncSession, tenant_id: uuid.UUID, message: Message) -> bool:
@@ -225,9 +183,5 @@ async def act_on_failed_status(
 
 __all__ = [
     "MARKETING_OPTED_OUT",
-    "SEND_WRITEBACK",
-    "STATUS_WEBHOOK",
-    "TEMPLATE_WITHDRAWN",
     "act_on_failed_status",
-    "withdraw_template",
 ]

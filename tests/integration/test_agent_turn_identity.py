@@ -35,15 +35,9 @@ from sqlalchemy.pool import NullPool
 
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import AgentTurn, AgentTurnState
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-)
-from app.db.models.whatsapp import (
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.modules.channels.contracts import MessageKind, MessageOrigin
+from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
     WhatsAppEvent,

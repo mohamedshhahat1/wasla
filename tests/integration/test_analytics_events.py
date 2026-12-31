@@ -22,14 +22,12 @@ from app.db.models.conversation import (
     ConversationMode,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.sentiment import SentimentLabel
-from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership

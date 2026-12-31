@@ -36,9 +36,9 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignStopReason
-from app.integrations.whatsapp.client import build_http_client
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.providers.whatsapp.client import build_http_client
 from app.repositories.campaign_repository import (
     DEFAULT_CAMPAIGN_CLAIM_LIMIT,
     DueCampaignClaim,

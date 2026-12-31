@@ -34,7 +34,7 @@ from enum import StrEnum
 from typing import Any, Final
 
 from app.db.models.lead import LeadStatus
-from app.db.models.whatsapp_template import PLACEHOLDER
+from app.modules.channels.models.whatsapp_template import PLACEHOLDER
 
 #: Meta's limit on a template body ("Template components", read 2026-10-16).
 META_BODY_MAX_CHARS: Final = 1024

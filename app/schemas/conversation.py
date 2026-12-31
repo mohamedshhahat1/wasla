@@ -21,25 +21,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import inspect
 from sqlalchemy.orm.base import NO_VALUE
 
-from app.channels.policy import (
-    REQUEST_TEXT_CEILING,
-    ChannelState,
-    OutOfWindow,
-    ReplyPolicy,
-    SendMechanism,
-    TextUnit,
-)
-from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-    ReplyActionSource,
 )
 from app.db.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
@@ -48,6 +35,22 @@ from app.db.models.media import (
     MessageMedia,
 )
 from app.db.models.sentiment import ConversationPriority, SentimentLabel
+from app.modules.channels.contracts import (
+    IdentityKind,
+    MessageKind,
+    MessageOrigin,
+    MessageStatus,
+    ReplyActionSource,
+)
+from app.modules.channels.gateway.policy import (
+    REQUEST_TEXT_CEILING,
+    ChannelState,
+    OutOfWindow,
+    ReplyPolicy,
+    SendMechanism,
+    TextUnit,
+)
+from app.modules.channels.models.channel import ContactIdentity
 from app.schemas.follow_up import FollowUpStateRead
 from app.shared.channel import Channel
 from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json

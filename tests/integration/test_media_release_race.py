@@ -28,17 +28,10 @@ import pytest_asyncio
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
 from app.db.models.media import MediaStatus, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

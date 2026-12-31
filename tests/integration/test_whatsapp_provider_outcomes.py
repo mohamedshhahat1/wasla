@@ -44,12 +44,11 @@ from app.db.models.conversation import (
     Conversation,
     ConversationStatus,
     MessageDeliveryState,
-    MessageOrigin,
-    MessageStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp import client as client_module
-from app.integrations.whatsapp.client import ProviderAuthError
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp import client as client_module
+from app.modules.channels.providers.whatsapp.client import ProviderAuthError
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS, MessagingService
 from app.shared.config.settings import Settings

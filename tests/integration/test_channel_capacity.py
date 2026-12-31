@@ -41,12 +41,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp import ownership as ownership_module
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
@@ -58,16 +52,22 @@ from app.modules.billing.models.topup import (
     TopupStatus,
 )
 from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.channels.capacity.guard import (
+    ChannelCapacityExceededError,
+    ChannelTypeNotAllowedError,
+)
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.providers.whatsapp import ownership as ownership_module
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.services.channel_connection_service import ChannelConnectionService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_capacity import (
-    ChannelCapacityExceededError,
-    ChannelTypeNotAllowedError,
-)
-from app.services.channel_connection_service import ChannelConnectionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
@@ -507,7 +507,7 @@ async def test_an_enabled_connection_of_another_channel_needs_its_slot_back(
 
 async def test_a_connection_with_no_adapter_is_not_connected(db_session: AsyncSession) -> None:
     """Allowed by the plan and a slot free, but nothing operates Telegram here."""
-    from app.channels.registry import ChannelUnavailableError
+    from app.modules.channels.gateway.registry import ChannelUnavailableError
 
     plan = await _plan(db_session, "business", 10, ALL)
     tenant, owner = await _workspace(db_session, None, plan=plan)

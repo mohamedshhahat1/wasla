@@ -18,15 +18,19 @@ from typing import Final
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.channel import ContactIdentity
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.services import messaging_limit_service as portfolio_limits
+from app.modules.channels.services.business_initiated_ledger import (
+    WINDOW,
+    campaign_budget,
+    window_open,
+)
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
-from app.services import messaging_limit_service as portfolio_limits
-from app.services.business_initiated_ledger import WINDOW, campaign_budget, window_open
 from app.services.delivery_plan import (
     DeliveryPlan,
     EtaBasis,

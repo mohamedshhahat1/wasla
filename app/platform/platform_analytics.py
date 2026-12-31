@@ -29,8 +29,8 @@ from typing import Any
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant

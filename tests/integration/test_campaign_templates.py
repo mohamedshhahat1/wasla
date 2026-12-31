@@ -23,14 +23,19 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.conversation import Conversation, Message, MessageOrigin
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.services.campaign_service import TEMPLATE_CATEGORY_CODE, CampaignService
-from app.services.template_parameters import (
+from app.db.models.conversation import Conversation, Message
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
+from app.modules.channels.rules.template_parameters import (
     TEMPLATE_NOT_SYNCED,
     TEMPLATE_PARAMETERS,
     TEMPLATE_UNSUPPORTED,
 )
+from app.services.campaign_service import TEMPLATE_CATEGORY_CODE, CampaignService
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from app.workers.campaign_worker import CampaignWorker

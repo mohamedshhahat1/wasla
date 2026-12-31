@@ -22,8 +22,9 @@ from typing import Any, cast
 import httpx
 import pytest
 
-from app.channels.inbound import AttachmentLocator
-from app.channels.media import (
+from app.modules.channels.contracts import MediaLocatorKind
+from app.modules.channels.gateway.inbound import AttachmentLocator
+from app.modules.channels.gateway.media import (
     MalformedMediaDescriptorError,
     MediaCredentialRefusedError,
     MediaHostRefusedError,
@@ -31,9 +32,8 @@ from app.channels.media import (
     MediaUnavailableError,
     UrlMediaFetcher,
 )
-from app.db.models.media import MediaLocatorKind
-from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
-from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppMediaFetcher
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import ExternalServiceError
 from app.shared.security.net import static_resolver
 

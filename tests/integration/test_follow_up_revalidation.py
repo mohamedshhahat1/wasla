@@ -49,13 +49,11 @@ from app.db.models.conversation import (
     ConversationStatus,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership

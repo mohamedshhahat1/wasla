@@ -60,7 +60,7 @@ wasla/
 |   |-- bootstrap/           puts the parts together when a process starts
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
-|   |                         workspaces, rag, knowledge, billing
+|   |                         workspaces, rag, knowledge, billing, channels
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
@@ -69,8 +69,6 @@ wasla/
 |   |-- services/            business logic / use cases, of what has not moved yet
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
 |   |                         (the list of routers, and the routes that have not moved yet)
-|   |-- integrations/        provider clients that have not moved yet: meta, whatsapp
-|   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
 |   |                         queues; follow-up, campaign, billing, email, retention and upload
@@ -142,7 +140,7 @@ Four properties of the endpoint are deliberate and should not be "tidied" later:
 
 ### 5.1 Outbound
 
-**Status: Implemented** — text, media, templates and read receipts, behind `app/integrations/whatsapp/client.py`. The client also has `send_location`, `send_buttons` and `send_list`, which nothing calls: interactive messaging is not a product capability, and `docs/WHATSAPP.md` says so rather than letting a reader infer one from a method list.
+**Status: Implemented** — text, media, templates and read receipts, behind `app/modules/channels/providers/whatsapp/client.py`. The client also has `send_location`, `send_buttons` and `send_list`, which nothing calls: interactive messaging is not a product capability, and `docs/WHATSAPP.md` says so rather than letting a reader infer one from a method list.
 
 Retries are deliberately narrow: HTTP 429 and connection errors only, never 5xx and never read timeouts, because the Meta send endpoint accepts no idempotency key and an ambiguous retry duplicates a message in a real customer's chat (ADR-010). A `2xx` whose body carries no message id is an *unknown* rather than a failure, for the same reason: a `2xx` is Meta saying it accepted the message, and recording that as failed is the one classification that licenses a second send. Sending uses the workspace's own encrypted credential where it has one and the platform credential otherwise (ADR-034).
 
@@ -216,7 +214,7 @@ conversation -> connection -> ChannelPolicy -> participant identity -> adapter.s
 | Connections | `channel_connections`: workspace, tenure, live claim, health, send allowance | `whatsapp_accounts` (same id): phone number id, WABA, ownership proof, token, templates |
 | Customers | `contact_identities` scoped by workspace, provider account or connection | BSUID scoping by WABA; `to` vs `recipient` addressing |
 | Inbound | `InboundEvent`, `ChannelIngestionService`, the event log, recovery, payload retention | the parser, `object`/`field` discrimination, Meta type and status maps |
-| Outbound | `_dispatch`, the outcome taxonomy (`app.channels.outcomes`), metering per decided meter | the Graph client, retry policy, template registry and withdrawal |
+| Outbound | `_dispatch`, the outcome taxonomy (`app.modules.channels.gateway.outcomes`), metering per decided meter | the Graph client, retry policy, template registry and withdrawal |
 | Policy | `ChannelPolicy` / `ChannelCapabilities`: who may send what now, text limit **and its unit**, agent instructions, follow-up decision, `reply_policy` | the 24-hour window with the template escape; 4,096 characters |
 | Media | the pipeline: claim, bounds, hash, sniffed type, storage, reading, retention; `UrlMediaFetcher` | the two-step handle fetch and Meta's host roots |
 

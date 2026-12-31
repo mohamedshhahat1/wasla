@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 
-from app.integrations.whatsapp.signature import compute_signature, verify_signature
+from app.modules.channels.providers.whatsapp.signature import compute_signature, verify_signature
 
 APP_SECRET = "meta-app-secret"
 BODY = b'{"object":"whatsapp_business_account"}'

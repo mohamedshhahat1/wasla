@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from app.integrations.whatsapp.payload import parse_webhook
+from app.modules.channels.providers.whatsapp.payload import parse_webhook
 
 PHONE_NUMBER_ID = "109876543210"
 

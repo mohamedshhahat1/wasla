@@ -55,13 +55,11 @@ from app.db.models.conversation import (
     ConversationMode,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.media import MediaStatus, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import MessageRepository
 from app.repositories.media_repository import MediaRepository

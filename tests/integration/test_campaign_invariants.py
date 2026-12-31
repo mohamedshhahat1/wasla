@@ -18,16 +18,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDeliveryState,
-    MessageKind,
-    MessageOrigin,
-)
+from app.db.models.conversation import Conversation, Message, MessageDeliveryState
 from app.db.models.media import MediaStorageState
-from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.channels.contracts import MessageKind, MessageOrigin
+from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantStatus
@@ -340,8 +335,8 @@ async def test_cr11_two_marketing_messages_to_one_contact_within_a_day(
 
 
 async def test_cr12_campaign_send_past_the_portfolio_budget(db_session: AsyncSession) -> None:
-    from app.db.models.business_initiated import BusinessInitiatedSend
-    from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
+    from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+    from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
 
     campaign, _, _ = await _world(db_session, "cr12")
     portfolio = WhatsAppBusinessPortfolio(key_kind="waba", meta_key=f"cr12-{uuid.uuid4().hex}")

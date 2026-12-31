@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_platform_analytics_service
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.identity.dependencies import get_current_user
 from app.modules.usage.models import UsageEventType, UsageUnit
 from app.modules.usage.repository import UsageTotal

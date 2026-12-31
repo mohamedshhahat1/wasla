@@ -24,8 +24,8 @@ from sqlalchemy import select, update
 from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.whatsapp_template import WhatsAppTemplate
 from app.main import create_app
+from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
 from app.modules.workspaces.models.enums import TenantRole
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService

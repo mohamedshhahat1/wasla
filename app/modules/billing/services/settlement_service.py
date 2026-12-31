@@ -67,7 +67,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel_capacity import CapacityReductionCause
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
@@ -98,8 +97,9 @@ from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.billing.services.custom_plan_offer_ledger import CustomPlanOfferLedger
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_ledger import TopupLedger
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.identity.models.user import User
-from app.services.capacity_reduction import ChannelCapacityReductions
 from app.shared.exceptions import (
     ConflictError,
     CustomPlanNotAvailableError,

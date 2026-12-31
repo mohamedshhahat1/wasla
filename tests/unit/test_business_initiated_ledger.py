@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.services.business_initiated_ledger import (
+from app.modules.channels.services.business_initiated_ledger import (
     SERVICE_WINDOW_WITH_MARGIN,
     campaign_budget,
     window_open,

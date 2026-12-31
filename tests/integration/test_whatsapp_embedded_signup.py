@@ -22,36 +22,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import generate_key
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.channel import (
-    ChannelConnection,
-    ConnectionDisabledReason,
-    ConnectionHealth,
-)
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
 from app.db.models.conversation import (
     Contact,
     Conversation,
     ConversationMode,
     Message,
     MessageDirection,
-    MessageOrigin,
 )
-from app.integrations.whatsapp.onboarding import (
+from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.channel import (
+    ChannelConnection,
+    ConnectionDisabledReason,
+    ConnectionHealth,
+)
+from app.modules.channels.models.channel_event import (
+    ChannelEvent,
+    ChannelEventKind,
+    ChannelEventState,
+)
+from app.modules.channels.providers.whatsapp.onboarding import (
     EmbeddedSignupCodeExpiredError,
     EmbeddedSignupCodeInvalidError,
 )
-from app.integrations.whatsapp.ownership import NumberOwnershipError
-from app.integrations.whatsapp.payload import account_update_events
-from app.modules.usage.models import UsageEvent
-from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
-from app.services.coexistence_service import (
-    CoexistenceProjector,
-    apply_account_updates,
-    request_due_syncs,
-)
-from app.services.credential_service import CredentialService, build_cipher
-from app.services.whatsapp_account_service import WhatsAppAccountService
-from app.services.whatsapp_onboarding_service import (
+from app.modules.channels.providers.whatsapp.ownership import NumberOwnershipError
+from app.modules.channels.providers.whatsapp.payload import account_update_events
+from app.modules.channels.services.credential_service import CredentialService, build_cipher
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.services.whatsapp_onboarding_service import (
     COEXISTENCE_SENDS_PER_MINUTE,
     EmbeddedSignupCoexistenceUnavailableError,
     EmbeddedSignupDisabledError,
@@ -59,6 +57,12 @@ from app.services.whatsapp_onboarding_service import (
     EmbeddedSignupRequest,
     ReleaseFollowUp,
     WhatsAppOnboardingService,
+)
+from app.modules.usage.models import UsageEvent
+from app.services.coexistence_service import (
+    CoexistenceProjector,
+    apply_account_updates,
+    request_due_syncs,
 )
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings

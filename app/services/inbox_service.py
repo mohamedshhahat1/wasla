@@ -55,9 +55,12 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.repositories.channel_repository import (
+    ContactIdentityRepository,
+    Participant,
+)
 from app.modules.identity.models.user import User
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.repositories.channel_repository import ContactIdentityRepository, Participant
 from app.repositories.conversation_repository import (
     UNASSIGNED,
     ConversationRepository,

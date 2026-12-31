@@ -23,16 +23,14 @@ from app.db.models.conversation import (
     ConversationMode,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.sentiment import (
     ConversationPriority,
     MessageSentiment,
     SentimentLabel,
 )
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.sentiment_repository import SentimentRepository
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading

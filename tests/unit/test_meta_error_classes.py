@@ -19,14 +19,14 @@ from typing import Any
 import httpx
 import pytest
 
-from app.channels.outcomes import (
+from app.modules.channels.gateway.outcomes import (
     PairRateLimitedError,
     ProviderAuthError,
     ProviderConnectionRefusedError,
     SendNotAttemptedError,
 )
-from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
-from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.channels.providers.meta.errors import MetaErrorClass, classify_meta_error
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import RateLimitedError
 from app.shared.observability import telemetry
 

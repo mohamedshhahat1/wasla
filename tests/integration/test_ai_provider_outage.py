@@ -15,10 +15,10 @@ import pytest
 from redis.asyncio import Redis
 
 from app.agents.reply import ARABIC_FALLBACK
-from app.channels.outcomes import ProviderUnreachableError
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.conversation import ConversationMode
-from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.channels.gateway.outcomes import ProviderUnreachableError
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import ExternalServiceError
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.types import Turn

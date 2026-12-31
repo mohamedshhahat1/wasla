@@ -38,8 +38,6 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.channels.policy import ChannelPolicy
-from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
@@ -51,6 +49,8 @@ from app.db.models.tool_execution import (
     ToolExecutionState,
     meta_for,
 )
+from app.modules.channels.gateway.policy import ChannelPolicy
+from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
 from app.modules.rag.retrieval.ranking import PARTIAL, STRONG

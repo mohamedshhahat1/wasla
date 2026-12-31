@@ -33,7 +33,7 @@ from datetime import datetime, timedelta
 from typing import Final
 
 from app.agents.reply import is_mostly_arabic, prepare_channel_reply
-from app.channels.policy import ChannelCapabilities, text_length
+from app.modules.channels.gateway.policy import ChannelCapabilities, text_length
 
 DEFAULT_DISCLOSURES: Final[Mapping[str, str]] = {
     "en": "You're chatting with an automated assistant. You can ask for a person at any time.",

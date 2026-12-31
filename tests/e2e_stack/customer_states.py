@@ -59,8 +59,9 @@ def parse(argv: list[str]) -> tuple[str, uuid.UUID]:
 
 async def second_identity(session: AsyncSession, contact_id: uuid.UUID) -> dict[str, object]:
     """A WhatsApp business-scoped id beside whatever the contact already has."""
-    from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
     from app.db.models.conversation import Contact
+    from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
+    from app.modules.channels.models.channel import ContactIdentity
     from app.shared.channel import Channel
 
     contact = await session.scalar(select(Contact).where(Contact.id == contact_id))

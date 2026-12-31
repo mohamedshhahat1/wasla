@@ -27,31 +27,37 @@ from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.outcomes import ProviderAuthError
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.channel import (
+from app.db.models.conversation import Contact, Conversation, Message
+from app.modules.channels.contracts import (
+    IdentityKind,
+    IdentityScope,
+    IdentitySource,
+    MessageOrigin,
+    MessageStatus,
+)
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.outcomes import ProviderAuthError
+from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionHealth,
     ConnectionStatus,
     ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
 )
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageOrigin,
-    MessageStatus,
+from app.modules.channels.models.channel_event import (
+    ChannelEvent,
+    ChannelEventKind,
+    ChannelEventState,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
+from app.modules.channels.repositories.channel_event_repository import WebhookPayloadRetention
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import AudienceFilter
-from app.repositories.channel_event_repository import WebhookPayloadRetention
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService

@@ -11,7 +11,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.channel_capacity import ChannelCapacityGuard, ChannelSlot
+from app.modules.channels.capacity.guard import ChannelCapacityGuard, ChannelSlot
 from app.shared.channel import Channel
 
 

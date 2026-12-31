@@ -35,7 +35,6 @@ from app.db.models import (
     User,
 )
 from app.db.models.conversation import Contact, Conversation, MessageDeliveryState
-from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -50,6 +49,7 @@ from app.modules.billing.models.invoice import (
     Payment,
     PaymentStatus,
 )
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.workspace_purge_service import (
     PURGED_TABLES,
@@ -321,10 +321,10 @@ async def test_purging_erases_a_campaigns_page_and_keeps_the_portfolio_count(
     another workspace may share the portfolio, and the retention sweep removes
     it after 48 hours.
     """
-    from app.db.models.business_initiated import BusinessInitiatedSend
     from app.db.models.campaign import CampaignCreateKey, CampaignTestSend
     from app.db.models.campaign_segment import CampaignSegment
-    from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
+    from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+    from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
     from tests.integration.test_campaign_invariants import _message, _world
 
     campaign, _, conversation = await _world(db_session, "purge-page")

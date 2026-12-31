@@ -59,30 +59,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.memory import build_window
-from app.channels.outcomes import ProviderConnectionRefusedError
-from app.channels.policy import (
-    FollowUpAction,
-    OutOfWindow,
-    PolicyRefusalError,
-    require_sendable_text,
-    text_length,
-)
-from app.channels.registry import (
-    PAUSED_RECHECK,
-    ChannelPausedError,
-    ChannelRegistry,
-    ChannelUnavailableError,
-    default_registry,
-)
-from app.channels.throughput import ConnectionThrottledError
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus, Message
 from app.db.models.follow_up import (
     MAX_ATTEMPTS,
     MAX_BODY_LENGTH,
@@ -102,6 +79,26 @@ from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,
 )
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
+from app.modules.channels.gateway.policy import (
+    FollowUpAction,
+    OutOfWindow,
+    PolicyRefusalError,
+    require_sendable_text,
+    text_length,
+)
+from app.modules.channels.gateway.registry import (
+    PAUSED_RECHECK,
+    ChannelPausedError,
+    ChannelRegistry,
+    ChannelUnavailableError,
+    default_registry,
+)
+from app.modules.channels.gateway.throughput import ConnectionThrottledError
+from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
+from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
@@ -117,13 +114,10 @@ from app.repositories.conversation_repository import (
 )
 from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
-from app.repositories.template_repository import WhatsAppTemplateRepository
-from app.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.services.messaging_service import MessagingService
 from app.services.template_header_media import TemplateHeaderMediaService
-from app.services.template_service import refusal_reason_for
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (

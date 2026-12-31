@@ -37,13 +37,13 @@ from typing import Any, Final, Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.policy import ChannelPolicy, OutOfWindow, TextUnit
 from app.db.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
 from app.db.models.lead import ActorKind
 from app.db.models.tool_execution import ToolExecutionReason
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import RetrievalPolicy
 from app.modules.rag.retrieval.rerank import LlmReranker

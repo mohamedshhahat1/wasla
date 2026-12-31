@@ -22,24 +22,23 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.policy import PolicyRefusalError
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.channel import (
-    ChannelConnection,
-    ContactIdentity,
+from app.db.models.conversation import Contact, Conversation, Message
+from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
     IdentitySource,
-)
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.channels.gateway.policy import PolicyRefusalError
+from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.analytics_service import AnalyticsService

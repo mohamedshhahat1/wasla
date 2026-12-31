@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from app.api.v1.webhooks import _decode, _strip_nul
-from app.integrations.whatsapp.client import (
+from app.modules.channels.providers.whatsapp.client import (
     MAX_RETRY_AFTER_SECONDS,
     RETRY_JITTER,
     _retry_after,

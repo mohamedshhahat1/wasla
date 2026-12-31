@@ -29,8 +29,8 @@ import pytest
 from sqlalchemy import Select, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel import ChannelConnection
 from app.db.models.conversation import Message, MessageDirection
+from app.modules.channels.models.channel import ChannelConnection
 from app.repositories.conversation_repository import OutboundMessageDirectory
 
 pytestmark = pytest.mark.integration

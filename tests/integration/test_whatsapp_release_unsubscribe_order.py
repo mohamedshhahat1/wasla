@@ -16,7 +16,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_whatsapp_account_service, get_whatsapp_onboarding_service
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -27,8 +26,12 @@ from app.db.models import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
 )
+from app.modules.channels.dependencies import (
+    get_whatsapp_account_service,
+    get_whatsapp_onboarding_service,
+)
+from app.modules.channels.services.whatsapp_onboarding_service import ReleaseFollowUp
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.services.whatsapp_onboarding_service import ReleaseFollowUp
 from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE
 

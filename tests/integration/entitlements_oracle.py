@@ -2,7 +2,7 @@
 
 Written against the tables and nothing else, so it can disagree with the
 engine: `EntitlementService` decides in Python from repositories, the census
-(`app.repositories.entitlement_census`) in one set-wise statement, and this in
+(`app.modules.channels.repositories.capacity_census`) in one set-wise statement, and this in
 per-workspace queries of its own. Three formulations of one rule; the oracle
 tests require all three to agree for every workspace and moment they build.
 

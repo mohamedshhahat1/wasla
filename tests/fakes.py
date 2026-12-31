@@ -50,8 +50,8 @@ from sqlalchemy.sql.expression import FromClause
 from starlette.requests import Request
 
 from app.core.crypto import generate_key
-from app.integrations.whatsapp.client import WhatsAppClient
 from app.modules.billing.providers.checkout import RecurringProvider
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.identity.providers.google.client import GoogleOAuthClient
 from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier
 from app.modules.identity.sessions.oauth_flow import OAuthFlowStore

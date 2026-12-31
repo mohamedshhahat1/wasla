@@ -45,7 +45,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel_capacity import CapacityReductionCause
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.plan_catalog import NO_SUCH_PRICE, PlanCatalog
@@ -64,11 +63,12 @@ from app.modules.billing.repositories.billing_repository import (
 )
 from app.modules.billing.rules import billing_calendar
 from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, change_timing
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.identity.models.user import User
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.services.capacity_reduction import ChannelCapacityReductions
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     ConflictError,

@@ -33,21 +33,21 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_channel_registry
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
 from app.core.crypto import generate_key
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.schemas.topup import TopupGrantWithdraw
+from app.modules.channels.dependencies import get_channel_registry
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.credential_service import CredentialService
-from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter

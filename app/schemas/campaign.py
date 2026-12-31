@@ -37,11 +37,12 @@ from app.db.models.campaign import (
     RecipientStatus,
 )
 from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
-from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
 from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.channels.contracts import IdentityKind
+from app.modules.channels.models.channel import ContactIdentity
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
 from app.services.campaign_activity import ActivityEntry, ActivityKind
 from app.services.campaign_planner import Eta

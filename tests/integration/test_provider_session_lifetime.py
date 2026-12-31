@@ -48,11 +48,7 @@ from app.db.models.conversation import (
     ConversationStatus,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -66,6 +62,8 @@ from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.providers.checkout import SavedMethodCharge, SavedPaymentMethod
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.services.recurring_service import RecurringService
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.usage.models import UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.metrics_service import API_ROLE, MetricsService

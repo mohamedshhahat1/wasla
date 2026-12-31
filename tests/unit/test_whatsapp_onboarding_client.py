@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.whatsapp.onboarding import (
+from app.modules.channels.providers.whatsapp.onboarding import (
     EmbeddedSignupCodeExpiredError,
     EmbeddedSignupCodeInvalidError,
     MetaOnboardingClient,

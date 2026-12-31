@@ -43,22 +43,21 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.pool import QueuePool
 
-from app.channels.adapter import ChannelAdapter, ChannelSender
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection
 from app.db.models.conversation import (
     Contact,
     Conversation,
     Message,
     MessageDeliveryState,
     MessageDirection,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
-from app.integrations.whatsapp.client import (
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.gateway.adapter import ChannelAdapter, ChannelSender
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
+from app.modules.channels.providers.whatsapp.client import (
     SendNotAttemptedError,
     SentMessage,
     UncertainDeliveryError,

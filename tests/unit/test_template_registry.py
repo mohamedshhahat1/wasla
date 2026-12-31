@@ -21,13 +21,13 @@ from typing import Any
 
 import pytest
 
-from app.db.models.whatsapp_template import (
+from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
     count_placeholders,
 )
-from app.services.template_service import (
+from app.modules.channels.services.template_service import (
     META_CATEGORIES,
     META_STATUSES,
     refusal_reason_for,

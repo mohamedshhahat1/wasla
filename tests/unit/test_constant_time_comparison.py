@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Every function that decides whether a caller-supplied secret is genuine,
 # by module. A new verifier belongs in this table.
 VERIFIERS: dict[str, tuple[str, ...]] = {
-    "app/integrations/meta/signature.py": ("verify_signature",),
+    "app/modules/channels/providers/meta/signature.py": ("verify_signature",),
     "app/api/v1/webhooks.py": ("verify_subscription",),
     "app/modules/notifications/providers/signature.py": ("verify_signature",),
     "app/modules/billing/providers/paymob.py": ("verify_callback", "verify_token_callback"),

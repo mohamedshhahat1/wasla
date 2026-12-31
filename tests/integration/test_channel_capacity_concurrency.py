@@ -32,15 +32,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
@@ -56,18 +47,27 @@ from app.modules.billing.models.topup import (
     TopupStatus,
 )
 from app.modules.billing.worker import BillingWorker
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
-from app.modules.workspaces.models.membership import Membership
-from app.modules.workspaces.models.tenant import Tenant
-from app.services.capacity_reduction import ChannelCapacityReductions
-from app.services.channel_capacity import (
+from app.modules.channels.capacity.guard import (
     ChannelCapacityExceededError,
     ChannelCapacityGuard,
     ChannelSlot,
 )
-from app.services.channel_connection_service import ChannelConnectionService
-from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
+)
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.services.channel_connection_service import ChannelConnectionService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

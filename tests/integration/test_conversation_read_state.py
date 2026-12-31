@@ -27,18 +27,13 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
 
-from app.api.dependencies import ChannelRegistryDep, get_messaging_service
+from app.api.dependencies import get_messaging_service
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.dependencies import ChannelRegistryDep
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.modules.workspaces.models.enums import TenantRole
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt

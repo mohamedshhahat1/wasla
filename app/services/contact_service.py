@@ -22,12 +22,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import User
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import ContactIdentity
 from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
 from app.db.models.conversation import Contact, Conversation
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
-from app.repositories.channel_repository import ContactIdentityRepository
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.repositories.channel_repository import ContactIdentityRepository
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import ContactRepository
 from app.shared import realtime as events

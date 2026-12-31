@@ -47,6 +47,49 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     TopupValidity,
 )
+from app.modules.channels.contracts import (
+    IdentityKind,
+    IdentityScope,
+    IdentitySource,
+    MessageKind,
+    MessageStatus,
+)
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend, LedgerSource
+from app.modules.channels.models.channel import (
+    ChannelConnection,
+    ConnectionHealth,
+    ConnectionStatus,
+    ContactIdentity,
+)
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityPreselection,
+    ChannelCapacityReduction,
+)
+from app.modules.channels.models.channel_event import (
+    ChannelEvent,
+    ChannelEventKind,
+    ChannelEventState,
+)
+from app.modules.channels.models.messaging_limit import (
+    LimitSource,
+    PortfolioKeyKind,
+    WhatsAppBusinessPortfolio,
+)
+from app.modules.channels.models.whatsapp import (
+    WhatsAppAccount,
+    WhatsAppAccountStatus,
+    WhatsAppEvent,
+    WhatsAppEventKind,
+    WhatsAppEventState,
+)
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+    count_placeholders,
+)
 from app.modules.identity.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
@@ -97,7 +140,6 @@ from .agent_turn import (
     AgentTurn,
     AgentTurnState,
 )
-from .business_initiated import BusinessInitiatedSend, LedgerSource
 from .campaign import (
     MAX_RECIPIENT_ATTEMPTS,
     TERMINAL_CAMPAIGN_STATUSES,
@@ -111,22 +153,6 @@ from .campaign import (
 )
 from .campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from .campaign_segment import CampaignSegment
-from .channel import (
-    ChannelConnection,
-    ConnectionHealth,
-    ConnectionStatus,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
-)
-from .channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityPreselection,
-    ChannelCapacityReduction,
-)
-from .channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
 from .consent import ContactChannelConsent, ContactConsentEvent
 from .conversation import (
     Contact,
@@ -135,8 +161,6 @@ from .conversation import (
     ConversationStatus,
     Message,
     MessageDirection,
-    MessageKind,
-    MessageStatus,
 )
 from .follow_up import (
     MAX_ATTEMPTS,
@@ -163,7 +187,6 @@ from .lead import (
 )
 from .media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
 from .media_purge import MediaPurgeObject
-from .messaging_limit import LimitSource, PortfolioKeyKind, WhatsAppBusinessPortfolio
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
 from .sentiment import (
     PRIORITY_RANK,
@@ -180,19 +203,6 @@ from .tool_execution import (
     ToolExecution,
     ToolExecutionReason,
     ToolExecutionState,
-)
-from .whatsapp import (
-    WhatsAppAccount,
-    WhatsAppAccountStatus,
-    WhatsAppEvent,
-    WhatsAppEventKind,
-    WhatsAppEventState,
-)
-from .whatsapp_template import (
-    TemplateCategory,
-    TemplateStatus,
-    WhatsAppTemplate,
-    count_placeholders,
 )
 
 __all__ = [

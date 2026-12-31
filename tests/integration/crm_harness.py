@@ -30,9 +30,9 @@ from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.conversation import Contact, Conversation, ConversationMode
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead, LeadActivity, LeadSource, LeadStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.database.session import Database
 from tests.integration.ai_harness import settings_for, wait_for_lock_waiter

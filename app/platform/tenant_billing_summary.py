@@ -32,6 +32,8 @@ from app.modules.billing.schemas.platform_billing import (
     PlatformSubscriptionRead,
     TimelineEntry,
 )
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.modules.workspaces.models.tenant import Tenant
 from app.schemas.billing_summary import (
     SUMMARY_RECENT,
@@ -41,8 +43,6 @@ from app.schemas.billing_summary import (
     SummaryScheduledChange,
     SummaryTenant,
 )
-from app.schemas.channel_capacity import CapacityReductionRead
-from app.services.capacity_reduction import ChannelCapacityReductions
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 

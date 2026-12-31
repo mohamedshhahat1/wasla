@@ -48,7 +48,7 @@ from app.modules.billing.repositories.billing_repository import SubscriptionRepo
 from app.modules.billing.repositories.topup_repository import TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.services.billing_incident_service import raise_incident
-from app.services.capacity_reduction import ChannelCapacityReductions
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_topup_grant, record_topup_purchase

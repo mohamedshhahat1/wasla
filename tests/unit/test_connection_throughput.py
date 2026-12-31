@@ -16,12 +16,12 @@ from typing import Any, cast
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.throughput import (
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.throughput import (
     CONNECTION_THROTTLED,
     THROTTLED_ORIGINS,
     ConnectionThrottledError,
 )
-from app.db.models.conversation import MessageOrigin
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError

@@ -28,10 +28,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp.ownership import NumberOwnershipError
 from app.modules.audit.models import AuditAction, AuditLog
-from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
-from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.providers.whatsapp.ownership import NumberOwnershipError
+from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountDirectory
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.exceptions import DependencyUnavailableError, TenantIsolationError
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -308,7 +308,7 @@ async def test_re_verification_stores_the_credential_when_a_key_exists(
     endpoint, and `connect` refuses an already-claimed number. This is the only
     path by which such a number starts sending as itself."""
     from app.core.crypto import generate_key
-    from app.services.credential_service import CredentialService
+    from app.modules.channels.services.credential_service import CredentialService
     from app.shared.config.settings import Settings
 
     settings = Settings(

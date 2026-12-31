@@ -24,8 +24,8 @@ from app.core.crypto import (
     generate_key,
     key_id,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.services.credential_service import (
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.services.credential_service import (
     CredentialService,
     build_cipher,
     connection_context,
@@ -408,4 +408,4 @@ def test_only_the_whatsapp_credential_path_reads_the_platform_token() -> None:
         )
     )
 
-    assert readers == ["services/credential_service.py"]
+    assert readers == ["modules/channels/services/credential_service.py"]

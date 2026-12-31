@@ -15,11 +15,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Tenant, TenantStatus
-from app.repositories.whatsapp_repository import (
+from app.modules.channels.repositories.whatsapp_repository import (
     NUMBER_ALREADY_CONNECTED,
     WhatsAppAccountDirectory,
 )
-from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, register_exception_handlers
 from tests.fake_ownership import FakeOwnershipVerifier

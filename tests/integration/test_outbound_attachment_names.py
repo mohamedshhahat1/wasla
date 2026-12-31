@@ -21,8 +21,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Message, MessageOrigin, MessageStatus
+from app.db.models.conversation import Message
 from app.db.models.media import MessageMedia
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.services import messaging_service as messaging_module
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings

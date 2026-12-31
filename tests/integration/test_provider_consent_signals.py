@@ -24,8 +24,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind
-from app.db.models.conversation import Contact, MessageOrigin, MessageStatus
+from app.db.models.conversation import Contact
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.services import messaging_service as messaging_module
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService

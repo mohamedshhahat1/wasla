@@ -64,7 +64,7 @@ PARSING = "tests/unit/test_whatsapp_identity_parsing.py"
 OUTBOUND = "tests/unit/test_channel_outbound_contract.py"
 LIVE = "tests/integration/test_live_turn_identity.py"
 
-CHANNEL_REPOSITORY = "app/repositories/channel_repository.py"
+CHANNEL_REPOSITORY = "app/modules/channels/repositories/channel_repository.py"
 CONVERSATION_REPOSITORY = "app/repositories/conversation_repository.py"
 MESSAGING = "app/services/messaging_service.py"
 INGESTION = "app/services/channel_ingestion_service.py"
@@ -275,7 +275,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "count characters instead of UTF-8 bytes for a byte-limited policy",
         (
             Edit(
-                "app/channels/policy.py",
+                "app/modules/channels/gateway/policy.py",
                 '    if unit is TextUnit.UTF8_BYTES:\n        return len(text.encode("utf-8"))\n',
                 "    if unit is TextUnit.UTF8_BYTES:\n        return len(text)\n",
             ),
@@ -290,7 +290,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "drop a WhatsApp message whose sender carries only a business-scoped id",
         (
             Edit(
-                "app/integrations/whatsapp/payload.py",
+                "app/modules/channels/providers/whatsapp/payload.py",
                 "                if phone is None and user_id is None:\n",
                 "                if phone is None:\n",
             ),
@@ -316,7 +316,7 @@ MUTANTS: tuple[Mutant, ...] = (
                 "\n\n__all__ = [\n",
                 "\n\nasync def _by_customer(session, event):\n"
                 "    from sqlalchemy import select as _select\n"
-                "    from app.db.models.channel import ChannelConnection as _C, "
+                "    from app.modules.channels.models.channel import ChannelConnection as _C, "
                 "ContactIdentity as _I\n"
                 "    if not event.sender:\n"
                 "        return None\n"
@@ -370,7 +370,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "address a business-scoped participant with `to`",
         (
             Edit(
-                "app/integrations/whatsapp/adapter.py",
+                "app/modules/channels/providers/whatsapp/adapter.py",
                 '        return {"recipient_user_id": recipient.value}\n',
                 '        return {"to": recipient.value}\n',
             ),
@@ -382,7 +382,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "read another Meta product's payload as WhatsApp's",
         (
             Edit(
-                "app/integrations/whatsapp/payload.py",
+                "app/modules/channels/providers/whatsapp/payload.py",
                 "    if obj != WHATSAPP_OBJECT:\n",
                 "    if False:\n",
             ),

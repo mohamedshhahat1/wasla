@@ -29,17 +29,17 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.channel_capacity import (
+from app.main import create_app
+from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.billing.models.billing import SubscriptionStatus
+from app.modules.channels.capacity import view as channel_capacity_view
+from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.main import create_app
-from app.modules.billing.dependencies import get_entitlement_service
-from app.modules.billing.models.billing import SubscriptionStatus
+from app.modules.channels.schemas.channel_capacity import ChannelCapacityRead
 from app.modules.workspaces.models.enums import MembershipStatus
-from app.schemas.channel_capacity import ChannelCapacityRead
-from app.services import channel_capacity_view
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token, hash_password

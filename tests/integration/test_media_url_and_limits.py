@@ -34,10 +34,11 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import MediaContent, PreparedContent
-from app.channels.policy import PolicyRefusalError
-from app.db.models.conversation import Message, MessageOrigin
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.db.models.conversation import Message
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.adapter import MediaContent, PreparedContent
+from app.modules.channels.gateway.policy import PolicyRefusalError
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.services import messaging_service as messaging_module
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
@@ -241,7 +242,7 @@ async def test_the_url_is_never_logged_and_never_stored(
 
 
 def _connection_like(adapter: SyntheticAdapter) -> Any:
-    from app.db.models.channel import ChannelConnection
+    from app.modules.channels.models.channel import ChannelConnection
 
     return ChannelConnection(id=uuid.uuid4(), tenant_id=uuid.uuid4(), channel=adapter.channel)
 

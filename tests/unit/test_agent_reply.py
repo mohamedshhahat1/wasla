@@ -17,7 +17,7 @@ from app.agents.reply import (
     prepare_channel_reply,
 )
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS
-from app.integrations.whatsapp.policy import (
+from app.modules.channels.providers.whatsapp.policy import (
     MAX_SAFE_AI_WHATSAPP_REPLY_CHARS,
     WHATSAPP_CAPABILITIES,
     WHATSAPP_TEXT_MAX_CHARS,

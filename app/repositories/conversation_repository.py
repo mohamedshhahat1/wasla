@@ -12,9 +12,6 @@ from sqlalchemy import ColumnElement, Select, and_, case, func, or_, select, upd
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.channels.inbound import ReplyAction
-from app.channels.policy import CHANNEL_DISPLAY_NAMES
-from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -23,11 +20,12 @@ from app.db.models.conversation import (
     Message,
     MessageDeliveryState,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.sentiment import ConversationPriority
+from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.gateway.inbound import ReplyAction
+from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
+from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
 from app.repositories.read_state_repository import has_unread
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor

@@ -26,13 +26,14 @@ import pytest
 from sqlalchemy import select, update
 
 from app.agents.disclosure import DEFAULT_DISCLOSURES
-from app.channels.adapter import ChannelAdapter, TextContent
-from app.channels.policy import TextUnit, text_length
-from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.db.models.conversation import Conversation, ConversationMode, Message
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.adapter import ChannelAdapter, TextContent
+from app.modules.channels.gateway.policy import TextUnit, text_length
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService

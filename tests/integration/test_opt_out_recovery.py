@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Message
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.campaign_service import CampaignService
 from app.services.opt_out_recovery import recover_button_opt_outs

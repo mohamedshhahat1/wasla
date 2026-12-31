@@ -158,7 +158,7 @@ MUTANTS = (
     ),
     Mutant(
         "R17",
-        "app/integrations/whatsapp/ownership.py",
+        "app/modules/channels/providers/whatsapp/ownership.py",
         "follow_redirects=False,",
         "follow_redirects=True,",
         "tests/unit/test_security_structural_regressions.py::test_graph_redirect_never_receives_the_bearer_at_a_second_host",
@@ -202,7 +202,7 @@ MUTANTS = (
     ),
     Mutant(
         "S04",
-        "app/integrations/meta/signature.py",
+        "app/modules/channels/providers/meta/signature.py",
         "return secrets_match(expected, header.strip())",
         "return expected == header.strip()",
         "tests/unit/test_constant_time_comparison.py::"
@@ -225,7 +225,7 @@ MUTANTS = (
     ),
     Mutant(
         "S11",
-        "app/integrations/whatsapp/ownership.py",
+        "app/modules/channels/providers/whatsapp/ownership.py",
         "follow_redirects=False,",
         "follow_redirects=True,",
         "tests/unit/test_security_structural_regressions.py::"

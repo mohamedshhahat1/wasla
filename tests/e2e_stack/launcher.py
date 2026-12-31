@@ -26,12 +26,12 @@ import re
 import sys
 from typing import Any
 
-from app.api.dependencies import WhatsAppAccountServiceDep
-from app.integrations.whatsapp.onboarding import MetaOnboardingClient
-from app.services.credential_service import CredentialService, build_cipher
-from app.services.messaging_limit_service import MessagingLimitService
-from app.services.whatsapp_account_service import WhatsAppAccountService
-from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
+from app.modules.channels.dependencies import WhatsAppAccountServiceDep
+from app.modules.channels.providers.whatsapp.onboarding import MetaOnboardingClient
+from app.modules.channels.services.credential_service import CredentialService, build_cipher
+from app.modules.channels.services.messaging_limit_service import MessagingLimitService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.services.whatsapp_onboarding_service import WhatsAppOnboardingService
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from tests.e2e_stack.guard import install_reroute, install_socket_wall
 from tests.fake_ownership import FakeOwnershipVerifier
@@ -106,11 +106,11 @@ def whatsapp_onboarding(
 
 
 def _api() -> None:
-    from app.api.dependencies import (
+    from app.main import app as application
+    from app.modules.channels.dependencies import (
         get_whatsapp_account_service,
         get_whatsapp_onboarding_service,
     )
-    from app.main import app as application
     from app.serve import main as serve
 
     application.dependency_overrides[get_whatsapp_account_service] = whatsapp_accounts

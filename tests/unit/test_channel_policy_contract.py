@@ -27,10 +27,12 @@ import pytest
 
 from app.agents.orchestrator import _reply_instructions
 from app.agents.reply import prepare_channel_reply
-from app.channels import registry as registry_module
-from app.channels.adapter import ChannelAdapter
-from app.channels.metering import RECEIVED, SENT, message_meters
-from app.channels.policy import (
+from app.db.models.conversation import Conversation
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway import registry as registry_module
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.metering import RECEIVED, SENT, message_meters
+from app.modules.channels.gateway.policy import (
     ChannelCapabilities,
     FollowUpAction,
     FollowUpDecision,
@@ -44,10 +46,13 @@ from app.channels.policy import (
     require_sendable_text,
     text_length,
 )
-from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.db.models.conversation import Conversation, MessageOrigin
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.integrations.whatsapp.policy import (
+from app.modules.channels.gateway.registry import (
+    ChannelRegistry,
+    ChannelUnavailableError,
+    default_registry,
+)
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.providers.whatsapp.policy import (
     AGENT_INSTRUCTIONS,
     CLOSED_WINDOW_REFUSAL,
     WHATSAPP_CAPABILITIES,
@@ -445,7 +450,7 @@ def test_policy_answers_depend_on_the_channel_and_the_time_not_on_whatsapps_cons
 
 def test_every_adapter_fits_the_request_ceilings() -> None:
     """The API's pre-channel ceilings are the largest any channel accepts (OMNI-044)."""
-    from app.channels.policy import REQUEST_TEXT_CEILING
+    from app.modules.channels.gateway.policy import REQUEST_TEXT_CEILING
     from tests.channel_fakes import SyntheticAdapter
 
     for adapter in (WhatsAppAdapter(), SyntheticAdapter(), SyntheticAdapter(tagged=True)):

@@ -106,8 +106,12 @@ async def window_closed(session: AsyncSession, conversation_id: str) -> dict[str
 async def templates(session: AsyncSession, slug: str) -> dict[str, object]:
     """One approved UTILITY and one approved MARKETING template, each with one body parameter."""
     from app.db.models import Tenant
-    from app.db.models.whatsapp import WhatsAppAccount
-    from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+    from app.modules.channels.models.whatsapp import WhatsAppAccount
+    from app.modules.channels.models.whatsapp_template import (
+        TemplateCategory,
+        TemplateStatus,
+        WhatsAppTemplate,
+    )
 
     tenant = await session.scalar(select(Tenant).where(Tenant.slug == slug))
     if tenant is None:
@@ -148,14 +152,9 @@ async def _inbound_file(
     filename: str | None,
     body: str | None,
 ) -> tuple[Message, MessageMedia]:
-    from app.db.models.conversation import (
-        Message,
-        MessageDirection,
-        MessageKind,
-        MessageOrigin,
-        MessageStatus,
-    )
+    from app.db.models.conversation import Message, MessageDirection
     from app.db.models.media import MessageMedia
+    from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 
     conversation = await _conversation(session, conversation_id)
     message = Message(

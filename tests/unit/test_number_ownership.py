@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.whatsapp.ownership import (
+from app.modules.channels.providers.whatsapp.ownership import (
     MetaOwnershipVerifier,
     NumberOwnershipError,
 )

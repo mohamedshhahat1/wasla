@@ -16,18 +16,15 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor, SentMessage
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.client import (
+    DownloadedMedia,
+    MediaDescriptor,
+    SentMessage,
+)
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.media_reader import ReadResult
 from app.shared.config.settings import Settings
@@ -391,7 +388,7 @@ async def test_an_attachment_is_uploaded_then_sent_and_recorded(
     """
     from datetime import UTC, datetime
 
-    from app.integrations.whatsapp import adapter as whatsapp_adapter
+    from app.modules.channels.providers.whatsapp import adapter as whatsapp_adapter
     from app.services import messaging_service as messaging_module
     from app.services.messaging_service import MessagingService
 
@@ -451,7 +448,7 @@ async def test_a_hostile_filename_is_replaced_before_it_reaches_meta(
     """
     from datetime import UTC, datetime
 
-    from app.integrations.whatsapp import adapter as whatsapp_adapter
+    from app.modules.channels.providers.whatsapp import adapter as whatsapp_adapter
     from app.services import messaging_service as messaging_module
     from app.services.messaging_service import MessagingService
 

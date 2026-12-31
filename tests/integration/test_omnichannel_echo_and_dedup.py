@@ -40,9 +40,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn
-from app.db.models.channel_event import ChannelEvent, ChannelEventState
-from app.db.models.conversation import Conversation, Message, MessageOrigin
-from app.db.models.whatsapp import WhatsAppAccount
+from app.db.models.conversation import Conversation, Message
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import (
     AgentTurnRepository,

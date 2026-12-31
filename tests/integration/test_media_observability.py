@@ -20,18 +20,11 @@ from redis.asyncio import Redis
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.media_purge import MediaPurgeObject
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import MediaReason

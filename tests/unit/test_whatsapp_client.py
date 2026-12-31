@@ -13,7 +13,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.whatsapp.client import MediaTooLargeError, WhatsAppClient
+from app.modules.channels.providers.whatsapp.client import MediaTooLargeError, WhatsAppClient
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,

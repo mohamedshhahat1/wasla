@@ -28,12 +28,8 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.conversation import (
-    Conversation,
-    MessageDeliveryState,
-    MessageKind,
-    MessageOrigin,
-)
+from app.db.models.conversation import Conversation, MessageDeliveryState
+from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.repositories.conversation_repository import MessageRepository
 from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database

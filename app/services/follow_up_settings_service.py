@@ -17,7 +17,6 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.follow_up_settings import (
     DEFAULT_CHANNEL_TYPES,
     DEFAULT_ENABLED,
@@ -30,6 +29,7 @@ from app.db.models.follow_up_settings import (
 )
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.identity.models.user import User
 from app.services.personalisation import normalise
 from app.shared.channel import Channel

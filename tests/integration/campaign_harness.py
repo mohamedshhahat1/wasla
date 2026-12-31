@@ -43,22 +43,26 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
     Message,
-    MessageOrigin,
 )
 from app.db.models.media import MediaStorageState
-from app.db.models.messaging_limit import LimitSource
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
 from app.modules.audit.models import AuditLog
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import Plan, Subscription
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.messaging_limit import LimitSource
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
+from app.modules.channels.providers.whatsapp.messaging_limit import MetaMessagingLimitReader
+from app.modules.channels.services.messaging_limit_service import MessagingLimitService
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
-from app.services.messaging_limit_service import MessagingLimitService
 from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

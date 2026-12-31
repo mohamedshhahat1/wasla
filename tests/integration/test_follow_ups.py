@@ -28,13 +28,11 @@ from app.db.models.conversation import (
     Message,
     MessageDeliveryState,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
 from app.schemas.follow_up import FollowUpRead

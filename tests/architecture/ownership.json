@@ -18,7 +18,6 @@
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
-  "app/api/v1/channel_connections.py": {"layer": "api", "target": "modules/channels/api/channel_connections"},
   "app/api/v1/contacts.py": {"layer": "api", "target": "modules/contacts/api"},
   "app/api/v1/conversations.py": {"layer": "api", "target": "modules/conversations/api"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
@@ -27,31 +26,16 @@
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
   "app/api/v1/platform_rate_cards.py": {"layer": "api", "target": "modules/campaigns/api/admin_rate_cards"},
   "app/api/v1/template_header_media.py": {"layer": "api", "target": "modules/media/api"},
-  "app/api/v1/templates.py": {"layer": "api", "target": "modules/channels/api/templates"},
   "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
-  "app/api/v1/whatsapp.py": {"layer": "api", "target": "modules/channels/api/whatsapp"},
-  "app/channels/__init__.py": {"layer": "gateway", "target": "modules/channels/gateway/__init__"},
-  "app/channels/adapter.py": {"layer": "gateway", "target": "modules/channels/gateway/adapter"},
-  "app/channels/inbound.py": {"layer": "gateway", "target": "modules/channels/gateway/inbound"},
-  "app/channels/media.py": {"layer": "gateway", "target": "modules/channels/gateway/media"},
-  "app/channels/metering.py": {"layer": "gateway", "target": "modules/channels/gateway/metering"},
-  "app/channels/outcomes.py": {"layer": "gateway", "target": "modules/channels/gateway/outcomes"},
-  "app/channels/policy.py": {"layer": "gateway", "target": "modules/channels/gateway/policy"},
-  "app/channels/registry.py": {"layer": "gateway", "target": "modules/channels/gateway/registry"},
-  "app/channels/throughput.py": {"layer": "gateway", "target": "modules/channels/gateway/throughput"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
-  "app/db/models/business_initiated.py": {"layer": "model", "target": "modules/channels/models/business_initiated"},
   "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
   "app/db/models/campaign_media.py": {"layer": "model", "target": "modules/media/models/header_files"},
   "app/db/models/campaign_segment.py": {"layer": "model", "target": "modules/campaigns/models/campaign_segment"},
-  "app/db/models/channel.py": {"layer": "model", "target": "modules/channels/models/channel"},
-  "app/db/models/channel_capacity.py": {"layer": "model", "target": "modules/channels/models/channel_capacity"},
-  "app/db/models/channel_event.py": {"layer": "model", "target": "modules/channels/models/channel_event"},
   "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
@@ -60,28 +44,12 @@
   "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
   "app/db/models/media.py": {"layer": "model", "target": "modules/media/models/media"},
   "app/db/models/media_purge.py": {"layer": "model", "target": "modules/media/models/media_purge"},
-  "app/db/models/messaging_limit.py": {"layer": "model", "target": "modules/channels/models/messaging_limit"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
   "app/db/models/sentiment.py": {"layer": "model", "target": "modules/agents/models/sentiment"},
   "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
-  "app/db/models/whatsapp.py": {"layer": "model", "target": "modules/channels/models/whatsapp"},
-  "app/db/models/whatsapp_template.py": {"layer": "model", "target": "modules/channels/models/whatsapp_template"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/integrations/meta/__init__.py": {"layer": "provider", "target": "modules/channels/providers/meta/__init__"},
-  "app/integrations/meta/errors.py": {"layer": "provider", "target": "modules/channels/providers/meta/errors"},
-  "app/integrations/meta/signature.py": {"layer": "provider", "target": "modules/channels/providers/meta/signature"},
-  "app/integrations/whatsapp/__init__.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/__init__"},
-  "app/integrations/whatsapp/adapter.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/adapter"},
-  "app/integrations/whatsapp/client.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/client"},
-  "app/integrations/whatsapp/messaging_limit.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/messaging_limit"},
-  "app/integrations/whatsapp/onboarding.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/onboarding"},
-  "app/integrations/whatsapp/ownership.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/ownership"},
-  "app/integrations/whatsapp/payload.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/payload"},
-  "app/integrations/whatsapp/policy.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/policy"},
-  "app/integrations/whatsapp/signature.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/signature"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/__init__.py": {"layer": "domain", "target": "modules/platform/__init__"},
-  "app/platform/capacity_reduction_queue.py": {"layer": "api", "target": "modules/channels/api/admin_capacity_view"},
   "app/platform/platform_analytics.py": {"layer": "domain", "target": "modules/reporting/platform/platform_analytics"},
   "app/platform/platform_usage.py": {"layer": "domain", "target": "modules/reporting/platform/platform_usage"},
   "app/platform/roles.py": {"layer": "entry", "target": "(stays)"},
@@ -93,13 +61,9 @@
   "app/repositories/campaign_media_repository.py": {"layer": "repository", "target": "modules/media/repositories/header_files"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
-  "app/repositories/channel_capacity_repository.py": {"layer": "repository", "target": "modules/channels/repositories/channel_capacity_repository"},
-  "app/repositories/channel_event_repository.py": {"layer": "repository", "target": "modules/channels/repositories/channel_event_repository"},
-  "app/repositories/channel_repository.py": {"layer": "repository", "target": "modules/channels/repositories/channel_repository"},
   "app/repositories/consent_repository.py": {"layer": "repository", "target": "modules/contacts/repositories/consent_repository"},
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
-  "app/repositories/entitlement_census.py": {"layer": "repository", "target": "modules/channels/repositories/capacity_census"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
   "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
   "app/repositories/media_purge_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_purge_repository"},
@@ -107,17 +71,13 @@
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
   "app/repositories/read_state_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/read_state_repository"},
   "app/repositories/sentiment_repository.py": {"layer": "repository", "target": "modules/agents/repositories/sentiment_repository"},
-  "app/repositories/template_repository.py": {"layer": "repository", "target": "modules/channels/repositories/template_repository"},
   "app/repositories/tool_execution_repository.py": {"layer": "repository", "target": "modules/agents/repositories/tool_execution_repository"},
-  "app/repositories/whatsapp_repository.py": {"layer": "repository", "target": "modules/channels/repositories/whatsapp_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/agent.py": {"layer": "schema", "target": "modules/agents/schemas"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
   "app/schemas/campaign_segment.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign_segment"},
-  "app/schemas/channel_capacity.py": {"layer": "schema", "target": "modules/channels/schemas/channel_capacity"},
-  "app/schemas/channel_connection.py": {"layer": "schema", "target": "modules/channels/schemas/channel_connection"},
   "app/schemas/contact.py": {"layer": "schema", "target": "modules/contacts/schemas"},
   "app/schemas/conversation.py": {"layer": "schema", "target": "modules/conversations/schemas"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
@@ -126,15 +86,12 @@
   "app/schemas/lead.py": {"layer": "schema", "target": "modules/leads/schemas"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
-  "app/schemas/whatsapp.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp"},
-  "app/schemas/whatsapp_template.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp_template"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
-  "app/services/business_initiated_ledger.py": {"layer": "service", "target": "modules/channels/services/business_initiated_ledger"},
   "app/services/campaign_activity.py": {"layer": "service", "target": "modules/campaigns/services/campaign_activity"},
   "app/services/campaign_export.py": {"layer": "service", "target": "modules/campaigns/services/campaign_export"},
   "app/services/campaign_header_media_service.py": {"layer": "library", "target": "modules/media/library/header_files"},
@@ -142,10 +99,6 @@
   "app/services/campaign_results.py": {"layer": "service", "target": "modules/campaigns/services/campaign_results"},
   "app/services/campaign_segment_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_segment_service"},
   "app/services/campaign_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_service"},
-  "app/services/capacity_reduction.py": {"layer": "capacity", "target": "modules/channels/capacity/reduction"},
-  "app/services/channel_capacity.py": {"layer": "capacity", "target": "modules/channels/capacity/guard"},
-  "app/services/channel_capacity_view.py": {"layer": "capacity", "target": "modules/channels/capacity/view"},
-  "app/services/channel_connection_service.py": {"layer": "service", "target": "modules/channels/services/channel_connection_service"},
   "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
   "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
   "app/services/contact_cap.py": {"layer": "service", "target": "modules/contacts/services/contact_cap"},
@@ -154,7 +107,6 @@
   "app/services/contact_service.py": {"layer": "service", "target": "modules/contacts/services/contact_service"},
   "app/services/conversation_service.py": {"layer": "service", "target": "modules/conversations/services/projection_service"},
   "app/services/cost_estimate.py": {"layer": "service", "target": "modules/campaigns/services/cost_estimate"},
-  "app/services/credential_service.py": {"layer": "service", "target": "modules/channels/services/credential_service"},
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
   "app/services/follow_up_sequences.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_sequences"},
   "app/services/follow_up_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_service"},
@@ -172,7 +124,6 @@
   "app/services/media_service.py": {"layer": "service", "target": "modules/media/services/media_service"},
   "app/services/media_upload_service.py": {"layer": "service", "target": "modules/media/services/media_upload_service"},
   "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
-  "app/services/messaging_limit_service.py": {"layer": "service", "target": "modules/channels/services/messaging_limit_service"},
   "app/services/messaging_service.py": {"layer": "service", "target": "modules/conversations/services/messaging_service"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
   "app/services/number_grounding.py": {"layer": "rule", "target": "modules/agents/rules/number_grounding"},
@@ -190,11 +141,6 @@
   "app/services/sentiment_reader.py": {"layer": "service", "target": "modules/agents/services/sentiment_reader"},
   "app/services/sentiment_service.py": {"layer": "workflow", "target": "workflows/agent_turn/escalation"},
   "app/services/template_header_media.py": {"layer": "library", "target": "modules/media/library/template_headers"},
-  "app/services/template_parameters.py": {"layer": "rule", "target": "modules/channels/rules/template_parameters"},
-  "app/services/template_service.py": {"layer": "service", "target": "modules/channels/services/template_service"},
-  "app/services/template_status_updates.py": {"layer": "service", "target": "modules/channels/services/template_status_updates"},
-  "app/services/whatsapp_account_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_account_service"},
-  "app/services/whatsapp_onboarding_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_onboarding_service"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
   "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
@@ -252,16 +198,6 @@
     "CampaignSegmentServiceDep",
     "get_campaign_planner",
     "CampaignPlannerDep"
-   ],
-   "modules/channels/dependencies": [
-    "get_whatsapp_account_service",
-    "WhatsAppAccountServiceDep",
-    "get_whatsapp_onboarding_service",
-    "WhatsAppOnboardingServiceDep",
-    "get_channel_registry",
-    "ChannelRegistryDep",
-    "get_template_service",
-    "TemplateServiceDep"
    ],
    "modules/contacts/dependencies": [
     "get_contact_service",
@@ -321,54 +257,11 @@
     "OPT_OUT_VIA_TYPE"
    ]
   },
-  "app/db/models/channel.py": {
-   "modules/channels/contracts": [
-    "MAX_IDENTITY_VALUE_LENGTH",
-    "MAX_SCOPE_REF_LENGTH",
-    "IdentityKind",
-    "IdentityScope",
-    "IdentitySource",
-    "IDENTITY_KIND_TYPE",
-    "IDENTITY_SCOPE_TYPE",
-    "IDENTITY_SOURCE_TYPE"
-   ],
-   "modules/contacts/models/contact": [
-    "ContactIdentity",
-    "CONTACT_PHONE_IDENTITY_FUNCTION",
-    "CONTACT_PHONE_IDENTITY_TRIGGER",
-    "install_contact_phone_identity"
-   ],
-   "modules/conversations/models/conversation": [
-    "CONVERSATION_PARTICIPANT_FUNCTION",
-    "CONVERSATION_PARTICIPANT_TRIGGER",
-    "install_conversation_participant"
-   ]
-  },
   "app/db/models/conversation.py": {
-   "modules/channels/contracts": [
-    "MessageKind",
-    "MessageOrigin",
-    "ReplyActionSource",
-    "MAX_ACTION_PAYLOAD_LENGTH",
-    "MAX_ACTION_TITLE_LENGTH",
-    "MessageStatus",
-    "MESSAGE_KIND_TYPE",
-    "MESSAGE_ORIGIN_TYPE",
-    "MESSAGE_STATUS_TYPE",
-    "REPLY_ACTION_SOURCE_TYPE"
-   ],
    "modules/contacts/models/contact": [
     "MAX_CONTACT_NAME_LENGTH",
     "shown_name",
     "Contact"
-   ]
-  },
-  "app/db/models/media.py": {
-   "modules/channels/contracts": [
-    "MAX_MEDIA_HANDLE_LENGTH",
-    "MAX_MEDIA_LOCATOR_LENGTH",
-    "MediaLocatorKind",
-    "MEDIA_LOCATOR_KIND_TYPE"
    ]
   },
   "app/db/models/sentiment.py": {
@@ -385,21 +278,32 @@
     "raised_priority"
    ]
   },
-  "app/modules/billing/admin/api/entitlements.py": {
-   "modules/channels/api/admin_capacity": [
-    "list_channel_types"
+  "app/modules/channels/models/channel.py": {
+   "modules/contacts/models/contact": [
+    "ContactIdentity",
+    "CONTACT_PHONE_IDENTITY_FUNCTION",
+    "CONTACT_PHONE_IDENTITY_TRIGGER",
+    "install_contact_phone_identity"
+   ],
+   "modules/conversations/models/conversation": [
+    "CONVERSATION_PARTICIPANT_FUNCTION",
+    "CONVERSATION_PARTICIPANT_TRIGGER",
+    "install_conversation_participant"
    ]
   },
-  "app/modules/billing/api/billing.py": {
-   "modules/channels/api/capacity": [
-    "read_channel_capacity",
-    "select_channel_connections"
+  "app/modules/channels/repositories/channel_repository.py": {
+   "modules/contacts/repositories/identity_repository": [
+    "IDENTITY_CONSTRAINT",
+    "ContactIdentityRepository"
+   ],
+   "modules/conversations/repositories/participants": [
+    "Participant",
+    "ContactIdentityRepository.participants"
    ]
   },
-  "app/modules/billing/schemas/platform_entitlements.py": {
-   "modules/channels/schemas/admin_capacity": [
-    "PlatformCapacityReductionRead",
-    "PlatformCapacityReductionDetail"
+  "app/modules/channels/services/messaging_limit_service.py": {
+   "modules/campaigns/reactions": [
+    "release_limit_waits"
    ]
   },
   "app/modules/identity/services/account_service.py": {
@@ -467,16 +371,6 @@
     "_named_by_pending_follow_up"
    ]
   },
-  "app/repositories/channel_repository.py": {
-   "modules/contacts/repositories/identity_repository": [
-    "IDENTITY_CONSTRAINT",
-    "ContactIdentityRepository"
-   ],
-   "modules/conversations/repositories/participants": [
-    "Participant",
-    "ContactIdentityRepository.participants"
-   ]
-  },
   "app/repositories/conversation_repository.py": {
    "modules/contacts/repositories/contact_repository": [
     "CONTACT_IDENTITY_CONSTRAINT",
@@ -514,20 +408,6 @@
   "app/services/follow_up_service.py": {
    "modules/follow_ups/reactions": [
     "release_follow_up_quiet_waits"
-   ]
-  },
-  "app/services/messaging_limit_service.py": {
-   "modules/campaigns/reactions": [
-    "release_limit_waits"
-   ]
-  },
-  "app/services/provider_feedback.py": {
-   "modules/channels/services/template_service": [
-    "logger",
-    "TEMPLATE_WITHDRAWN",
-    "SEND_WRITEBACK",
-    "STATUS_WEBHOOK",
-    "withdraw_template"
    ]
   },
   "app/services/sentiment_service.py": {

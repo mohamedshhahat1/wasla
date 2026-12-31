@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.integrations.whatsapp import client as whatsapp_client
+from app.modules.channels.providers.whatsapp import client as whatsapp_client
 from app.shared.openai import client as responses_client
 from app.shared.openai import embeddings as embeddings_client
 from app.shared.openai import transcription as transcription_client

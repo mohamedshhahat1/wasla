@@ -14,7 +14,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_whatsapp_onboarding_service
 from app.core.crypto import generate_key
 from app.db.models import (
     Membership,
@@ -24,6 +23,7 @@ from app.db.models import (
     TenantStatus,
     User,
 )
+from app.modules.channels.dependencies import get_whatsapp_onboarding_service
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_settings_from_state

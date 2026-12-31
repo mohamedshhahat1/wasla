@@ -36,7 +36,16 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import (
+from app.db.models.conversation import Conversation
+from app.modules.channels.contracts import (
+    IdentityKind,
+    IdentityScope,
+    MediaLocatorKind,
+    MessageKind,
+    MessageStatus,
+    ReplyActionSource,
+)
+from app.modules.channels.gateway.adapter import (
     ChannelMediaFetcher,
     ChannelSender,
     FetchedFile,
@@ -49,7 +58,7 @@ from app.channels.adapter import (
     Recipient,
     SendContext,
 )
-from app.channels.inbound import (
+from app.modules.channels.gateway.inbound import (
     AttachmentLocator,
     Identifier,
     InboundEvent,
@@ -60,9 +69,9 @@ from app.channels.inbound import (
     StatusUpdate,
     tally,
 )
-from app.channels.media import locator_expired
-from app.channels.outcomes import SendNotAttemptedError
-from app.channels.policy import (
+from app.modules.channels.gateway.media import locator_expired
+from app.modules.channels.gateway.outcomes import SendNotAttemptedError
+from app.modules.channels.gateway.policy import (
     ChannelCapabilities,
     ChannelPolicy,
     FollowUpAction,
@@ -72,14 +81,7 @@ from app.channels.policy import (
     TextUnit,
     WindowedPolicy,
 )
-from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentityScope
-from app.db.models.conversation import (
-    Conversation,
-    MessageKind,
-    MessageStatus,
-    ReplyActionSource,
-)
-from app.db.models.media import MediaLocatorKind
+from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import MediaUrlGrant

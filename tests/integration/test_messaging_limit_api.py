@@ -16,9 +16,9 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import TenantRole
-from app.db.models.business_initiated import BusinessInitiatedSend
-from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from tests.integration.test_workspace_lifecycle import (  # noqa: F401 - fixtures
     API,
     _join,

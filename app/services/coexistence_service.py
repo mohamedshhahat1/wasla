@@ -38,43 +38,50 @@ from typing import Any, Final
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.inbound import Identifier
-from app.db.models.channel import (
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.contracts import IdentityKind, MessageKind, MessageStatus
+from app.modules.channels.gateway.inbound import Identifier
+from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionDisabledReason,
     ConnectionHealth,
-    IdentityKind,
 )
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
-from app.db.models.conversation import MessageKind, MessageStatus
-from app.db.models.whatsapp import OnboardingMode, WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp.adapter import MESSAGE_KINDS, WhatsAppAdapter
-from app.integrations.whatsapp.onboarding import (
+from app.modules.channels.models.channel_event import (
+    ChannelEvent,
+    ChannelEventKind,
+    ChannelEventState,
+)
+from app.modules.channels.models.whatsapp import (
+    OnboardingMode,
+    WhatsAppAccount,
+    WhatsAppAccountStatus,
+)
+from app.modules.channels.providers.whatsapp.adapter import MESSAGE_KINDS, WhatsAppAdapter
+from app.modules.channels.providers.whatsapp.onboarding import (
     SYNC_CONTACTS,
     SYNC_HISTORY,
     OnboardingClient,
     OnboardingStepError,
 )
-from app.integrations.whatsapp.payload import (
+from app.modules.channels.providers.whatsapp.payload import (
     HISTORY_FIELD,
     MAX_PHONE_LENGTH,
     AccountUpdateEvent,
     CoexistenceDelivery,
     message_text,
 )
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.repositories.channel_event_repository import ChannelEventRepository
-from app.repositories.channel_repository import (
+from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
+from app.modules.channels.repositories.channel_repository import (
     ChannelConnectionRepository,
     ContactIdentityRepository,
 )
+from app.modules.channels.services.channel_connection_service import stop_automation
+from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.services.whatsapp_onboarding_service import announce_onboarding
 from app.repositories.conversation_repository import ContactRepository
-from app.services.channel_connection_service import stop_automation
 from app.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import ConversationProjectionService, ProjectionOutcome
-from app.services.credential_service import CredentialService
-from app.services.whatsapp_onboarding_service import announce_onboarding
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 

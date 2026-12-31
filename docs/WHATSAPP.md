@@ -262,7 +262,7 @@ The Cloud API send endpoint accepts **no idempotency key**, so a retry can dupli
 | Meta template codes | No | `TemplateWithdrawnError` | Yes for this message — the template is marked `paused` locally |
 | Other `4xx` | No | `SendNotAttemptedError`, with `provider_code` | Yes — Meta read it and declined; nothing was delivered. The code is kept on `messages.failure_code`: a campaign fails once on 132000/132012/131008 and fails only that person on 131049/131026 (CMP-05, CMP-06) |
 
-The class is decided by Meta's error **code** first and the HTTP status only when the body names none (ADR-130, `app/integrations/meta/errors.py`): Meta documents its throttling and connection codes without promising a status, and a `130429` arriving as a `400` used to fail every campaign recipient. `wasla_provider_errors_total{provider, class}` counts each class.
+The class is decided by Meta's error **code** first and the HTTP status only when the body names none (ADR-130, `app/modules/channels/providers/meta/errors.py`): Meta documents its throttling and connection codes without promising a status, and a `130429` arriving as a `400` used to fail every campaign recipient. `wasla_provider_errors_total{provider, class}` counts each class.
 | `5xx` | No | `UncertainDeliveryError` | **No** — may have been accepted |
 | Read timeout | No | `UncertainDeliveryError` | **No** — the request may have landed |
 | Transport failure (reset, protocol) | No | `UncertainDeliveryError` | **No** — the request left; no answer came back |

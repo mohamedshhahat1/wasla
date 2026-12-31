@@ -53,8 +53,10 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.media import MessageMedia
-from app.integrations.whatsapp.client import WhatsAppClient
-from app.integrations.whatsapp.client import build_http_client as build_whatsapp_client
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
+from app.modules.channels.providers.whatsapp.client import (
+    build_http_client as build_whatsapp_client,
+)
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.media_repository import ConversationMediaGate, MediaRepository
 from app.services.media_reader import MediaReader

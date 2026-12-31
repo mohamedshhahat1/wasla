@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 from app.modules.billing.schemas.workspace_gates import ChannelCapacityGates, WorkspaceGates
+from app.modules.channels.capacity import view as channel_capacity_view
 from app.modules.workspaces.models.tenant import Tenant
-from app.services import channel_capacity_view
 from app.shared.config.settings import Settings
 
 

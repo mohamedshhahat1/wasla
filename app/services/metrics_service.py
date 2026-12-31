@@ -32,9 +32,16 @@ from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.pool import QueuePool
 
-from app.channels.policy import ChannelState
-from app.channels.registry import default_registry
 from app.modules.billing.entitlements.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
+from app.modules.channels.gateway.policy import ChannelState
+from app.modules.channels.gateway.registry import default_registry
+from app.modules.channels.repositories.capacity_census import ChannelCapacityCensus
+from app.modules.channels.repositories.channel_capacity_repository import (
+    PlatformCapacityReductionRepository,
+)
+from app.modules.channels.repositories.channel_event_repository import InboundEventSweep
+from app.modules.channels.repositories.channel_repository import ConnectionHealthCensus
+from app.modules.channels.services.business_initiated_ledger import utilisation_census
 from app.modules.rag.repository import IndexingBacklog, IndexingSweep
 from app.modules.rag.workers.ingestion_recovery import unindexed_since
 from app.repositories.agent_turn_repository import (
@@ -45,15 +52,10 @@ from app.repositories.agent_turn_repository import (
     OwedReleaseSweep,
 )
 from app.repositories.campaign_repository import DueCampaignClaim
-from app.repositories.channel_capacity_repository import PlatformCapacityReductionRepository
-from app.repositories.channel_event_repository import InboundEventSweep
-from app.repositories.channel_repository import ConnectionHealthCensus
 from app.repositories.conversation_repository import UnresolvedOutboundDirectory
-from app.repositories.entitlement_census import ChannelCapacityCensus
 from app.repositories.media_purge_repository import MediaPurgeLedger
 from app.repositories.media_repository import PlatformMediaRepository
 from app.services.backup_status import read_backup_status
-from app.services.business_initiated_ledger import utilisation_census
 from app.services.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

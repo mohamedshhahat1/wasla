@@ -23,7 +23,8 @@ from app.db.models.agent_turn import (
     AITurnReleaseReason,
     TurnOutcome,
 )
-from app.db.models.conversation import Message, MessageDirection, MessageOrigin
+from app.db.models.conversation import Message, MessageDirection
+from app.modules.channels.contracts import MessageOrigin
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger

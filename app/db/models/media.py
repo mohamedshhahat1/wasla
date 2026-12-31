@@ -41,6 +41,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.modules.channels.contracts import (
+    MAX_MEDIA_HANDLE_LENGTH,
+    MAX_MEDIA_LOCATOR_LENGTH,
+    MEDIA_LOCATOR_KIND_TYPE,
+    MediaLocatorKind,
+)
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 from app.shared.text.filenames import MAX_FILENAME_LENGTH
@@ -57,32 +63,6 @@ from app.shared.text.media_types import MAX_MIME_TYPE_LENGTH
 MAX_ATTEMPTS: Final = 3
 
 MAX_TRANSCRIPT_LENGTH: Final = 8_000
-
-# Meta's handle for a file: `message_media.wa_media_id`. A handle longer than
-# this is not one Meta issued, and an inbound message carrying one is stored as a
-# message without a downloadable file rather than failing its delivery (MEDIA-05).
-MAX_MEDIA_HANDLE_LENGTH: Final = 255
-
-# Where a provider says a file can be fetched from: a handle (WhatsApp) or a URL
-# (Messenger and Instagram send signed CDN links, which routinely run past 255
-# characters). A deliberate ceiling well above any documented form; a longer one
-# is not a locator any provider issued and is recorded as no file.
-MAX_MEDIA_LOCATOR_LENGTH: Final = 4_096
-
-
-class MediaLocatorKind(StrEnum):
-    """How a provider tells us where a file is (OMNI-009).
-
-    A handle is resolved through the provider's API with the connection's
-    credential; a URL is fetched directly, through the same SSRF guard and a
-    host allow-list of that provider's own. Neither is ever a path on our side.
-    """
-
-    HANDLE = "handle"
-    URL = "url"
-
-
-MEDIA_LOCATOR_KIND_TYPE = _enum_type(MediaLocatorKind, name="media_locator_kind")
 
 
 class MediaStatus(StrEnum):

@@ -30,7 +30,6 @@ from app.api.v1 import (
     analytics,
     campaign_segments,
     campaigns,
-    channel_connections,
     contacts,
     conversations,
     events,
@@ -39,15 +38,20 @@ from app.api.v1 import (
     platform,
     platform_rate_cards,
     template_header_media,
-    templates,
     webhooks,
-    whatsapp,
 )
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
 from app.modules.billing.admin.api import commercial as platform_commercial
 from app.modules.billing.admin.api import entitlements as platform_entitlements
 from app.modules.billing.api import billing, gates, invoices, payment_webhooks
+from app.modules.channels.api import (
+    admin_capacity,
+    capacity,
+    channel_connections,
+    templates,
+    whatsapp,
+)
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
 from app.modules.notifications import api as email_webhooks
@@ -67,6 +71,8 @@ WORKSPACE_ROUTERS = (
     analytics.router,
     audit.router,
     billing.router,
+    # A workspace's channel slots: the same prefix as billing.
+    capacity.router,
     channel_connections.router,
     contacts.router,
     conversations.router,
@@ -121,6 +127,7 @@ PLATFORM_ROUTERS = (
     # The reduction queue, a workspace's channels and the channel vocabulary:
     # the same prefix and authority (ADR-132).
     platform_entitlements.router,
+    admin_capacity.router,
     # Meta's rate cards, for campaign cost estimates (COST-01).
     platform_rate_cards.router,
 )

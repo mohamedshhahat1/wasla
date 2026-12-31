@@ -36,13 +36,11 @@ from app.db.models.conversation import (
     Message,
     MessageDeliveryState,
     MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
 )
 from app.db.models.lead import Lead, LeadSource, LeadStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.whatsapp_template import (
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,

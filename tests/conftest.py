@@ -267,11 +267,11 @@ def _messaging_limit_only_where_tested(
     """
     if request.node.get_closest_marker("messaging_limit") is not None:
         return
-    from app.integrations.whatsapp.messaging_limit import (
+    from app.modules.channels.providers.whatsapp.messaging_limit import (
         MessagingLimitUnreadableError,
         MetaMessagingLimitReader,
     )
-    from app.services import messaging_limit_service
+    from app.modules.channels.services import messaging_limit_service
 
     async def unlimited(session: Any, account_id: Any) -> Any:
         return messaging_limit_service.PortfolioLimit(

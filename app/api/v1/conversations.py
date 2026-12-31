@@ -27,10 +27,11 @@ from app.api.dependencies import (
     ReadStateServiceDep,
     SentimentServiceDep,
 )
-from app.channels.policy import REQUEST_CAPTION_CEILING
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
+from app.db.models.conversation import Conversation, ConversationMode, Message
 from app.db.models.sentiment import ConversationPriority
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.policy import REQUEST_CAPTION_CEILING
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.repositories.read_state_repository import EMPTY_READ_STATE, ReadState
 from app.schemas.conversation import (

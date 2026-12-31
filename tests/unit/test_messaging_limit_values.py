@@ -6,12 +6,12 @@ from typing import Any
 
 import pytest
 
-from app.integrations.whatsapp.payload import (
+from app.modules.channels.providers.whatsapp.payload import (
     SUPPORTED_FIELDS,
     account_alert_events,
     capability_events,
 )
-from app.services.messaging_limit_service import LOWEST_LEVEL, interpret
+from app.modules.channels.services.messaging_limit_service import LOWEST_LEVEL, interpret
 
 
 @pytest.mark.parametrize(

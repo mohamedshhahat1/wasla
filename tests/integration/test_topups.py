@@ -30,7 +30,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing import worker as worker_module
 from app.modules.billing.admin.topup_admin import TopupAdmin
@@ -70,9 +69,10 @@ from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMP
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_service import TopupService
 from app.modules.billing.worker import BillingWorker
+from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
-from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError

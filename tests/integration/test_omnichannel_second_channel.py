@@ -29,29 +29,23 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.metering import RECEIVED, SENT
-from app.channels.registry import ChannelRegistry, ChannelUnavailableError
-from app.db.models.channel import (
-    ChannelConnection,
-    ConnectionStatus,
-    ContactIdentity,
+from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.db.models.media import MessageMedia
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
-)
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDirection,
+    MediaLocatorKind,
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.media import MediaLocatorKind, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
-from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.metering import RECEIVED, SENT
+from app.modules.channels.gateway.registry import ChannelRegistry, ChannelUnavailableError
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository

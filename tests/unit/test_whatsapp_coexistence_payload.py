@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from app.channels.inbound import InboundKind
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.integrations.whatsapp.payload import (
+from app.modules.channels.gateway.inbound import InboundKind
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.providers.whatsapp.payload import (
     account_update_events,
     coexistence_deliveries,
     parse_webhook,

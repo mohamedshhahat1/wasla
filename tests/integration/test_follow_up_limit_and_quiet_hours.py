@@ -32,12 +32,13 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 
-from app.db.models.business_initiated import BusinessInitiatedSend
-from app.db.models.conversation import Conversation, MessageOrigin
+from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.whatsapp_template import WhatsAppTemplate
 from app.main import create_app
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant

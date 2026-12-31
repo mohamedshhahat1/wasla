@@ -1,7 +1,8 @@
 """The inbound counters' labels are closed, and closed to the right sets (OMNI-021).
 
-`app.shared.observability.telemetry` imports nothing from `app.channels`, so it restates the
-refusal reasons and outcomes it accepts. These tests hold the restatement equal
+`app.shared.observability.telemetry` imports nothing from
+`app.modules.channels.gateway`, so it restates the refusal reasons and outcomes
+it accepts. These tests hold the restatement equal
 to the vocabulary it mirrors, so a new refusal reason is counted under its own
 name rather than silently as `other` - and so no caller, and nothing a provider
 sends, can widen a label domain.
@@ -13,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from app.channels.inbound import RefusalReason
 from app.db.models.campaign import OptOutVia
+from app.modules.channels.gateway.inbound import RefusalReason
 from app.shared.channel import Channel
 from app.shared.observability import telemetry
 from app.shared.observability.telemetry import (

@@ -25,8 +25,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.channels import outcomes
-from app.channels.adapter import (
+from app.modules.channels.contracts import IdentityKind, IdentityScope, MessageOrigin
+from app.modules.channels.gateway import outcomes
+from app.modules.channels.gateway.adapter import (
     IdentityNotAddressableError,
     PreparedContent,
     Recipient,
@@ -34,12 +35,11 @@ from app.channels.adapter import (
     TemplateContent,
     TextContent,
 )
-from app.channels.policy import SendMechanism
-from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope
-from app.db.models.conversation import MessageOrigin
-from app.integrations.whatsapp import client as whatsapp_client
-from app.integrations.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
-from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.channels.gateway.policy import SendMechanism
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.providers.whatsapp import client as whatsapp_client
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.shared.channel import Channel
 from app.shared.exceptions import RateLimitedError
 

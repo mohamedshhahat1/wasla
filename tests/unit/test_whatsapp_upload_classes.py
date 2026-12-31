@@ -12,13 +12,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from app.channels.outcomes import (
+from app.modules.channels.gateway.outcomes import (
     ProviderAuthError,
     ProviderConnectionRefusedError,
     ProviderUnreachableError,
     UncertainDeliveryError,
 )
-from app.integrations.whatsapp.client import MediaUploadRefusedError, WhatsAppClient
+from app.modules.channels.providers.whatsapp.client import MediaUploadRefusedError, WhatsAppClient
 from app.shared.exceptions import ExternalServiceError, RateLimitedError
 
 PHONE_NUMBER_ID = "109876543210"

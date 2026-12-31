@@ -34,18 +34,13 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.channels.adapter import ChannelAdapter
 from app.db.models.agent_turn import AgentTurn
-from app.db.models.channel import ContactIdentity, IdentityKind
-from app.db.models.channel_event import ChannelEvent, ChannelEventState
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation, Message
 from app.db.models.media import MessageMedia
+from app.modules.channels.contracts import IdentityKind, MessageOrigin, MessageStatus
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService

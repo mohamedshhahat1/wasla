@@ -43,16 +43,22 @@ from redis.exceptions import RedisError
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter, IdentityScopeRef
-from app.channels.inbound import Identifier, InboundEvent, InboundKind, ParsedDelivery
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import ChannelConnection
-from app.db.models.channel_event import ChannelEvent, ChannelEventKind
-from app.db.models.conversation import Contact, Conversation, Message, MessageKind
+from app.db.models.conversation import Contact, Conversation, Message
 from app.db.models.follow_up_sequence import SequenceEndReason
 from app.modules.analytics.models import AnalyticsSource
-from app.repositories.channel_event_repository import ChannelEventRepository
-from app.repositories.channel_repository import (
+from app.modules.channels.contracts import MessageKind
+from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityScopeRef
+from app.modules.channels.gateway.inbound import (
+    Identifier,
+    InboundEvent,
+    InboundKind,
+    ParsedDelivery,
+)
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
+from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
+from app.modules.channels.repositories.channel_repository import (
     UNKNOWN_CONNECTION,
     ConnectionDirectory,
     ConnectionResolution,

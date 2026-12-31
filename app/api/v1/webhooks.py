@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
-from app.integrations.meta.signature import SIGNATURE_HEADER, verify_signature
+from app.modules.channels.providers.meta.signature import SIGNATURE_HEADER, verify_signature
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings, webhook_signing_secret
 from app.shared.database.errors import is_data_exception

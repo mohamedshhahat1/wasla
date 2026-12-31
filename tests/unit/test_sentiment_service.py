@@ -15,17 +15,11 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageStatus,
-)
+from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.sentiment import ConversationPriority, MessageSentiment, SentimentLabel
 from app.modules.analytics.models import AnalyticsSource
+from app.modules.channels.contracts import MessageKind, MessageStatus
 from app.services import sentiment_service as service_module
 from app.services.inbox_service import ModeTransition
 from app.services.sentiment_reader import SentimentReading

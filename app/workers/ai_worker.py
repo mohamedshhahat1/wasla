@@ -62,13 +62,14 @@ from app.agents.lifecycle import refusal_now
 from app.agents.orchestrator import AgentOrchestrator, AgentOutcome, plan_turn
 from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
-from app.channels.policy import ChannelCapabilities
-from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
-from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
+from app.db.models.conversation import Message, MessageDeliveryState
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.policy import ChannelCapabilities
+from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.embeddings.embedding_spaces import next_space_client
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache

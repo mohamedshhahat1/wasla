@@ -29,10 +29,10 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
     MessageDeliveryState,
-    MessageOrigin,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import TemplateCategory
 from tests.integration.test_campaigns import _template, _tenant
 
 pytestmark = pytest.mark.integration

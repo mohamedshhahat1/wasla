@@ -34,7 +34,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Final
 
-from app.channels.policy import ChannelCapabilities, longest_prefix, text_length
+from app.modules.channels.gateway.policy import ChannelCapabilities, longest_prefix, text_length
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

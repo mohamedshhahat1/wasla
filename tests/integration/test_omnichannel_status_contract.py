@@ -28,13 +28,14 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.channel_event import ChannelEvent, ChannelEventState
-from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.db.models.conversation import Conversation, Message
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService

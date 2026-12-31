@@ -30,8 +30,9 @@ from app.db.models.campaign import (
     CampaignStatus,
     RecipientStatus,
 )
-from app.db.models.conversation import Contact, Conversation, Message, MessageStatus
+from app.db.models.conversation import Contact, Conversation, Message
 from app.db.models.lead import Lead, LeadStatus
+from app.modules.channels.contracts import MessageStatus
 from app.repositories.consent_repository import refused
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, escape_like

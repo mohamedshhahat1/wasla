@@ -34,10 +34,13 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.models.messaging_limit import LimitSource
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.messaging_limit import MessagingLimitReader
-from app.services.messaging_limit_service import MessagingLimitService, limit_for_account
+from app.modules.channels.models.messaging_limit import LimitSource
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.messaging_limit import MessagingLimitReader
+from app.modules.channels.services.messaging_limit_service import (
+    MessagingLimitService,
+    limit_for_account,
+)
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database
 

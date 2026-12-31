@@ -38,7 +38,7 @@ from app.modules.billing.models.topup import (
 )
 from app.modules.billing.schemas.billing import EntitlementRead, SubscriptionRead
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferRead
-from app.schemas.channel_capacity import CapacityReductionRead
+from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.shared.channel import Channel
 from app.shared.text.text import StorableText
 

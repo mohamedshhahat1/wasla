@@ -36,8 +36,8 @@ from sqlalchemy.pool import NullPool
 
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.conversation import Message
-from app.db.models.whatsapp import WhatsAppAccount
 from app.main import create_app
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings

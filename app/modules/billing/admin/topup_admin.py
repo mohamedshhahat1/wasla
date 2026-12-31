@@ -35,7 +35,6 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel_capacity import CapacityReductionCause
 from app.modules.audit.models import AuditAction
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
@@ -73,10 +72,11 @@ from app.modules.billing.services.topup_ledger import (
     purchase_state,
     validity_window,
 )
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.models.channel_capacity import CapacityReductionCause
+from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.schemas.channel_capacity import CapacityReductionRead
-from app.services.capacity_reduction import ChannelCapacityReductions
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (

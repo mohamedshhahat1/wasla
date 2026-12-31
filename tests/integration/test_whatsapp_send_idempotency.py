@@ -49,16 +49,15 @@ from app.db.models.conversation import (
     Message,
     MessageDeliveryState,
     MessageDirection,
-    MessageOrigin,
-    MessageStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import (
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
-from app.integrations.whatsapp import client as client_module
+from app.modules.channels.providers.whatsapp import client as client_module
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings

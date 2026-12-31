@@ -58,34 +58,33 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelMediaFetcher, FetchedFile
-from app.channels.inbound import AttachmentLocator
-from app.channels.media import (
+from app.db.models.media import MAX_TRANSCRIPT_LENGTH, MediaStatus, MediaStorageState, MessageMedia
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.contracts import MediaLocatorKind
+from app.modules.channels.gateway.adapter import ChannelMediaFetcher, FetchedFile
+from app.modules.channels.gateway.inbound import AttachmentLocator
+from app.modules.channels.gateway.media import (
     MalformedMediaDescriptorError,
     MediaCredentialRefusedError,
     MediaHostRefusedError,
     MediaTooLargeError,
     MediaUnavailableError,
 )
-from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.db.models.media import (
-    MAX_TRANSCRIPT_LENGTH,
-    MediaLocatorKind,
-    MediaStatus,
-    MediaStorageState,
-    MessageMedia,
+from app.modules.channels.gateway.registry import (
+    ChannelRegistry,
+    ChannelUnavailableError,
+    default_registry,
 )
-from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
-from app.integrations.whatsapp.client import WhatsAppClient
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
-from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppMediaFetcher
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
+from app.modules.channels.services.credential_service import CredentialService
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.media_repository import MediaRepository
-from app.services.credential_service import CredentialService
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import (
     MAX_REASON_LENGTH,

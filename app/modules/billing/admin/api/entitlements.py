@@ -24,22 +24,22 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.dependencies import ChannelRegistryDep
-from app.channels.policy import ChannelState
-from app.db.models.channel_capacity import CapacityReductionCause, CapacityReductionStatus
 from app.modules.audit.dependencies import PlatformAccessAuditDep
 from app.modules.billing.schemas.platform_billing import MAX_PAGE, Page
-from app.modules.billing.schemas.platform_entitlements import (
-    ChannelTypeRead,
+from app.modules.channels.api.admin_capacity_view import CapacityReductionQueue
+from app.modules.channels.capacity import view as channel_capacity_view
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+)
+from app.modules.channels.schemas.admin_capacity import (
     PlatformCapacityReductionDetail,
     PlatformCapacityReductionRead,
 )
+from app.modules.channels.schemas.channel_capacity import ChannelCapacityRead
+from app.modules.channels.schemas.channel_connection import ChannelConnectionRead
 from app.modules.identity.dependencies import PlatformStaffDep
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.capacity_reduction_queue import CapacityReductionQueue
-from app.schemas.channel_capacity import ChannelCapacityRead
-from app.schemas.channel_connection import ChannelConnectionRead
-from app.services import channel_capacity_view
 from app.shared.channel import Channel
 from app.shared.exceptions import NotFoundError
 from app.shared.http.dependencies import SessionDep, SettingsDep
@@ -179,29 +179,4 @@ async def list_workspace_channel_connections(
         tenant_id=tenant_id,
         returned=len(result),
     )
-    return result
-
-
-# ----------------------------------------------------------- vocabulary
-
-
-@router.get("/channel-types", response_model=list[ChannelTypeRead])
-async def list_channel_types(
-    staff: PlatformStaffDep, access: PlatformAccessAuditDep, channels: ChannelRegistryDep
-) -> list[ChannelTypeRead]:
-    """Every channel label a plan, a top-up or a grant may name, and which are operable (PLAT-G5).
-
-    `operable`: this deployment registered an adapter, so a workspace can
-    connect one. The rest can be written into a plan, a product or a grant
-    today and become usable when their adapter ships.
-    """
-    result = [
-        ChannelTypeRead(
-            channel=channel,
-            operable=channels.state_for(channel) is not ChannelState.UNAVAILABLE,
-            state=channels.state_for(channel),
-        )
-        for channel in Channel
-    ]
-    access.billing_read(actor=staff.user, resource="channel_types", returned=len(result))
     return result

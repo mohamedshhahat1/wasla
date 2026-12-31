@@ -39,14 +39,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Message,
-    MessageDirection,
-    MessageOrigin,
-    MessageStatus,
-)
-from app.db.models.whatsapp import (
+from app.db.models.conversation import Contact, Message, MessageDirection
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
     WhatsAppEvent,

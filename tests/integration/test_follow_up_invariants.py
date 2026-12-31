@@ -22,22 +22,17 @@ from redis.asyncio import Redis
 from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.campaign import Campaign, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-)
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_sequence import FollowUpSequenceRun
 from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.lead import ActorKind
-from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.channels.contracts import MessageKind, MessageOrigin
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared import realtime as events
 from scripts.omnichannel_invariants import (

@@ -38,11 +38,6 @@ from httpx import AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
 from app.db.models.conversation import ConversationMode
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.topup_admin import TopupAdmin
@@ -51,13 +46,18 @@ from app.modules.billing.models.billing import LimitKey, Subscription
 from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.modules.billing.schemas.topup import TopupGrantCreate, TopupGrantWithdraw
 from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.channels.capacity.guard import ChannelCapacityExceededError
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
+)
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_capacity import ChannelCapacityExceededError
 from app.shared.channel import Channel
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
 from scripts.omnichannel_invariants import entitlement_violations

@@ -11,14 +11,9 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    ConversationStatus,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
-from app.db.models.whatsapp import WhatsAppAccount
+from app.db.models.conversation import ConversationStatus, MessageDirection
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import (
     ConversationRepository,

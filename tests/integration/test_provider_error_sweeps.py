@@ -28,16 +28,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.outcomes import ProviderConnectionRefusedError
 from app.db.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.channel import ChannelConnection, ConnectionHealth
-from app.db.models.conversation import (
-    Message,
-    MessageDeliveryState,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Message, MessageDeliveryState
 from app.db.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
+from app.modules.channels.models.channel import ChannelConnection, ConnectionHealth
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService
 from app.services.follow_up_service import FollowUpService

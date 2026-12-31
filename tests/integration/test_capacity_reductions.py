@@ -30,21 +30,11 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.lifecycle import refusal_now
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
 from app.db.models.conversation import Contact, Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
@@ -63,6 +53,32 @@ from app.modules.billing.schemas.platform_billing import PlanMigrationCreate
 from app.modules.billing.schemas.topup import TopupGrantCreate, TopupRefundReview
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.worker import BillingWorker
+from app.modules.channels.capacity.guard import (
+    ChannelCapacityExceededError,
+    ChannelCapacityGuard,
+    ChannelTypeNotAllowedError,
+)
+from app.modules.channels.capacity.reduction import (
+    CapacitySelectionError,
+    ChannelCapacityReductions,
+)
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import (
+    ChannelConnection,
+    ConnectionDisabledReason,
+    ConnectionStatus,
+)
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
+)
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
+from app.modules.channels.services.channel_connection_service import ChannelConnectionService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
@@ -70,15 +86,6 @@ from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_work
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.whatsapp_repository import WhatsAppAccountRepository
-from app.services.capacity_reduction import CapacitySelectionError, ChannelCapacityReductions
-from app.services.channel_capacity import (
-    ChannelCapacityExceededError,
-    ChannelCapacityGuard,
-    ChannelTypeNotAllowedError,
-)
-from app.services.channel_connection_service import ChannelConnectionService
-from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError

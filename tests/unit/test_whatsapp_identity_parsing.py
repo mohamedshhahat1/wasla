@@ -20,8 +20,8 @@ from typing import Any
 
 import pytest
 
-from app.channels.inbound import MESSAGE_LOSS_REASONS, RefusalReason
-from app.integrations.whatsapp.payload import MAX_PHONE_LENGTH, parse_webhook
+from app.modules.channels.gateway.inbound import MESSAGE_LOSS_REASONS, RefusalReason
+from app.modules.channels.providers.whatsapp.payload import MAX_PHONE_LENGTH, parse_webhook
 
 PHONE_NUMBER_ID = "100000000000001"
 # The documented maximum: a country code, a dot and 128 characters.
@@ -346,7 +346,7 @@ def test_the_parser_still_never_raises(payload: dict[str, Any]) -> None:
 
 def test_a_template_status_update_is_read_by_account_and_never_projected() -> None:
     """CMQ-05: keyed by the business account (`entry.id`), not by a phone number."""
-    from app.integrations.whatsapp.payload import template_status_events
+    from app.modules.channels.providers.whatsapp.payload import template_status_events
 
     payload = {
         "object": "whatsapp_business_account",

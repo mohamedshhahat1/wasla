@@ -35,13 +35,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.memory import build_window
 from app.db.models import Membership, TenantRole, User
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import Contact, Message, ReplyActionSource
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
+from app.db.models.conversation import Contact, Message
 from app.main import create_app
 from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.channels.contracts import ReplyActionSource
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.modules.workspaces.models.tenant import Tenant
 from app.schemas.conversation import MessageRead
 from app.services.whatsapp_service import WhatsAppIngestionService

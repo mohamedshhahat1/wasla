@@ -23,10 +23,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.crypto import generate_key
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp.ownership import NumberOwnershipError
-from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
-from app.services.credential_service import CredentialService
-from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.modules.channels.providers.whatsapp.ownership import NumberOwnershipError
+from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountDirectory
+from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, DependencyUnavailableError
 from tests.fake_ownership import FakeOwnershipVerifier

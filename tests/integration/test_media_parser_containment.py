@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import MessageKind
 from app.db.models.media import MediaStatus
+from app.modules.channels.contracts import MessageKind
 from app.services.media_reader import DocumentBeyondLimitsError, ReadResult
 from app.services.media_service import READER_FAILED
 from app.shared.config.settings import Settings

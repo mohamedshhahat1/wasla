@@ -79,7 +79,7 @@ class UsageEventType(StrEnum):
     # WhatsApp writes these. WhatsApp keeps writing its own two meters above,
     # which are these meters' WhatsApp instance, mapped 1:1 - so its history,
     # invoices and analytics read exactly as they always have, and no cycle is
-    # split between two labels (`app.channels.metering`).
+    # split between two labels (`app.modules.channels.gateway.metering`).
     MESSAGE_RECEIVED = "message_received"
     MESSAGE_SENT = "message_sent"
 

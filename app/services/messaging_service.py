@@ -44,7 +44,15 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import (
+from app.db.models.campaign import OptOutSource, OptOutVia
+from app.db.models.conversation import Conversation, Message, MessageDeliveryState
+from app.db.models.media import MediaStatus, MediaStorageState
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.gateway.adapter import (
     ChannelSender,
     MediaContent,
     OutboundContent,
@@ -55,8 +63,8 @@ from app.channels.adapter import (
     TemplateContent,
     TextContent,
 )
-from app.channels.metering import message_meters
-from app.channels.outcomes import (
+from app.modules.channels.gateway.metering import message_meters
+from app.modules.channels.gateway.outcomes import (
     PairRateLimitedError,
     ProviderAuthError,
     ProviderConnectionRefusedError,
@@ -64,7 +72,7 @@ from app.channels.outcomes import (
     RecipientOptedOutError,
     UncertainDeliveryError,
 )
-from app.channels.policy import (
+from app.modules.channels.gateway.policy import (
     ChannelState,
     PolicyRefusalError,
     ReplyPolicy,
@@ -74,40 +82,43 @@ from app.channels.policy import (
     require_sendable_media,
     require_sendable_text,
 )
-from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.channels.throughput import (
+from app.modules.channels.gateway.registry import (
+    ChannelRegistry,
+    ChannelUnavailableError,
+    default_registry,
+)
+from app.modules.channels.gateway.throughput import (
     PROVIDER_THROTTLE_BACKOFF,
     THROTTLED_ORIGINS,
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.db.models.business_initiated import LedgerSource
-from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import ChannelConnection, ConnectionHealth, IdentityKind
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDeliveryState,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
+from app.modules.channels.models.business_initiated import LedgerSource
+from app.modules.channels.models.channel import ChannelConnection, ConnectionHealth
+from app.modules.channels.models.whatsapp_template import TemplateCategory
+from app.modules.channels.providers.whatsapp.client import TemplateWithdrawnError, build_http_client
+from app.modules.channels.providers.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
+from app.modules.channels.repositories.channel_repository import (
+    ChannelConnectionRepository,
+    ContactIdentityRepository,
 )
-from app.db.models.media import MediaStatus, MediaStorageState
-from app.db.models.whatsapp_template import TemplateCategory
-from app.integrations.whatsapp.client import TemplateWithdrawnError, build_http_client
-from app.integrations.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
-from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.services.business_initiated_ledger import (
+    PORTFOLIO_LIMIT_REACHED_CODE,
+    BusinessInitiatedLedger,
+    Enforcement,
+    PortfolioLimitReachedError,
+)
+from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.services.template_service import (
+    SEND_WRITEBACK,
+    refusal_reason_for,
+    withdraw_template,
+)
 from app.modules.identity.models.user import User
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.channel_repository import (
-    ChannelConnectionRepository,
-    ContactIdentityRepository,
-)
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import (
     ContactRepository,
@@ -115,21 +126,11 @@ from app.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.repositories.media_repository import MediaRepository
-from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
-from app.services.business_initiated_ledger import (
-    PORTFOLIO_LIMIT_REACHED_CODE,
-    BusinessInitiatedLedger,
-    Enforcement,
-    PortfolioLimitReachedError,
-)
-from app.services.credential_service import CredentialService
 from app.services.follow_up_sequences import SequenceService
 from app.services.media_service import content_hash as media_content_hash
 from app.services.opt_out import record_opt_out
-from app.services.provider_feedback import SEND_WRITEBACK, withdraw_template
 from app.services.template_header_media import TemplateHeaderMediaService
-from app.services.template_service import refusal_reason_for
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

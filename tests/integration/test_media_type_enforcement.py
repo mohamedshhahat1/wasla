@@ -25,16 +25,11 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Conversation
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.media_service import MediaService
@@ -564,7 +559,7 @@ async def test_an_oversized_download_is_abandoned_rather_than_held(
     db_session: AsyncSession, settings: Settings, tmp_path: Path
 ) -> None:
     """The cap is enforced while reading, and the outcome is a decision not a failure."""
-    from app.integrations.whatsapp.client import MediaTooLargeError
+    from app.modules.channels.providers.whatsapp.client import MediaTooLargeError
 
     tenant, conversation = await _conversation(db_session)
     media = await _attachment(db_session, tenant, conversation, mime_type="image/png")

@@ -19,14 +19,18 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
-from app.db.models.channel_capacity import (
+from app.modules.audit.models import AuditActorKind
+from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.models.channel import (
+    ChannelConnection,
+    ConnectionDisabledReason,
+    ConnectionStatus,
+)
+from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.modules.audit.models import AuditActorKind
-from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.enums import TenantRole

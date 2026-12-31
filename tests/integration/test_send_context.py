@@ -24,12 +24,13 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.policy import SendMechanism
-from app.channels.registry import ChannelRegistry
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.conversation import Conversation, Message, MessageOrigin
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.db.models.conversation import Conversation, Message
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.policy import SendMechanism
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.workspaces.models.tenant import Tenant
 from app.schemas.conversation import ReplyPolicyRead
 from app.services.channel_ingestion_service import ChannelIngestionService

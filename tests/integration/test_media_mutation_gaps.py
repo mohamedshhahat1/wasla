@@ -20,9 +20,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.integrations.whatsapp.client import REQUEST_TIMEOUT_SECONDS, build_http_client
 from app.modules.billing.models.billing import BillingInterval, LimitKey, Plan, SubscriptionStatus
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
+from app.modules.channels.providers.whatsapp.client import (
+    REQUEST_TIMEOUT_SECONDS,
+    build_http_client,
+)
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_service import MediaService, content_hash

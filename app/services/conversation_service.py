@@ -5,7 +5,7 @@ projection rule is wrong, and a projection bug must be fixable by replaying the
 stored log rather than by asking a provider to resend traffic it has already
 delivered.
 
-This module reads only neutral events (`app.channels.inbound`); Meta's type and
+This module reads only neutral events (`app.modules.channels.gateway.inbound`); Meta's type and
 status maps moved to the WhatsApp adapter (OMNI-006).
 
 **A message is projected only if it is this customer's new message** (OMNI-005).
@@ -29,18 +29,16 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.inbound import InboundEvent
-from app.channels.metering import message_meters
-from app.db.models.channel import ChannelConnection
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDirection,
+from app.db.models.conversation import Conversation, Message, MessageDirection
+from app.modules.channels.contracts import (
+    MediaLocatorKind,
     MessageKind,
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.media import MediaLocatorKind
+from app.modules.channels.gateway.inbound import InboundEvent
+from app.modules.channels.gateway.metering import message_meters
+from app.modules.channels.models.channel import ChannelConnection
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.conversation_repository import (

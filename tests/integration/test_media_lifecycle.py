@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import ConversationStatus
 from app.db.models.media import MediaStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.media_repository import MediaRepository

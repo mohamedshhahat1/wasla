@@ -43,7 +43,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.repositories.entitlement_census import CAPACITY_CENSUS_SQL
+from app.modules.channels.repositories.capacity_census import CAPACITY_CENSUS_SQL
 
 pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]

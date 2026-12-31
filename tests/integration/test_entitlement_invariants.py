@@ -30,7 +30,6 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import ChannelAdapter
 from app.db.models.agent_turn import (
     AgentTurn,
     AgentTurnState,
@@ -39,22 +38,8 @@ from app.db.models.agent_turn import (
     TurnOutcome,
 )
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
-from app.db.models.channel_capacity import (
-    CapacityReductionCause,
-    CapacityReductionStatus,
-    ChannelCapacityReduction,
-)
 from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDeliveryState,
-    MessageDirection,
-    MessageKind,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Conversation, Message, MessageDeliveryState, MessageDirection
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.models.billing import (
@@ -68,6 +53,18 @@ from app.modules.billing.models.topup import (
     TopupPurchase,
     TopupSource,
     TopupStatus,
+)
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.models.channel import (
+    ChannelConnection,
+    ConnectionDisabledReason,
+    ConnectionStatus,
+)
+from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+    ChannelCapacityReduction,
 )
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant

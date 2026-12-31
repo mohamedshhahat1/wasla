@@ -29,7 +29,6 @@ import httpx
 import pytest
 from sqlalchemy import delete, func, select
 
-from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.conversation import (
     Contact,
@@ -37,11 +36,16 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
     Message,
-    MessageOrigin,
 )
-from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
+)
 from app.modules.workspaces.models.enums import TenantRole
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService

@@ -48,8 +48,8 @@ import httpx
 import pytest
 
 import app as app_package
-from app.integrations.whatsapp import client as whatsapp_client
 from app.modules.billing.providers.paymob import PaymobProvider
+from app.modules.channels.providers.whatsapp import client as whatsapp_client
 from app.modules.notifications.providers.base import EmailMessage, EmailSendState
 from app.modules.notifications.providers.resend import RESEND_ENDPOINT, ResendEmailProvider
 from app.shared.openai import client as openai_client
@@ -484,7 +484,7 @@ def _integration_clients() -> dict[str, httpx.AsyncClient]:
     return {
         "app.shared.openai.client": openai_client.build_http_client(),
         "app.shared.openai.embeddings": embeddings.build_http_client(),
-        "app.integrations.whatsapp.client": whatsapp_client.build_http_client(),
+        "app.modules.channels.providers.whatsapp.client": whatsapp_client.build_http_client(),
         "app.modules.billing.providers.paymob": PaymobProvider(
             secret_key="sk_test_notreal000000000000",
             public_key="pk_test_notreal000000000000",

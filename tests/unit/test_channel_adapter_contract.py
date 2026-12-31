@@ -23,11 +23,17 @@ from typing import Any
 
 import pytest
 
-from app.channels.adapter import ChannelAdapter, IdentityNotAddressableError
-from app.channels.inbound import InboundEvent, InboundKind, RefusalReason
-from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
-from app.db.models.conversation import MessageStatus, ReplyActionSource
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.contracts import (
+    IdentityKind,
+    IdentityScope,
+    IdentitySource,
+    MessageStatus,
+    ReplyActionSource,
+)
+from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityNotAddressableError
+from app.modules.channels.gateway.inbound import InboundEvent, InboundKind, RefusalReason
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.shared.channel import Channel
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 

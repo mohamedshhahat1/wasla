@@ -17,7 +17,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
     ACCOUNT_LIMITS,
@@ -31,6 +30,7 @@ from app.modules.billing.repositories.billing_repository import (
     PlanRepository,
     SubscriptionRepository,
 )
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder

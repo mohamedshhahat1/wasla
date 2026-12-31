@@ -54,8 +54,8 @@ async def test_portfolios_are_counted_by_how_full_their_day_is(prepared_database
     """`wasla_portfolio_limit_utilisation{bucket}` counts portfolios, never names one (LIM-07)."""
     from sqlalchemy import select
 
-    from app.db.models.business_initiated import BusinessInitiatedSend
-    from app.db.models.whatsapp import WhatsAppAccount
+    from app.modules.channels.models.business_initiated import BusinessInitiatedSend
+    from app.modules.channels.models.whatsapp import WhatsAppAccount
     from tests.integration.campaign_harness import read_limit
 
     meta = FakeMeta(messaging_limit="TIER_250")

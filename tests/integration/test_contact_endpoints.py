@@ -28,9 +28,10 @@ from app.db.models import (
     User,
 )
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
+from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
+from app.modules.channels.models.channel import ContactIdentity
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE

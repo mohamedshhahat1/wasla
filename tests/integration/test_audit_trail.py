@@ -19,16 +19,16 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.whatsapp import WhatsAppAccountStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository, PlatformAuditLogRepository
 from app.modules.billing.models.billing import BillingInterval, Plan
 from app.modules.billing.providers import MANUAL_PROVIDER
 from app.modules.billing.services.subscription_service import SubscriptionService
+from app.modules.channels.models.whatsapp import WhatsAppAccountStatus
+from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_account_service import WhatsAppAccountService
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
 

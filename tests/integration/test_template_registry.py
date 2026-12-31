@@ -25,12 +25,12 @@ from app.db.models.conversation import (
     ConversationStatus,
 )
 from app.db.models.follow_up import FollowUpStatus
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import TemplateCategory, TemplateStatus
+from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.services.template_service import WITHDRAWN_REASON, TemplateService
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.follow_up_service import FollowUpService
-from app.services.template_service import WITHDRAWN_REASON, TemplateService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

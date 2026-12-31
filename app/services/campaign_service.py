@@ -40,13 +40,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.channels.outcomes import (
-    ProviderAuthError,
-    ProviderConnectionRefusedError,
-    ProviderUnreachableError,
-)
-from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
-from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
 from app.db.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
@@ -71,23 +64,9 @@ from app.db.models.campaign_media import (
     HeaderMediaKind,
     TemplateHeaderUpload,
 )
-from app.db.models.channel import ContactIdentity
 from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import (
-    Contact,
-    Message,
-    MessageDeliveryState,
-    MessageOrigin,
-    MessageStatus,
-)
+from app.db.models.conversation import Contact, Message, MessageDeliveryState
 from app.db.models.lead import Lead, LeadStatus
-from app.db.models.whatsapp_template import PLACEHOLDER, TemplateStatus
-from app.integrations.whatsapp.client import (
-    MARKETING_OPTED_OUT_CODE,
-    PAIR_RATE_LIMIT_CODE,
-    TEMPLATE_WITHDRAWN_CODES,
-    MediaUploadRefusedError,
-)
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository
@@ -97,6 +76,43 @@ from app.modules.billing.entitlements.entitlement_service import (
     hold_limit_lock,
 )
 from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
+from app.modules.channels.contracts import MessageOrigin, MessageStatus
+from app.modules.channels.gateway.outcomes import (
+    ProviderAuthError,
+    ProviderConnectionRefusedError,
+    ProviderUnreachableError,
+)
+from app.modules.channels.gateway.registry import PAUSED_RECHECK, ChannelPausedError
+from app.modules.channels.gateway.throughput import ConnectionThrottledError
+from app.modules.channels.models.channel import ContactIdentity
+from app.modules.channels.models.whatsapp_template import PLACEHOLDER, TemplateStatus
+from app.modules.channels.providers.whatsapp.client import (
+    MARKETING_OPTED_OUT_CODE,
+    PAIR_RATE_LIMIT_CODE,
+    TEMPLATE_WITHDRAWN_CODES,
+    MediaUploadRefusedError,
+)
+from app.modules.channels.repositories.channel_repository import (
+    ChannelConnectionRepository,
+    ContactIdentityRepository,
+)
+from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
+from app.modules.channels.rules.template_parameters import (
+    FILE_HEADER_FORMATS,
+    TEMPLATE_PARAMETER_CODES,
+    CampaignParameters,
+    HeaderFileParameter,
+    parameter_spec,
+    send_components,
+)
+from app.modules.channels.rules.template_parameters import refusal as parameter_refusal
+from app.modules.channels.services import messaging_limit_service as portfolio_limits
+from app.modules.channels.services.business_initiated_ledger import (
+    MessagingLimitUnknownError,
+    PortfolioLimitReachedError,
+)
+from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -114,24 +130,13 @@ from app.repositories.campaign_repository import (
     CampaignStatistics,
     ExportRow,
 )
-from app.repositories.channel_repository import (
-    ChannelConnectionRepository,
-    ContactIdentityRepository,
-)
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import (
     ContactRepository,
     ConversationRepository,
     MessageRepository,
 )
-from app.repositories.template_repository import WhatsAppTemplateRepository
-from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services import contact_cap
-from app.services import messaging_limit_service as portfolio_limits
-from app.services.business_initiated_ledger import (
-    MessagingLimitUnknownError,
-    PortfolioLimitReachedError,
-)
 from app.services.campaign_activity import ActivityEntry, activity_entry
 from app.services.campaign_header_media_service import (
     CampaignHeaderMediaService,
@@ -155,16 +160,6 @@ from app.services.personalisation import (
     raw_value,
     resolve,
 )
-from app.services.template_parameters import (
-    FILE_HEADER_FORMATS,
-    TEMPLATE_PARAMETER_CODES,
-    CampaignParameters,
-    HeaderFileParameter,
-    parameter_spec,
-    send_components,
-)
-from app.services.template_parameters import refusal as parameter_refusal
-from app.services.template_service import refusal_reason_for
 from app.shared.channel import Channel
 from app.shared.database import advisory_locks
 from app.shared.database.pagination import Cursor, Page, paginate

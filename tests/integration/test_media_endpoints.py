@@ -30,14 +30,9 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageKind,
-    MessageStatus,
-)
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.channels.contracts import MessageKind, MessageStatus
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.exceptions import NotFoundError
 from app.shared.storage.storage import StorageError

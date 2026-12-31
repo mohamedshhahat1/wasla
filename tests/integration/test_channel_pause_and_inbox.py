@@ -30,19 +30,20 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.lifecycle import outcome_for, serving_state
-from app.api.dependencies import get_channel_registry
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelPausedError, ChannelRegistry
 from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.conversation import Conversation, Message, MessageOrigin
+from app.db.models.conversation import Conversation, Message
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.billing.dependencies import get_entitlement_service
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.dependencies import get_channel_registry
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelPausedError, ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService

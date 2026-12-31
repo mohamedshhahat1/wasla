@@ -38,11 +38,15 @@ from datetime import datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.channels.adapter import IdentityScopeRef
-from app.channels.inbound import Identifier
-from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentitySource
 from app.db.models.conversation import Contact
-from app.repositories.channel_repository import IDENTITY_CONSTRAINT, ContactIdentityRepository
+from app.modules.channels.contracts import IdentityKind, IdentitySource
+from app.modules.channels.gateway.adapter import IdentityScopeRef
+from app.modules.channels.gateway.inbound import Identifier
+from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.repositories.channel_repository import (
+    IDENTITY_CONSTRAINT,
+    ContactIdentityRepository,
+)
 from app.repositories.conversation_repository import (
     CONTACT_IDENTITY_CONSTRAINT,
     ContactRepository,

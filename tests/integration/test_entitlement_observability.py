@@ -21,13 +21,13 @@ from app.db.models.agent_turn import AgentTurn, AITurnReleaseReason
 from app.modules.billing.models.billing import LimitKey, SubscriptionStatus
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.worker import BillingWorker
-from app.repositories.entitlement_census import ChannelCapacityCensus
-from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.services.channel_capacity import (
+from app.modules.channels.capacity.guard import (
     ChannelCapacityExceededError,
     ChannelCapacityGuard,
     ChannelTypeNotAllowedError,
 )
+from app.modules.channels.repositories.capacity_census import ChannelCapacityCensus
+from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
 from app.services.metrics_service import MetricsService
 from app.shared.channel import Channel
 from app.shared.observability.metrics import MetricsRegistry

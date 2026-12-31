@@ -15,8 +15,8 @@ from app.agents.disclosure import (
     disclosure_due,
     disclosure_for,
 )
-from app.channels.policy import TextUnit, text_length
-from app.integrations.whatsapp.policy import WHATSAPP_CAPABILITIES
+from app.modules.channels.gateway.policy import TextUnit, text_length
+from app.modules.channels.providers.whatsapp.policy import WHATSAPP_CAPABILITIES
 from app.modules.workspaces.schemas.workspace import WorkspaceUpdateRequest
 from tests.channel_fakes import TAGGED_CAPABILITIES
 

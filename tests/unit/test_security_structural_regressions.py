@@ -10,7 +10,10 @@ from fastapi import FastAPI
 
 from app.api.dependencies import get_lead_service
 from app.api.v1.leads import router as leads_router
-from app.integrations.whatsapp.ownership import MetaOwnershipVerifier, NumberOwnershipError
+from app.modules.channels.providers.whatsapp.ownership import (
+    MetaOwnershipVerifier,
+    NumberOwnershipError,
+)
 from app.shared.database.pagination import Page
 
 

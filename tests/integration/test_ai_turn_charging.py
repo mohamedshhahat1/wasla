@@ -39,20 +39,21 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from app.agents.registry import HANDOFF_TOOL
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
 from app.db.models.agent_turn import (
     AgentTurn,
     AITurnChargeState,
     AITurnReleaseReason,
     TurnOutcome,
 )
-from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageStatus
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.db.models.conversation import Conversation, ConversationMode, Message
 from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.billing.worker import BillingWorker
+from app.modules.channels.contracts import MessageStatus
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.repositories.agent_turn_repository import AgentTurnRepository, ExpiredHoldSweep
 from app.services.ai_turn_charge import AITurnCharge, SettleResult

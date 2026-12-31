@@ -36,8 +36,8 @@ from app.db.models import Tenant, TenantStatus
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.conversation import Contact
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.schemas.campaign import CampaignRead
 from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database

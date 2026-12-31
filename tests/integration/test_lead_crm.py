@@ -28,7 +28,7 @@ from app.db.models.lead import (
     LeadSource,
     LeadStatus,
 )
-from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership

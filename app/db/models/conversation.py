@@ -37,7 +37,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.channel import install_contact_phone_identity, install_conversation_participant
 from app.db.models.sentiment import (
     CONVERSATION_PRIORITY_TYPE,
     MAX_INTENT_LENGTH,
@@ -46,6 +45,22 @@ from app.db.models.sentiment import (
     SentimentLabel,
 )
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
+from app.modules.channels.contracts import (
+    MAX_ACTION_PAYLOAD_LENGTH,
+    MAX_ACTION_TITLE_LENGTH,
+    MESSAGE_KIND_TYPE,
+    MESSAGE_ORIGIN_TYPE,
+    MESSAGE_STATUS_TYPE,
+    REPLY_ACTION_SOURCE_TYPE,
+    MessageKind,
+    MessageOrigin,
+    MessageStatus,
+    ReplyActionSource,
+)
+from app.modules.channels.models.channel import (
+    install_contact_phone_identity,
+    install_conversation_participant,
+)
 from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
@@ -69,105 +84,6 @@ class ConversationMode(StrEnum):
 class MessageDirection(StrEnum):
     INBOUND = "inbound"
     OUTBOUND = "outbound"
-
-
-class MessageKind(StrEnum):
-    """Mirrors the WhatsApp message types Wasla handles."""
-
-    TEXT = "text"
-    IMAGE = "image"
-    DOCUMENT = "document"
-    AUDIO = "audio"
-    VIDEO = "video"
-    LOCATION = "location"
-    INTERACTIVE = "interactive"
-    # Outbound only. Meta renders an approved template from its own copy, so
-    # what Wasla holds is the name and language it asked for, never the text the
-    # customer read.
-    TEMPLATE = "template"
-    UNSUPPORTED = "unsupported"
-
-
-class MessageOrigin(StrEnum):
-    """What produced this line in the transcript.
-
-    Attribution used to be inferred from `sent_by_id`, and the inference was
-    wrong twice: a campaign carries its creator, so it read as a human reply,
-    and a follow-up carries nobody, so it read as an AI reply (MSG-16). It was
-    recoverable by joining `campaign_recipients` or `follow_ups` on
-    `message_id` - but not by reading the transcript, which is what an auditor,
-    an analytics query and a colleague scrolling the inbox all actually do.
-
-    Total over every message, inbound included, so one column answers the
-    question for any row rather than answering it only where a caller
-    remembered to set it. `CUSTOMER` is the inbound value; `direction` still
-    says which way it went, and this says who caused it.
-
-    The set is open at the end on purpose. WhatsApp Coexistence lets the
-    Business App originate messages on a number Wasla also holds, and those are
-    neither `HUMAN` (no Wasla user sent them) nor `AGENT`. A `BUSINESS_APP`
-    member slots in beside these when that work happens; adding an enum label
-    is an `ALTER TYPE`, which is why having the column at all is the part worth
-    doing now.
-    """
-
-    CUSTOMER = "customer"
-    HUMAN = "human"
-    AGENT = "agent"
-    CAMPAIGN = "campaign"
-    FOLLOW_UP = "follow_up"
-    # Not produced by anything today. Reserved for a message the platform sends
-    # on its own behalf rather than on a workspace's - a service notice - so
-    # that when one exists it is not filed as somebody's reply.
-    SYSTEM = "system"
-    # Sent by the business from outside Wasla - the provider's own app, or the
-    # WhatsApp Business app under Coexistence - and reported back as an echo
-    # (OMNI-037, ADR-129). Nobody in Wasla sent it, and it is still the
-    # business talking: the AI stops and a person has the conversation.
-    EXTERNAL = "external"
-    # An admin's test of a campaign, sent to their own contact (PG-09): the
-    # campaign's composition, not one of its recipients, never in its
-    # statistics and not held to the per-contact cap. 0117.
-    CAMPAIGN_TEST = "campaign_test"
-
-
-class ReplyActionSource(StrEnum):
-    """Which provider control a customer used to answer, in neutral terms (OMNI-030)."""
-
-    #: A quick-reply button under a WhatsApp template (`type: button`).
-    BUTTON = "button"
-    #: A WhatsApp interactive reply button (`interactive.button_reply`).
-    BUTTON_REPLY = "button_reply"
-    #: A row of a WhatsApp interactive list (`interactive.list_reply`).
-    LIST_REPLY = "list_reply"
-    #: A Messenger or Instagram quick reply (`message.quick_reply.payload`).
-    QUICK_REPLY = "quick_reply"
-    #: A Messenger or Instagram postback (`postback {title, payload}`), which
-    #: ADR-125 represents as a message carrying this action (OMNI-053).
-    POSTBACK = "postback"
-
-
-#: The longest provider id or payload a reply action keeps. Meta documents 256
-#: characters for an interactive button id and 1,000 for a Messenger payload;
-#: one that is longer is not a value Meta issued, and is dropped, not cut.
-MAX_ACTION_PAYLOAD_LENGTH: Final = 1_000
-#: The longest display title kept. Meta's titles are 20-24 characters.
-MAX_ACTION_TITLE_LENGTH: Final = 255
-
-
-class MessageStatus(StrEnum):
-    """Delivery state, advanced by webhook status events.
-
-    Inbound messages are `RECEIVED` and stay there: the states after it describe
-    Wasla's own sends.
-    """
-
-    RECEIVED = "received"
-    PENDING = "pending"
-    SENT = "sent"
-    DELIVERED = "delivered"
-    READ = "read"
-    FAILED = "failed"
 
 
 class MessageDeliveryState(StrEnum):
@@ -201,11 +117,7 @@ class MessageDeliveryState(StrEnum):
 CONVERSATION_STATUS_TYPE = _enum_type(ConversationStatus, name="conversation_status")
 CONVERSATION_MODE_TYPE = _enum_type(ConversationMode, name="conversation_mode")
 MESSAGE_DIRECTION_TYPE = _enum_type(MessageDirection, name="message_direction")
-MESSAGE_KIND_TYPE = _enum_type(MessageKind, name="message_kind")
-MESSAGE_ORIGIN_TYPE = _enum_type(MessageOrigin, name="message_origin")
-MESSAGE_STATUS_TYPE = _enum_type(MessageStatus, name="message_status")
 MESSAGE_DELIVERY_STATE_TYPE = _enum_type(MessageDeliveryState, name="message_delivery_state")
-REPLY_ACTION_SOURCE_TYPE = _enum_type(ReplyActionSource, name="reply_action_source")
 
 # The delivery states that leave a send finished. Anything else is a send whose
 # outcome is still open - which for `REQUESTED` means open for ever, because

@@ -25,7 +25,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.whatsapp.client import (
+from app.modules.channels.providers.whatsapp.client import (
     MAX_DESCRIPTOR_BYTES,
     MAX_ERROR_BODY_BYTES,
     MalformedMediaDescriptorError,

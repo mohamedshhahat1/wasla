@@ -74,12 +74,6 @@ from app.modules.billing.schemas.topup import (
 from app.modules.billing.services.custom_plan_offer_service import offer_read
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantOwnerDep
-from app.schemas.channel_capacity import (
-    ChannelCapacityRead,
-    ChannelCapacitySelection,
-    ChannelCapacitySelectionResult,
-)
-from app.services import channel_capacity_view
 from app.shared.exceptions import PaymentRequiredError
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
@@ -375,56 +369,6 @@ async def read_entitlements(
     the person about to create the fourth one needs to see, whoever pays.
     """
     return await entitlement_reads(entitlements)
-
-
-# --------------------------------------------------------- channel capacity
-
-
-@router.get("/channel-capacity", response_model=ChannelCapacityRead)
-async def read_channel_capacity(
-    workspace: ActiveWorkspaceDep, session: SessionDep, settings: SettingsDep
-) -> ChannelCapacityRead:
-    """Channel slots in force, what takes them, and where capacity is heading (ENT-14).
-
-    Open to any member, like the entitlements: the person about to connect a
-    channel needs to see whether it fits. Includes the capacity a scheduled
-    change leaves, an open reduction and its grace, what the automatic
-    fallback would keep and disable, and the revision a selection names.
-    """
-    return await channel_capacity_view.read_channel_capacity(session, workspace.tenant.id, settings)
-
-
-@router.post(
-    "/channel-capacity/selection",
-    response_model=ChannelCapacitySelectionResult,
-    summary="Choose which channel connections to keep",
-)
-async def select_channel_connections(
-    payload: ChannelCapacitySelection,
-    workspace: TenantOwnerDep,
-    session: SessionDep,
-    settings: SettingsDep,
-) -> ChannelCapacitySelectionResult:
-    """Keep these connections; disable the rest of the active ones. Owners only (ENT-14).
-
-    While a reduction is open the others are disabled now - never released,
-    never deleted, re-enabled later when a slot is free. Before a capacity
-    boundary the choice is saved and applied there, if it still fits. 404 for
-    a connection that is not this workspace's; 422 for a selection that does
-    not fit or keeps a channel the plan does not include; 409 for a stale
-    `expected_revision` or when there is nothing to choose.
-    """
-    outcome = await channel_capacity_view.capacity_reductions(
-        session, workspace.tenant.id, settings, datetime.now(UTC)
-    ).select(payload.keep, expected_revision=payload.expected_revision, actor=workspace.user)
-    return ChannelCapacitySelectionResult(
-        applied=outcome.applied,
-        kept=list(outcome.kept),
-        disabled=list(outcome.disabled),
-        capacity=await channel_capacity_view.read_channel_capacity(
-            session, workspace.tenant.id, settings
-        ),
-    )
 
 
 @router.get(

@@ -22,14 +22,16 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.integrations.whatsapp.payload import (
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.providers.whatsapp.payload import (
     account_alert_events,
     account_update_events,
     capability_events,
     coexistence_deliveries,
     template_status_events,
 )
+from app.modules.channels.services.messaging_limit_service import MessagingLimitService
+from app.modules.channels.services.template_status_updates import apply_template_status_events
 from app.services.channel_ingestion_service import (
     AGENT_NOT_QUEUED,
     MEDIA_NOT_QUEUED,
@@ -40,8 +42,6 @@ from app.services.coexistence_service import (
     apply_account_updates,
     store_coexistence_deliveries,
 )
-from app.services.messaging_limit_service import MessagingLimitService
-from app.services.template_status_updates import apply_template_status_events
 from app.shared.config.settings import get_settings
 from app.shared.jobs.queue import AgentQueue
 from app.workers.media_queue import MediaQueue

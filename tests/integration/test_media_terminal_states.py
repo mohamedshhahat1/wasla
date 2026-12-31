@@ -27,7 +27,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.media import MediaStatus
-from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.services.media_outcomes import MediaReason, text_for
 from app.shared.config.settings import Settings
 from tests import media_harness as h

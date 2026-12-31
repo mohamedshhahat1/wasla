@@ -36,19 +36,19 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.channels.adapter import ChannelAdapter
-from app.channels.registry import ChannelRegistry
 from app.db.models.campaign import Campaign, CampaignStatus
-from app.db.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
-from app.db.models.conversation import (
-    Conversation,
-    Message,
-    MessageDirection,
-    MessageOrigin,
+from app.db.models.conversation import Conversation, Message, MessageDirection
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.gateway.adapter import ChannelAdapter
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import (
+    TemplateCategory,
+    TemplateStatus,
+    WhatsAppTemplate,
 )
-from app.db.models.whatsapp import WhatsAppAccount
-from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.campaign_repository import AudienceFilter
