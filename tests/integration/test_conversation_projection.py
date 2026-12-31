@@ -11,14 +11,14 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import ConversationStatus, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
-from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import (
+from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
+from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.whatsapp_service import WhatsAppIngestionService
 from tests.integration.identity_lookup import contact_by_phone
 from tests.workspace_timezone import TEST_TIMEZONE

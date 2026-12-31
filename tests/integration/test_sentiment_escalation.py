@@ -17,15 +17,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
-from app.db.models.sentiment import (
-    ConversationPriority,
-    MessageSentiment,
-    SentimentLabel,
-)
+from app.db.models.sentiment import MessageSentiment
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.sentiment_repository import SentimentRepository
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading

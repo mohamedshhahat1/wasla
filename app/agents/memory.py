@@ -22,8 +22,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Final
 
-from app.db.models.conversation import Message, MessageDirection
 from app.modules.channels.contracts import MessageStatus
+from app.modules.conversations.models.conversation import Message, MessageDirection
 from app.modules.media.models.media import UNRESOLVED_MEDIA_STATUSES, MessageMedia
 from app.shared.openai.tokens import estimate_tokens
 from app.shared.openai.types import Turn

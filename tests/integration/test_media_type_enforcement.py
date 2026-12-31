@@ -25,16 +25,16 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.services import messaging_service as messaging_module
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.media.services.media_service import MediaService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services import messaging_service as messaging_module
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import LocalMediaStorage
 from app.shared.text.media_types import MediaTypeError
@@ -424,7 +424,7 @@ async def _attachment(
     *,
     mime_type: str,
 ) -> MessageMedia:
-    from app.db.models.conversation import Message, MessageDirection
+    from app.modules.conversations.models.conversation import Message, MessageDirection
 
     message = Message(
         tenant_id=tenant.id,

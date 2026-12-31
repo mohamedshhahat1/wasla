@@ -20,7 +20,12 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
+from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
+from app.db.models.lead import ActorKind
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -28,11 +33,6 @@ from app.db.models.conversation import (
     MessageDeliveryState,
     MessageDirection,
 )
-from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
-from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
-from app.modules.channels.models.whatsapp import WhatsAppAccount
-from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
 from app.schemas.follow_up import FollowUpRead
@@ -99,7 +99,7 @@ class StubMessaging:
         self.templates: list[tuple[str, str]] = []
 
     def window_open(self, conversation: Conversation) -> bool:
-        from app.services.messaging_service import SERVICE_WINDOW
+        from app.modules.conversations.services.messaging_service import SERVICE_WINDOW
 
         if conversation.last_inbound_at is None:
             return False

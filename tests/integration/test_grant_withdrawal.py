@@ -38,7 +38,6 @@ from httpx import AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import ConversationMode
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
@@ -52,6 +51,7 @@ from app.modules.channels.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
+from app.modules.conversations.models.conversation import ConversationMode
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit

@@ -44,6 +44,7 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import RetrievalPolicy
 from app.modules.rag.retrieval.rerank import LlmReranker
@@ -56,7 +57,6 @@ from app.modules.rag.retrieval.retrieval_service import (
     effective_top_k,
 )
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
-from app.services.inbox_service import InboxService
 from app.services.lead_service import (
     MAX_BUDGET,
     MAX_EMAIL_LENGTH,

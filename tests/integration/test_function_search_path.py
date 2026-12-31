@@ -17,7 +17,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from app.db.models.conversation import CONVERSATIONS_FILLFACTOR
+from app.modules.conversations.models.conversation import CONVERSATIONS_FILLFACTOR
 
 pytestmark = pytest.mark.integration
 

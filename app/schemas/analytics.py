@@ -17,8 +17,8 @@ from typing import Self
 from pydantic import BaseModel
 
 from app.db.models.lead import LeadStatus
-from app.db.models.sentiment import SentimentLabel
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.usage.schemas import WindowRead
 from app.repositories.analytics_repository import EventCount
 from app.repositories.metrics_repository import (

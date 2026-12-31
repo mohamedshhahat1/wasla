@@ -19,17 +19,21 @@ import pytest_asyncio
 from redis.asyncio import Redis
 
 from app.bootstrap import realtime as realtime_wiring
-from app.db.models.conversation import Conversation, ConversationMode, MessageDirection
 from app.db.models.lead import ActorKind
-from app.db.models.sentiment import ConversationPriority
 from app.modules.channels.contracts import MessageOrigin
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
 from app.services.campaign_planner import quiet_hours_of
 from app.services.follow_up_service import FollowUpService
-from app.services.inbox_service import InboxService
 from app.shared import realtime as events
 from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
@@ -273,7 +277,7 @@ async def test_redis_down_never_fails_the_write(prepared_database: str) -> None:
         await events.drain()
         from sqlalchemy import func, select
 
-        from app.db.models.conversation import Message
+        from app.modules.conversations.models.conversation import Message
 
         async with database.session_factory() as session:
             stored = await session.scalar(

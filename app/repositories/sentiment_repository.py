@@ -7,7 +7,8 @@ import uuid
 from sqlalchemy import ColumnElement
 from sqlalchemy.dialects.postgresql import insert
 
-from app.db.models.sentiment import MessageSentiment, SentimentLabel
+from app.db.models.sentiment import MessageSentiment
+from app.modules.conversations.models.mood import SentimentLabel
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 

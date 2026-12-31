@@ -15,7 +15,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.lead import (
     ActorKind,
     Lead,
@@ -25,6 +24,11 @@ from app.db.models.lead import (
 )
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+)
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership

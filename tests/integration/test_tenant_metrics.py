@@ -21,9 +21,8 @@ from app.db.models.campaign import (
     CampaignStatus,
     RecipientStatus,
 )
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.db.models.lead import Lead, LeadSource, LeadStatus
-from app.db.models.sentiment import MessageSentiment, SentimentLabel
+from app.db.models.sentiment import MessageSentiment
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
@@ -34,6 +33,8 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
+from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.metrics_repository import TenantMetricsRepository
 from app.services.analytics_service import AnalyticsService

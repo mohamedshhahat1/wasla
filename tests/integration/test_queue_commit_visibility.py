@@ -53,10 +53,10 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.modules.media.workers.media_queue import MediaJob
@@ -282,7 +282,7 @@ async def test_an_agent_job_succeeds_once_its_creator_commits(
     fixed, so the send is counted rather than merely prevented.
     """
     from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
-    from app.services.messaging_service import MessagingService
+    from app.modules.conversations.services.messaging_service import MessagingService
     from app.shared.openai.types import TokenUsage
 
     answered: list[uuid.UUID] = []

@@ -8,7 +8,7 @@ projection's own, and channel-neutral.
 
 from app.modules.channels.contracts import MessageKind, MessageStatus
 from app.modules.channels.providers.whatsapp.adapter import DELIVERY_STATUSES, MESSAGE_KINDS
-from app.repositories.conversation_repository import _STATUS_ORDER
+from app.modules.conversations.repositories.conversation_repository import _STATUS_ORDER
 
 # The four statuses Meta reports for a message a business sent.
 META_STATUSES = ("sent", "delivered", "read", "failed")

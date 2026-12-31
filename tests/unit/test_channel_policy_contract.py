@@ -27,7 +27,6 @@ import pytest
 
 from app.agents.orchestrator import _reply_instructions
 from app.agents.reply import prepare_channel_reply
-from app.db.models.conversation import Conversation
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway import registry as registry_module
 from app.modules.channels.gateway.adapter import ChannelAdapter
@@ -59,6 +58,7 @@ from app.modules.channels.providers.whatsapp.policy import (
     WHATSAPP_TEXT_MAX_CHARS,
     WhatsAppChannelPolicy,
 )
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.usage.models import UsageEventType
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError

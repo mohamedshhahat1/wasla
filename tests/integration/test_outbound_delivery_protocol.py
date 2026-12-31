@@ -43,7 +43,6 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.pool import QueuePool
 
-from app.db.models.conversation import Conversation, Message, MessageDeliveryState, MessageDirection
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import ChannelAdapter, ChannelSender
@@ -58,9 +57,15 @@ from app.modules.channels.providers.whatsapp.client import (
     WhatsAppClient,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    Message,
+    MessageDeliveryState,
+    MessageDirection,
+)
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService
-from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

@@ -29,12 +29,12 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.audit.models import AuditLog
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger

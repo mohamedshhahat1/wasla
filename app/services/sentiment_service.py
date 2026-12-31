@@ -24,20 +24,23 @@ from typing import Final
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationMode, Message
-from app.db.models.sentiment import (
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
+from app.modules.conversations.models.mood import (
     ConversationPriority,
     SentimentLabel,
     is_at_least,
     raised_priority,
 )
-from app.modules.analytics.models import AnalyticsSource
-from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.usage.service import AI_PURPOSE_SENTIMENT, UsageRecorder
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.sentiment_repository import SentimentRepository
-from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError

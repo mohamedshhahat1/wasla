@@ -24,11 +24,11 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.db.models.conversation import Conversation
 from app.main import create_app
 from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
@@ -58,7 +58,7 @@ async def world(
     fake_redis: FakeDependency,
     monkeypatch: pytest.MonkeyPatch,
 ) -> AsyncIterator[tuple[FakeMeta, Database, AsyncClient, Settings]]:
-    import app.services.messaging_service as messaging_module
+    import app.modules.conversations.services.messaging_service as messaging_module
 
     meta = FakeMeta()
     _, database = worker(prepared_database, meta, name="manual")

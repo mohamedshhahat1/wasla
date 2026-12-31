@@ -18,9 +18,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from app.modules.conversations.schemas import SendTemplateRequest
 from app.schemas.agent import ToolGrantRequest
 from app.schemas.campaign import MAX_CAMPAIGN_DESCRIPTION_LENGTH, CampaignCreateRequest
-from app.schemas.conversation import SendTemplateRequest
 from app.schemas.follow_up import FollowUpCreateRequest
 from app.schemas.lead import LeadCreateRequest, LeadUpdateRequest
 from app.shared.text.bounds import (

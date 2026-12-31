@@ -19,8 +19,8 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
 
-from app.db.models.conversation import Conversation, Message
 from app.main import create_app
+from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.workspaces.models.enums import TenantRole
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_settings_from_state

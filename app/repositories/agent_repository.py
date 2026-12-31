@@ -16,7 +16,7 @@ from app.db.models.agent import (
     AgentStatus,
     AgentTool,
 )
-from app.db.models.sentiment import SentimentLabel
+from app.modules.conversations.models.mood import SentimentLabel
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 

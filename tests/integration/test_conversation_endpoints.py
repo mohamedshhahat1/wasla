@@ -16,7 +16,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_inbox_service, get_messaging_service, get_sentiment_service
+from app.api.dependencies import get_sentiment_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -24,14 +24,6 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
-from app.db.models.sentiment import ConversationPriority
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -42,8 +34,17 @@ from app.modules.channels.contracts import (
 )
 from app.modules.channels.gateway.policy import ReplyPolicy
 from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
-from app.modules.channels.repositories.channel_repository import Participant
 from app.modules.contacts.models.contact import ContactIdentity
+from app.modules.conversations.dependencies import get_inbox_service, get_messaging_service
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.repositories.participants import Participant
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page

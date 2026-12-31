@@ -36,7 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import app.db.models  # noqa: F401 - registers every table
 
 if TYPE_CHECKING:
-    from app.db.models.conversation import Conversation, Message
+    from app.modules.conversations.models.conversation import Conversation, Message
     from app.modules.media.models.media import MessageMedia
 
 USAGE: Final = (
@@ -71,7 +71,7 @@ def _uuid(value: str) -> uuid.UUID:
 
 
 async def _conversation(session: AsyncSession, conversation_id: str) -> Conversation:
-    from app.db.models.conversation import Conversation
+    from app.modules.conversations.models.conversation import Conversation
 
     row = await session.scalar(
         select(Conversation).where(Conversation.id == uuid.UUID(conversation_id))
@@ -83,7 +83,7 @@ async def _conversation(session: AsyncSession, conversation_id: str) -> Conversa
 
 async def window_closed(session: AsyncSession, conversation_id: str) -> dict[str, object]:
     """The customer's last message, and the conversation's window, 25 hours ago."""
-    from app.db.models.conversation import Message, MessageDirection
+    from app.modules.conversations.models.conversation import Message, MessageDirection
 
     conversation = await _conversation(session, conversation_id)
     moment = datetime.now(UTC) - timedelta(hours=25)
@@ -152,8 +152,8 @@ async def _inbound_file(
     filename: str | None,
     body: str | None,
 ) -> tuple[Message, MessageMedia]:
-    from app.db.models.conversation import Message, MessageDirection
     from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+    from app.modules.conversations.models.conversation import Message, MessageDirection
     from app.modules.media.models.media import MessageMedia
 
     conversation = await _conversation(session, conversation_id)

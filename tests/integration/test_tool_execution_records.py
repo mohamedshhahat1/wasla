@@ -25,8 +25,8 @@ import pytest
 
 from app.agents.orchestrator import MAX_TOOL_CALLS_PER_RESPONSE, MAX_TOOL_CALLS_PER_TURN
 from app.agents.registry import HANDOFF_TOOL, RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
-from app.db.models.conversation import ConversationMode
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.conversations.models.conversation import ConversationMode
 from tests.integration.ai_harness import (
     FakeProviders,
     JsonObject,

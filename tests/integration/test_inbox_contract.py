@@ -29,15 +29,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select
 
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
 from app.db.models.lead import Lead, LeadStatus
-from app.db.models.sentiment import ConversationPriority
 from app.main import create_app
 from app.modules.audit.models import AuditLog
 from app.modules.channels.contracts import (
@@ -50,9 +42,21 @@ from app.modules.channels.contracts import (
 )
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.schemas import (
+    MediaAvailability,
+    TranscriptStatus,
+    media_availability,
+)
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.workspaces.models.enums import TenantRole
-from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

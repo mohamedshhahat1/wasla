@@ -79,7 +79,10 @@ from app.modules.channels.services.whatsapp_onboarding_service import announce_o
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services.contact_identity_service import ContactIdentityService
-from app.services.conversation_service import ConversationProjectionService, ProjectionOutcome
+from app.modules.conversations.services.projection_service import (
+    ConversationProjectionService,
+    ProjectionOutcome,
+)
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 

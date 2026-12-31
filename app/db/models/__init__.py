@@ -95,6 +95,22 @@ from app.modules.contacts.models.consent import (
     OptOutSource,
 )
 from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import (
+    PRIORITY_RANK,
+    SENTIMENT_PRIORITY,
+    SENTIMENT_SEVERITY,
+    ConversationPriority,
+    SentimentLabel,
+    is_at_least,
+    raised_priority,
+)
 from app.modules.identity.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
@@ -159,13 +175,6 @@ from .campaign import (
     RecipientStatus,
 )
 from .campaign_segment import CampaignSegment
-from .conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
 from .follow_up import (
     MAX_ATTEMPTS,
     TERMINAL_FOLLOW_UP_STATUSES,
@@ -190,16 +199,7 @@ from .lead import (
     clamp_score,
 )
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
-from .sentiment import (
-    PRIORITY_RANK,
-    SENTIMENT_PRIORITY,
-    SENTIMENT_SEVERITY,
-    ConversationPriority,
-    MessageSentiment,
-    SentimentLabel,
-    is_at_least,
-    raised_priority,
-)
+from .sentiment import MessageSentiment
 from .tool_execution import (
     TERMINAL_TOOL_EXECUTION_STATES,
     ToolExecution,

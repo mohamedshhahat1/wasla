@@ -30,7 +30,6 @@ from app.api.v1 import (
     analytics,
     campaign_segments,
     campaigns,
-    conversations,
     events,
     follow_ups,
     leads,
@@ -51,6 +50,7 @@ from app.modules.channels.api import (
     whatsapp,
 )
 from app.modules.contacts import api as contacts
+from app.modules.conversations import api as conversations
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
 from app.modules.media import api as template_header_media

@@ -33,7 +33,6 @@ from app.agents.lifecycle import outcome_for, serving_state
 from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.conversation import Conversation, Message
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.main import create_app
 from app.modules.billing.dependencies import get_entitlement_service
@@ -44,11 +43,12 @@ from app.modules.channels.gateway.registry import ChannelPausedError, ChannelReg
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService
-from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

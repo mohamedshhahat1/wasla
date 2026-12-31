@@ -26,10 +26,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.media.services.media_retention_service import MediaRetentionService, purge_reason
 from app.modules.workspaces.models.tenant import Tenant

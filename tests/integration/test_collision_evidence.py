@@ -22,7 +22,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
@@ -31,6 +30,7 @@ from app.modules.channels.repositories.channel_event_repository import (
     EVENT_ID_COLLISION,
     collision_evidence_key,
 )
+from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome
 from app.shared.channel import Channel

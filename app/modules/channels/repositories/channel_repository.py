@@ -22,7 +22,6 @@ from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionHealth,
 )
-from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.observability.logging import get_logger
@@ -269,15 +268,6 @@ class ConnectionHealthCensus(BaseRepository[ChannelConnection]):
             (channel.value, status.value, health.value, int(count))
             for channel, status, health, count in rows.all()
         ]
-
-
-@dataclass(frozen=True, slots=True)
-class Participant:
-    """Who a conversation is with: the identity it addresses, the name, the active lead."""
-
-    identity: ContactIdentity
-    display_name: str | None
-    lead_id: uuid.UUID | None
 
 
 __all__ = [

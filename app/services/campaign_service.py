@@ -57,7 +57,6 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.conversation import Message, MessageDeliveryState
 from app.db.models.lead import Lead, LeadStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
@@ -109,6 +108,16 @@ from app.modules.contacts.repositories.identity_repository import ContactIdentit
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
 from app.modules.contacts.services.opt_out import record_opt_out, record_resume
+from app.modules.conversations.models.conversation import Message, MessageDeliveryState
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
+from app.modules.conversations.services.messaging_service import (
+    MessagingService,
+    TemplateRefusedError,
+    safe_upload_filename,
+)
 from app.modules.identity.models.user import User
 from app.modules.media.library.header_files import (
     CampaignHeaderMediaService,
@@ -135,14 +144,8 @@ from app.repositories.campaign_repository import (
     CampaignStatistics,
     ExportRow,
 )
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.campaign_activity import ActivityEntry, activity_entry
 from app.services.campaign_segment_service import CampaignSegmentService, narrowed
-from app.services.messaging_service import (
-    MessagingService,
-    TemplateRefusedError,
-    safe_upload_filename,
-)
 from app.services.personalisation import (
     Mapping,
     ParameterSource,

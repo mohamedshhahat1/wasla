@@ -15,7 +15,7 @@ from __future__ import annotations
 import pytest
 
 from app.agents.reply import ARABIC_CONTINUATION, ENGLISH_CONTINUATION
-from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS
+from app.modules.conversations.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS
 from tests.integration.ai_harness import FakeProviders, TurnRunner, scripted, text_response
 
 pytestmark = pytest.mark.integration

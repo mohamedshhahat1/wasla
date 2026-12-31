@@ -17,17 +17,21 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.conversation import Conversation, Message, MessageDeliveryState
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    Message,
+    MessageDeliveryState,
+)
+from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import MediaStorageState
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import MessageRepository
 from scripts.omnichannel_invariants import campaign_violations
 from tests.consent import seed_opt_out
 from tests.integration.test_campaigns import _account, _campaign, _customer, _template, _tenant

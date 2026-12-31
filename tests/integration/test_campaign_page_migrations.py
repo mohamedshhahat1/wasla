@@ -23,16 +23,16 @@ from sqlalchemy import insert, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import (
+from app.modules.channels.contracts import MessageOrigin
+from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.models.whatsapp_template import TemplateCategory
+from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     MessageDeliveryState,
 )
-from app.modules.channels.contracts import MessageOrigin
-from app.modules.channels.models.whatsapp import WhatsAppAccount
-from app.modules.channels.models.whatsapp_template import TemplateCategory
-from app.modules.contacts.models.contact import Contact
 from tests.integration.test_campaigns import _template, _tenant
 
 pytestmark = pytest.mark.integration

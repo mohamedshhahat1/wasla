@@ -16,18 +16,23 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
-from app.db.models.sentiment import SentimentLabel
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import SentimentService
 from app.shared.openai.types import TokenUsage

@@ -31,8 +31,8 @@ from app.agents.registry import (
     SEARCH_KNOWLEDGE_TOOL,
 )
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import ConversationMode
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.conversations.models.conversation import ConversationMode
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

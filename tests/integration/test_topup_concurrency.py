@@ -27,7 +27,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.campaign import Campaign, CampaignStatus
-from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.billing_operations import PlatformBillingOperations
 from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
@@ -83,6 +82,11 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+)
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType

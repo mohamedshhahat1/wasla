@@ -21,14 +21,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import inspect
 from sqlalchemy.orm.base import NO_VALUE
 
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
-from app.db.models.sentiment import ConversationPriority, SentimentLabel
 from app.modules.channels.contracts import (
     IdentityKind,
     MessageKind,
@@ -45,6 +37,14 @@ from app.modules.channels.gateway.policy import (
     TextUnit,
 )
 from app.modules.contacts.models.contact import ContactIdentity
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
 from app.modules.media.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,

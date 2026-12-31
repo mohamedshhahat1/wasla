@@ -17,15 +17,15 @@ from redis.asyncio import Redis
 from sqlalchemy import select, update
 
 from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
-from app.db.models.conversation import (
+from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     Message,
     MessageDirection,
 )
-from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
-from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import (

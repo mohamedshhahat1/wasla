@@ -26,16 +26,16 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
-from app.modules.identity.models.user import User
-from app.repositories.conversation_repository import ConversationRepository
-from app.repositories.read_state_repository import (
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
+from app.modules.conversations.repositories.read_state_repository import (
     EMPTY_READ_STATE,
     ReadState,
     ReadStateRepository,
 )
-from app.services.inbox_service import STALE_ASSIGNMENT, InboxService
+from app.modules.conversations.services.inbox_service import STALE_ASSIGNMENT, InboxService
+from app.modules.identity.models.user import User
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.observability.logging import get_logger
 

@@ -29,7 +29,6 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import (
     MediaLocatorKind,
     MessageKind,
@@ -40,14 +39,15 @@ from app.modules.channels.gateway.inbound import InboundEvent
 from app.modules.channels.gateway.metering import message_meters
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.contacts.services.contact_identity_service import SenderResolution
-from app.modules.media.repositories.media_repository import MediaRepository
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
-from app.repositories.conversation_repository import (
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
+from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
     provider_reported_failure,
 )
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.services.campaign_results import attribute_reply
 from app.services.provider_feedback import act_on_failed_status
 from app.shared.observability.logging import get_logger

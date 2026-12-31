@@ -17,18 +17,18 @@ import pytest_asyncio
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_messaging_service
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignTestSend, RecipientStatus
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.dependencies import get_messaging_service
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.http.dependencies import SessionDep

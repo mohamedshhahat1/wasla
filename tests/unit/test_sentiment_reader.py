@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.db.models.sentiment import MAX_INTENT_LENGTH, SentimentLabel
+from app.modules.conversations.models.mood import MAX_INTENT_LENGTH, SentimentLabel
 from app.services.sentiment_reader import (
     MAX_ANALYSED_CHARACTERS,
     MAX_ANALYSIS_TOKENS,

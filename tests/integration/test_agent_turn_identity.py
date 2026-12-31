@@ -35,7 +35,6 @@ from sqlalchemy.pool import NullPool
 
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import AgentTurn, AgentTurnState
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
@@ -45,6 +44,7 @@ from app.modules.channels.models.whatsapp import (
     WhatsAppEventState,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
@@ -137,7 +137,7 @@ def provider() -> _Provider:
 @pytest.fixture
 def stubbed_hosts(provider: _Provider, monkeypatch: pytest.MonkeyPatch) -> _Provider:
     """Point both outbound clients at the counting transport."""
-    import app.services.messaging_service as messaging_module
+    import app.modules.conversations.services.messaging_service as messaging_module
     import app.shared.openai.client as openai_client
     import app.workers.ai_worker as ai_worker
 

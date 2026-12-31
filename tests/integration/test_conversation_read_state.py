@@ -27,18 +27,18 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
 
-from app.api.dependencies import get_messaging_service
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.dependencies import ChannelRegistryDep
+from app.modules.conversations.dependencies import get_messaging_service
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
+from app.modules.conversations.schemas import EXCERPT_LENGTH, excerpt
+from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.conversations.services.read_state_service import ReadStateService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.modules.workspaces.models.enums import TenantRole
-from app.schemas.conversation import EXCERPT_LENGTH, excerpt
-from app.services.messaging_service import MessagingService
-from app.services.read_state_service import ReadStateService
 from app.shared import realtime as events
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -490,7 +490,7 @@ async def test_the_summary_counts_each_unseen_customer_message_once_not_closed(
     desk: Inbox,
 ) -> None:
     """UR-T17."""
-    from app.db.models.conversation import ConversationStatus
+    from app.modules.conversations.models.conversation import ConversationStatus
 
     headers = desk.mine.member.headers
     one = await writer(desk)
@@ -661,7 +661,7 @@ async def test_the_ais_reply_neither_assigns_nor_marks_read(desk: Inbox) -> None
     async with desk.database.session_factory() as session:
         actor = await session.get(User, shop.owner.user_id)
         assert actor is not None
-        from app.services.inbox_service import InboxService
+        from app.modules.conversations.services.inbox_service import InboxService
 
         await ReadStateService(session=session, tenant_id=shop.tenant_id).after_member_reply(
             message=reply,

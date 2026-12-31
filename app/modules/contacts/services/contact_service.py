@@ -20,7 +20,6 @@ from datetime import datetime
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.contacts.models.consent import (
@@ -34,6 +33,7 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.identity.models.user import User
 from app.shared import realtime as events
 from app.shared.channel import Channel

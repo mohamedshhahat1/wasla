@@ -16,7 +16,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import (
@@ -25,6 +24,7 @@ from app.modules.channels.providers.whatsapp.client import (
     SentMessage,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.media.services.media_reader import ReadResult
 from app.modules.media.workers.media_queue import MediaJob
@@ -390,8 +390,8 @@ async def test_an_attachment_is_uploaded_then_sent_and_recorded(
     from datetime import UTC, datetime
 
     from app.modules.channels.providers.whatsapp import adapter as whatsapp_adapter
-    from app.services import messaging_service as messaging_module
-    from app.services.messaging_service import MessagingService
+    from app.modules.conversations.services import messaging_service as messaging_module
+    from app.modules.conversations.services.messaging_service import MessagingService
 
     tenant, conversation = await _conversation(db_session)
     # The service window is open only if the customer has spoken.
@@ -450,8 +450,8 @@ async def test_a_hostile_filename_is_replaced_before_it_reaches_meta(
     from datetime import UTC, datetime
 
     from app.modules.channels.providers.whatsapp import adapter as whatsapp_adapter
-    from app.services import messaging_service as messaging_module
-    from app.services.messaging_service import MessagingService
+    from app.modules.conversations.services import messaging_service as messaging_module
+    from app.modules.conversations.services.messaging_service import MessagingService
 
     tenant, conversation = await _conversation(db_session)
     conversation.last_inbound_at = datetime.now(UTC)
@@ -487,7 +487,7 @@ async def test_an_attachment_outside_the_service_window_is_refused(
     db_session: AsyncSession, tmp_path: Path, settings: Settings
 ) -> None:
     """An attachment is a free-form message, so the same rule applies as to text."""
-    from app.services.messaging_service import MessagingService
+    from app.modules.conversations.services.messaging_service import MessagingService
     from app.shared.exceptions import ValidationError
 
     tenant, conversation = await _conversation(db_session)
@@ -508,7 +508,7 @@ async def test_a_type_meta_will_not_accept_is_refused(
 ) -> None:
     from datetime import UTC, datetime
 
-    from app.services.messaging_service import MessagingService
+    from app.modules.conversations.services.messaging_service import MessagingService
     from app.shared.exceptions import ValidationError
 
     tenant, conversation = await _conversation(db_session)

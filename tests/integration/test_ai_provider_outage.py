@@ -16,9 +16,9 @@ from redis.asyncio import Redis
 
 from app.agents.reply import ARABIC_FALLBACK
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import ConversationMode
 from app.modules.channels.gateway.outcomes import ProviderUnreachableError
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
+from app.modules.conversations.models.conversation import ConversationMode
 from app.shared.exceptions import ExternalServiceError
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.types import Turn
@@ -105,7 +105,7 @@ async def test_a_colleague_who_took_over_meanwhile_is_not_talked_over(
 ) -> None:
     from sqlalchemy import update
 
-    from app.db.models.conversation import Conversation
+    from app.modules.conversations.models.conversation import Conversation
 
     workspace = await ai_turns.workspace()
     conversation_id, ids = await ai_turns.write(workspace, ["hello"])

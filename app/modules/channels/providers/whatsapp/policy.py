@@ -17,7 +17,6 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Final
 
-from app.db.models.conversation import Conversation
 from app.modules.channels.gateway.policy import (
     ChannelCapabilities,
     FollowUpAction,
@@ -28,6 +27,7 @@ from app.modules.channels.gateway.policy import (
     TextUnit,
     WindowedPolicy,
 )
+from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 
 # Meta's own cap on a text message body. One constant, imported by the request

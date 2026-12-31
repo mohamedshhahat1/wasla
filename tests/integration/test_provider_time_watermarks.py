@@ -23,15 +23,15 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload

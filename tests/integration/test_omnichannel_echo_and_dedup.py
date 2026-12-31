@@ -40,18 +40,18 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.services import messaging_service as messaging_module
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import (
     AgentTurnRepository,
     TriggerNotAnswerableError,
 )
-from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import IngestionOutcome
-from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError

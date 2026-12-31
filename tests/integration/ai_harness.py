@@ -38,7 +38,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.agents.registry import ToolRegistry
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import AgentTurn
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead
 from app.db.models.tool_execution import ToolExecution
@@ -46,6 +45,7 @@ from app.modules.analytics.models import AnalyticsEvent
 from app.modules.audit.models import AuditLog
 from app.modules.billing.models.billing import BillingInterval, Plan
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent
 from app.modules.workspaces.models.tenant import Tenant
@@ -705,7 +705,7 @@ def _redis_client(settings: Settings) -> Any:
 @pytest.fixture
 def ai_providers(monkeypatch: pytest.MonkeyPatch) -> FakeProviders:
     """Point the agent worker and the messaging service at the fake hosts."""
-    import app.services.messaging_service as messaging_module
+    import app.modules.conversations.services.messaging_service as messaging_module
     import app.workers.ai_worker as ai_worker_module
 
     providers = FakeProviders()

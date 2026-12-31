@@ -44,7 +44,6 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message, MessageDeliveryState
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
@@ -116,6 +115,15 @@ from app.modules.contacts.repositories.contact_repository import ContactReposito
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    Message,
+    MessageDeliveryState,
+)
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
 from app.modules.identity.models.user import User
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
@@ -124,7 +132,6 @@ from app.modules.media.services.media_service import content_hash as media_conte
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.follow_up_sequences import SequenceService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

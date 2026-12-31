@@ -29,7 +29,6 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import QueuePool
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
@@ -39,6 +38,7 @@ from app.modules.channels.models.whatsapp import (
 )
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.media.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
 from app.modules.media.rules.media_horizons import claim_lease, unclaimed_horizon
 from app.modules.media.rules.media_outcomes import MediaReason, text_for

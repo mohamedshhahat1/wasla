@@ -60,7 +60,8 @@ wasla/
 |   |-- bootstrap/           puts the parts together when a process starts
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
-|   |                         workspaces, rag, knowledge, billing, channels, media, contacts
+|   |                         workspaces, rag, knowledge, billing, channels, media, contacts,
+|   |                         conversations
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
@@ -152,7 +153,7 @@ A template send is recorded as `MessageKind.TEMPLATE` with `template_name` and `
 
 ### 5.2 Conversation projection
 
-**Status: Implemented** — `app/services/conversation_service.py`, exercised against PostgreSQL by `tests/integration/test_conversation_projection.py`.
+**Status: Implemented** — `app/modules/conversations/services/projection_service.py`, exercised against PostgreSQL by `tests/integration/test_conversation_projection.py`.
 
 Storing an event and interpreting it are two services, not one. The webhook's storage path must not fail because a projection rule is wrong, and a projection bug must be fixable by replaying the stored event log rather than by asking Meta to resend traffic it already delivered.
 

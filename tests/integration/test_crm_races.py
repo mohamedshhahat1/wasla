@@ -25,14 +25,14 @@ import uuid
 import pytest
 from sqlalchemy import select, text
 
-from app.db.models.conversation import ConversationMode
 from app.db.models.lead import LeadActivityKind, LeadStatus
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.audit.models import AuditAction
+from app.modules.conversations.models.conversation import ConversationMode
+from app.modules.conversations.services.inbox_service import STALE_ASSIGNMENT, InboxService
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.services.membership_service import MembershipService
-from app.services.inbox_service import STALE_ASSIGNMENT, InboxService
 from app.services.lead_service import STALE_LEAD_STATUS, ExtractedLead, LeadService, LeadUpdate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.integration.crm_harness import CrmWorld, World

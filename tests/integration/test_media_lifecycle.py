@@ -24,8 +24,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import ConversationStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.conversations.models.conversation import ConversationStatus
 from app.modules.media.models.media import MediaStatus
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.rules.media_outcomes import MediaReason, text_for
@@ -275,7 +275,7 @@ async def test_a_released_numbers_file_is_recorded_terminal_and_never_queued(
 async def _only_conversation(session: AsyncSession, tenant_id: uuid.UUID) -> uuid.UUID:
     from sqlalchemy import select
 
-    from app.db.models.conversation import Conversation
+    from app.modules.conversations.models.conversation import Conversation
 
     found: uuid.UUID = (
         await session.execute(select(Conversation.id).where(Conversation.tenant_id == tenant_id))

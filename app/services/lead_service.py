@@ -42,7 +42,6 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationMode
 from app.db.models.follow_up_sequence import SequenceEndReason
 from app.db.models.lead import (
     AGENT_WRITABLE_FIELDS,
@@ -59,10 +58,11 @@ from app.db.models.lead import (
     clamp_score,
 )
 from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.conversations.models.conversation import Conversation, ConversationMode
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.lead_repository import (
     LeadActivityRepository,
     LeadFilters,

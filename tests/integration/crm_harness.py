@@ -27,13 +27,13 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, User
-from app.db.models.conversation import Conversation, ConversationMode
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead, LeadActivity, LeadSource, LeadStatus
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.database.session import Database
 from tests.integration.ai_harness import settings_for, wait_for_lock_waiter

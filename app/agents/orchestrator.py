@@ -40,7 +40,6 @@ from app.agents.registry import (
 )
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
 from app.db.models.tool_execution import (
     ToolExecution as ToolExecutionRecord,
 )
@@ -51,6 +50,16 @@ from app.db.models.tool_execution import (
 )
 from app.modules.channels.gateway.policy import ChannelPolicy
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
@@ -58,7 +67,6 @@ from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
 from app.modules.rag.retrieval.rerank import LlmReranker
 from app.modules.rag.retrieval.retrieval_service import MAX_QUERY_CHARACTERS
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.tool_execution_repository import (
     ToolExecutionRepository,
     terminal_values,

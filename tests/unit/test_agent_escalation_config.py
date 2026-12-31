@@ -11,7 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.db.models.agent import DEFAULT_ESCALATION_SENTIMENT
-from app.db.models.sentiment import SentimentLabel
+from app.modules.conversations.models.mood import SentimentLabel
 from app.schemas.agent import AgentCreate, AgentUpdate
 
 

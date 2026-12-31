@@ -15,7 +15,6 @@ from fastapi import Depends
 from app.modules.billing.dependencies import require_entitlement
 from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
 from app.modules.billing.models.billing import LimitKey
-from app.modules.channels.dependencies import ChannelRegistryDep
 from app.modules.channels.services.messaging_limit_service import MessagingLimitService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.platform.platform_analytics import PlatformAnalyticsService
@@ -25,11 +24,8 @@ from app.services.campaign_planner import CampaignPlanner
 from app.services.campaign_segment_service import CampaignSegmentService
 from app.services.campaign_service import CampaignService
 from app.services.follow_up_service import FollowUpService
-from app.services.inbox_service import InboxService
 from app.services.knowledge_preview_service import KnowledgePreviewService
 from app.services.lead_service import LeadService
-from app.services.messaging_service import MessagingService
-from app.services.read_state_service import ReadStateService
 from app.services.sentiment_service import SentimentService
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.providers import ProviderHttpDep
@@ -129,22 +125,6 @@ def get_follow_up_service(
 FollowUpServiceDep = Annotated[FollowUpService, Depends(get_follow_up_service)]
 
 
-def get_inbox_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> InboxService:
-    """Workspace-scoped, so no route can pass a tenant id of its own choosing."""
-    return InboxService(session=session, tenant_id=workspace.tenant.id)
-
-
-InboxServiceDep = Annotated[InboxService, Depends(get_inbox_service)]
-
-
-def get_read_state_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> ReadStateService:
-    """The team's read positions in the active workspace (UR, ADR-198)."""
-    return ReadStateService(session=session, tenant_id=workspace.tenant.id)
-
-
-ReadStateServiceDep = Annotated[ReadStateService, Depends(get_read_state_service)]
-
-
 def get_knowledge_preview(
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
@@ -166,23 +146,6 @@ def get_lead_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> Lead
 
 
 LeadServiceDep = Annotated[LeadService, Depends(get_lead_service)]
-
-
-def get_messaging_service(
-    settings: SettingsDep,
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-    channels: ChannelRegistryDep,
-) -> MessagingService:
-    return MessagingService(
-        session=session,
-        settings=settings,
-        tenant_id=workspace.tenant.id,
-        channels=channels,
-    )
-
-
-MessagingServiceDep = Annotated[MessagingService, Depends(get_messaging_service)]
 
 
 def get_sentiment_service(

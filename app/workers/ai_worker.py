@@ -64,12 +64,18 @@ from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
-from app.db.models.conversation import Message, MessageDeliveryState
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import ChannelCapabilities
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
+from app.modules.conversations.models.conversation import Message, MessageDeliveryState
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
+from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.embeddings.embedding_spaces import next_space_client
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
@@ -82,10 +88,7 @@ from app.repositories.agent_turn_repository import (
     AgentTurnRepository,
     TriggerNotAnswerableError,
 )
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.services.inbox_service import InboxService
-from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings

@@ -35,7 +35,6 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, MessageDirection
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.channels.providers.whatsapp.payload import reply_action
@@ -44,7 +43,8 @@ from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out
-from app.repositories.conversation_repository import MessageRepository
+from app.modules.conversations.models.conversation import Conversation, MessageDirection
+from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 

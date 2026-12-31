@@ -32,20 +32,20 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 
-from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.main import create_app
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
+from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
 from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.services.follow_up_service import FollowUpService
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
@@ -339,7 +339,7 @@ async def inbox(
     fake_redis: FakeDependency,
     monkeypatch: pytest.MonkeyPatch,
 ) -> AsyncIterator[tuple[FakeMeta, Database, AsyncClient, Settings]]:
-    import app.services.messaging_service as messaging_module
+    import app.modules.conversations.services.messaging_service as messaging_module
 
     meta = FakeMeta(messaging_limit="TIER_250")
     _, database = worker(prepared_database, meta, name="flim-manual")
@@ -437,7 +437,7 @@ async def test_the_manual_template_service_refuses_at_the_limit_before_staging(
                     sender_role=TenantRole.TENANT_OWNER,
                 )
             assert refused.value.error_code == "portfolio_limit_reached"
-            from app.db.models.conversation import Message
+            from app.modules.conversations.models.conversation import Message
 
             staged = await session.scalar(
                 select(func.count())

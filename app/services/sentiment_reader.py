@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Final
 
-from app.db.models.sentiment import MAX_INTENT_LENGTH, SentimentLabel
+from app.modules.conversations.models.mood import MAX_INTENT_LENGTH, SentimentLabel
 from app.shared.exceptions import ExternalServiceError
 from app.shared.observability.logging import get_logger
 from app.shared.openai.client import RESPOND_SENTIMENT, ResponsesClient

@@ -30,12 +30,12 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.conversation import Conversation, Message
 from app.main import create_app
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutVia
+from app.modules.conversations.models.conversation import Conversation, Message
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.shared.channel import Channel

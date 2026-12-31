@@ -37,9 +37,9 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import Message
 from app.main import create_app
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppEvent
+from app.modules.conversations.models.conversation import Message
 from app.modules.media.models.media import MessageMedia
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService

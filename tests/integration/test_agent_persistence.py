@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus, AgentTool
-from app.db.models.sentiment import SentimentLabel
+from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.services.agent_service import UNSET, AgentService

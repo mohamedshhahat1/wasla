@@ -22,7 +22,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import generate_key
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
 from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel import (
@@ -53,6 +52,12 @@ from app.modules.channels.services.whatsapp_onboarding_service import (
     WhatsAppOnboardingService,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
 from app.modules.usage.models import UsageEvent
 from app.services.coexistence_service import (
     CoexistenceProjector,

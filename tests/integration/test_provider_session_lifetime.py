@@ -41,13 +41,6 @@ from sqlalchemy.pool import QueuePool
 from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
 from app.agents.registry import ToolRegistry
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -64,6 +57,13 @@ from app.modules.billing.services.recurring_service import RecurringService
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
 from app.modules.usage.models import UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.metrics_service import API_ROLE, MetricsService

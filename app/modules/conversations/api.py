@@ -19,23 +19,19 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Header, Query, Request, Response, UploadFile, status
 
-from app.api.dependencies import (
-    FollowUpServiceDep,
-    InboxServiceDep,
-    MessagingServiceDep,
-    ReadStateServiceDep,
-    SentimentServiceDep,
-)
-from app.db.models.conversation import Conversation, ConversationMode, Message
-from app.db.models.sentiment import ConversationPriority
+from app.api.dependencies import FollowUpServiceDep, SentimentServiceDep
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import REQUEST_CAPTION_CEILING
-from app.modules.media.dependencies import MediaServiceDep
-from app.modules.media.services.media_retention_service import purge_reason
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.repositories.read_state_repository import EMPTY_READ_STATE, ReadState
-from app.schemas.conversation import (
+from app.modules.conversations.dependencies import (
+    InboxServiceDep,
+    MessagingServiceDep,
+    ReadStateServiceDep,
+)
+from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.repositories.read_state_repository import EMPTY_READ_STATE, ReadState
+from app.modules.conversations.schemas import (
     AssignmentRequest,
     ConversationListPage,
     ConversationRead,
@@ -54,10 +50,13 @@ from app.schemas.conversation import (
     UnreadSummaryRead,
     excerpt,
 )
+from app.modules.conversations.services.inbox_service import InboxService, InboxStatus
+from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.media.dependencies import MediaServiceDep
+from app.modules.media.services.media_retention_service import purge_reason
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.schemas.follow_up import FollowUpHistoryRead, FollowUpStateRead
 from app.services.follow_up_sequences import SequenceService
-from app.services.inbox_service import InboxService, InboxStatus
-from app.services.messaging_service import MessagingService
 from app.services.realtime_streams import open_streams
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH

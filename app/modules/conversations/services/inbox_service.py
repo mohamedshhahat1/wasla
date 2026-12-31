@@ -42,32 +42,35 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
+from app.db.models.follow_up_sequence import SequenceEndReason
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     Message,
 )
-from app.db.models.follow_up_sequence import SequenceEndReason
-from app.db.models.sentiment import ConversationPriority
-from app.modules.analytics.models import AnalyticsSource
-from app.modules.analytics.recorder import AnalyticsRecorder
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.modules.channels.repositories.channel_repository import Participant
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
-from app.modules.identity.models.user import User
-from app.modules.media.models.media import MessageMedia
-from app.modules.media.repositories.media_repository import MediaRepository
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.repositories.conversation_repository import (
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.repositories.conversation_repository import (
     UNASSIGNED,
     ConversationRepository,
     InboxSearch,
     MessageRepository,
     Unassigned,
 )
-from app.repositories.read_state_repository import ReadState, ReadStateRepository
+from app.modules.conversations.repositories.participants import Participant
+from app.modules.conversations.repositories.read_state_repository import (
+    ReadState,
+    ReadStateRepository,
+)
+from app.modules.identity.models.user import User
+from app.modules.media.models.media import MessageMedia
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel

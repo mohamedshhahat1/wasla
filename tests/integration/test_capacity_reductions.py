@@ -32,7 +32,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.lifecycle import refusal_now
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.main import create_app
@@ -80,6 +79,7 @@ from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccoun
 from app.modules.channels.services.channel_connection_service import ChannelConnectionService
 from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail

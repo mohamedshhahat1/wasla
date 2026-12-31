@@ -65,11 +65,11 @@ OUTBOUND = "tests/unit/test_channel_outbound_contract.py"
 LIVE = "tests/integration/test_live_turn_identity.py"
 
 IDENTITY_REPOSITORY = "app/modules/contacts/repositories/identity_repository.py"
-CONVERSATION_REPOSITORY = "app/repositories/conversation_repository.py"
-MESSAGING = "app/services/messaging_service.py"
+CONVERSATION_REPOSITORY = "app/modules/conversations/repositories/conversation_repository.py"
+MESSAGING = "app/modules/conversations/services/messaging_service.py"
 INGESTION = "app/services/channel_ingestion_service.py"
 IDENTITIES = "app/modules/contacts/services/contact_identity_service.py"
-PROJECTION = "app/services/conversation_service.py"
+PROJECTION = "app/modules/conversations/services/projection_service.py"
 
 MUTANTS: tuple[Mutant, ...] = (
     Mutant(

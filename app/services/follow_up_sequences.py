@@ -35,13 +35,6 @@ from typing import Final, Literal
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-    MessageDirection,
-)
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_sequence import (
     FollowUpOrigin,
@@ -58,6 +51,13 @@ from app.modules.channels.gateway.registry import (
     default_registry,
 )
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
 from app.modules.identity.models.user import User
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings

@@ -17,7 +17,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_inbox_service, get_messaging_service, get_read_state_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -25,8 +24,13 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageStatus
+from app.modules.conversations.dependencies import (
+    get_inbox_service,
+    get_messaging_service,
+    get_read_state_service,
+)
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.media.dependencies import get_media_service
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace

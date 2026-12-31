@@ -52,13 +52,13 @@ from starlette.requests import Request
 from app.core.crypto import generate_key
 from app.modules.billing.providers.checkout import RecurringProvider
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.providers.google.client import GoogleOAuthClient
 from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier
 from app.modules.identity.sessions.oauth_flow import OAuthFlowStore
 from app.modules.identity.sessions.reauth import ReauthProofStore
 from app.modules.media.services.media_reader import MediaReader
 from app.modules.media.workers.media_queue import MediaQueue
-from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings

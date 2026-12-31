@@ -12,7 +12,12 @@ from sqlalchemy import ColumnElement, Select, and_, case, func, or_, select, upd
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.db.models.conversation import (
+from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
+from app.modules.channels.gateway.inbound import ReplyAction
+from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -20,13 +25,8 @@ from app.db.models.conversation import (
     MessageDeliveryState,
     MessageDirection,
 )
-from app.db.models.sentiment import ConversationPriority
-from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
-from app.modules.channels.gateway.inbound import ReplyAction
-from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
-from app.modules.channels.models.channel import ChannelConnection
-from app.modules.contacts.models.contact import Contact, ContactIdentity
-from app.repositories.read_state_repository import has_unread
+from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.repositories.read_state_repository import has_unread
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, contains_folded

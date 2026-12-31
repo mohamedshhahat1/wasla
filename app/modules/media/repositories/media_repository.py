@@ -17,10 +17,10 @@ from datetime import datetime
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MediaLocatorKind
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.media.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,

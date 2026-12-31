@@ -21,14 +21,14 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
 
-from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.main import create_app
 from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
+from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.enums import TenantRole
 from app.services.follow_up_service import FollowUpService
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.http.dependencies import get_settings_from_state
@@ -64,7 +64,7 @@ async def inbox(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> AsyncIterator[tuple[FakeMeta, Database, AsyncClient, Settings, MediaStorage]]:
-    import app.services.messaging_service as messaging_module
+    import app.modules.conversations.services.messaging_service as messaging_module
 
     meta = FakeMeta()
     storage = LocalMediaStorage(tmp_path)

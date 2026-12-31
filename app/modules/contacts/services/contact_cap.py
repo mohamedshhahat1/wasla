@@ -29,8 +29,8 @@ from typing import Final
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Message
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Message
 from app.shared.exceptions import ConflictError
 
 #: The stable error code a manual marketing template inside the cap meets.

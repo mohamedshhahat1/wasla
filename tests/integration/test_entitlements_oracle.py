@@ -36,7 +36,6 @@ from app.db.models.agent_turn import (
     AITurnChargeState,
     AITurnReleaseReason,
 )
-from app.db.models.conversation import Conversation
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT, PlanCatalog
 from app.modules.billing.models.billing import (
@@ -71,6 +70,7 @@ from app.modules.channels.repositories.capacity_census import (
     ChannelCapacityCensus,
 )
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel

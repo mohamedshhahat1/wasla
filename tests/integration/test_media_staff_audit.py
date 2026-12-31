@@ -21,11 +21,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.channels.contracts import MessageOrigin
+from app.modules.conversations.services import messaging_service as messaging_module
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.models.user import User
 from app.modules.media.models.media import MediaStorageState
 from app.modules.media.services.media_service import MediaService
-from app.services import messaging_service as messaging_module
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 from app.shared.storage.storage import LocalMediaStorage

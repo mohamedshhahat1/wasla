@@ -36,7 +36,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -83,6 +82,7 @@ from app.modules.channels.gateway.policy import (
 )
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.contacts.models.contact import ContactIdentity
+from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import MediaUrlGrant

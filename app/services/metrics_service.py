@@ -42,6 +42,9 @@ from app.modules.channels.repositories.channel_capacity_repository import (
 from app.modules.channels.repositories.channel_event_repository import InboundEventSweep
 from app.modules.channels.repositories.channel_repository import ConnectionHealthCensus
 from app.modules.channels.services.business_initiated_ledger import utilisation_census
+from app.modules.conversations.repositories.conversation_repository import (
+    UnresolvedOutboundDirectory,
+)
 from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
 from app.modules.media.repositories.media_repository import PlatformMediaRepository
 from app.modules.media.rules.media_horizons import claim_lease, release_horizon, unclaimed_horizon
@@ -55,7 +58,6 @@ from app.repositories.agent_turn_repository import (
     OwedReleaseSweep,
 )
 from app.repositories.campaign_repository import DueCampaignClaim
-from app.repositories.conversation_repository import UnresolvedOutboundDirectory
 from app.services.backup_status import read_backup_status
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

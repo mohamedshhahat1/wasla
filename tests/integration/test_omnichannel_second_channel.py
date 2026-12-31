@@ -29,7 +29,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.contracts import (
@@ -46,14 +45,15 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
+from app.modules.conversations.services import messaging_service as messaging_module
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import ConversationRepository
-from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome
-from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

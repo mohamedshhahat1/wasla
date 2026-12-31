@@ -37,15 +37,19 @@ from app.agents.registry import (
 )
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.modules.analytics.models import AnalyticsEventType
 from app.modules.audit.models import AuditLog
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+)
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import ConversationRepository
 from app.services.lead_service import ExtractedLead, LeadService
 from app.shared.exceptions import ConflictError
 from tests.integration.ai_harness import (

@@ -5,15 +5,17 @@ from __future__ import annotations
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app.modules.conversations.realtime_hints import (
+    _conversation_updated,
+    _message_created,
+    _message_updated,
+)
 from app.shared.realtime import (
     _after_commit,
     _after_rollback,
     _campaign_updated,
-    _conversation_updated,
     _follow_up_changed,
     _follow_up_updated,
-    _message_created,
-    _message_updated,
 )
 
 
@@ -22,8 +24,8 @@ def install() -> None:
     if getattr(install, "_done", False):
         return
     from app.db.models.campaign import Campaign
-    from app.db.models.conversation import Conversation, Message
     from app.db.models.follow_up import FollowUp
+    from app.modules.conversations.models.conversation import Conversation, Message
 
     event.listen(Message, "after_insert", _message_created)
     event.listen(Message, "after_update", _message_updated)

@@ -27,8 +27,8 @@ from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
-from app.services import messaging_service as messaging_module
-from app.services.messaging_service import MessagingService
+from app.modules.conversations.services import messaging_service as messaging_module
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from tests.consent import consent_of, seed_opt_out

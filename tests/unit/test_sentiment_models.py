@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.db.models.conversation import Conversation
-from app.db.models.sentiment import (
+from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.models.mood import (
     PRIORITY_RANK,
     SENTIMENT_PRIORITY,
     SENTIMENT_SEVERITY,

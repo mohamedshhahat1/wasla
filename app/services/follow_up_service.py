@@ -59,7 +59,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.memory import build_window
-from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus, Message
 from app.db.models.follow_up import (
     MAX_ATTEMPTS,
     MAX_BODY_LENGTH,
@@ -101,6 +100,17 @@ from app.modules.channels.services.business_initiated_ledger import PortfolioLim
 from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+    Message,
+)
+from app.modules.conversations.repositories.conversation_repository import (
+    ConversationRepository,
+    MessageRepository,
+)
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -109,12 +119,10 @@ from app.modules.workspaces.repositories.membership_repository import Membership
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
 from app.repositories.agent_repository import AgentRepository
-from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (

@@ -10,8 +10,8 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.db.models.lead import Lead, LeadStatus
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
-from app.modules.channels.repositories.channel_repository import Participant
 from app.modules.contacts.models.contact import Contact, ContactIdentity, shown_name
+from app.modules.conversations.repositories.participants import Participant
 from app.shared.channel import Channel
 from app.shared.database.repository import TenantScopedRepository
 

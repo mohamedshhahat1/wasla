@@ -27,13 +27,18 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.services.inbox_service import InboxService
 from app.repositories.follow_up_repository import DueFollowUpClaim
 from app.services.follow_up_service import DISPATCH_IN_PROGRESS, FollowUpService
-from app.services.inbox_service import InboxService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError
 from app.workers.follow_up_worker import FollowUpWorker

@@ -99,7 +99,7 @@ MUTANTS = (
     ),
     Mutant(
         "R09",
-        "app/schemas/conversation.py",
+        "app/modules/conversations/schemas.py",
         "body: StorableText = Field(min_length=1, max_length=MAX_TEXT_LENGTH)",
         "body: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)",
         TEXT,

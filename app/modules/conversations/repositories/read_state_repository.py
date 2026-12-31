@@ -20,8 +20,13 @@ from sqlalchemy import ColumnElement, ScalarSelect, and_, func, literal, select,
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.db.models.conversation import Conversation, ConversationStatus, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationStatus,
+    Message,
+    MessageDirection,
+)
 from app.modules.identity.models.user import User
 
 #: The most a conversation's unread count says (UR-03): the screen shows "99+".

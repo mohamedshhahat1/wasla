@@ -22,7 +22,7 @@ from app.modules.channels.gateway.throughput import (
     THROTTLED_ORIGINS,
     ConnectionThrottledError,
 )
-from app.services.messaging_service import MessagingService
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError
 

@@ -28,9 +28,9 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.conversation import Conversation, MessageDeliveryState
 from app.modules.channels.contracts import MessageKind, MessageOrigin
-from app.repositories.conversation_repository import MessageRepository
+from app.modules.conversations.models.conversation import Conversation, MessageDeliveryState
+from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker

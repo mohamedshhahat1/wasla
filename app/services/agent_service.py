@@ -24,9 +24,9 @@ from app.db.models.agent import (
     AgentStatus,
     AgentTool,
 )
-from app.db.models.sentiment import SentimentLabel
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.identity.models.user import User
 from app.modules.knowledge.repository import KnowledgeBaseRepository
 from app.modules.rag.repository import knowledge_unreachable

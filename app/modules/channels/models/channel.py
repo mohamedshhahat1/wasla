@@ -305,59 +305,12 @@ FOR EACH ROW EXECUTE FUNCTION wasla_mirror_whatsapp_connection()
 """
 
 
-#: A conversation whose writer named no participant is pinned to its contact's
-#: only identity on the conversation's channel - and only when there is exactly
-#: one. With none, or with two, there is no deterministic answer and none is
-#: guessed: the row gets its own id as a participant, which names no identity,
-#: so the participant key refuses it under its own name. The same device the
-#: message sequence uses (position 0, never persisted), for the same reason - a
-#: refusal should say which rule was broken, not describe a symptom of it.
-CONVERSATION_PARTICIPANT_FUNCTION: Final = """
-CREATE OR REPLACE FUNCTION wasla_default_conversation_participant() RETURNS trigger
-LANGUAGE plpgsql
-SET search_path = public, pg_catalog
-AS $$
-DECLARE
-    candidates uuid[];
-BEGIN
-    IF NEW.participant_identity_id IS NOT NULL THEN
-        RETURN NEW;
-    END IF;
-    SELECT array_agg(id) INTO candidates
-      FROM contact_identities
-     WHERE tenant_id = NEW.tenant_id AND contact_id = NEW.contact_id
-       AND channel = NEW.channel;
-    IF array_length(candidates, 1) = 1 THEN
-        NEW.participant_identity_id = candidates[1];
-    ELSE
-        NEW.participant_identity_id = NEW.id;
-    END IF;
-    RETURN NEW;
-END;
-$$
-"""
-
-CONVERSATION_PARTICIPANT_TRIGGER: Final = """
-CREATE TRIGGER trg_conversations_default_participant
-BEFORE INSERT ON conversations
-FOR EACH ROW EXECUTE FUNCTION wasla_default_conversation_participant()
-"""
-
-
 def install_whatsapp_connection_mirror(
     _target: object, connection: Connection, **_kwargs: Any
 ) -> None:
     """Create the mirror beside `whatsapp_accounts` in a model-built schema."""
     connection.exec_driver_sql(WHATSAPP_CONNECTION_MIRROR_FUNCTION)
     connection.exec_driver_sql(WHATSAPP_CONNECTION_MIRROR_TRIGGER)
-
-
-def install_conversation_participant(
-    _target: object, connection: Connection, **_kwargs: Any
-) -> None:
-    """Create the participant default beside `conversations` in a model-built schema."""
-    connection.exec_driver_sql(CONVERSATION_PARTICIPANT_FUNCTION)
-    connection.exec_driver_sql(CONVERSATION_PARTICIPANT_TRIGGER)
 
 
 __all__ = [

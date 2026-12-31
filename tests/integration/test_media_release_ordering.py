@@ -49,18 +49,23 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.agents.memory import build_window
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    Message,
+    MessageDirection,
+)
+from app.modules.conversations.repositories.conversation_repository import MessageRepository
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.services.media_reader import ReadResult, SilentRecordingError
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.conversation_repository import MessageRepository
-from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ExternalServiceError

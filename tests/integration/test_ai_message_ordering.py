@@ -25,10 +25,10 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.agents.memory import build_window
-from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
-from app.repositories.conversation_repository import MessageRepository
-from app.services.inbox_service import InboxService
+from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
+from app.modules.conversations.repositories.conversation_repository import MessageRepository
+from app.modules.conversations.services.inbox_service import InboxService
 from tests.integration.ai_harness import FakeProviders, TurnRunner
 
 pytestmark = pytest.mark.integration

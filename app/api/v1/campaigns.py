@@ -23,7 +23,7 @@ from typing import Annotated
 from fastapi import APIRouter, File, Header, Query, Request, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 
-from app.api.dependencies import CampaignPlannerDep, CampaignServiceDep, MessagingServiceDep
+from app.api.dependencies import CampaignPlannerDep, CampaignServiceDep
 from app.db.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
     Campaign,
@@ -31,6 +31,8 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
+from app.modules.conversations.dependencies import MessagingServiceDep
+from app.modules.conversations.schemas import MessageRead
 from app.modules.media.dependencies import CampaignHeaderMediaServiceDep
 from app.modules.media.schemas import HeaderMediaRead, HeaderMediaUploadRead
 from app.modules.workspaces.dependencies import ActiveWorkspace, ActiveWorkspaceDep, TenantAdminDep
@@ -57,7 +59,6 @@ from app.schemas.campaign import (
     RecipientRead,
     TestSendRequest,
 )
-from app.schemas.conversation import MessageRead
 from app.schemas.rate_card import CostEstimateRead
 from app.services.campaign_export import csv_header, csv_rows
 from app.services.campaign_planner import CampaignPlanner

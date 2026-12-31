@@ -45,7 +45,6 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.lead import Lead
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
@@ -59,6 +58,11 @@ from app.modules.billing.models.billing import (
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationMode,
+    ConversationStatus,
+)
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.rag.models import Document, DocumentChunk, DocumentSource, DocumentStatus
 from app.modules.rag.retrieval.retrieval_service import DEFAULT_TOP_K, MAX_TOP_K, RetrievalService

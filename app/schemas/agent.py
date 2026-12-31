@@ -20,7 +20,7 @@ from app.db.models.agent import (
     DEFAULT_TEMPERATURE,
     AgentStatus,
 )
-from app.db.models.sentiment import SentimentLabel
+from app.modules.conversations.models.mood import SentimentLabel
 from app.shared.config.settings import MAX_AGENT_OUTPUT_TOKENS
 from app.shared.text.bounds import TOOL_CONFIG, check_json
 from app.shared.text.text import StorableText

@@ -39,14 +39,21 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Conversation, ConversationStatus, MessageDeliveryState
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp import client as client_module
 from app.modules.channels.providers.whatsapp.client import ProviderAuthError
 from app.modules.contacts.models.contact import Contact
+from app.modules.conversations.models.conversation import (
+    Conversation,
+    ConversationStatus,
+    MessageDeliveryState,
+)
+from app.modules.conversations.services.messaging_service import (
+    WHATSAPP_TEXT_MAX_CHARS,
+    MessagingService,
+)
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS, MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

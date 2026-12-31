@@ -38,7 +38,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, CampaignStopReason
-from app.db.models.conversation import Message
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.contracts import MessageOrigin
@@ -53,7 +52,8 @@ from app.modules.channels.services.template_service import (
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.opt_out import record_opt_out
-from app.repositories.conversation_repository import ConversationRepository
+from app.modules.conversations.models.conversation import Message
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_campaign_stop, record_opt_outs

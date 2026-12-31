@@ -33,14 +33,14 @@ from sqlalchemy import delete, select
 from app.agents.orchestrator import AgentOrchestrator
 from app.agents.registry import HANDOFF_TOOL, ToolRegistry
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import ConversationMode
-from app.db.models.sentiment import SentimentLabel
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.audit.models import AuditAction
+from app.modules.conversations.models.conversation import ConversationMode
+from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
-from app.services.inbox_service import InboxService
 from app.shared.openai.types import AgentReply, TokenUsage
 from tests.fakes import as_responses
 from tests.integration.ai_harness import (

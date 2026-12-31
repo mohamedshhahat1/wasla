@@ -21,8 +21,8 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Final, Literal, Protocol
 
-from app.db.models.conversation import Conversation
 from app.modules.channels.contracts import MessageOrigin
+from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
 from app.shared.text.media_types import MEDIA_TYPE_NOT_ALLOWED
