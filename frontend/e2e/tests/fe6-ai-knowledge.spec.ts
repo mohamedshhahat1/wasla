@@ -41,6 +41,7 @@ import {
   PRICE_TEXT,
   settled,
 } from "../support/fe6";
+import { navLink, navLinks, openMore } from "../support/frame";
 import { expect, test } from "../support/page-guard";
 
 test.use({ timezoneId: "Africa/Cairo" });
@@ -94,18 +95,12 @@ async function signIn(page: Page, context: BrowserContext, locale: Locale, email
   await expect(page.locator('[data-page="home"]')).toBeVisible({ timeout: 30_000 });
 }
 
-/** The navigation (on a phone, in its sheet) and one of its links, clicked; waits on the URL. */
+/** One of the navigation's links (on a phone, behind "More" when not on the bar), clicked. */
 async function viaNav(page: Page, locale: Locale, key: string, url: string): Promise<void> {
-  if (/phone/.test(test.info().project.name)) {
-    await page.getByRole("button", { name: label(locale, "app.menu") }).click();
-  }
-  const nav = page
-    .getByRole("navigation", { name: label(locale, "app.navLabel") })
-    .filter({ visible: true });
+  const link = navLink(page, label(locale, key));
+  if ((await link.count()) === 0) await openMore(page);
   // A client-side move: the click does not wait for a document to load, the URL is the fact.
-  await nav
-    .getByRole("link", { name: label(locale, key), exact: true })
-    .click({ noWaitAfter: true });
+  await link.click({ noWaitAfter: true });
   await page.waitForURL(url);
 }
 
@@ -250,17 +245,11 @@ test("AJ-02 / AJ-09 (member): reads the agent, sees no control; no Knowledge ent
   const member = await memberOf(owner);
   const seen = recordRequests(context);
   await signIn(page, context, "en", member.email);
-  // AJ-09: the AI agent entry, and no Knowledge entry (the sheet on a phone).
+  // AJ-09: the AI agent entry, and no Knowledge entry ("More" on a phone).
   await viaNav(page, "en", "app.nav.ai", `${WEB}/ai/agents`);
-  if (/phone/.test(test.info().project.name)) {
-    await page.getByRole("button", { name: label("en", "app.menu") }).click();
-  }
-  await expect(
-    page
-      .getByRole("navigation", { name: label("en", "app.navLabel") })
-      .filter({ visible: true })
-      .getByRole("link", { name: label("en", "app.nav.knowledge"), exact: true }),
-  ).toHaveCount(0);
+  await openMore(page);
+  await expect(navLinks(page)).not.toHaveCount(0);
+  await expect(navLink(page, label("en", "app.nav.knowledge"))).toHaveCount(0);
   await page.goto(`${WEB}/ai/agents/${agentId}`);
   await expect(page.locator("[data-read-only]")).toBeVisible();
   await expect(page.getByRole("switch")).toHaveCount(0);

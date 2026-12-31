@@ -20,6 +20,7 @@ import {
 } from "../support/fe2";
 import { connectNumber, freshNumber, streamOf } from "../support/fe3";
 import { conversationOf, freshCustomer, read } from "../support/fe4";
+import { still } from "../support/frame";
 import { expect, test } from "../support/page-guard";
 
 test.use({ timezoneId: "Africa/Cairo" });
@@ -105,13 +106,14 @@ async function axe(page: Page, state: string): Promise<void> {
   await expect
     .poll(async () => (await streamOf(page))?.state ?? "none", { timeout: 20_000 })
     .not.toBe("connecting");
+  await still(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
   expect(
     result.violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")
-      .map((v) => `${state}: ${v.id} ${v.help}`),
+      .map((v) => `${state}: ${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
   ).toEqual([]);
 }
 

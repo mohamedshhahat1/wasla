@@ -19,6 +19,7 @@ import {
   useLocale,
   verifiedOwner,
 } from "../support/fe2";
+import { openAccount } from "../support/frame";
 import { freshEmail } from "../support/helpers";
 import { expect, test } from "../support/page-guard";
 
@@ -63,7 +64,9 @@ async function axe(page: Page, state: string): Promise<void> {
     type: `axe ${state}`,
     description: JSON.stringify(result.violations.map((v) => [v.id, v.impact, v.nodes.length])),
   });
-  expect(blocking.map((v) => `${state}: ${v.id} ${v.help}`)).toEqual([]);
+  expect(
+    blocking.map((v) => `${state}: ${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
+  ).toEqual([]);
 }
 
 for (const locale of ["en", "ar"] as Locale[]) {
@@ -123,7 +126,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await axe(page, "placeholder");
 
       // SH-06 (FE-3): sign out everywhere lives in the shell's account menu.
-      await page.locator("[data-account-trigger]").click();
+      await openAccount(page);
       await page
         .getByRole("button", { name: label(locale, "auth.home.signOutEverywhere") })
         .click();
