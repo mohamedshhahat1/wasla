@@ -764,7 +764,7 @@ OPT_OUT_VIAS: Final = frozenset(
 )
 
 # The closed label domain of `wasla_media_outcomes_total`: `ready` and the
-# media reason tokens (`app.services.media_outcomes.MediaReason`), restated here
+# media reason tokens (`app.modules.media.rules.media_outcomes.MediaReason`), restated here
 # because `core` imports nothing from `services`; a test holds the two equal.
 # Anything else is counted as `unknown`, so no caller can widen the domain.
 MEDIA_OUTCOMES: Final = frozenset(

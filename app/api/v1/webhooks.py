@@ -23,6 +23,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
 from app.modules.channels.providers.meta.signature import SIGNATURE_HEADER, verify_signature
+from app.modules.media.workers.media_queue import MediaQueue
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings, webhook_signing_secret
 from app.shared.database.errors import is_data_exception
@@ -38,7 +39,6 @@ from app.shared.observability.telemetry import (
     record_provider_call,
 )
 from app.shared.security.secure_compare import secrets_match
-from app.workers.media_queue import MediaQueue
 
 logger = get_logger(__name__)
 

@@ -11,15 +11,15 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MediaStatus
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.workers.media_queue import MediaJob
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import MessageRepository
-from app.repositories.media_repository import MediaRepository
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.jobs.queue import AgentJob
-from app.workers.media_queue import MediaJob
 from tests.fakes import as_agent_queue, as_media_queue
 from tests.workspace_timezone import TEST_TIMEZONE
 

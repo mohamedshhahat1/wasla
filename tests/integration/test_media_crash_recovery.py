@@ -39,11 +39,11 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.media.services.media_upload_service import MediaUploadReconciler
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.media_upload_service import MediaUploadReconciler
 from app.shared.storage.object_store import S3MediaStorage
 from tests.workspace_timezone import TEST_TIMEZONE
 

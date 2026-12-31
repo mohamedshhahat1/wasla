@@ -39,7 +39,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media_purge import MediaPurgeObject
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.entitlement_service import hold_limit_lock
@@ -47,6 +46,7 @@ from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.user import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
+from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.rag.ingestion import document_formats, pdf_structure
 from app.modules.rag.ingestion.document_indexing import (
     ClaimRefusal,

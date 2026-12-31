@@ -39,6 +39,7 @@ from app.modules.channels.contracts import (
 from app.modules.channels.gateway.inbound import InboundEvent
 from app.modules.channels.gateway.metering import message_meters
 from app.modules.channels.models.channel import ChannelConnection
+from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.conversation_repository import (
@@ -46,7 +47,6 @@ from app.repositories.conversation_repository import (
     MessageRepository,
     provider_reported_failure,
 )
-from app.repositories.media_repository import MediaRepository
 from app.services.campaign_results import attribute_reply
 from app.services.contact_identity_service import SenderResolution
 from app.services.provider_feedback import act_on_failed_status

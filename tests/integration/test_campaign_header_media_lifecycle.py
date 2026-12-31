@@ -20,13 +20,13 @@ import pytest_asyncio
 from sqlalchemy import func, select, update
 
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.media import MediaStorageState
-from app.db.models.media_purge import MediaPurgeObject
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.media import MediaStorageState
+from app.modules.media.models.media_purge import MediaPurgeObject
+from app.modules.media.services.media_retention_service import MediaRetentionService
+from app.modules.media.services.media_upload_service import MediaUploadReconciler, Verdict
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.campaign_service import HEADER_MEDIA_NOT_STORED_CODE, CampaignService
-from app.services.media_retention_service import MediaRetentionService
-from app.services.media_upload_service import MediaUploadReconciler, Verdict
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

@@ -19,13 +19,13 @@ from typing import Any
 import pytest
 from sqlalchemy import delete, func, select
 
-from app.db.models.media_purge import MediaPurgeObject
 from app.modules.audit.models import AuditAction
 from app.modules.knowledge.services.knowledge_service import (
     REPLACEMENT_OUTCOME_METADATA_ONLY,
     REPLACEMENT_OUTCOME_STARTED,
     KnowledgeService,
 )
+from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.rag.ingestion.document_indexing import MAX_INDEXING_ATTEMPTS
 from app.modules.rag.ingestion.identity import content_hash
 from app.modules.rag.models import (

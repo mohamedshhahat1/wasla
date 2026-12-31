@@ -31,8 +31,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.db.models.conversation import Contact, Conversation, ConversationStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.repositories.media_repository import ConversationMediaGate
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.media_repository import ConversationMediaGate
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

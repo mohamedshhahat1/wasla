@@ -29,6 +29,7 @@ from typing import Final, Protocol
 import app.db.models  # noqa: F401 - registers every table
 from app.bootstrap.realtime import install as install_events
 from app.modules.billing.worker import BillingWorker
+from app.modules.media.workers.upload_worker import UploadRecoveryWorker
 from app.modules.notifications.worker import EmailWorker
 from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.modules.rag.workers.ingestion_worker import IngestionWorker
@@ -57,7 +58,6 @@ from app.workers.onboarding_worker import OnboardingWorker
 from app.workers.purge_worker import PurgeWorker
 from app.workers.recovery import RecoveryWorker
 from app.workers.retention_worker import RetentionWorker
-from app.workers.upload_worker import UploadRecoveryWorker
 
 logger = get_logger(__name__)
 

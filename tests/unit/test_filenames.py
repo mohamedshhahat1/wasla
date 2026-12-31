@@ -12,7 +12,7 @@ import unicodedata
 import pytest
 from sqlalchemy import String
 
-from app.db.models.media import MessageMedia
+from app.modules.media.models.media import MessageMedia
 from app.shared.text.filenames import (
     MAX_FILENAME_LENGTH,
     UnstorableFilenameError,

@@ -23,7 +23,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MessageMedia
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -39,6 +38,7 @@ from app.modules.channels.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.media.models.media import MessageMedia
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE

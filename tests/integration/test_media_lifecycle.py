@@ -25,14 +25,14 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import ConversationStatus
-from app.db.models.media import MediaStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.media.models.media import MediaStatus
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.rules.media_outcomes import MediaReason, text_for
+from app.modules.media.services.media_reader import ReadResult
+from app.modules.media.services.media_service import MediaService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.media_repository import MediaRepository
-from app.services.media_outcomes import MediaReason, text_for
-from app.services.media_reader import ReadResult
-from app.services.media_service import MediaService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import LocalMediaStorage

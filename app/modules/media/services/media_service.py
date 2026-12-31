@@ -58,7 +58,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MAX_TRANSCRIPT_LENGTH, MediaStatus, MediaStorageState, MessageMedia
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
@@ -82,17 +81,21 @@ from app.modules.channels.providers.whatsapp.adapter import WhatsAppMediaFetcher
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.identity.models.user import User
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
-from app.repositories.media_repository import MediaRepository
-from app.services.media_horizons import claim_lease
-from app.services.media_outcomes import (
+from app.modules.media.models.media import (
+    MAX_TRANSCRIPT_LENGTH,
+    MediaStatus,
+    MediaStorageState,
+    MessageMedia,
+)
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.rules.media_horizons import claim_lease
+from app.modules.media.rules.media_outcomes import (
     MAX_REASON_LENGTH,
     MediaReason,
     status_for,
     text_for,
 )
-from app.services.media_reader import (
+from app.modules.media.services.media_reader import (
     READABLE_TYPES,
     TRANSCRIPTION_METHOD,
     DocumentBeyondLimitsError,
@@ -101,6 +104,8 @@ from app.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

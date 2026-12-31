@@ -44,16 +44,16 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.media.repositories.media_repository import PlatformMediaRepository
+from app.modules.media.rules.media_horizons import claim_lease
+from app.modules.media.services.media_retention_service import MediaRetentionService
+from app.modules.media.services.media_service import MediaService, content_hash
+from app.modules.media.services.media_upload_service import MediaUploadReconciler
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.media_repository import PlatformMediaRepository
-from app.services.media_horizons import claim_lease
-from app.services.media_retention_service import MediaRetentionService
-from app.services.media_service import MediaService, content_hash
-from app.services.media_upload_service import MediaUploadReconciler
 from app.shared.config.settings import Settings
 from app.shared.storage.object_store import S3MediaStorage
 from app.shared.storage.storage import MediaStorage, StorageError

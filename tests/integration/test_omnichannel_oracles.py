@@ -49,6 +49,7 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.campaign_repository import AudienceFilter
@@ -60,7 +61,6 @@ from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.jobs.queue import AgentJob, AgentQueue
-from app.workers.media_queue import MediaQueue
 from scripts.omnichannel_invariants import (
     CAMPAIGN_INVARIANTS,
     CENSUS,

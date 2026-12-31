@@ -33,9 +33,9 @@ from app.db.models.sentiment import (
 )
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.usage.service import AI_PURPOSE_SENTIMENT, UsageRecorder
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
-from app.repositories.media_repository import MediaRepository
 from app.repositories.sentiment_repository import SentimentRepository
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading

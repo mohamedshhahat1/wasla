@@ -12,9 +12,13 @@ from datetime import timedelta
 
 import pytest
 
-from app.db.models.media import MediaStatus
-from app.services.media_horizons import CLAIM_MARGIN_SECONDS, claim_lease, unclaimed_horizon
-from app.services.media_outcomes import (
+from app.modules.media.models.media import MediaStatus
+from app.modules.media.rules.media_horizons import (
+    CLAIM_MARGIN_SECONDS,
+    claim_lease,
+    unclaimed_horizon,
+)
+from app.modules.media.rules.media_outcomes import (
     MAX_REASON_LENGTH,
     REASON_TEXT,
     SKIPPED_REASONS,
@@ -22,7 +26,7 @@ from app.services.media_outcomes import (
     status_for,
     text_for,
 )
-from app.services.media_reader import (
+from app.modules.media.services.media_reader import (
     DocumentBeyondLimitsError,
     ScannedDocumentError,
     SilentRecordingError,

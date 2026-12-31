@@ -49,7 +49,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.repositories.media_purge_repository import MediaPurgeLedger
+from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

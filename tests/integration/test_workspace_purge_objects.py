@@ -30,16 +30,16 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.media_purge import MediaPurgeObject
 from app.modules.audit.models import AuditLog
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.media.models.media_purge import MediaPurgeObject
+from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
+from app.modules.media.services.media_service import MediaService
 from app.modules.rag.models import DocumentIndexGeneration
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.media_purge_repository import MediaPurgeLedger
-from app.services.media_service import MediaService
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

@@ -36,13 +36,14 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
 from app.modules.billing.entitlements.entitlement_terms import ordered
 from app.modules.channels.contracts import IdentityKind
 from app.modules.channels.models.channel import ContactIdentity
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.schemas import HeaderMediaRead
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
 from app.services.campaign_activity import ActivityEntry, ActivityKind
 from app.services.campaign_planner import Eta
@@ -433,51 +434,6 @@ class OptOutRequest(_Payload):
 
     channel: Channel
     source: OptOutSource = OptOutSource.TEAM
-
-
-class HeaderMediaRead(BaseModel):
-    """A campaign header file as the API shows it (HM-02, HM-08).
-
-    What a colleague needs to recognise the file and nothing else: no storage
-    key, no link, and never Meta's id for it.
-    """
-
-    id: uuid.UUID
-    kind: HeaderMediaKind
-    mime_type: str
-    size_bytes: int
-    # A document's name; null for an image or a video.
-    filename: str | None
-    created_at: datetime
-
-    @classmethod
-    def from_model(cls, asset: CampaignHeaderMedia) -> Self:
-        return cls(
-            id=asset.id,
-            kind=HeaderMediaKind(asset.kind),
-            mime_type=asset.mime_type,
-            size_bytes=asset.byte_size,
-            filename=asset.filename,
-            created_at=asset.created_at,
-        )
-
-
-class HeaderMediaUploadRead(HeaderMediaRead):
-    """The answer to an upload: the file as stored, with its SHA-256."""
-
-    sha256: str
-
-    @classmethod
-    def from_model(cls, asset: CampaignHeaderMedia) -> Self:
-        return cls(
-            id=asset.id,
-            kind=HeaderMediaKind(asset.kind),
-            mime_type=asset.mime_type,
-            size_bytes=asset.byte_size,
-            filename=asset.filename,
-            created_at=asset.created_at,
-            sha256=asset.content_hash,
-        )
 
 
 # The campaign's own times that get a `_local` twin from `CampaignRead.from_model`.

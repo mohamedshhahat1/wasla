@@ -25,7 +25,6 @@
   "app/api/v1/leads.py": {"layer": "api", "target": "modules/leads/api"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
   "app/api/v1/platform_rate_cards.py": {"layer": "api", "target": "modules/campaigns/api/admin_rate_cards"},
-  "app/api/v1/template_header_media.py": {"layer": "api", "target": "modules/media/api"},
   "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
@@ -34,7 +33,6 @@
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
   "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
-  "app/db/models/campaign_media.py": {"layer": "model", "target": "modules/media/models/header_files"},
   "app/db/models/campaign_segment.py": {"layer": "model", "target": "modules/campaigns/models/campaign_segment"},
   "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
@@ -42,8 +40,6 @@
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
   "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
-  "app/db/models/media.py": {"layer": "model", "target": "modules/media/models/media"},
-  "app/db/models/media_purge.py": {"layer": "model", "target": "modules/media/models/media_purge"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
   "app/db/models/sentiment.py": {"layer": "model", "target": "modules/agents/models/sentiment"},
   "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
@@ -58,7 +54,6 @@
   "app/repositories/agent_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_repository"},
   "app/repositories/agent_turn_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_turn_repository"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
-  "app/repositories/campaign_media_repository.py": {"layer": "repository", "target": "modules/media/repositories/header_files"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
   "app/repositories/consent_repository.py": {"layer": "repository", "target": "modules/contacts/repositories/consent_repository"},
@@ -66,8 +61,6 @@
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
   "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
-  "app/repositories/media_purge_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_purge_repository"},
-  "app/repositories/media_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
   "app/repositories/read_state_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/read_state_repository"},
   "app/repositories/sentiment_repository.py": {"layer": "repository", "target": "modules/agents/repositories/sentiment_repository"},
@@ -94,7 +87,6 @@
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
   "app/services/campaign_activity.py": {"layer": "service", "target": "modules/campaigns/services/campaign_activity"},
   "app/services/campaign_export.py": {"layer": "service", "target": "modules/campaigns/services/campaign_export"},
-  "app/services/campaign_header_media_service.py": {"layer": "library", "target": "modules/media/library/header_files"},
   "app/services/campaign_planner.py": {"layer": "service", "target": "modules/campaigns/services/campaign_planner"},
   "app/services/campaign_results.py": {"layer": "service", "target": "modules/campaigns/services/campaign_results"},
   "app/services/campaign_segment_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_segment_service"},
@@ -116,13 +108,7 @@
   "app/services/inbox_service.py": {"layer": "service", "target": "modules/conversations/services/inbox_service"},
   "app/services/knowledge_preview_service.py": {"layer": "service", "target": "modules/agents/services/knowledge_preview"},
   "app/services/lead_service.py": {"layer": "service", "target": "modules/leads/service"},
-  "app/services/media_horizons.py": {"layer": "rule", "target": "modules/media/rules/media_horizons"},
-  "app/services/media_outcomes.py": {"layer": "rule", "target": "modules/media/rules/media_outcomes"},
-  "app/services/media_reader.py": {"layer": "service", "target": "modules/media/services/media_reader"},
   "app/services/media_recovery_service.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery"},
-  "app/services/media_retention_service.py": {"layer": "service", "target": "modules/media/services/media_retention_service"},
-  "app/services/media_service.py": {"layer": "service", "target": "modules/media/services/media_service"},
-  "app/services/media_upload_service.py": {"layer": "service", "target": "modules/media/services/media_upload_service"},
   "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
   "app/services/messaging_service.py": {"layer": "service", "target": "modules/conversations/services/messaging_service"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
@@ -140,7 +126,6 @@
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
   "app/services/sentiment_reader.py": {"layer": "service", "target": "modules/agents/services/sentiment_reader"},
   "app/services/sentiment_service.py": {"layer": "workflow", "target": "workflows/agent_turn/escalation"},
-  "app/services/template_header_media.py": {"layer": "library", "target": "modules/media/library/template_headers"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
   "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
@@ -149,7 +134,6 @@
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
-  "app/workers/media_queue.py": {"layer": "worker", "target": "modules/media/workers/media_queue"},
   "app/workers/media_recovery.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery_worker"},
   "app/workers/media_worker.py": {"layer": "worker", "target": "workflows/inbound_media/worker"},
   "app/workers/onboarding_worker.py": {"layer": "worker", "target": "workflows/whatsapp_coexistence/worker"},
@@ -157,8 +141,7 @@
   "app/workers/queues.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/recovery.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/retention_worker.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/runner.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/upload_worker.py": {"layer": "worker", "target": "modules/media/workers/upload_worker"}
+  "app/workers/runner.py": {"layer": "entry", "target": "(stays)"}
  },
  "symbols": {
   "app/agents/registry.py": {
@@ -218,12 +201,6 @@
    "modules/leads/dependencies": [
     "get_lead_service",
     "LeadServiceDep"
-   ],
-   "modules/media/dependencies": [
-    "get_campaign_header_media_service",
-    "CampaignHeaderMediaServiceDep",
-    "get_media_service",
-    "MediaServiceDep"
    ],
    "modules/reporting/dependencies": [
     "get_analytics_service",
@@ -323,6 +300,23 @@
     "AuthService._start_subscription"
    ]
   },
+  "app/modules/media/repositories/header_files.py": {
+   "modules/campaigns/repositories/header_references": [
+    "LIVE_CAMPAIGN_STATUSES",
+    "_named_by_live_campaign"
+   ],
+   "modules/follow_ups/header_references": [
+    "_named_by_pending_follow_up"
+   ]
+  },
+  "app/modules/media/repositories/media_repository.py": {
+   "workflows/inbound_media/repository": [
+    "ConversationMediaGate",
+    "PlatformMediaRepository._stranded",
+    "PlatformMediaRepository.claim_stranded",
+    "PlatformMediaRepository.stranded_backlog"
+   ]
+  },
   "app/modules/notifications/services/email_outbox.py": {
    "modules/workspaces/services/owner_notices": [
     "EmailOutbox.enqueue_for_tenant_owners"
@@ -362,27 +356,10 @@
     "WorkspaceService.restore"
    ]
   },
-  "app/repositories/campaign_media_repository.py": {
-   "modules/campaigns/repositories/header_references": [
-    "LIVE_CAMPAIGN_STATUSES",
-    "_named_by_live_campaign"
-   ],
-   "modules/follow_ups/header_references": [
-    "_named_by_pending_follow_up"
-   ]
-  },
   "app/repositories/conversation_repository.py": {
    "modules/contacts/repositories/contact_repository": [
     "CONTACT_IDENTITY_CONSTRAINT",
     "ContactRepository"
-   ]
-  },
-  "app/repositories/media_repository.py": {
-   "workflows/inbound_media/repository": [
-    "ConversationMediaGate",
-    "PlatformMediaRepository._stranded",
-    "PlatformMediaRepository.claim_stranded",
-    "PlatformMediaRepository.stranded_backlog"
    ]
   },
   "app/schemas/campaign.py": {
@@ -392,10 +369,6 @@
     "ChannelConsentRead",
     "consent_channels",
     "ContactOptOutRead"
-   ],
-   "modules/media/schemas": [
-    "HeaderMediaRead",
-    "HeaderMediaUploadRead"
    ]
   },
   "app/services/campaign_service.py": {

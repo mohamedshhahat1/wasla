@@ -22,7 +22,6 @@ from fastapi import APIRouter, File, Form, Header, Query, Request, Response, Upl
 from app.api.dependencies import (
     FollowUpServiceDep,
     InboxServiceDep,
-    MediaServiceDep,
     MessagingServiceDep,
     ReadStateServiceDep,
     SentimentServiceDep,
@@ -32,6 +31,8 @@ from app.db.models.sentiment import ConversationPriority
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import REQUEST_CAPTION_CEILING
+from app.modules.media.dependencies import MediaServiceDep
+from app.modules.media.services.media_retention_service import purge_reason
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.repositories.read_state_repository import EMPTY_READ_STATE, ReadState
 from app.schemas.conversation import (
@@ -56,7 +57,6 @@ from app.schemas.conversation import (
 from app.schemas.follow_up import FollowUpHistoryRead, FollowUpStateRead
 from app.services.follow_up_sequences import SequenceService
 from app.services.inbox_service import InboxService, InboxStatus
-from app.services.media_retention_service import purge_reason
 from app.services.messaging_service import MessagingService
 from app.services.realtime_streams import open_streams
 from app.shared.channel import Channel

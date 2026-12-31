@@ -30,7 +30,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MessageMedia
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.contracts import (
@@ -46,6 +45,8 @@ from app.modules.channels.gateway.registry import ChannelRegistry, ChannelUnavai
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.media.models.media import MessageMedia
+from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository
@@ -57,7 +58,6 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.jobs.queue import AgentJob, AgentQueue
-from app.workers.media_queue import MediaJob, MediaQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.workspace_timezone import TEST_TIMEZONE

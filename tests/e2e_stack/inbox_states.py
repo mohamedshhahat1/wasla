@@ -37,7 +37,7 @@ import app.db.models  # noqa: F401 - registers every table
 
 if TYPE_CHECKING:
     from app.db.models.conversation import Conversation, Message
-    from app.db.models.media import MessageMedia
+    from app.modules.media.models.media import MessageMedia
 
 USAGE: Final = (
     "usage: python -m tests.e2e_stack.inbox_states "
@@ -153,8 +153,8 @@ async def _inbound_file(
     body: str | None,
 ) -> tuple[Message, MessageMedia]:
     from app.db.models.conversation import Message, MessageDirection
-    from app.db.models.media import MessageMedia
     from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+    from app.modules.media.models.media import MessageMedia
 
     conversation = await _conversation(session, conversation_id)
     message = Message(
@@ -185,7 +185,7 @@ async def _inbound_file(
 
 async def media(session: AsyncSession, conversation_id: str, state: str) -> dict[str, object]:
     """An inbound document in `state`: pending, failed or unavailable (purged)."""
-    from app.db.models.media import MediaStatus, MediaStorageState
+    from app.modules.media.models.media import MediaStatus, MediaStorageState
 
     message, item = await _inbound_file(
         session,
@@ -212,7 +212,7 @@ async def media(session: AsyncSession, conversation_id: str, state: str) -> dict
 
 async def voice_note(session: AsyncSession, conversation_id: str) -> dict[str, object]:
     """An inbound voice note, its bytes in the deployment's store, transcript ready."""
-    from app.db.models.media import MediaStatus, MediaStorageState
+    from app.modules.media.models.media import MediaStatus, MediaStorageState
     from app.shared.config.settings import get_settings
     from app.shared.storage.storage import build_key, build_media_storage
 

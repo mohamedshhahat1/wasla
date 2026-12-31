@@ -27,11 +27,11 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.media.services.media_retention_service import MediaRetentionService, purge_reason
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.media_retention_service import MediaRetentionService, purge_reason
 from app.shared.storage.object_store import S3MediaStorage
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage, StorageError
 from tests.fakes import store_object
@@ -482,7 +482,7 @@ async def test_a_replayed_media_job_does_not_undo_a_purge(
     a good transcript to FAILED - destroying the record of what the file said
     to re-fetch a file the workspace asked to have deleted.
     """
-    from app.services.media_service import MediaService
+    from app.modules.media.services.media_service import MediaService
     from app.shared.config.settings import Settings
 
     tenant = await _tenant(db_session)
@@ -528,7 +528,7 @@ async def test_reading_a_purged_file_is_not_attempted(
     db_session: AsyncSession, storage: MediaStorage
 ) -> None:
     """The transcript is the answer, and the bytes are gone anyway."""
-    from app.services.media_service import MediaService
+    from app.modules.media.services.media_service import MediaService
     from app.shared.config.settings import Settings
 
     tenant = await _tenant(db_session)

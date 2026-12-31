@@ -104,6 +104,9 @@ from app.modules.identity.models.identity import (
 from app.modules.identity.models.password_reset import PasswordResetToken
 from app.modules.identity.models.user import User
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.media.models.header_files import CampaignHeaderMedia, HeaderMediaKind
+from app.modules.media.models.media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
+from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.notifications.models import (
     TERMINAL_EMAIL_STATUSES,
     EmailStatus,
@@ -151,7 +154,6 @@ from .campaign import (
     OptOutSource,
     RecipientStatus,
 )
-from .campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from .campaign_segment import CampaignSegment
 from .consent import ContactChannelConsent, ContactConsentEvent
 from .conversation import (
@@ -185,8 +187,6 @@ from .lead import (
     LeadStatus,
     clamp_score,
 )
-from .media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
-from .media_purge import MediaPurgeObject
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
 from .sentiment import (
     PRIORITY_RANK,

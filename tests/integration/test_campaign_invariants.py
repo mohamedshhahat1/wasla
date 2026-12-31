@@ -17,12 +17,12 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.conversation import Conversation, Message, MessageDeliveryState
-from app.db.models.media import MediaStorageState
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.media import MediaStorageState
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantStatus

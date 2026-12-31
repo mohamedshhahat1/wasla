@@ -22,10 +22,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MediaStatus
 from app.modules.channels.contracts import MessageKind
-from app.services.media_reader import DocumentBeyondLimitsError, ReadResult
-from app.services.media_service import READER_FAILED
+from app.modules.media.models.media import MediaStatus
+from app.modules.media.services.media_reader import DocumentBeyondLimitsError, ReadResult
+from app.modules.media.services.media_service import READER_FAILED
 from app.shared.config.settings import Settings
 from app.shared.documents import extraction
 from app.shared.documents.limits import EXTRACTION_TIMEOUT_SECONDS

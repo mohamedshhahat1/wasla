@@ -56,14 +56,15 @@ from app.db.models.conversation import (
     Message,
     MessageDirection,
 )
-from app.db.models.media import MediaStatus, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.media.models.media import MediaStatus, MessageMedia
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.services.media_reader import ReadResult, SilentRecordingError
+from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import MessageRepository
-from app.repositories.media_repository import MediaRepository
-from app.services.media_reader import ReadResult, SilentRecordingError
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -74,7 +75,6 @@ from app.shared.jobs.retry import IDEMPOTENT_RETRY
 from app.shared.openai.client import ResponsesClient
 from app.shared.storage.storage import LocalMediaStorage
 from app.workers.ai_worker import AgentWorker
-from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_worker import MediaWorker
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.redis_url import redis_url_for

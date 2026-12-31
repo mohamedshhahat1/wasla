@@ -49,7 +49,6 @@ from app.db.models.conversation import (
     Message,
 )
 from app.db.models.follow_up_sequence import SequenceEndReason
-from app.db.models.media import MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
@@ -60,6 +59,8 @@ from app.modules.channels.repositories.channel_repository import (
     Participant,
 )
 from app.modules.identity.models.user import User
+from app.modules.media.models.media import MessageMedia
+from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.repositories.conversation_repository import (
     UNASSIGNED,
@@ -68,7 +69,6 @@ from app.repositories.conversation_repository import (
     MessageRepository,
     Unassigned,
 )
-from app.repositories.media_repository import MediaRepository
 from app.repositories.read_state_repository import ReadState, ReadStateRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService

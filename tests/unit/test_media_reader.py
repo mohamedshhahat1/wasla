@@ -18,7 +18,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.services.media_reader import (
+from app.modules.media.services.media_reader import (
     DocumentBeyondLimitsError,
     MediaReader,
     ReadResult,

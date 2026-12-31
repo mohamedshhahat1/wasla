@@ -21,13 +21,13 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MessageMedia
-from app.db.models.media_purge import MediaPurgeObject
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MessageMedia
+from app.modules.media.models.media_purge import MediaPurgeObject
+from app.modules.media.rules.media_horizons import claim_lease
+from app.modules.media.rules.media_outcomes import MediaReason
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.media_horizons import claim_lease
-from app.services.media_outcomes import MediaReason
 from app.services.metrics_service import MetricsService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

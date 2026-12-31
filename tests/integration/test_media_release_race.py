@@ -29,15 +29,15 @@ from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MessageMedia
+from app.modules.media.workers.media_queue import MediaJob
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import AgentJob
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
 from tests import media_harness as h
 from tests.fakes import as_media_reader, as_whatsapp

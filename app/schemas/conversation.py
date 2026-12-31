@@ -28,12 +28,6 @@ from app.db.models.conversation import (
     Message,
     MessageDirection,
 )
-from app.db.models.media import (
-    UNRESOLVED_MEDIA_STATUSES,
-    MediaStatus,
-    MediaStorageState,
-    MessageMedia,
-)
 from app.db.models.sentiment import ConversationPriority, SentimentLabel
 from app.modules.channels.contracts import (
     IdentityKind,
@@ -51,6 +45,12 @@ from app.modules.channels.gateway.policy import (
     TextUnit,
 )
 from app.modules.channels.models.channel import ContactIdentity
+from app.modules.media.models.media import (
+    UNRESOLVED_MEDIA_STATUSES,
+    MediaStatus,
+    MediaStorageState,
+    MessageMedia,
+)
 from app.schemas.follow_up import FollowUpStateRead
 from app.shared.channel import Channel
 from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json

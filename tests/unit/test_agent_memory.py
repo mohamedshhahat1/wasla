@@ -9,8 +9,8 @@ from datetime import UTC, datetime, timedelta
 
 from app.agents.memory import MAX_TURN_CHARACTERS, TRUNCATION_NOTICE, build_window
 from app.db.models.conversation import Message, MessageDirection
-from app.db.models.media import MediaStatus, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
+from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.shared.openai.tokens import estimate_tokens
 
 BASE_TIME = datetime(2026, 8, 21, 12, 0, tzinfo=UTC)

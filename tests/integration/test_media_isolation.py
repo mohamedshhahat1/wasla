@@ -33,11 +33,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.main import create_app
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.providers import get_media_storage

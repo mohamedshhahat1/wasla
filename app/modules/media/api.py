@@ -15,11 +15,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Query, Response, UploadFile, status
 
-from app.api.dependencies import CampaignHeaderMediaServiceDep
-from app.db.models.campaign_media import HeaderMediaKind
+from app.modules.media.dependencies import CampaignHeaderMediaServiceDep
+from app.modules.media.library.template_headers import TemplateHeaderMediaService
+from app.modules.media.models.header_files import HeaderMediaKind
+from app.modules.media.schemas import HeaderMediaRead, HeaderMediaUploadRead
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
-from app.schemas.campaign import HeaderMediaRead, HeaderMediaUploadRead
-from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.pagination import CursorPage

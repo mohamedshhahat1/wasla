@@ -18,15 +18,15 @@ from sqlalchemy import ColumnElement, and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Conversation, Message
-from app.db.models.media import (
+from app.modules.channels.contracts import MediaLocatorKind
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.media.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,
     MediaStorageState,
     MessageMedia,
 )
-from app.modules.channels.contracts import MediaLocatorKind
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
-from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
@@ -486,7 +486,7 @@ class PlatformMediaRepository(BaseRepository[MessageMedia]):
     ) -> ColumnElement[bool]:
         """Unresolved files no attempt is honouring (MEDIA-03).
 
-        Two kinds, measured against two horizons (`app.services.media_horizons`):
+        Two kinds, measured against two horizons (`app.modules.media.rules.media_horizons`):
 
         - **claimed** - a worker took the file up and its claim is older than
           the longest an attempt can take. Its worker died, or its job was

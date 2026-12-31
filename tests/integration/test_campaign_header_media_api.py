@@ -29,8 +29,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.media import MediaStorageState
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.dependencies import get_entitlement_service
@@ -40,6 +38,8 @@ from app.modules.channels.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.media import MediaStorageState
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.providers import get_media_storage

@@ -64,11 +64,13 @@ from app.modules.channels.repositories.channel_repository import (
     ConnectionResolution,
     ContactIdentityRepository,
 )
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.rules.media_outcomes import MediaReason, status_for, text_for
+from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.repositories.conversation_repository import (
     ConversationRepository,
     OutboundMessageDirectory,
 )
-from app.repositories.media_repository import MediaRepository
 from app.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import (
     DEFAULT_WATERMARK_TOLERANCE,
@@ -79,7 +81,6 @@ from app.services.conversation_service import (
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
-from app.services.media_outcomes import MediaReason, status_for, text_for
 from app.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.services.owed_turns import owe_turn
 from app.shared.database.errors import is_data_exception
@@ -91,7 +92,6 @@ from app.shared.observability.telemetry import (
     record_opt_outs,
     record_status_resolutions,
 )
-from app.workers.media_queue import MediaJob, MediaQueue
 
 logger = get_logger(__name__)
 

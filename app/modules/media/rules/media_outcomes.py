@@ -21,7 +21,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Final
 
-from app.db.models.media import MediaStatus
+from app.modules.media.models.media import MediaStatus
 
 
 class MediaReason(StrEnum):

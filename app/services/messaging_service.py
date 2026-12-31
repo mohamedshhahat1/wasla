@@ -46,7 +46,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.conversation import Conversation, Message, MessageDeliveryState
-from app.db.models.media import MediaStatus, MediaStorageState
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
@@ -116,6 +115,10 @@ from app.modules.channels.services.template_service import (
     withdraw_template,
 )
 from app.modules.identity.models.user import User
+from app.modules.media.library.template_headers import TemplateHeaderMediaService
+from app.modules.media.models.media import MediaStatus, MediaStorageState
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.services.media_service import content_hash as media_content_hash
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
@@ -125,12 +128,9 @@ from app.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
-from app.repositories.media_repository import MediaRepository
 from app.services import contact_cap
 from app.services.follow_up_sequences import SequenceService
-from app.services.media_service import content_hash as media_content_hash
 from app.services.opt_out import record_opt_out
-from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

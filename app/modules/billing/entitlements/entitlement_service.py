@@ -55,8 +55,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AgentTurn, AITurnChargeState
-from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity
 from app.modules.billing.entitlements.entitlement_terms import (
     LEGACY_CHANNEL_TYPES,
@@ -82,6 +80,8 @@ from app.modules.billing.repositories.billing_repository import (
 from app.modules.billing.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
 from app.modules.rag.models import Document
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.repository import UsageEventRepository

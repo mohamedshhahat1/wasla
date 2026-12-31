@@ -56,6 +56,7 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.channels.repositories.channel_event_repository import WebhookPayloadRetention
+from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import AudienceFilter
 from app.services import messaging_service as messaging_module
@@ -69,7 +70,6 @@ from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.media_queue import MediaQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database

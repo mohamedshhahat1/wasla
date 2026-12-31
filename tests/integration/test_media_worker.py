@@ -17,7 +17,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import (
@@ -25,13 +24,14 @@ from app.modules.channels.providers.whatsapp.client import (
     MediaDescriptor,
     SentMessage,
 )
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.media.services.media_reader import ReadResult
+from app.modules.media.workers.media_queue import MediaJob
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.media_reader import ReadResult
 from app.shared.config.settings import Settings
 from app.shared.exceptions import TenantIsolationError
 from app.shared.jobs.queue import AgentJob
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_media_reader, as_whatsapp, store_object
@@ -429,7 +429,7 @@ async def test_an_attachment_is_uploaded_then_sent_and_recorded(
     assert whatsapp.uploads[0]["filename"] == "quote.pdf"
     assert whatsapp.sends[0]["media_id"] == "uploaded-1"
 
-    from app.repositories.media_repository import MediaRepository
+    from app.modules.media.repositories.media_repository import MediaRepository
 
     media = await MediaRepository(db_session, tenant_id=tenant.id).get_for_message(message.id)
     assert media is not None

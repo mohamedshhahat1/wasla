@@ -11,7 +11,7 @@ from typing import Any
 
 from sqlalchemy import UniqueConstraint
 
-from app.db.models.media import (
+from app.modules.media.models.media import (
     MAX_ATTEMPTS,
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,

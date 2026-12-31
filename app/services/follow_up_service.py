@@ -99,6 +99,7 @@ from app.modules.channels.gateway.throughput import ConnectionThrottledError
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.modules.channels.services.template_service import refusal_reason_for
+from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
@@ -117,7 +118,6 @@ from app.repositories.lead_repository import LeadRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.services.messaging_service import MessagingService
-from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (

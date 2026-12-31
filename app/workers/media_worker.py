@@ -52,15 +52,16 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MessageMedia
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.channels.providers.whatsapp.client import (
     build_http_client as build_whatsapp_client,
 )
+from app.modules.media.models.media import MessageMedia
+from app.modules.media.repositories.media_repository import ConversationMediaGate, MediaRepository
+from app.modules.media.services.media_reader import MediaReader
+from app.modules.media.services.media_service import MediaService
+from app.modules.media.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
 from app.repositories.agent_turn_repository import AgentTurnRepository
-from app.repositories.media_repository import ConversationMediaGate, MediaRepository
-from app.services.media_reader import MediaReader
-from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.dispatch import (
@@ -79,7 +80,6 @@ from app.shared.openai.client import build_http_client as build_openai_client
 from app.shared.openai.transcription import TranscriptionClient
 from app.shared.redis import RedisClient
 from app.shared.storage.storage import MediaStorage, build_media_storage
-from app.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
 
 logger = get_logger(__name__)
 

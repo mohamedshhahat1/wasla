@@ -58,7 +58,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn, TurnOutcome
 from app.db.models.conversation import ConversationStatus, MessageDirection
-from app.db.models.media import MediaStatus
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
@@ -67,10 +66,12 @@ from app.modules.channels.repositories.channel_event_repository import (
     InboundEventSweep,
 )
 from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
+from app.modules.media.models.media import MediaStatus
+from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.rules.media_horizons import release_horizon
+from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.repositories.conversation_repository import MessageRepository
-from app.repositories.media_repository import MediaRepository
 from app.services.inbox_service import InboxService
-from app.services.media_horizons import release_horizon
 from app.services.owed_turns import answered_since, end_lost_turn, owe_turn, take_lost_turns
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -79,7 +80,6 @@ from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_agent_turn_recovery
 from app.shared.redis import RedisClient
-from app.workers.media_queue import MediaJob, MediaQueue
 
 logger = get_logger(__name__)
 

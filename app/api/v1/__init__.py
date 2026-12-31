@@ -37,7 +37,6 @@ from app.api.v1 import (
     leads,
     platform,
     platform_rate_cards,
-    template_header_media,
     webhooks,
 )
 from app.modules.audit import api as audit
@@ -54,6 +53,7 @@ from app.modules.channels.api import (
 )
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
+from app.modules.media import api as template_header_media
 from app.modules.notifications import api as email_webhooks
 from app.modules.usage import api as usage
 from app.modules.workspaces.api import invitations, members, timezones, workspaces

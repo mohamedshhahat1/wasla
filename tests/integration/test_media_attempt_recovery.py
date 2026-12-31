@@ -30,7 +30,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import QueuePool
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
-from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
@@ -39,18 +38,19 @@ from app.modules.channels.models.whatsapp import (
     WhatsAppEventState,
 )
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.media.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
+from app.modules.media.rules.media_horizons import claim_lease, unclaimed_horizon
+from app.modules.media.rules.media_outcomes import MediaReason, text_for
+from app.modules.media.services.media_reader import ReadResult
+from app.modules.media.services.media_service import MediaService
+from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.media_horizons import claim_lease, unclaimed_horizon
-from app.services.media_outcomes import MediaReason, text_for
-from app.services.media_reader import ReadResult
-from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import AgentQueue
 from app.shared.jobs.retry import RetryPolicy
 from app.shared.storage.storage import LocalMediaStorage
 from app.workers import media_worker as media_worker_module
-from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
 from tests.fakes import as_media_reader, as_whatsapp

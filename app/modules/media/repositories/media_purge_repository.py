@@ -14,7 +14,7 @@ from datetime import datetime
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media_purge import MediaPurgeObject
+from app.modules.media.models.media_purge import MediaPurgeObject
 
 
 @dataclass(frozen=True, slots=True)

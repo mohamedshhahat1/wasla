@@ -17,9 +17,9 @@ from sqlalchemy import ColumnElement, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.media import MediaStorageState
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.media import MediaStorageState
 from app.shared.database.repository import TenantScopedRepository
 
 # The campaigns whose header file retention must keep (HM-07): anything that

@@ -19,12 +19,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MediaStorageState
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.identity.models.user import User
+from app.modules.media.models.media import MediaStorageState
+from app.modules.media.services.media_service import MediaService
 from app.services import messaging_service as messaging_module
-from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError

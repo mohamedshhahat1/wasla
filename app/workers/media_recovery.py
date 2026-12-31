@@ -25,8 +25,9 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
+from app.modules.media.rules.media_horizons import release_horizon
+from app.modules.media.workers.media_queue import MediaQueue
 from app.repositories.agent_turn_repository import OwedReleaseSweep
-from app.services.media_horizons import release_horizon
 from app.services.media_recovery_service import MediaRecoveryPass, MediaRecoveryService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -35,7 +36,6 @@ from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_media_recovery
 from app.shared.redis import RedisClient
 from app.shared.storage.storage import MediaStorage, build_media_storage
-from app.workers.media_queue import MediaQueue
 
 logger = get_logger(__name__)
 

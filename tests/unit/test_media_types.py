@@ -222,7 +222,7 @@ def test_everything_the_reader_can_read_is_a_type_the_detector_accepts() -> None
     It fails safe, which is why it needs a test rather than an incident: the
     symptom is an attachment that is quietly never read.
     """
-    from app.services.media_reader import READABLE_TYPES
+    from app.modules.media.services.media_reader import READABLE_TYPES
 
     unsupported = sorted(READABLE_TYPES - set(CANONICAL_TYPES))
 

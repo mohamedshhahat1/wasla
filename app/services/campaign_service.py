@@ -59,11 +59,6 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.campaign_media import (
-    CampaignHeaderMedia,
-    HeaderMediaKind,
-    TemplateHeaderUpload,
-)
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Message, MessageDeliveryState
 from app.db.models.lead import Lead, LeadStatus
@@ -114,13 +109,22 @@ from app.modules.channels.services.business_initiated_ledger import (
 )
 from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.identity.models.user import User
+from app.modules.media.library.header_files import (
+    CampaignHeaderMediaService,
+    HeaderMediaUnavailableError,
+)
+from app.modules.media.models.header_files import (
+    CampaignHeaderMedia,
+    HeaderMediaKind,
+    TemplateHeaderUpload,
+)
+from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
-from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository
 from app.repositories.campaign_repository import (
     DEFAULT_RECIPIENT_BATCH,
     AudienceFilter,
@@ -138,10 +142,6 @@ from app.repositories.conversation_repository import (
 )
 from app.services import contact_cap
 from app.services.campaign_activity import ActivityEntry, activity_entry
-from app.services.campaign_header_media_service import (
-    CampaignHeaderMediaService,
-    HeaderMediaUnavailableError,
-)
 from app.services.campaign_segment_service import CampaignSegmentService, narrowed
 from app.services.contact_cap import ContactFrequencyCapError
 from app.services.messaging_service import (

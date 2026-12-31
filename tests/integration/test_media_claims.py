@@ -17,10 +17,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
-from app.services.media_horizons import claim_lease
-from app.services.media_outcomes import MediaReason, text_for
-from app.services.media_service import MediaService
+from app.modules.media.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
+from app.modules.media.rules.media_horizons import claim_lease
+from app.modules.media.rules.media_outcomes import MediaReason, text_for
+from app.modules.media.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import LocalMediaStorage
 from tests import media_harness as h

@@ -259,7 +259,7 @@ MEDIA_TABLES: frozenset[str] = frozenset({MEDIA_TABLE, "campaign_header_media"})
 # one, so the keys it held are recorded in the same transaction - taken from the
 # rows the DELETE actually removed, not from a read beforehand that an upload
 # could commit between. A key whose upload was still in flight is not deleted
-# before `:deferred`; see `app.db.models.media_purge`. `{table}` is one of
+# before `:deferred`; see `app.modules.media.models.media_purge`. `{table}` is one of
 # `MEDIA_TABLES`, never a caller's value.
 _MEDIA_WITH_LEDGER = """
     WITH gone AS (

@@ -42,7 +42,6 @@ import pytest_asyncio
 from fastapi import FastAPI
 from sqlalchemy import delete, func, select, text
 
-from app.db.models.media_purge import MediaPurgeObject
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.entitlements.entitlement_service import _lock_id
@@ -51,6 +50,7 @@ from app.modules.identity.models.user import User
 from app.modules.knowledge.dependencies import get_knowledge_service
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
+from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.modules.rag.models import Document, DocumentIndexGeneration
 from app.modules.rag.repository import DocumentRepository

@@ -38,7 +38,6 @@ from app.db.models.conversation import (
     MessageDirection,
 )
 from app.db.models.lead import Lead, LeadStatus
-from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.main import create_app
 from app.modules.audit.models import AuditLog
@@ -52,6 +51,7 @@ from app.modules.channels.contracts import (
 )
 from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.workspaces.models.enums import TenantRole
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
 from app.shared.channel import Channel
