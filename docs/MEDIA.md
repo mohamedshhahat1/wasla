@@ -146,7 +146,7 @@ The upload route reads in chunks for the same reason, so an oversized attachment
 
 **The declared type is a hint. The bytes are the answer** ([ADR-076](../DECISIONS.md)).
 
-`app/core/media_types.py` identifies a file from a bounded prefix of its own content and returns a *canonical* type. That canonical type is what Meta is told, what the reader routes on, what goes in the `mime_type` column, and what the download handler serves. Neither `file.content_type` from a browser nor `mime_type` from Meta's media descriptor decides anything on its own.
+`app/shared/text/media_types.py` identifies a file from a bounded prefix of its own content and returns a *canonical* type. That canonical type is what Meta is told, what the reader routes on, what goes in the `mime_type` column, and what the download handler serves. Neither `file.content_type` from a browser nor `mime_type` from Meta's media descriptor decides anything on its own.
 
 | Situation | Result |
 | --- | --- |

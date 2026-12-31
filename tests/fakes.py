@@ -52,13 +52,9 @@ from starlette.requests import Request
 from app.core.crypto import generate_key
 from app.core.oauth_flow import OAuthFlowStore
 from app.core.reauth import ReauthProofStore
-from app.core.redis import RedisClient
-from app.core.storage import MediaStorage, build_key
 from app.integrations.billing.checkout import RecurringProvider
 from app.integrations.google.client import GoogleOAuthClient
 from app.integrations.google.oidc import GoogleIdTokenVerifier
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.services.media_reader import MediaReader
 from app.services.messaging_service import MessagingService
@@ -66,8 +62,12 @@ from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentQueue
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.embeddings import EmbeddingsClient
+from app.shared.redis import RedisClient
+from app.shared.storage.storage import MediaStorage, build_key
 from app.workers.media_queue import MediaQueue
-from app.workers.queue import AgentQueue
 
 # One process-local key keeps test outbox rows decryptable without putting a
 # reusable credential in the repository.

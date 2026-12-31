@@ -14,7 +14,6 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.db.models.knowledge import (
     EMBEDDING_DIMENSIONS,
     Document,
@@ -22,6 +21,7 @@ from app.db.models.knowledge import (
     DocumentStatus,
     GenerationState,
 )
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from tests.fake_embeddings import FAKE_MODEL
 
 #: The space `FakeEmbeddings` embeds in, and seeded generations are made in.

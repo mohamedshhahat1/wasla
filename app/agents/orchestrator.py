@@ -51,9 +51,6 @@ from app.db.models.tool_execution import (
     ToolExecutionState,
     meta_for,
 )
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.embeddings import EmbeddingsClient
-from app.integrations.openai.types import TokenUsage, ToolCall, ToolResult, ToolSpec, Turn
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.media_repository import MediaRepository
@@ -81,6 +78,9 @@ from app.shared.observability.telemetry import (
     record_preretrieval,
     record_tool_execution,
 )
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.embeddings import EmbeddingsClient
+from app.shared.openai.types import TokenUsage, ToolCall, ToolResult, ToolSpec, Turn
 
 logger = get_logger(__name__)
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.storage import EXTENSIONS, LocalMediaStorage, StorageError, build_key
+from app.shared.storage.storage import EXTENSIONS, LocalMediaStorage, StorageError, build_key
 from tests.fakes import store_object
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

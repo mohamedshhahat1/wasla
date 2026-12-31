@@ -33,7 +33,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.redis import RedisClient
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import AgentTurn, AgentTurnState
 from app.db.models.conversation import (
@@ -55,9 +54,10 @@ from app.db.models.whatsapp import (
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue
+from app.shared.redis import RedisClient
 from app.workers.ai_worker import AgentWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.queue import AgentJob, AgentQueue
 from tests.integration.ai_harness import wait_for_lock_waiter
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -69,7 +69,7 @@ async def _int(result: Awaitable[int] | int) -> int:
     """Narrow a redis-py command result.
 
     One class backs both the sync and async clients, so every command is typed
-    sync-or-async. The same narrowing `app.workers.queue._command` makes.
+    sync-or-async. The same narrowing `app.shared.jobs.queue._command` makes.
     """
     return await cast("Awaitable[int]", result)
 
@@ -142,8 +142,8 @@ def provider() -> _Provider:
 @pytest.fixture
 def stubbed_hosts(provider: _Provider, monkeypatch: pytest.MonkeyPatch) -> _Provider:
     """Point both outbound clients at the counting transport."""
-    import app.integrations.openai.client as openai_client
     import app.services.messaging_service as messaging_module
+    import app.shared.openai.client as openai_client
     import app.workers.ai_worker as ai_worker
 
     transport = provider.transport()

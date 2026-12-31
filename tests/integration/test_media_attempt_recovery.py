@@ -29,7 +29,6 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import QueuePool
 
-from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -54,12 +53,13 @@ from app.services.media_reader import ReadResult
 from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentQueue
+from app.shared.jobs.retry import RetryPolicy
+from app.shared.storage.storage import LocalMediaStorage
 from app.workers import media_worker as media_worker_module
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
-from app.workers.queue import AgentQueue
-from app.workers.retry import RetryPolicy
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -81,11 +81,6 @@ from app.channels.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.core.filenames import require_storable_filename
-from app.core.media_types import SNIFF_BYTES, MediaClass
-from app.core.media_types import resolve as resolve_media_type
-from app.core.storage import EXTENSIONS, MediaStorage, build_key, write_object
-from app.core.timezones import local as local_time
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.business_initiated import LedgerSource
@@ -147,6 +142,11 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_opt_outs
+from app.shared.storage.storage import EXTENSIONS, MediaStorage, build_key, write_object
+from app.shared.text.filenames import require_storable_filename
+from app.shared.text.media_types import SNIFF_BYTES, MediaClass
+from app.shared.text.media_types import resolve as resolve_media_type
+from app.shared.text.timezones import local as local_time
 
 logger = get_logger(__name__)
 

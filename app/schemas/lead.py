@@ -31,8 +31,6 @@ from app.db.models.lead import (
     next_statuses,
 )
 from app.repositories.lead_repository import LeadStatistics
-from app.schemas.bounds import LEAD_CUSTOM_FIELDS, check_json
-from app.schemas.text import StorableText
 from app.services.lead_service import (
     MAX_INTEREST_LENGTH,
     MAX_NOTE_LENGTH,
@@ -41,6 +39,8 @@ from app.services.lead_service import (
     UNSET,
     LeadUpdate,
 )
+from app.shared.text.bounds import LEAD_CUSTOM_FIELDS, check_json
+from app.shared.text.text import StorableText
 
 
 class LeadCreateRequest(BaseModel):

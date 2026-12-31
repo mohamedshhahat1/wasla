@@ -18,8 +18,8 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.repositories.conversation_repository import MessageRepository
 from app.repositories.media_repository import MediaRepository
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.jobs.queue import AgentJob
 from app.workers.media_queue import MediaJob
-from app.workers.queue import AgentJob
 from tests.fakes import as_agent_queue, as_media_queue
 from tests.workspace_timezone import TEST_TIMEZONE
 

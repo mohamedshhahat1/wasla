@@ -54,7 +54,7 @@ from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
-from app.workers.queue import AgentJob, AgentQueue
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

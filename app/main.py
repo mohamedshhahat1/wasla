@@ -16,11 +16,7 @@ from app import __version__
 from app.api import health, metrics
 from app.api.v1 import api_router
 from app.api.v1.knowledge import NEXT_CURSOR_HEADER
-from app.core.circuit import set_circuit_store
-from app.core.events import drain as drain_events
-from app.core.events import install as install_events
-from app.core.events import set_event_sink
-from app.core.redis import RedisClient
+from app.bootstrap.realtime import install as install_events
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
 from app.integrations.email import require_delivery_verification, warn_when_email_is_off
 from app.serve import stream_shutdown_active
@@ -37,6 +33,10 @@ from app.shared.http.request_tracing import RequestTracingMiddleware
 from app.shared.observability.logging import configure_logging, get_logger
 from app.shared.observability.telemetry import set_counter_sink
 from app.shared.observability.tracing import API_SERVICE_NAME, configure_tracing, shutdown_tracing
+from app.shared.realtime import drain as drain_events
+from app.shared.realtime import set_event_sink
+from app.shared.redis import RedisClient
+from app.shared.resilience.circuit import set_circuit_store
 
 logger = get_logger(__name__)
 

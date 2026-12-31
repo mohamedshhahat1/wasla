@@ -27,6 +27,8 @@ from httpx import ASGITransport, AsyncClient
 
 from app.shared.config.settings import Settings
 from app.shared.http.request_metrics import UNMATCHED
+from app.shared.jobs.dispatch import job_span
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
 from app.shared.observability import tracing
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.observability.tracing import (
@@ -38,8 +40,6 @@ from app.shared.observability.tracing import (
     configure_tracing,
     span,
 )
-from app.workers.dispatch import job_span
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 from tests.tracing_recorder import ExplodingExporter, Recording, install, recording_spans

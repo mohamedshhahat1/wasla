@@ -21,7 +21,6 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.core.timezones import zone
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.enums import TenantRole
@@ -32,6 +31,7 @@ from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.quiet_hours import QuietHours
 from app.services.workspace_service import WorkspaceService
 from app.shared.database.session import Database
+from app.shared.text.timezones import zone
 from tests.clock_moments import next_local
 from tests.integration.campaign_harness import (
     FakeMeta,

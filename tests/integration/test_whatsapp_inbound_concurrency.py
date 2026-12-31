@@ -46,11 +46,11 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.redis import RedisClient
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.workers.queue import QUEUE_NAMESPACE
+from app.shared.jobs.queue import QUEUE_NAMESPACE
+from app.shared.redis import RedisClient
 from tests.redis_url import redis_url_for
 
 pytestmark = pytest.mark.integration

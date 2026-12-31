@@ -25,7 +25,6 @@ from app.api.dependencies import (
     get_messaging_service,
     get_read_state_service,
 )
-from app.core.storage import StorageError
 from app.db.models import (
     Membership,
     Tenant,
@@ -42,6 +41,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.shared.exceptions import NotFoundError
+from app.shared.storage.storage import StorageError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

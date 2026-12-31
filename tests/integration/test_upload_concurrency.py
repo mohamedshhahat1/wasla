@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from sqlalchemy import func, select
 
-import app.services.extraction as extraction
+import app.shared.documents.extraction as extraction
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import DocumentSource
 from app.services.entitlement_service import _lock_id

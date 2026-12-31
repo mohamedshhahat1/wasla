@@ -54,9 +54,9 @@ from urllib.parse import quote
 
 import httpx
 
-from app.core.storage import MAX_SIGNED_URL_TTL, SAFE_KEY, StorageError
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
+from app.shared.storage.storage import MAX_SIGNED_URL_TTL, SAFE_KEY, StorageError
 
 logger = get_logger(__name__)
 

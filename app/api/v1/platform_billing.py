@@ -68,9 +68,9 @@ from app.schemas.platform_billing import (
     SubscriptionResume,
     TimelineEntry,
 )
-from app.schemas.text import StorableText
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
+from app.shared.text.text import StorableText
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])
 

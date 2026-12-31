@@ -62,8 +62,8 @@ from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.workers.media_queue import MediaJob, MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.workspace_timezone import TEST_TIMEZONE

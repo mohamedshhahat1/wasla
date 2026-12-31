@@ -18,7 +18,7 @@ import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
 
-from app.core import events
+from app.bootstrap import realtime as realtime_wiring
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -34,6 +34,7 @@ from app.services.campaign_planner import quiet_hours_of
 from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
+from app.shared import realtime as events
 from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
@@ -62,7 +63,7 @@ FORBIDDEN_KEYS = {"body", "text", "name", "phone", "wa_id", "media_id", "paramet
 async def redis() -> AsyncIterator[Redis]:
     url = shared_redis_url()
     client = Redis.from_url(url, decode_responses=True)
-    events.install()
+    realtime_wiring.install()
     events.set_event_sink(client, maxlen=5000, retention_seconds=900)
     try:
         yield client
@@ -264,7 +265,7 @@ async def test_a_campaign_is_hinted_per_transition_never_per_recipient(
 
 
 async def test_redis_down_never_fails_the_write(prepared_database: str) -> None:
-    events.install()
+    realtime_wiring.install()
     dead = Redis.from_url("redis://127.0.0.1:1/0", socket_connect_timeout=0.2)
     events.set_event_sink(dead)
     meta = FakeMeta()

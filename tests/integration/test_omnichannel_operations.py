@@ -29,7 +29,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.outcomes import ProviderAuthError
-from app.core.redis import RedisClient
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.channel import (
     ChannelConnection,
@@ -60,10 +59,11 @@ from app.services.messaging_service import MessagingService
 from app.services.metrics_service import MetricsService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.metrics import MetricsRegistry
+from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.media_queue import MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database

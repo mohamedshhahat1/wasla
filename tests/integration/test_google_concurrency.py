@@ -17,7 +17,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import FlowKind, OAuthFlowStore, StartedFlow
 from app.core.reauth import ReauthProofStore
-from app.core.redis import RedisClient
 from app.core.token_store import RefreshTokenStore
 from app.db.models import FederatedIdentity, Tenant, User
 from app.integrations.google.client import GoogleOAuthClient
@@ -27,6 +26,7 @@ from app.services.google_auth_service import GoogleAuthService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
+from app.shared.redis import RedisClient
 from app.shared.security.security import hash_password
 from tests.integration.test_google_endpoints import (
     CLIENT_ID,

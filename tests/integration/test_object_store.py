@@ -32,8 +32,9 @@ from typing import Any
 
 import pytest
 
-from app.core.object_store import S3MediaStorage
-from app.core.storage import (
+from app.shared.config.settings import Settings
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import (
     SAFE_KEY,
     LocalMediaStorage,
     MediaStorage,
@@ -41,7 +42,6 @@ from app.core.storage import (
     build_key,
     build_media_storage,
 )
-from app.shared.config.settings import Settings
 from tests.fakes import store_object
 
 pytestmark = pytest.mark.integration
@@ -458,7 +458,7 @@ def test_no_public_acl_is_ever_sent() -> None:
     property is "this header is never sent on any path" and the way that stops
     being true is somebody adding it to a branch no test happens to exercise.
     """
-    import app.core.object_store as module
+    import app.shared.storage.object_store as module
 
     code = _executable_source(module.__file__).lower()
 

@@ -47,7 +47,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher
-from app.core.events import RealtimeEvent, stage
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import ConnectionHealth
 from app.db.models.user import User
@@ -72,6 +71,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ExternalServiceError, WaslaError
 from app.shared.observability.logging import get_logger
+from app.shared.realtime import RealtimeEvent, stage
 
 logger = get_logger(__name__)
 

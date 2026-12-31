@@ -335,7 +335,7 @@ def build_media_storage(settings: Settings) -> MediaStorage:
     make every consumer of a storage key pull in an HTTP client it does not use.
     """
     if settings.media_storage_backend == "s3":
-        from app.core.object_store import S3MediaStorage
+        from app.shared.storage.object_store import S3MediaStorage
 
         return S3MediaStorage.from_settings(settings)
     return LocalMediaStorage(settings.media_storage_path)

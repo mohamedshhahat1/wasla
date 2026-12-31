@@ -12,7 +12,7 @@ into ``frontend/packages/api-client/``:
 
 - ``openapi.json``       the document, with the error envelope declared on every
                          operation (`app/shared/http/openapi.py`)
-- ``event-types.json``   the event stream's vocabulary (`app/core/events.py`)
+- ``event-types.json``   the event stream's vocabulary (`app/shared/realtime.py`)
 
 It builds the application in-process with the factory the server uses and reads
 the document off it. No server, database, Redis, network or secret is needed or
@@ -63,8 +63,8 @@ def build_document() -> dict[str, Any]:
 
 def build_event_types() -> dict[str, Any]:
     """The stream's event types and close reasons, from the code that sends them."""
-    from app.core.events import CLOSED, EVENT_TYPES, RESYNC
     from app.shared.observability.telemetry import BILLING_OUTCOMES
+    from app.shared.realtime import CLOSED, EVENT_TYPES, RESYNC
 
     return {
         "event_types": sorted(EVENT_TYPES),

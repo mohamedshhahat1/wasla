@@ -6,7 +6,6 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
-from app.core.timezones import zone
 from app.services.delivery_plan import (
     EtaBasis,
     PlanInputs,
@@ -16,6 +15,7 @@ from app.services.delivery_plan import (
     plan,
 )
 from app.services.quiet_hours import QuietHours
+from app.shared.text.timezones import zone
 
 pytestmark = pytest.mark.quiet_hours
 

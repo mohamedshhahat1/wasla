@@ -26,8 +26,6 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.object_store import S3MediaStorage
-from app.core.storage import LocalMediaStorage, MediaStorage, StorageError
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -41,6 +39,8 @@ from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.media_retention_service import MediaRetentionService, purge_reason
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage, StorageError
 from tests.fakes import store_object
 from tests.workspace_timezone import TEST_TIMEZONE
 

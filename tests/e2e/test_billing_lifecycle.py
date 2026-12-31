@@ -43,12 +43,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.redis import RedisClient
 from app.integrations.billing import paymob
 from app.integrations.billing.paymob import hmac_signature
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.redis import RedisClient
 from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for, order_from_request
 from tests.redis_url import redis_url_for

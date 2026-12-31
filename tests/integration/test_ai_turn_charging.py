@@ -58,9 +58,9 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.entitlement_service import Entitlement, EntitlementService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentQueue
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
 from app.workers.billing_worker import BillingWorker
-from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,

@@ -42,8 +42,8 @@ from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentQueue
 from app.workers.campaign_worker import CampaignWorker
-from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.fakes import as_database, as_messaging

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.redis import RedisClient
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.redis import RedisClient
 
 
 async def test_client_is_built_from_settings() -> None:

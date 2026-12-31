@@ -70,8 +70,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.embedding_space import EmbeddingSpace
-from app.core.text_safety import has_visible_content
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
@@ -81,13 +79,6 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
-from app.integrations.openai.embeddings import (
-    MAX_BATCH,
-    EmbeddingBatch,
-    EmbeddingError,
-    EmbeddingRateLimitedError,
-    EmbeddingsClient,
-)
 from app.repositories.knowledge_repository import (
     TRIGGER_REPLACED,
     TRIGGER_SHADOW,
@@ -121,6 +112,15 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_ingested, record_replacement
+from app.shared.openai.embedding_space import EmbeddingSpace
+from app.shared.openai.embeddings import (
+    MAX_BATCH,
+    EmbeddingBatch,
+    EmbeddingError,
+    EmbeddingRateLimitedError,
+    EmbeddingsClient,
+)
+from app.shared.text.text_safety import has_visible_content
 
 logger = get_logger(__name__)
 

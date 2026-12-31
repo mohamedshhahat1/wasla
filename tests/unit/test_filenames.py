@@ -12,13 +12,13 @@ import unicodedata
 import pytest
 from sqlalchemy import String
 
-from app.core.filenames import (
+from app.db.models.media import MessageMedia
+from app.shared.text.filenames import (
     MAX_FILENAME_LENGTH,
     UnstorableFilenameError,
     display_filename,
     require_storable_filename,
 )
-from app.db.models.media import MessageMedia
 
 NUL = chr(0)
 BELL = chr(7)

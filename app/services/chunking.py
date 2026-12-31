@@ -55,9 +55,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Final
 
-from app.agents.memory import estimate_tokens
 from app.services.pdf_structure import is_page_number
 from app.services.text_normalisation import normalise_whitespace
+from app.shared.openai.tokens import estimate_tokens
 
 # Estimated tokens. About 1,000 characters of English or 500 of Arabic: well
 # inside every embedding model's input, specific enough to retrieve.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.extraction import extract_text
+from app.shared.documents.extraction import extract_text
 
 
 @pytest.mark.parametrize(

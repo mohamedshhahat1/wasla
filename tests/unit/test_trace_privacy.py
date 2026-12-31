@@ -30,14 +30,14 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.shared.jobs.dispatch import job_span
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.observability.tracing import (
     ALLOWED_ATTRIBUTES,
     SpanKind,
     span,
 )
-from app.workers.dispatch import job_span
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 from tests.tracing_recorder import Recording, recording_spans

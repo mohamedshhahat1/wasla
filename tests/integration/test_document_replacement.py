@@ -19,7 +19,6 @@ from typing import Any
 import pytest
 from sqlalchemy import delete, func, select
 
-from app.core.storage import LocalMediaStorage
 from app.db.models.audit import AuditAction
 from app.db.models.knowledge import (
     Document,
@@ -37,6 +36,7 @@ from app.services.knowledge_service import (
 )
 from app.services.retrieval_service import RetrievalService
 from app.shared.exceptions import ConflictError, PlanLimitExceededError
+from app.shared.storage.storage import LocalMediaStorage
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.rag_harness import Indexing, respond

@@ -1065,7 +1065,7 @@ async def realtime_violations(connection: AsyncConnection, redis: Redis) -> dict
     per id a hint carries, which workspace owns it. An id no table holds (a
     row since deleted) is not counted.
     """
-    from app.core.events import STREAM_PREFIX
+    from app.shared.realtime import STREAM_PREFIX
 
     named: dict[str, set[tuple[str, str]]] = {table: set() for table in _HINT_IDS.values()}
     async for key in redis.scan_iter(match=f"{STREAM_PREFIX}*"):

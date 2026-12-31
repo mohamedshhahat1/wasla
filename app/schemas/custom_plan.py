@@ -41,8 +41,8 @@ from app.schemas.platform_billing import (
     PriceSpec,
     validate_channel_types,
 )
-from app.schemas.text import StorableText
 from app.shared.channel import Channel
+from app.shared.text.text import StorableText
 
 #: The seven keys a custom plan is written in, in the order the form shows them.
 CUSTOM_PLAN_KEYS: tuple[LimitKey, ...] = (

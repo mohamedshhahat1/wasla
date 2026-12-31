@@ -28,8 +28,8 @@ from app.agents.registry import (
     ToolRegistry,
 )
 from app.db.models.agent_turn import TurnOutcome
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.types import AgentReply, ToolCall
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.types import AgentReply, ToolCall
 from tests.fakes import as_http_client
 from tests.unit.test_agent_orchestrator import (
     CONVERSATION,

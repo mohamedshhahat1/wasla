@@ -21,10 +21,10 @@ from typing import Any
 import pytest
 
 from app.shared.exceptions import ExternalServiceError, ValidationError
+from app.shared.jobs.dispatch import JobIdentity, handle_failure, record_success
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory, RetryPolicy
 from app.shared.observability.telemetry import COUNTER_PREFIX, set_counter_sink
-from app.workers.dispatch import JobIdentity, handle_failure, record_success
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
-from app.workers.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory, RetryPolicy
 from tests.fake_queue_redis import FailingRedis, FakeQueueRedis
 from tests.fakes import as_redis
 

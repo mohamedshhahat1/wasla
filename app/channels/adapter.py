@@ -26,12 +26,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.inbound import AttachmentLocator, Identifier, ParsedDelivery, ReplyAction
 from app.channels.policy import ChannelPolicy, SendMechanism
-from app.core.storage import MediaUrlGrant
 from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityScope
 from app.db.models.conversation import MessageOrigin
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.shared.storage.storage import MediaUrlGrant
 
 
 class IdentityNotAddressableError(ValidationError):

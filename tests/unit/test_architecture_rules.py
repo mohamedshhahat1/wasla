@@ -96,7 +96,7 @@ def test_the_owners_are_the_approved_ones(project: Project) -> None:
             "workspace_lifecycle",
         )
     }
-    assert owners - set(MODULES) - {SHARED, "operations", "entry"} == {
+    assert owners - set(MODULES) - {SHARED, "bootstrap", "operations", "entry"} == {
         name for name in owners if name.startswith(WORKFLOW_PREFIX)
     }
 

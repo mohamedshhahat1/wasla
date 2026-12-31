@@ -72,7 +72,6 @@ from app.channels.policy import (
     TextUnit,
     WindowedPolicy,
 )
-from app.core.storage import MediaUrlGrant
 from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentityScope
 from app.db.models.conversation import (
     Conversation,
@@ -83,6 +82,7 @@ from app.db.models.conversation import (
 from app.db.models.media import MediaLocatorKind
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.storage.storage import MediaUrlGrant
 
 PAYLOAD_OBJECT: Final = "synthetic"
 #: The one quick-reply payload the synthetic provider treats as an opt-out.

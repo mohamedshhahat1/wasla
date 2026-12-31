@@ -56,7 +56,6 @@ from datetime import UTC, datetime, timedelta
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.redis import RedisClient
 from app.db.models.agent_turn import AgentTurn, TurnOutcome
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
@@ -77,10 +76,11 @@ from app.services.owed_turns import answered_since, end_lost_turn, owe_turn, tak
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import NotFoundError
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_agent_turn_recovery
+from app.shared.redis import RedisClient
 from app.workers.media_queue import MediaJob, MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 
 logger = get_logger(__name__)
 

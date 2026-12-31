@@ -14,13 +14,13 @@ import time
 
 import pytest
 
-from app.core.text_safety import has_visible_content, storable_problem
-from app.services.extraction import (
+from app.shared.documents.extraction import (
     DocumentTooLargeError,
     UnreadableDocumentError,
     extract_pdf_bounded,
 )
-from app.services.knowledge_limits import MAX_EXTRACTED_CHARACTERS, MAX_PDF_BYTES, MAX_PDF_PAGES
+from app.shared.documents.limits import MAX_EXTRACTED_CHARACTERS, MAX_PDF_BYTES, MAX_PDF_PAGES
+from app.shared.text.text_safety import has_visible_content, storable_problem
 from tests.pdf_fixtures import CHARACTERS_PER_EXPANDING_LINE, expanding_pdf, paged_pdf
 
 # ------------------------------------------------------------ PDF page limit

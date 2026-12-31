@@ -28,10 +28,10 @@ import tokenize
 from pathlib import Path
 from typing import Final, get_type_hints
 
-from app.core.object_store import S3MediaStorage
-from app.core.storage import LocalMediaStorage, MediaStorage
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import configure_logging
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 
 APP = Path(__file__).parents[2] / "app"
 

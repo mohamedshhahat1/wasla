@@ -48,11 +48,16 @@ wasla/
 |-- app/
 |   |-- main.py              application factory
 |   |-- shared/              what every module may use and that knows none of them: channel;
-|   |                         exceptions; config/ (settings, meta_versions); database/ (engine and
-|   |                         sessions, declarative base, mixins, repository base, cursors, locks);
+|   |                         exceptions; realtime; redis; config/ (settings, meta_versions);
+|   |                         database/ (engine and sessions, declarative base, mixins, repository
+|   |                         base, cursors, locks); documents/ (the text of an untrusted file);
 |   |                         http/ (request dependencies, limits, middleware, uploads, the error
-|   |                         envelope); observability/ (logging, metrics, telemetry, tracing);
-|   |                         security/ (tokens, safe outbound addresses, rate limits)
+|   |                         envelope); jobs/ (queues, retries, worker heartbeats); observability/
+|   |                         (logging, metrics, telemetry, tracing); openai/ (client, embeddings,
+|   |                         transcription); resilience/ (circuit breaker); security/ (tokens, safe
+|   |                         outbound addresses, rate limits); storage/ (where files are kept);
+|   |                         text/ (file names, languages, time zones)
+|   |-- bootstrap/           puts the parts together when a process starts
 |   |-- core/                middleware, redis, storage, DI, security
 |   |-- db/                  the table registry, and the models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
@@ -60,7 +65,7 @@ wasla/
 |   |-- services/            business logic / use cases
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
 |   |                         (the list of routers, and the routes)
-|   |-- integrations/        provider clients: billing, email, google, meta, openai, whatsapp
+|   |-- integrations/        provider clients: billing, email, google, meta, whatsapp
 |   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
@@ -550,7 +555,7 @@ The heartbeat is also **alerted on**, which it was not until recently. It is the
 
 SIGTERM asks each loop to stop and each finishes the job in its hand before returning, so a deploy does not dead-letter work that was about to succeed. The production compose gives the worker a longer `stop_grace_period` than the API: a worker mid-inference holds an HTTP call, and the reply and usage it will write afterwards are worth the wait.
 
-One constraint binds the two together and is easy to get wrong. redis-py applies `socket_timeout` to *every* read, including the blocking `BLMOVE` a reserve is deliberately waiting on, so the read timeout has to outlast the block or an idle worker dies on its own patience. `MAX_BLOCKING_SECONDS` lives in `app/core/redis.py` beside the client that sizes its timeout around it, and the queues take their block duration from there.
+One constraint binds the two together and is easy to get wrong. redis-py applies `socket_timeout` to *every* read, including the blocking `BLMOVE` a reserve is deliberately waiting on, so the read timeout has to outlast the block or an idle worker dies on its own patience. `MAX_BLOCKING_SECONDS` lives in `app/shared/redis.py` beside the client that sizes its timeout around it, and the queues take their block duration from there.
 
 Redis provides job queues, caching, rate limiting and temporary state. The three *time*-triggered workers — follow-ups, campaigns and billing — poll PostgreSQL instead (ADR-022): their work is a durable row a person can see and cancel, and a schedule held in Redis as well would be a second source of truth that drifts from the first the moment one is written without the other.
 

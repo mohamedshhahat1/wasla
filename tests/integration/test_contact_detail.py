@@ -25,7 +25,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import events
 from app.db.models import User
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import OptOutSource, OptOutVia
@@ -38,6 +37,7 @@ from app.repositories.lead_repository import LeadRepository
 from app.services import opt_out
 from app.services.contact_service import ContactService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared import realtime as events
 from app.shared.channel import Channel
 from app.shared.database import repository as repository_base
 from tests.app_modules import app_modules

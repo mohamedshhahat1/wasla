@@ -19,7 +19,7 @@ accepted at the boundary and raised `OverflowError` inside `timedelta`, and a
 model that emitted a NUL or a lone surrogate in any text argument killed the
 customer's turn at the database.
 
-**Text safety is applied here** (TOOL-01). `app.core.text_safety` already refuses
+**Text safety is applied here** (TOOL-01). `app.shared.text.text_safety` already refuses
 what PostgreSQL cannot store and was applied on the knowledge-upload path only;
 tool arguments are the other place text a stranger influenced reaches a column.
 Valid Arabic, RTL marks and emoji pass untouched - the rule is about what can be
@@ -38,14 +38,11 @@ from typing import Any, Final, Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import ChannelPolicy, OutOfWindow, TextUnit
-from app.core.text_safety import storable_problem
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
 from app.db.models.lead import ActorKind
 from app.db.models.tool_execution import ToolExecutionReason
-from app.integrations.openai.embeddings import EmbeddingsClient
-from app.integrations.openai.types import ToolSpec
 from app.services.audit_service import AuditTrail
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
 from app.services.inbox_service import InboxService
@@ -71,6 +68,9 @@ from app.services.retrieval_service import (
 )
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
+from app.shared.openai.embeddings import EmbeddingsClient
+from app.shared.openai.types import ToolSpec
+from app.shared.text.text_safety import storable_problem
 
 logger = get_logger(__name__)
 

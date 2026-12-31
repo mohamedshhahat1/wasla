@@ -45,7 +45,6 @@ from sqlalchemy import select
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
-from app.core.events import CLOSED, RESYNC, stream_key
 from app.db.models.enums import MembershipStatus
 from app.db.models.membership import Membership
 from app.db.models.user import User
@@ -54,6 +53,7 @@ from app.services.workspace_serving import workspace_is_served
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import EVENT_STREAMS_OPEN, record_events_stream_closed
+from app.shared.realtime import CLOSED, RESYNC, stream_key
 
 logger = get_logger(__name__)
 

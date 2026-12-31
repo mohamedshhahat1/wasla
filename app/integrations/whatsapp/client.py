@@ -81,7 +81,6 @@ from app.channels.outcomes import (
     SendNotAttemptedError,
     UncertainDeliveryError,
 )
-from app.core.circuit import CircuitBreaker
 from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
 from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS
 from app.shared.exceptions import (
@@ -97,6 +96,7 @@ from app.shared.observability.telemetry import (
     ProviderCall,
     record_provider_error,
 )
+from app.shared.resilience.circuit import CircuitBreaker
 from app.shared.security.hostnames import (
     HostNotAuthorizedError,
     credential_host,

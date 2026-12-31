@@ -39,8 +39,8 @@ from app.db.models.topup import (
 from app.schemas.billing import EntitlementRead, SubscriptionRead
 from app.schemas.channel_capacity import CapacityReductionRead
 from app.schemas.custom_plan import CustomPlanOfferRead
-from app.schemas.text import StorableText
 from app.shared.channel import Channel
+from app.shared.text.text import StorableText
 
 ProductCode = Field(min_length=2, max_length=50, pattern=r"^[a-z0-9][a-z0-9_-]*$")
 Reason = Field(min_length=3, max_length=500)

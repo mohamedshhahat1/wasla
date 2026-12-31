@@ -27,7 +27,6 @@ from app.db.models.agent import (
 from app.db.models.audit import AuditAction
 from app.db.models.sentiment import SentimentLabel
 from app.db.models.user import User
-from app.integrations.openai.types import ToolSpec
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.repositories.knowledge_repository import KnowledgeBaseRepository, knowledge_unreachable
 from app.services.audit_service import AuditTrail
@@ -35,6 +34,7 @@ from app.services.retrieval_policy import KNOWLEDGE_SCOPE_KEY
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
+from app.shared.openai.types import ToolSpec
 
 logger = get_logger(__name__)
 

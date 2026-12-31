@@ -1,5 +1,5 @@
 {
- "_source": "tests/fixtures/rag/pdf/*.pdf extracted by app.services.pdf_extract_child.extract and pdf_structure.structure, per pypdf version (RGM-13)",
+ "_source": "tests/fixtures/rag/pdf/*.pdf extracted by app.shared.documents.pdf_extract_child.extract and pdf_structure.structure, per pypdf version (RGM-13)",
  "lines": {
   "6.19.0": {
    "chromium-AR-1.pdf": [

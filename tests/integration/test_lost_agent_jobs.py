@@ -16,7 +16,6 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 
-from app.core.redis import RedisClient
 from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
 from app.db.models.conversation import (
     Conversation,
@@ -39,12 +38,13 @@ from app.services.media_horizons import release_horizon
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import (
     LOST_TURN_HANDOFF_REASON,
     InboundRecoveryWorker,
     LostTurnOutcome,
 )
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

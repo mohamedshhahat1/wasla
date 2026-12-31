@@ -29,7 +29,6 @@ from app.api.dependencies import (
     SentimentServiceDep,
 )
 from app.channels.policy import REQUEST_CAPTION_CEILING
-from app.core.media_types import CANONICAL_TYPES
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.db.models.sentiment import ConversationPriority
@@ -54,7 +53,6 @@ from app.schemas.conversation import (
     excerpt,
 )
 from app.schemas.follow_up import FollowUpHistoryRead, FollowUpStateRead
-from app.schemas.text import StorableText
 from app.services.follow_up_sequences import SequenceService
 from app.services.inbox_service import InboxService, InboxStatus
 from app.services.media_retention_service import purge_reason
@@ -68,6 +66,8 @@ from app.shared.http.pagination import CursorPage
 from app.shared.http.providers import MediaStorageDep
 from app.shared.http.route import CommittingRoute
 from app.shared.http.uploads import read_capped
+from app.shared.text.media_types import CANONICAL_TYPES
+from app.shared.text.text import StorableText
 
 # The header a caller sends to say "this is the same request as before", so a
 # double-clicked button or a retried mobile request produces one message rather

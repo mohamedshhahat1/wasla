@@ -22,9 +22,9 @@ import pytest
 from httpx import AsyncClient
 
 from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
+from app.shared.jobs.queue import AgentJob, JobEnvelope
+from app.shared.jobs.retry import NO_RETRY
 from app.workers.ai_worker import AGENT_RETRY, AgentWorker, _TurnProgress
-from app.workers.queue import AgentJob, JobEnvelope
-from app.workers.retry import NO_RETRY
 from tests.fake_queue_redis import FakeQueueRedis
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

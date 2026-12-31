@@ -39,7 +39,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.inbox_service import InboxService
 from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
-from app.workers.queue import AgentQueue
+from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import BYTE_LIMIT, SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.integration.ai_harness import (

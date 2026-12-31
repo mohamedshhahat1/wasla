@@ -57,21 +57,10 @@
   "app/channels/registry.py": {"layer": "gateway", "target": "modules/channels/gateway/registry"},
   "app/channels/throughput.py": {"layer": "gateway", "target": "modules/channels/gateway/throughput"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/core/circuit.py": {"layer": "shared", "target": "shared/resilience/circuit"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
-  "app/core/embedding_space.py": {"layer": "shared", "target": "shared/openai/embedding_space"},
-  "app/core/events.py": {"layer": "shared", "target": "shared/realtime"},
-  "app/core/filenames.py": {"layer": "shared", "target": "shared/text/filenames"},
-  "app/core/locales.py": {"layer": "shared", "target": "shared/text/locales"},
-  "app/core/media_types.py": {"layer": "shared", "target": "shared/text/media_types"},
   "app/core/oauth_binding.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_binding"},
   "app/core/oauth_flow.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_flow"},
-  "app/core/object_store.py": {"layer": "shared", "target": "shared/storage/object_store"},
   "app/core/reauth.py": {"layer": "sessions", "target": "modules/identity/sessions/reauth"},
-  "app/core/redis.py": {"layer": "shared", "target": "shared/redis"},
-  "app/core/storage.py": {"layer": "shared", "target": "shared/storage/storage"},
-  "app/core/text_safety.py": {"layer": "shared", "target": "shared/text/text_safety"},
-  "app/core/timezones.py": {"layer": "shared", "target": "shared/text/timezones"},
   "app/core/token_store.py": {"layer": "sessions", "target": "modules/identity/sessions/token_store"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
@@ -135,11 +124,6 @@
   "app/integrations/meta/__init__.py": {"layer": "provider", "target": "modules/channels/providers/meta/__init__"},
   "app/integrations/meta/errors.py": {"layer": "provider", "target": "modules/channels/providers/meta/errors"},
   "app/integrations/meta/signature.py": {"layer": "provider", "target": "modules/channels/providers/meta/signature"},
-  "app/integrations/openai/__init__.py": {"layer": "shared", "target": "shared/openai/__init__"},
-  "app/integrations/openai/client.py": {"layer": "shared", "target": "shared/openai/client"},
-  "app/integrations/openai/embeddings.py": {"layer": "embeddings", "target": "shared/openai/embeddings"},
-  "app/integrations/openai/transcription.py": {"layer": "shared", "target": "shared/openai/transcription"},
-  "app/integrations/openai/types.py": {"layer": "shared", "target": "shared/openai/types"},
   "app/integrations/whatsapp/__init__.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/__init__"},
   "app/integrations/whatsapp/adapter.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/adapter"},
   "app/integrations/whatsapp/client.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/client"},
@@ -213,7 +197,6 @@
   "app/schemas/auth.py": {"layer": "schema", "target": "modules/identity/schemas/auth"},
   "app/schemas/billing.py": {"layer": "schema", "target": "modules/billing/schemas/billing"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
-  "app/schemas/bounds.py": {"layer": "shared", "target": "shared/text/bounds"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
   "app/schemas/campaign_segment.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign_segment"},
   "app/schemas/channel_capacity.py": {"layer": "schema", "target": "modules/channels/schemas/channel_capacity"},
@@ -235,7 +218,6 @@
   "app/schemas/platform_billing.py": {"layer": "schema", "target": "modules/billing/schemas/platform_billing"},
   "app/schemas/platform_entitlements.py": {"layer": "schema", "target": "modules/billing/schemas/platform_entitlements"},
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
-  "app/schemas/text.py": {"layer": "shared", "target": "shared/text/text"},
   "app/schemas/timezone.py": {"layer": "schema", "target": "modules/workspaces/schemas/timezone"},
   "app/schemas/topup.py": {"layer": "schema", "target": "modules/billing/schemas/topup"},
   "app/schemas/usage.py": {"layer": "schema", "target": "modules/usage/schemas"},
@@ -295,7 +277,6 @@
   "app/services/embedding_switch.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_switch"},
   "app/services/entitlement_service.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_service"},
   "app/services/entitlement_terms.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_terms"},
-  "app/services/extraction.py": {"layer": "shared", "target": "shared/documents/extraction"},
   "app/services/follow_up_sequences.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_sequences"},
   "app/services/follow_up_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_service"},
   "app/services/follow_up_settings_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_settings_service"},
@@ -332,7 +313,6 @@
   "app/services/payment_method_service.py": {"layer": "service", "target": "modules/billing/services/payment_method_service"},
   "app/services/payment_reconciliation_service.py": {"layer": "service", "target": "modules/billing/services/payment_reconciliation_service"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
-  "app/services/pdf_extract_child.py": {"layer": "shared", "target": "shared/documents/pdf_extract_child"},
   "app/services/pdf_structure.py": {"layer": "ingestion", "target": "modules/rag/ingestion/pdf_structure"},
   "app/services/personalisation.py": {"layer": "rule", "target": "modules/campaigns/rules/personalisation"},
   "app/services/plan_catalog.py": {"layer": "entitlements", "target": "modules/billing/entitlements/plan_catalog"},
@@ -373,11 +353,9 @@
   "app/workers/ai_worker.py": {"layer": "worker", "target": "workflows/agent_turn/worker"},
   "app/workers/billing_worker.py": {"layer": "worker", "target": "modules/billing/worker"},
   "app/workers/campaign_worker.py": {"layer": "worker", "target": "modules/campaigns/worker"},
-  "app/workers/dispatch.py": {"layer": "shared", "target": "shared/jobs/dispatch"},
   "app/workers/email_worker.py": {"layer": "worker", "target": "modules/notifications/worker"},
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/heartbeat.py": {"layer": "shared", "target": "shared/jobs/heartbeat"},
   "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
   "app/workers/ingestion_queue.py": {"layer": "ingestion", "target": "modules/rag/ingestion/queue"},
   "app/workers/ingestion_recovery.py": {"layer": "worker", "target": "modules/rag/workers/ingestion_recovery"},
@@ -388,11 +366,9 @@
   "app/workers/media_worker.py": {"layer": "worker", "target": "workflows/inbound_media/worker"},
   "app/workers/onboarding_worker.py": {"layer": "worker", "target": "workflows/whatsapp_coexistence/worker"},
   "app/workers/purge_worker.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge_worker"},
-  "app/workers/queue.py": {"layer": "shared", "target": "shared/jobs/queue"},
   "app/workers/queues.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/recovery.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/retention_worker.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/retry.py": {"layer": "shared", "target": "shared/jobs/retry"},
   "app/workers/runner.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/upload_worker.py": {"layer": "worker", "target": "modules/media/workers/upload_worker"}
  },
@@ -400,13 +376,6 @@
   "app/agents/disclosure.py": {
    "modules/workspaces/models/tenant": [
     "MAX_DISCLOSURE_LENGTH"
-   ]
-  },
-  "app/agents/memory.py": {
-   "shared/openai/tokens": [
-    "CHARACTERS_PER_TOKEN",
-    "NON_ASCII_CHARACTERS_PER_TOKEN",
-    "estimate_tokens"
    ]
   },
   "app/agents/registry.py": {
@@ -611,25 +580,6 @@
     "delete_workspace"
    ]
   },
-  "app/core/events.py": {
-   "bootstrap/realtime": [
-    "install"
-   ],
-   "modules/campaigns/realtime_hints": [
-    "_campaign_updated"
-   ],
-   "modules/conversations/realtime_hints": [
-    "_channel_of",
-    "_message_created",
-    "_message_updated",
-    "_CONVERSATION_FIELDS",
-    "_conversation_updated"
-   ],
-   "modules/follow_ups/realtime_hints": [
-    "_follow_up_changed",
-    "_follow_up_updated"
-   ]
-  },
   "app/db/models/campaign.py": {
    "modules/contacts/models/consent": [
     "OptOutSource",
@@ -823,17 +773,6 @@
     "release_follow_up_quiet_waits"
    ]
   },
-  "app/services/knowledge_limits.py": {
-   "shared/documents/limits": [
-    "MAX_SUBMITTED_CHARACTERS",
-    "MAX_PDF_BYTES",
-    "MAX_PDF_PAGES",
-    "MAX_EXTRACTED_CHARACTERS",
-    "EXTRACTION_TIMEOUT_SECONDS",
-    "MAX_CONCURRENT_EXTRACTIONS",
-    "EXTRACTION_MEMORY_BYTES"
-   ]
-  },
   "app/services/knowledge_service.py": {
    "modules/rag/ingestion/identity": [
     "content_hash",
@@ -886,10 +825,26 @@
     "CampaignRateLimit"
    ]
   },
-  "app/workers/queue.py": {
+  "app/shared/jobs/queue.py": {
    "modules/agents/turn_queue": [
     "AgentJob",
     "AgentQueue"
+   ]
+  },
+  "app/shared/realtime.py": {
+   "modules/campaigns/realtime_hints": [
+    "_campaign_updated"
+   ],
+   "modules/conversations/realtime_hints": [
+    "_channel_of",
+    "_message_created",
+    "_message_updated",
+    "_CONVERSATION_FIELDS",
+    "_conversation_updated"
+   ],
+   "modules/follow_ups/realtime_hints": [
+    "_follow_up_changed",
+    "_follow_up_updated"
    ]
   }
  }

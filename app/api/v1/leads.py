@@ -37,10 +37,10 @@ from app.schemas.lead import (
     LeadStatusRequest,
     LeadUpdateRequest,
 )
-from app.schemas.text import StorableText
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.http.pagination import CursorPage
 from app.shared.http.route import CommittingRoute
+from app.shared.text.text import StorableText
 
 router = APIRouter(route_class=CommittingRoute, prefix="/leads", tags=["leads"])
 

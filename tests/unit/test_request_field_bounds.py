@@ -287,6 +287,6 @@ def test_every_free_form_request_field_is_bounded(component: str, field: str, ro
     assert bounded, (
         f"{component}.{field} is reachable from {routes} and carries no bound. "
         f"Give it a max_length sized to its column, a max_digits matching its "
-        f"Numeric precision, or a validator using app.schemas.bounds - or add it "
+        f"Numeric precision, or a validator using app.shared.text.bounds - or add it "
         f"to EXEMPT with the reason and where the bound actually lives."
     )

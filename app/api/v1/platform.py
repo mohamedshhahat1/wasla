@@ -71,11 +71,11 @@ from app.schemas.invoice import (
     PaymentRecordRequest,
 )
 from app.schemas.platform import PlatformOverviewRead, WorkspacePageRead
-from app.schemas.text import StorableText
 from app.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
 from app.schemas.workspace import WorkspaceRead as WorkspaceStateRead
 from app.shared.exceptions import ValidationError
 from app.shared.http.route import CommittingRoute
+from app.shared.text.text import StorableText
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform", tags=["platform"])
 

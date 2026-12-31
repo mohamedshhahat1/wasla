@@ -77,6 +77,7 @@ from app.services.media_outcomes import MediaReason, status_for, text_for
 from app.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.services.owed_turns import owe_turn
 from app.shared.database.errors import is_data_exception
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     record_inbound_outcomes,
@@ -85,7 +86,6 @@ from app.shared.observability.telemetry import (
     record_status_resolutions,
 )
 from app.workers.media_queue import MediaJob, MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 
 logger = get_logger(__name__)
 

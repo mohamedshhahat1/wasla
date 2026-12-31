@@ -23,8 +23,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, select, text, update
 
 import app.workers.ingestion_worker as ingestion_worker_module
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.core.redis import RedisClient
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
@@ -35,13 +33,15 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
 )
 from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingsClient
+from app.shared.redis import RedisClient
 from app.workers.ingestion_queue import IngestionQueue
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.workers.ingestion_worker import IngestionWorker

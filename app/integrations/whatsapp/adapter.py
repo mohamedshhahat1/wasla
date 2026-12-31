@@ -62,7 +62,6 @@ from app.channels.media import MalformedMediaDescriptorError, locator_expired
 from app.channels.outcomes import SendNotAttemptedError
 from app.channels.policy import ChannelPolicy, SendMechanism
 from app.core.crypto import CredentialDecryptionError
-from app.core.storage import MediaUrlGrant
 from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentityScope
 from app.db.models.conversation import MessageKind, MessageStatus
 from app.db.models.media import MediaLocatorKind
@@ -88,6 +87,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.observability.logging import get_logger
+from app.shared.storage.storage import MediaUrlGrant
 
 logger = get_logger(__name__)
 

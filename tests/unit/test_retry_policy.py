@@ -24,8 +24,7 @@ from app.shared.exceptions import (
     TenantIsolationError,
     ValidationError,
 )
-from app.workers.ai_worker import AGENT_RETRY
-from app.workers.retry import (
+from app.shared.jobs.retry import (
     FIRST_ATTEMPT_TRANSIENT,
     IDEMPOTENT_RETRY,
     NO_RETRY,
@@ -34,6 +33,7 @@ from app.workers.retry import (
     RetryPolicy,
     classify,
 )
+from app.workers.ai_worker import AGENT_RETRY
 
 
 @pytest.mark.parametrize(

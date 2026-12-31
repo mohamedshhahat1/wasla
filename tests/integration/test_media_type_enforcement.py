@@ -25,8 +25,6 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.media_types import MediaTypeError
-from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -42,6 +40,8 @@ from app.services import messaging_service as messaging_module
 from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.storage.storage import LocalMediaStorage
+from app.shared.text.media_types import MediaTypeError
 from tests.fakes import as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -358,7 +358,7 @@ async def test_an_outbound_write_the_store_refused_stays_recoverable(
     names the object it meant to write, so reconciliation can ask the store
     whether it arrived after all. A write can fail on the way back.
     """
-    from app.core.storage import StorageError
+    from app.shared.storage.storage import StorageError
 
     class Refusing(LocalMediaStorage):
         async def put_at(self, *, key: str, data: bytes, mime_type: str | None = None) -> None:

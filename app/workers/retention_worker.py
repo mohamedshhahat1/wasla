@@ -30,7 +30,6 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.core.storage import MediaStorage, build_media_storage
 from app.repositories.campaign_repository import prune_create_keys
 from app.repositories.whatsapp_repository import WebhookPayloadRetention
 from app.services.business_initiated_ledger import BusinessInitiatedLedger
@@ -43,6 +42,7 @@ from app.shared.observability.telemetry import (
     record_retention_pass,
     record_webhook_payload_retention,
 )
+from app.shared.storage.storage import MediaStorage, build_media_storage
 
 logger = get_logger(__name__)
 

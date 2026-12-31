@@ -47,11 +47,11 @@ from app.db.models.conversation import (
 )
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
-from app.integrations.openai.types import ToolCall
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.rate_limits import UNKNOWN_CLIENT, client_identity
+from app.shared.openai.types import ToolCall
 from app.shared.security.rate_limit import account_identity
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fakes import as_request, as_responses

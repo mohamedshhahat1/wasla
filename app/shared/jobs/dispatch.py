@@ -25,11 +25,11 @@ from typing import Final, Literal
 
 from opentelemetry.trace import Span
 
+from app.shared.jobs.queue import DeadLetterRecord, JobEnvelope, ReliableQueue
+from app.shared.jobs.retry import FailureCategory, RetryPolicy, classify
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import JobOutcome, record_job_outcome
 from app.shared.observability.tracing import JOB_ATTEMPT, QUEUE, SpanKind, context_from, span
-from app.workers.queue import DeadLetterRecord, JobEnvelope, ReliableQueue
-from app.workers.retry import FailureCategory, RetryPolicy, classify
 
 logger = get_logger(__name__)
 

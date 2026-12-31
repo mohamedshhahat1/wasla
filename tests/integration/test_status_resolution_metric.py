@@ -21,7 +21,7 @@ from app.db.models.tenant import Tenant
 from app.services import channel_ingestion_service as ingestion_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
-from app.workers.queue import AgentQueue
+from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

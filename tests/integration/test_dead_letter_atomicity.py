@@ -28,13 +28,8 @@ import pytest
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from app.workers.queue import (
-    DEAD_LETTER_LIMIT,
-    AgentQueue,
-    DeadLetterRecord,
-    JobEnvelope,
-)
-from app.workers.retry import FailureCategory
+from app.shared.jobs.queue import DEAD_LETTER_LIMIT, AgentQueue, DeadLetterRecord, JobEnvelope
+from app.shared.jobs.retry import FailureCategory
 from tests.redis_url import redis_url_for
 
 pytestmark = pytest.mark.integration
@@ -44,7 +39,7 @@ async def _int(result: Awaitable[int] | int) -> int:
     """Narrow a redis-py command result.
 
     One class backs both the sync and async clients, so every command is typed
-    sync-or-async. The same narrowing `app.workers.queue._command` makes.
+    sync-or-async. The same narrowing `app.shared.jobs.queue._command` makes.
     """
     return await cast("Awaitable[int]", result)
 

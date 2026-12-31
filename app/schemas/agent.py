@@ -21,9 +21,9 @@ from app.db.models.agent import (
     AgentStatus,
 )
 from app.db.models.sentiment import SentimentLabel
-from app.schemas.bounds import TOOL_CONFIG, check_json
-from app.schemas.text import StorableText
 from app.shared.config.settings import MAX_AGENT_OUTPUT_TOKENS
+from app.shared.text.bounds import TOOL_CONFIG, check_json
+from app.shared.text.text import StorableText
 
 MAX_NAME_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 500
@@ -141,7 +141,7 @@ class ToolGrantRequest(BaseModel):
     enabled: bool = True
     # Shape belongs to the tool, so it is stored rather than modelled - but a
     # value nobody models is a value nobody bounds unless somebody does it
-    # here. See `app.schemas.bounds`.
+    # here. See `app.shared.text.bounds`.
     config: dict[str, Any] | None = None
 
     @field_validator("config")

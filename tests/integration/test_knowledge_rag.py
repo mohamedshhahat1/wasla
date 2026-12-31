@@ -16,11 +16,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.knowledge import DocumentSource, DocumentStatus, GenerationState
 from app.db.models.tenant import Tenant
-from app.integrations.openai.embeddings import EmbeddingError, EmbeddingFailure
 from app.repositories.knowledge_repository import DocumentChunkRepository
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_service import RetrievalService
 from app.shared.exceptions import TenantIsolationError, ValidationError
+from app.shared.openai.embeddings import EmbeddingError, EmbeddingFailure
 from tests.fake_embeddings import BrokenEmbeddings, FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.workspace_timezone import TEST_TIMEZONE

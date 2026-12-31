@@ -35,9 +35,9 @@ from typing import Final
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from app.core.embedding_space import EmbeddingSpace
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_query_cache
+from app.shared.openai.embedding_space import EmbeddingSpace
 
 logger = get_logger(__name__)
 

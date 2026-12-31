@@ -49,6 +49,8 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.shared.jobs.dispatch import SUCCEEDED, job_span
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.observability.telemetry import (
     CallOutcome,
     Provider,
@@ -56,8 +58,6 @@ from app.shared.observability.telemetry import (
     record_provider_call,
 )
 from app.shared.observability.tracing import JOB_OUTCOME, SpanKind, span
-from app.workers.dispatch import SUCCEEDED, job_span
-from app.workers.queue import JobEnvelope
 from tests.tracing_recorder import Recording, recording_spans
 
 pytestmark = pytest.mark.integration

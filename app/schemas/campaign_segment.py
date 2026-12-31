@@ -16,7 +16,7 @@ from app.db.models.campaign_segment import (
 from app.db.models.lead import LeadStatus
 from app.repositories.campaign_repository import AudienceFilter
 from app.schemas.campaign import MAX_RECENCY_DAYS
-from app.schemas.text import StorableText
+from app.shared.text.text import StorableText
 
 
 class _Payload(BaseModel):

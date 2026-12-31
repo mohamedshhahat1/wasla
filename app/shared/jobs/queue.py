@@ -64,9 +64,9 @@ from typing import Any, Final, Literal, Self, cast
 
 from redis.asyncio import Redis
 
-from app.core.redis import MAX_BLOCKING_SECONDS
+from app.shared.jobs.retry import RETRYABLE, FailureCategory, RetryPolicy
 from app.shared.observability.tracing import QUEUE, SpanKind, carrier, sanitise_carrier, span
-from app.workers.retry import RETRYABLE, FailureCategory, RetryPolicy
+from app.shared.redis import MAX_BLOCKING_SECONDS
 
 QUEUE_NAMESPACE: Final = "agent:jobs"
 # The other two queues' namespaces live here rather than each in its own module,

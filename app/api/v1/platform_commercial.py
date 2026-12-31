@@ -33,7 +33,6 @@ from app.schemas.custom_plan import (
     CustomPlanResult,
 )
 from app.schemas.platform_billing import MAX_PAGE, Page
-from app.schemas.text import StorableText
 from app.schemas.topup import (
     GrantWithdrawalResult,
     PlatformTopupProductRead,
@@ -49,6 +48,7 @@ from app.services.custom_plan_offer_service import offer_read
 from app.shared.channel import Channel
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
+from app.shared.text.text import StorableText
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])
 

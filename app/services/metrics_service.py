@@ -34,7 +34,6 @@ from sqlalchemy.pool import QueuePool
 
 from app.channels.policy import ChannelState
 from app.channels.registry import default_registry
-from app.core.embedding_space import EmbeddingSpace
 from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
     EngagedTurnSweep,
@@ -58,6 +57,8 @@ from app.services.media_horizons import claim_lease, release_horizon, unclaimed_
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.heartbeat import heartbeat_key
+from app.shared.jobs.queue import QUEUES, ReliableQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.metrics import (
     REGISTRY,
@@ -71,10 +72,9 @@ from app.shared.observability.telemetry import (
     read_redis_counters,
     read_redis_histograms,
 )
-from app.workers.heartbeat import heartbeat_key
+from app.shared.openai.embedding_space import EmbeddingSpace
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_recovery import unindexed_since
-from app.workers.queue import QUEUES, ReliableQueue
 from app.workers.runner import ALL_KINDS
 
 logger = get_logger(__name__)

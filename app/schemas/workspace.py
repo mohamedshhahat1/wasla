@@ -17,7 +17,6 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.disclosure import MAX_DISCLOSURE_LENGTH
-from app.core.timezones import MAX_TIMEZONE_LENGTH, format_offset, offset_of
 from app.db.models import Tenant
 from app.db.models.enums import TenantRole, TenantStatus
 from app.schemas.auth import (
@@ -26,7 +25,8 @@ from app.schemas.auth import (
     MINIMUM_SLUG_LENGTH,
     SLUG_PATTERN,
 )
-from app.schemas.text import StorableText
+from app.shared.text.text import StorableText
+from app.shared.text.timezones import MAX_TIMEZONE_LENGTH, format_offset, offset_of
 
 # What an operator may write when suspending a workspace. Bounded because it is
 # free text from a person that lands in an audit row, and audit metadata is read

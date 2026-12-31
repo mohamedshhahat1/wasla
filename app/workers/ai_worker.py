@@ -64,15 +64,12 @@ from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.redis import RedisClient
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.db.models.tenant import Tenant
-from app.integrations.openai.client import ResponsesClient, build_http_client
-from app.integrations.openai.embeddings import EMBED_QUERY, EmbeddingsClient
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.agent_turn_repository import (
     AgentTurnRepository,
@@ -98,6 +95,21 @@ from app.shared.exceptions import (
     ExternalServiceError,
     RateLimitedError,
 )
+from app.shared.jobs.dispatch import (
+    SUCCEEDED,
+    JobIdentity,
+    handle_failure,
+    job_span,
+    record_success,
+)
+from app.shared.jobs.queue import (
+    BLOCK_SECONDS,
+    AgentJob,
+    AgentQueue,
+    JobEnvelope,
+    MalformedJobError,
+)
+from app.shared.jobs.retry import FIRST_ATTEMPT_TRANSIENT, NO_RETRY, FailureCategory, RetryPolicy
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     record_agent_turn_outcome,
@@ -105,26 +117,9 @@ from app.shared.observability.telemetry import (
     record_entitlement_refusal,
 )
 from app.shared.observability.tracing import JOB_OUTCOME
-from app.workers.dispatch import (
-    SUCCEEDED,
-    JobIdentity,
-    handle_failure,
-    job_span,
-    record_success,
-)
-from app.workers.queue import (
-    BLOCK_SECONDS,
-    AgentJob,
-    AgentQueue,
-    JobEnvelope,
-    MalformedJobError,
-)
-from app.workers.retry import (
-    FIRST_ATTEMPT_TRANSIENT,
-    NO_RETRY,
-    FailureCategory,
-    RetryPolicy,
-)
+from app.shared.openai.client import ResponsesClient, build_http_client
+from app.shared.openai.embeddings import EMBED_QUERY, EmbeddingsClient
+from app.shared.redis import RedisClient
 
 logger = get_logger(__name__)
 

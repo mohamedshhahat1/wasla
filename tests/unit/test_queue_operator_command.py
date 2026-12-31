@@ -12,9 +12,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.workers.queue import DeadLetterRecord, JobEnvelope, ReliableQueue
+from app.shared.jobs.queue import DeadLetterRecord, JobEnvelope, ReliableQueue
+from app.shared.jobs.retry import FailureCategory
 from app.workers.queues import IDEMPOTENT_QUEUES, build_parser, dead_letters, replay, status
-from app.workers.retry import FailureCategory
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis, as_redis_client
 

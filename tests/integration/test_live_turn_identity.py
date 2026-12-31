@@ -34,7 +34,6 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.redis import RedisClient
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.conversation import Message
 from app.db.models.tenant import Tenant
@@ -43,8 +42,9 @@ from app.main import create_app
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue
+from app.shared.redis import RedisClient
 from app.workers.ai_worker import AgentWorker
-from app.workers.queue import AgentJob, AgentQueue
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

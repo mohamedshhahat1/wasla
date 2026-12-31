@@ -44,7 +44,6 @@ from app.api.dependencies import (
     WorkspaceMembershipDep,
     WorkspaceServiceDep,
 )
-from app.core.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
 from app.db.models import Tenant
 from app.schemas.workspace import (
     CampaignSettingsRead,
@@ -78,6 +77,7 @@ from app.shared.exceptions import ValidationError
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.rate_limits import AuthRateLimit, WorkspaceGatesRateLimit, WorkspaceRateLimit
 from app.shared.http.route import CommittingRoute
+from app.shared.text.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
 
 router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
 

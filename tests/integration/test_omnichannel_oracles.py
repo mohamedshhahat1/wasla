@@ -59,8 +59,8 @@ from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.workers.media_queue import MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 from scripts.omnichannel_invariants import (
     CAMPAIGN_INVARIANTS,
     CENSUS,

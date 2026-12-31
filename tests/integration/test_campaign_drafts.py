@@ -503,7 +503,7 @@ async def test_another_workspace_s_campaign_is_not_found_for_any_draft_route(
 async def test_the_retention_sweep_forgets_create_keys_after_a_day(
     database: Database, tmp_path: Any
 ) -> None:
-    from app.core.storage import LocalMediaStorage
+    from app.shared.storage.storage import LocalMediaStorage
     from app.workers.retention_worker import RetentionWorker
     from tests.integration.campaign_harness import harness_settings
 

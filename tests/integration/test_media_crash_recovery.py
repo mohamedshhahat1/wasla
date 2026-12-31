@@ -38,7 +38,6 @@ import pytest_asyncio
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.object_store import S3MediaStorage
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -52,6 +51,7 @@ from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.media_upload_service import MediaUploadReconciler
+from app.shared.storage.object_store import S3MediaStorage
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

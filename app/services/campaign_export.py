@@ -15,8 +15,8 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Final
 
-from app.core.timezones import local
 from app.repositories.campaign_repository import ExportRow
+from app.shared.text.timezones import local
 
 COLUMNS: Final = (
     "contact_name",

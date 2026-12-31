@@ -26,7 +26,6 @@ from app.db.models.conversation import (
 )
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.sentiment import ConversationPriority, MessageSentiment, SentimentLabel
-from app.integrations.openai.types import TokenUsage
 from app.services import sentiment_service as service_module
 from app.services.inbox_service import ModeTransition
 from app.services.sentiment_reader import SentimentReading
@@ -35,6 +34,7 @@ from app.services.sentiment_service import (
     SentimentService,
 )
 from app.shared.exceptions import ExternalServiceError, RateLimitedError
+from app.shared.openai.types import TokenUsage
 from tests.fakes import as_analyzer, as_session
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

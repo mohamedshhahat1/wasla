@@ -19,7 +19,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import LocalMediaStorage
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.conversation import MessageOrigin
 from app.db.models.media import MediaStorageState
@@ -29,6 +28,7 @@ from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
+from app.shared.storage.storage import LocalMediaStorage
 from tests import media_harness as h
 
 pytestmark = pytest.mark.integration

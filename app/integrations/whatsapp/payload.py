@@ -53,10 +53,10 @@ from app.channels.inbound import (
     ReplyAction,
     ReplyActionSource,
 )
-from app.core.filenames import display_filename
-from app.core.media_types import MAX_MIME_TYPE_LENGTH
 from app.db.models.channel import MAX_IDENTITY_VALUE_LENGTH
 from app.db.models.media import MAX_MEDIA_HANDLE_LENGTH
+from app.shared.text.filenames import display_filename
+from app.shared.text.media_types import MAX_MIME_TYPE_LENGTH
 
 TEXT_TYPE = "text"
 # A customer editing (within 15 minutes) or revoking (within two days) a

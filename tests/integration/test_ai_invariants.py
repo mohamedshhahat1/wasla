@@ -38,7 +38,7 @@ from app.db.models.agent_turn import (
     TurnOutcome,
 )
 from app.db.models.conversation import Message
-from app.integrations.openai.types import MAX_REPORTED_TOKENS
+from app.shared.openai.types import MAX_REPORTED_TOKENS
 from app.workers.billing_worker import POLL_SECONDS
 from scripts.omnichannel_invariants import _NOT_CHARGEABLE
 from tests.integration.ai_harness import settings_for

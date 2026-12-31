@@ -20,7 +20,6 @@ from typing import Any
 import pytest
 from sqlalchemy import select, update
 
-from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.lead import Lead, LeadSource, LeadStatus
@@ -28,6 +27,7 @@ from app.services.campaign_service import CampaignService
 from app.services.media_retention_service import MediaRetentionService
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.database.session import Database
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,

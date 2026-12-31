@@ -21,8 +21,8 @@ from typing import Final
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.embedding_space import EmbeddingSpace
 from app.services.document_indexing import CLAIM_LEASE, MAX_INDEXING_ATTEMPTS
+from app.shared.openai.embedding_space import EmbeddingSpace
 
 # `{scope}` is replaced by a tenant predicate on the named alias, or `TRUE`.
 VIOLATIONS: Final[dict[str, str]] = {

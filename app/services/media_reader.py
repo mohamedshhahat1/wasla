@@ -24,12 +24,12 @@ import base64
 from dataclasses import dataclass
 from typing import Final
 
-from app.integrations.openai.client import RESPOND_VISION, ResponsesClient
-from app.integrations.openai.transcription import TranscriptionClient
-from app.integrations.openai.types import Turn
-from app.services import extraction
+from app.shared.documents import extraction
 from app.shared.exceptions import ExternalServiceError
 from app.shared.observability.logging import get_logger
+from app.shared.openai.client import RESPOND_VISION, ResponsesClient
+from app.shared.openai.transcription import TranscriptionClient
+from app.shared.openai.types import Turn
 
 logger = get_logger(__name__)
 

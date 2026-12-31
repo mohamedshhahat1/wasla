@@ -33,7 +33,6 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import MediaStorage
 from app.db.models.media import MediaStatus, MessageMedia
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.media_repository import (
@@ -44,9 +43,10 @@ from app.repositories.media_repository import (
 from app.services.media_horizons import claim_lease, unclaimed_horizon
 from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentJob
 from app.shared.observability.logging import get_logger
+from app.shared.storage.storage import MediaStorage
 from app.workers.media_queue import MediaJob
-from app.workers.queue import AgentJob
 
 logger = get_logger(__name__)
 

@@ -77,7 +77,6 @@ from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import MediaStorage, StorageError
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.media import MediaStorageState, MessageMedia
 from app.db.models.usage import UsageEventType
@@ -86,6 +85,7 @@ from app.repositories.media_repository import PlatformMediaRepository
 from app.services.media_service import content_hash
 from app.services.usage_service import UsageRecorder
 from app.shared.observability.logging import get_logger
+from app.shared.storage.storage import MediaStorage, StorageError
 
 logger = get_logger(__name__)
 

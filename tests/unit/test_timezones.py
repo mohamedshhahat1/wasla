@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.core import timezones
+from app.shared.text import timezones
 
 
 def test_cairo_observes_daylight_saving() -> None:

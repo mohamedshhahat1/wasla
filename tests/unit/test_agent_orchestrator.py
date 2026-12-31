@@ -42,11 +42,11 @@ from app.db.models.conversation import (
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.sentiment import SentimentLabel
 from app.db.models.tool_execution import ToolExecution as ToolExecutionRecord
-from app.integrations.openai.types import AgentReply, TokenUsage, ToolCall
 from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS
 from app.services.sentiment_service import SentimentOutcome
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
+from app.shared.openai.types import AgentReply, TokenUsage, ToolCall
 from tests.fakes import as_embeddings, as_http_client, as_responses, as_sentiment, as_session
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

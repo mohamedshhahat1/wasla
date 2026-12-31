@@ -37,22 +37,24 @@ from pathlib import Path
 from typing import Final
 
 from app.db.models.knowledge import DocumentSource
-from app.services import extraction
-from app.services.extraction import DocumentTooLargeError, UnreadableDocumentError
 from app.services.knowledge_limits import (
-    EXTRACTION_MEMORY_BYTES,
-    EXTRACTION_TIMEOUT_SECONDS,
     MAX_ARCHIVE_COMPRESSION_RATIO,
     MAX_ARCHIVE_ENTRIES,
     MAX_ARCHIVE_UNCOMPRESSED_BYTES,
     MAX_BINARY_DOCUMENT_BYTES,
     MAX_CELL_CHARACTERS,
-    MAX_EXTRACTED_CHARACTERS,
     MAX_SHEETS,
     MAX_TABLE_COLUMNS,
     MAX_TABLE_ROWS,
 )
 from app.services.office_extract_child import cell_text, render_row
+from app.shared.documents import extraction
+from app.shared.documents.extraction import DocumentTooLargeError, UnreadableDocumentError
+from app.shared.documents.limits import (
+    EXTRACTION_MEMORY_BYTES,
+    EXTRACTION_TIMEOUT_SECONDS,
+    MAX_EXTRACTED_CHARACTERS,
+)
 from app.shared.exceptions import ValidationError, WaslaError
 from app.shared.observability.logging import get_logger
 

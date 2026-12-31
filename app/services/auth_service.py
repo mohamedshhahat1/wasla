@@ -12,7 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.timezones import validated as validated_timezone
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.audit import AuditAction, AuditActorKind
@@ -55,6 +54,7 @@ from app.shared.security.security import (
     validate_password_strength,
     verify_password,
 )
+from app.shared.text.timezones import validated as validated_timezone
 
 logger = get_logger(__name__)
 

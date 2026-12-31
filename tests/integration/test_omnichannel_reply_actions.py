@@ -48,8 +48,8 @@ from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.security.security import create_access_token
-from app.workers.queue import AgentJob, AgentQueue
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.consent import consent_of, opted_out_at
 from tests.workspace_timezone import TEST_TIMEZONE

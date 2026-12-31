@@ -37,7 +37,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from redis.asyncio import Redis
-from sqlalchemy import event, inspect, select
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.base import NO_VALUE
 
@@ -301,25 +301,6 @@ async def _publish(redis: Redis, hints: list[RealtimeEvent]) -> None:
         await record_events_published(hint.type)
 
 
-def install() -> None:
-    """Register the collectors and the commit hooks once per process."""
-    if getattr(install, "_done", False):
-        return
-    from app.db.models.campaign import Campaign
-    from app.db.models.conversation import Conversation, Message
-    from app.db.models.follow_up import FollowUp
-
-    event.listen(Message, "after_insert", _message_created)
-    event.listen(Message, "after_update", _message_updated)
-    event.listen(Conversation, "after_update", _conversation_updated)
-    event.listen(FollowUp, "after_insert", _follow_up_changed)
-    event.listen(FollowUp, "after_update", _follow_up_updated)
-    event.listen(Campaign, "after_update", _campaign_updated)
-    event.listen(Session, "after_commit", _after_commit)
-    event.listen(Session, "after_rollback", _after_rollback)
-    install._done = True  # type: ignore[attr-defined]
-
-
 __all__ = [
     "CLOSED",
     "EVENT_TYPES",
@@ -328,7 +309,6 @@ __all__ = [
     "RealtimeEvent",
     "drain",
     "event_sink",
-    "install",
     "set_event_sink",
     "stage",
     "stream_key",

@@ -127,7 +127,7 @@ def test_the_unabridged_totals_survive_the_fold() -> None:
 
 
 def test_cached_and_reasoning_tokens_are_read_from_the_usage_details() -> None:
-    from app.integrations.openai.types import TokenUsage
+    from app.shared.openai.types import TokenUsage
 
     usage = TokenUsage.from_payload(
         {

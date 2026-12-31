@@ -42,9 +42,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.embedding_space import EmbeddingSpace
-from app.core.storage import MediaStorage, StorageError, build_key, write_object
-from app.core.text_safety import has_visible_content, storable_problem
 from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import (
@@ -57,7 +54,6 @@ from app.db.models.knowledge import (
 )
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.user import User
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,
     TRIGGER_REPLACED,
@@ -71,7 +67,7 @@ from app.repositories.knowledge_repository import (
     KnowledgeBaseRepository,
     Snapshot,
 )
-from app.services import document_formats, extraction, pdf_structure
+from app.services import document_formats, pdf_structure
 from app.services.audit_service import AuditTrail
 from app.services.document_indexing import (
     ClaimRefusal,
@@ -80,11 +76,12 @@ from app.services.document_indexing import (
     session_units,
 )
 from app.services.entitlement_service import hold_limit_lock
-from app.services.knowledge_limits import MAX_EXTRACTED_CHARACTERS, MAX_SUBMITTED_CHARACTERS
 from app.services.text_normalisation import for_storage
 from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released
+from app.shared.documents import extraction
+from app.shared.documents.limits import MAX_EXTRACTED_CHARACTERS, MAX_SUBMITTED_CHARACTERS
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
@@ -92,6 +89,10 @@ from app.shared.observability.telemetry import (
     record_format_refusal,
     record_replacement,
 )
+from app.shared.openai.embedding_space import EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingsClient
+from app.shared.storage.storage import MediaStorage, StorageError, build_key, write_object
+from app.shared.text.text_safety import has_visible_content, storable_problem
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)

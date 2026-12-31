@@ -28,7 +28,6 @@ import pytest_asyncio
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -43,9 +42,10 @@ from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob
+from app.shared.storage.storage import LocalMediaStorage
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
-from app.workers.queue import AgentJob
 from tests import media_harness as h
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -35,7 +35,6 @@ from time import perf_counter
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import MediaStorage, build_media_storage
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import Campaign, CampaignStopReason
 from app.integrations.whatsapp.client import build_http_client
@@ -50,6 +49,7 @@ from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_campaign_stop
+from app.shared.storage.storage import MediaStorage, build_media_storage
 
 logger = get_logger(__name__)
 

@@ -32,7 +32,6 @@ from app.api.dependencies import (
     MessagingServiceDep,
     TenantAdminDep,
 )
-from app.core.timezones import local, local_midnight
 from app.db.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
     Campaign,
@@ -85,6 +84,7 @@ from app.shared.http.rate_limits import CHARGED_AFTER_ETAG, charge_deferred
 from app.shared.http.route import CommittingRoute
 from app.shared.http.uploads import read_capped
 from app.shared.observability.telemetry import record_campaign_event
+from app.shared.text.timezones import local, local_midnight
 
 router = APIRouter(route_class=CommittingRoute, prefix="/campaigns", tags=["campaigns"])
 

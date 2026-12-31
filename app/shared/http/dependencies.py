@@ -14,9 +14,9 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app.core.redis import RedisClient
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.redis import RedisClient
 
 
 def get_settings_from_state(request: Request) -> Settings:

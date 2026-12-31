@@ -55,7 +55,7 @@ from app.services.channel_ingestion_service import (
 from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.workers.queue import AgentQueue
+from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.ai_harness import (

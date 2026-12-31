@@ -56,7 +56,9 @@ async def test_every_inbox_state_reads_back_as_the_inbox_draws_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     shop, db = inbox.mine, inbox.database
-    monkeypatch.setattr("app.core.storage.build_media_storage", lambda settings: inbox.storage)
+    monkeypatch.setattr(
+        "app.shared.storage.storage.build_media_storage", lambda settings: inbox.storage
+    )
     monkeypatch.setattr(inbox.storage, "put_at", Store.put_at.__get__(inbox.storage), raising=False)
     conversation = await customer(
         db,

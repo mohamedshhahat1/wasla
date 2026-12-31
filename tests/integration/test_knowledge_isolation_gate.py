@@ -175,8 +175,8 @@ async def test_a_foreign_document_id_is_not_found_on_any_new_route(indexing: Ind
 async def test_originals_are_kept_under_the_workspaces_own_prefix(
     indexing: Indexing, tmp_path: Path
 ) -> None:
-    from app.core.storage import LocalMediaStorage
     from app.services.knowledge_service import KnowledgeService
+    from app.shared.storage.storage import LocalMediaStorage
 
     twins = await build_twins(indexing)
     storage = LocalMediaStorage(tmp_path)

@@ -442,7 +442,7 @@ describe("TH-04 / TH-05 / CP-03: media", () => {
     });
   });
   it("the send types are the backend's canonical list", () => {
-    const backend = readFileSync(join(__dirname, "../../../../app/core/media_types.py"), "utf8");
+    const backend = readFileSync(join(__dirname, "../../../../app/shared/text/media_types.py"), "utf8");
     for (const type of SEND_TYPES) expect(backend).toContain(`"${type}"`);
   });
   it("a download name has no path and no control character", () => {

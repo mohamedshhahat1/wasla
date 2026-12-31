@@ -14,7 +14,6 @@ from pathlib import Path
 import pytest
 
 import app.services.chunking as chunking_module
-from app.agents.memory import estimate_tokens
 from app.services.chunking import (
     CHUNK_OVERLAP_TOKENS,
     MAX_CHUNK_TOKENS,
@@ -24,6 +23,7 @@ from app.services.chunking import (
     split,
 )
 from app.services.text_normalisation import for_storage
+from app.shared.openai.tokens import estimate_tokens
 
 CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "rag" / "eval" / "corpus"
 NUMBER = re.compile(r"\d[\d,.]*\d|\d")

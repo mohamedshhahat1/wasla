@@ -1182,7 +1182,7 @@ store and read back one object under a scratch tenant id:
 docker compose -f docker-compose.prod.yml exec api python - <<'PY'
 import asyncio, uuid
 from app.shared.config.settings import get_settings
-from app.core.storage import build_media_storage
+from app.shared.storage.storage import build_media_storage
 
 async def main() -> None:
     store = build_media_storage(get_settings())

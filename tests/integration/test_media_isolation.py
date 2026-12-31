@@ -32,8 +32,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.object_store import S3MediaStorage
-from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.conversation import (
     Contact,
@@ -51,6 +49,8 @@ from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.providers import get_media_storage
 from app.shared.security.security import hash_password
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from tests.conftest import AllowingEntitlements
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import store_object

@@ -14,8 +14,8 @@ import zlib
 import pytest
 from pypdf import PdfWriter
 
-from app.services import extraction
-from app.services.extraction import (
+from app.shared.documents import extraction
+from app.shared.documents.extraction import (
     UnreadableDocumentError,
     extract_document,
     extract_pdf_bounded,

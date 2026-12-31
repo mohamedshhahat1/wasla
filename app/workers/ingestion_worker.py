@@ -24,34 +24,30 @@ from __future__ import annotations
 
 import asyncio
 
-from app.core.redis import RedisClient
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.integrations.openai.embeddings import (
-    EMBED_INGEST,
-    EmbeddingsClient,
-    build_http_client,
-)
 from app.services.document_indexing import IndexingOutcome, committed_units, run_indexing
 from app.services.embedding_spaces import next_space_client
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.observability.logging import get_logger
-from app.shared.observability.telemetry import record_ingestion_outcome
-from app.shared.observability.tracing import JOB_OUTCOME
-from app.workers.dispatch import (
+from app.shared.jobs.dispatch import (
     SUCCEEDED,
     JobIdentity,
     handle_failure,
     job_span,
     record_success,
 )
+from app.shared.jobs.queue import JobEnvelope, MalformedJobError
+from app.shared.jobs.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_ingestion_outcome
+from app.shared.observability.tracing import JOB_OUTCOME
+from app.shared.openai.embeddings import EMBED_INGEST, EmbeddingsClient, build_http_client
+from app.shared.redis import RedisClient
 from app.workers.ingestion_queue import (
     BLOCK_SECONDS,
     IngestionJob,
     IngestionQueue,
 )
-from app.workers.queue import JobEnvelope, MalformedJobError
-from app.workers.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory
 
 logger = get_logger(__name__)
 

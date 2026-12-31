@@ -22,8 +22,8 @@ from datetime import timedelta
 from typing import Any, Final, Literal, Protocol
 
 from app.db.models.follow_up_sequence import AI_SKIP_REASONS, SequenceSkipReason
-from app.integrations.openai.client import RESPOND_FOLLOW_UP, ResponsesClient
-from app.integrations.openai.types import StructuredFormat, Turn
+from app.shared.openai.client import RESPOND_FOLLOW_UP, ResponsesClient
+from app.shared.openai.types import StructuredFormat, Turn
 
 #: A follow-up is short; the ceiling bounds what one step may cost.
 STEP_MAX_OUTPUT_TOKENS: Final = 400

@@ -25,7 +25,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.orchestrator import AgentOutcome
-from app.core.storage import LocalMediaStorage
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.conversation import (
@@ -50,7 +49,6 @@ from app.db.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
-from app.integrations.openai.types import TokenUsage
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.repositories.usage_repository import UsageEventRepository
 from app.services import messaging_service as messaging_module
@@ -61,8 +59,10 @@ from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentJob
+from app.shared.openai.types import TokenUsage
+from app.shared.storage.storage import LocalMediaStorage
 from app.workers.ai_worker import AgentWorker, _TurnProgress
-from app.workers.queue import AgentJob
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_media_reader, as_redis_client, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

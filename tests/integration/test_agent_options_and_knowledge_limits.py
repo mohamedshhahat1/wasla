@@ -31,6 +31,7 @@ from app.schemas.knowledge import MAX_DOCUMENT_TITLE_LENGTH
 from app.services import document_formats, knowledge_limits
 from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
+from app.shared.documents import limits as document_limits
 from app.shared.exceptions import ValidationError
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -255,8 +256,8 @@ async def test_the_limits_are_the_checks_own_constants(make_app: AppFactory) -> 
         assert by_source[source.value]["media_types"] == [document_formats.MEDIA_TYPES[source]]
     assert by_source["pdf"]["max_bytes"] == knowledge_limits.MAX_BINARY_DOCUMENT_BYTES == 300_000
     assert by_source["text"]["max_bytes"] == document_formats.MAX_TEXT_UPLOAD_BYTES == 1_600_000
-    assert body["max_pdf_pages"] == knowledge_limits.MAX_PDF_PAGES
-    assert body["max_characters"] == knowledge_limits.MAX_SUBMITTED_CHARACTERS
+    assert body["max_pdf_pages"] == document_limits.MAX_PDF_PAGES
+    assert body["max_characters"] == document_limits.MAX_SUBMITTED_CHARACTERS
     assert body["max_title_length"] == MAX_DOCUMENT_TITLE_LENGTH == 300
 
 

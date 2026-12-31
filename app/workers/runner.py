@@ -27,13 +27,11 @@ from collections.abc import Iterable, Sequence
 from typing import Final, Protocol
 
 import app.db.models  # noqa: F401 - registers every table
-from app.core.circuit import set_circuit_store
-from app.core.events import drain as drain_events
-from app.core.events import install as install_events
-from app.core.events import set_event_sink
-from app.core.redis import RedisClient
+from app.bootstrap.realtime import install as install_events
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database
+from app.shared.jobs.heartbeat import DEFAULT_INTERVAL_SECONDS, Heartbeat, all_alive
+from app.shared.jobs.queue import LEASE_RENEWAL_FRACTION, ReliableQueue
 from app.shared.observability.logging import configure_logging, get_logger
 from app.shared.observability.telemetry import set_counter_sink
 from app.shared.observability.tracing import (
@@ -41,16 +39,15 @@ from app.shared.observability.tracing import (
     configure_tracing,
     shutdown_tracing,
 )
+from app.shared.realtime import drain as drain_events
+from app.shared.realtime import set_event_sink
+from app.shared.redis import RedisClient
+from app.shared.resilience.circuit import set_circuit_store
 from app.workers.ai_worker import AgentWorker
 from app.workers.billing_worker import BillingWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.email_worker import EmailWorker
 from app.workers.follow_up_worker import FollowUpWorker
-from app.workers.heartbeat import (
-    DEFAULT_INTERVAL_SECONDS,
-    Heartbeat,
-    all_alive,
-)
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.workers.ingestion_worker import IngestionWorker
@@ -58,7 +55,6 @@ from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
 from app.workers.onboarding_worker import OnboardingWorker
 from app.workers.purge_worker import PurgeWorker
-from app.workers.queue import LEASE_RENEWAL_FRACTION, ReliableQueue
 from app.workers.recovery import RecoveryWorker
 from app.workers.retention_worker import RetentionWorker
 from app.workers.upload_worker import UploadRecoveryWorker

@@ -36,9 +36,9 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import app.db.models  # noqa: F401 - registers every table
-from app.core.object_store import S3MediaStorage
-from app.core.storage import build_key
 from app.db.models.media import MediaStorageState, MessageMedia
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import build_key
 
 # The same synthetic bytes the parent expects back.
 PNG = b"\x89PNG\r\n\x1a\n" + b"a synthetic photograph" * 16

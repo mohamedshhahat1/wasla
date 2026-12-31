@@ -27,7 +27,7 @@ from enum import StrEnum
 from typing import Final
 from urllib.parse import urlencode
 
-from app.core.locales import DEFAULT_LOCALE, SUPPORTED_LOCALES
+from app.shared.text.locales import DEFAULT_LOCALE, SUPPORTED_LOCALES
 
 
 class EmailTemplate(StrEnum):

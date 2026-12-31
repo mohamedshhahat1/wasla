@@ -48,7 +48,6 @@ from app.channels.outcomes import (
 from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
 from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
-from app.core.storage import MediaStorage, StorageError
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import (
@@ -187,6 +186,7 @@ from app.shared.observability.telemetry import (
     record_campaign_wait,
     record_template_header_upload,
 )
+from app.shared.storage.storage import MediaStorage, StorageError
 
 logger = get_logger(__name__)
 

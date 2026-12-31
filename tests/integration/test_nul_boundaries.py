@@ -7,7 +7,7 @@ the CRM and knowledge fields had been closed. Each is driven here through the
 real route against a real database, and each case asserts that nothing was
 written and that the refusal was not an unhandled error.
 
-The rule is the existing `StorableText` contract (`app.core.text_safety`), not a
+The rule is the existing `StorableText` contract (`app.shared.text.text_safety`), not a
 second one. It refuses NUL and unencodable text and keeps everything else a
 person can type - so the same tests pin that Arabic, emoji and SQL
 metacharacters still work, at the length limits.

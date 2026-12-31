@@ -18,11 +18,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.transcription import TranscriptionClient
-from app.services import extraction
-from app.services.extraction import UnreadableDocumentError
-from app.services.knowledge_limits import MAX_PDF_BYTES
 from app.services.media_reader import (
     DocumentBeyondLimitsError,
     MediaReader,
@@ -30,7 +25,12 @@ from app.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
+from app.shared.documents import extraction
+from app.shared.documents.extraction import UnreadableDocumentError
+from app.shared.documents.limits import MAX_PDF_BYTES
 from app.shared.exceptions import ExternalServiceError
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.transcription import TranscriptionClient
 from tests.pdf_fixtures import (
     POISON_PDF_CLASSES,
     amplifying_pdf,

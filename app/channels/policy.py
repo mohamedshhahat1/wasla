@@ -21,10 +21,10 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Final, Literal, Protocol
 
-from app.core.media_types import MEDIA_TYPE_NOT_ALLOWED
 from app.db.models.conversation import Conversation, MessageOrigin
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
+from app.shared.text.media_types import MEDIA_TYPE_NOT_ALLOWED
 
 #: A free-form send after the channel's window closed: the composer switches to
 #: templates (FEB-06, EC4-02).

@@ -8,9 +8,9 @@ from typing import Annotated
 import httpx
 from fastapi import Depends
 
-from app.core.storage import MediaStorage, build_media_storage
-from app.integrations.openai.embeddings import build_http_client as build_embeddings_http_client
 from app.shared.http.dependencies import SettingsDep
+from app.shared.openai.embeddings import build_http_client as build_embeddings_http_client
+from app.shared.storage.storage import MediaStorage, build_media_storage
 
 
 async def get_provider_http() -> AsyncIterator[httpx.AsyncClient]:

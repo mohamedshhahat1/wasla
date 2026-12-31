@@ -36,18 +36,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import MediaContent, PreparedContent
 from app.channels.policy import PolicyRefusalError
-from app.core.storage import (
+from app.db.models.conversation import Message, MessageOrigin
+from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.services import messaging_service as messaging_module
+from app.services.messaging_service import MessagingService
+from app.shared.config.settings import Settings
+from app.shared.storage.storage import (
     MAX_SIGNED_URL_TTL,
     MediaUrlGrant,
     SignedUrlStorage,
     StorageError,
     build_key,
 )
-from app.db.models.conversation import Message, MessageOrigin
-from app.integrations.whatsapp.adapter import WhatsAppAdapter
-from app.services import messaging_service as messaging_module
-from app.services.messaging_service import MessagingService
-from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter
 from tests.integration.test_object_store import _s3_or_skip
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant

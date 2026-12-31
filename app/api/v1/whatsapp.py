@@ -24,7 +24,6 @@ from app.api.dependencies import (
     WhatsAppAccountServiceDep,
     WhatsAppOnboardingServiceDep,
 )
-from app.core.timezones import local
 from app.db.models import WhatsAppAccountStatus
 from app.db.models.whatsapp import OnboardingMode, WhatsAppAccount
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
@@ -48,6 +47,7 @@ from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
+from app.shared.text.timezones import local
 
 router = APIRouter(route_class=CommittingRoute, prefix="/whatsapp/accounts", tags=["WhatsApp"])
 # Embedded Signup (ADR-204): the second connect adapter beside the form above.

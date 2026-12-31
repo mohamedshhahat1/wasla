@@ -213,9 +213,9 @@ async def media(session: AsyncSession, conversation_id: str, state: str) -> dict
 
 async def voice_note(session: AsyncSession, conversation_id: str) -> dict[str, object]:
     """An inbound voice note, its bytes in the deployment's store, transcript ready."""
-    from app.core.storage import build_key, build_media_storage
     from app.db.models.media import MediaStatus, MediaStorageState
     from app.shared.config.settings import get_settings
+    from app.shared.storage.storage import build_key, build_media_storage
 
     message, item = await _inbound_file(
         session,

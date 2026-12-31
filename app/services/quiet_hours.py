@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Final
 
-from app.core.timezones import zone
+from app.shared.text.timezones import zone
 
 if TYPE_CHECKING:
     from app.db.models.tenant import Tenant

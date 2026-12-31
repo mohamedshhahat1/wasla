@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.db.models.billing import BillingInterval
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_method import PaymentMethod
-from app.schemas.text import StorableText
+from app.shared.text.text import StorableText
 
 
 def _money(amount: Decimal) -> str:

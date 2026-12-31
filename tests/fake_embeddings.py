@@ -22,9 +22,9 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.integrations.openai.embeddings import EmbeddingBatch
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingBatch
 
 #: The model the fakes claim to be, which is the deployment default.
 FAKE_MODEL = "text-embedding-3-small"

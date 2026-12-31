@@ -28,7 +28,7 @@ import weakref
 from pathlib import Path
 from typing import Final
 
-from app.services.knowledge_limits import (
+from app.shared.documents.limits import (
     EXTRACTION_MEMORY_BYTES,
     EXTRACTION_TIMEOUT_SECONDS,
     MAX_CONCURRENT_EXTRACTIONS,

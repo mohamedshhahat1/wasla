@@ -13,10 +13,10 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.timezones import CANONICAL_TIMEZONES, SUGGESTED_TIMEZONES, TZDATA_VERSION
 from app.db.models import Tenant, TenantRole
 from app.db.models.audit import AuditAction, AuditLog
 from app.schemas.workspace import WorkspaceCreateRequest
+from app.shared.text.timezones import CANONICAL_TIMEZONES, SUGGESTED_TIMEZONES, TZDATA_VERSION
 from tests.integration.test_workspace_lifecycle import (  # noqa: F401 - fixtures
     API,
     PASSWORD,
@@ -86,7 +86,7 @@ def test_every_listed_zone_is_accepted_and_no_alias_is() -> None:
     """The list and the validator are one list (TZ-02)."""
     for name in CANONICAL_TIMEZONES:
         assert WorkspaceCreateRequest(name="W", slug="w-ok", timezone=name).timezone == name
-    from app.core.timezones import UnknownTimezoneError, validated
+    from app.shared.text.timezones import UnknownTimezoneError, validated
 
     for name in CANONICAL_TIMEZONES:
         assert validated(name) == name

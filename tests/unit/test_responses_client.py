@@ -25,21 +25,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.openai.client import (
-    FALLBACK_MAX_OUTPUT_TOKENS,
-    MAX_RETRY_AFTER_SECONDS,
-    OPENAI_BASE_URL,
-    RESPONSES_PATH,
-    ResponsesClient,
-    retry_after_seconds,
-)
-from app.integrations.openai.types import (
-    MAX_REPORTED_TOKENS,
-    StructuredFormat,
-    TokenUsage,
-    ToolSpec,
-    Turn,
-)
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -47,6 +32,21 @@ from app.shared.exceptions import (
     ValidationError,
 )
 from app.shared.observability.logging import JsonFormatter
+from app.shared.openai.client import (
+    FALLBACK_MAX_OUTPUT_TOKENS,
+    MAX_RETRY_AFTER_SECONDS,
+    OPENAI_BASE_URL,
+    RESPONSES_PATH,
+    ResponsesClient,
+    retry_after_seconds,
+)
+from app.shared.openai.types import (
+    MAX_REPORTED_TOKENS,
+    StructuredFormat,
+    TokenUsage,
+    ToolSpec,
+    Turn,
+)
 
 SENTINEL_KEY = "sk-AUDIT-SENTINEL-0123456789"
 HELLO = [Turn(role="user", text="hello")]

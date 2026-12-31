@@ -17,15 +17,15 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import func, select
 
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.db.models.usage import UsageEvent
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.services.embedding_switch import EmbeddingSwitch
 from app.services.knowledge_service import KnowledgeService
 from app.services.query_embedding_cache import KEY_PREFIX, QueryEmbeddingCache, cache_key
 from app.services.retrieval_service import RetrievalService
 from app.services.text_normalisation import for_matching
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingsClient
 from tests.fake_embeddings import FAKE_MODEL
 from tests.integration.rag_harness import Indexing
 

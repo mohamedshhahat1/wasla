@@ -17,13 +17,13 @@ import httpx
 import pytest
 
 from app.db.models.sentiment import MAX_INTENT_LENGTH, SentimentLabel
-from app.integrations.openai.client import ResponsesClient
 from app.services.sentiment_reader import (
     MAX_ANALYSED_CHARACTERS,
     MAX_ANALYSIS_TOKENS,
     SentimentAnalyzer,
 )
 from app.shared.exceptions import ExternalServiceError
+from app.shared.openai.client import ResponsesClient
 
 MODEL = "gpt-4.1-mini"
 

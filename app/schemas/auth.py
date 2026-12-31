@@ -8,11 +8,11 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.core.locales import Locale
-from app.core.timezones import MAX_TIMEZONE_LENGTH
 from app.db.models import PlatformRole, TenantRole, TenantStatus
-from app.schemas.text import StorableText
 from app.shared.security.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
+from app.shared.text.locales import Locale
+from app.shared.text.text import StorableText
+from app.shared.text.timezones import MAX_TIMEZONE_LENGTH
 
 # Letters, digits and internal hyphens. Case is accepted and normalised on the
 # way in, so a workspace address is never case-sensitive.

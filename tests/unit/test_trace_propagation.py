@@ -26,6 +26,9 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.shared.jobs.dispatch import job_span
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope, ReliableQueue
+from app.shared.jobs.retry import FailureCategory
 from app.shared.observability.tracing import (
     JOB_ATTEMPT,
     QUEUE,
@@ -37,9 +40,6 @@ from app.shared.observability.tracing import (
     sanitise_carrier,
     span,
 )
-from app.workers.dispatch import job_span
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope, ReliableQueue
-from app.workers.retry import FailureCategory
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 from tests.tracing_recorder import Recording, recording_spans

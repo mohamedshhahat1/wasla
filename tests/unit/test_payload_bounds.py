@@ -19,17 +19,17 @@ import pytest
 from pydantic import ValidationError
 
 from app.schemas.agent import ToolGrantRequest
-from app.schemas.bounds import (
+from app.schemas.campaign import MAX_CAMPAIGN_DESCRIPTION_LENGTH, CampaignCreateRequest
+from app.schemas.conversation import SendTemplateRequest
+from app.schemas.follow_up import FollowUpCreateRequest
+from app.schemas.lead import LeadCreateRequest, LeadUpdateRequest
+from app.shared.text.bounds import (
     LEAD_CUSTOM_FIELDS,
     TEMPLATE_COMPONENTS,
     TOOL_CONFIG,
     JsonBounds,
     check_json,
 )
-from app.schemas.campaign import MAX_CAMPAIGN_DESCRIPTION_LENGTH, CampaignCreateRequest
-from app.schemas.conversation import SendTemplateRequest
-from app.schemas.follow_up import FollowUpCreateRequest
-from app.schemas.lead import LeadCreateRequest, LeadUpdateRequest
 
 # A canary long enough to be unmistakable in an error message, and distinctive
 # enough that a substring search cannot be fooled.

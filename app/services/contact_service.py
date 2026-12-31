@@ -20,7 +20,6 @@ from datetime import datetime
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import events
 from app.db.models import User
 from app.db.models.audit import AuditAction
 from app.db.models.campaign import OptOutSource, OptOutVia
@@ -31,6 +30,7 @@ from app.repositories.channel_repository import ContactIdentityRepository
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import ContactRepository
 from app.services.audit_service import AuditTrail
+from app.shared import realtime as events
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page
 

@@ -20,8 +20,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.redis import RedisClient
 from app.db.models.knowledge import GenerationState
+from app.shared.redis import RedisClient
 from app.workers.queues import reindex_stale_embeddings
 from tests.integration.rag_harness import LARGE, Indexing, respond
 

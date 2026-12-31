@@ -43,8 +43,6 @@ from fastapi import FastAPI
 from sqlalchemy import delete, func, select, text
 
 from app.api.dependencies import ActiveWorkspaceDep, get_knowledge_service
-from app.core.redis import RedisClient
-from app.core.storage import LocalMediaStorage
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey
 from app.db.models.enums import TenantRole
@@ -58,7 +56,9 @@ from app.services.entitlement_service import _lock_id
 from app.services.knowledge_service import KnowledgeService
 from app.shared.database.session import Database
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.redis import RedisClient
 from app.shared.security.security import create_access_token
+from app.shared.storage.storage import LocalMediaStorage
 from app.workers.ingestion_queue import IngestionQueue
 from tests.channel_plans import allow_channels
 from tests.integration.ai_harness import settings_for

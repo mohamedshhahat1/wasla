@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from app.core.timezones import zone
+from app.shared.text.timezones import zone
 from tests.clock_moments import exists_once, next_local
 
 CAIRO = zone("Africa/Cairo")

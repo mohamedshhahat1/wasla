@@ -38,7 +38,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.redis import RedisClient
 from app.db.models.conversation import Contact, Conversation, Message, MessageKind
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import (
@@ -51,8 +50,9 @@ from app.repositories.whatsapp_repository import InboundEventSweep
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import QUEUE_NAMESPACE, AgentQueue
+from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.queue import QUEUE_NAMESPACE, AgentQueue
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -64,7 +64,7 @@ async def _queued(redis: Redis, key: str) -> int:
 
     redis-py types every command as sync-or-async because one class backs both
     clients, so `llen` alone is `Awaitable[int] | int`. The same narrowing the
-    queue itself does in `app.workers.queue._command`.
+    queue itself does in `app.shared.jobs.queue._command`.
     """
     return await cast("Awaitable[int]", redis.llen(key))
 

@@ -15,13 +15,13 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.agents.memory import estimate_tokens
 from app.db.models.knowledge import DocumentChunk
-from app.integrations.openai.client import ResponsesClient
 from app.services.knowledge_rerank import LlmReranker
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_policy import RetrievalPolicy
 from app.services.retrieval_service import MAX_CONTEXT_TOKENS, RetrievalService
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.tokens import estimate_tokens
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.ai_harness import text_response

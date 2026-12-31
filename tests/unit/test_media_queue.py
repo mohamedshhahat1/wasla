@@ -10,10 +10,10 @@ import uuid
 
 import pytest
 
+from app.shared.jobs.queue import QUEUE_NAMESPACE, DeadLetterRecord, JobEnvelope, MalformedJobError
+from app.shared.jobs.retry import FailureCategory
 from app.workers.ingestion_queue import INGESTION_NAMESPACE
 from app.workers.media_queue import MEDIA_NAMESPACE, MediaJob, MediaQueue
-from app.workers.queue import QUEUE_NAMESPACE, DeadLetterRecord, JobEnvelope, MalformedJobError
-from app.workers.retry import FailureCategory
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 
@@ -171,7 +171,7 @@ def test_the_block_interval_leaves_room_under_the_socket_timeout() -> None:
     block, so a reserve that waits as long as the socket allows trips its own
     timeout and kills the worker.
     """
-    from app.core.redis import BLOCKING_HEADROOM_SECONDS, MAX_BLOCKING_SECONDS
+    from app.shared.redis import BLOCKING_HEADROOM_SECONDS, MAX_BLOCKING_SECONDS
     from app.workers.media_queue import BLOCK_SECONDS
 
     assert BLOCK_SECONDS == MAX_BLOCKING_SECONDS

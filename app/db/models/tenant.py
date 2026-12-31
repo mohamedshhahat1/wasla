@@ -101,7 +101,7 @@ class Tenant(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     # onboarding - every route that creates a workspace requires it - and the
     # zone every time a campaign respects is computed in: quiet hours, the
     # days a delivery plan spreads over, the local times a page shows.
-    # Validated against `app.core.timezones`; no default, so nothing creates a
+    # Validated against `app.shared.text.timezones`; no default, so nothing creates a
     # workspace without deciding. 0108 gave every earlier one `Africa/Cairo`.
     timezone: Mapped[str] = mapped_column(String(64), nullable=False)
     # When no campaign may write to this workspace's customers, in the

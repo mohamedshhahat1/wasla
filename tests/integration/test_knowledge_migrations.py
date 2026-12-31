@@ -194,9 +194,9 @@ def test_part_two_migrations_refuse_to_discard_what_only_they_hold(database_url:
 
 async def _seed_part_three(url: str) -> None:
     """A CSV catalogue, a switch under way with a shadow owed, and a gap row."""
-    from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
     from app.db.models.knowledge import EMBEDDING_DIMENSIONS, DocumentSource, KnowledgeSearchGap
     from app.services.embedding_switch import EmbeddingSwitch
+    from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
     from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
     from tests.fakes import as_embeddings
 

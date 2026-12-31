@@ -15,13 +15,13 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
     RateLimitedError,
     ValidationError,
 )
+from app.shared.openai.embeddings import EmbeddingsClient
 
 MODEL = "text-embedding-3-small"
 DIMENSIONS = 4

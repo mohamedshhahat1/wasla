@@ -29,12 +29,12 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-from app.agents.memory import estimate_tokens
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.repositories.knowledge_repository import DocumentChunkRepository
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_service import MAX_CONTEXT_TOKENS, MAX_TOP_K
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.openai.tokens import estimate_tokens
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.ai_harness import (

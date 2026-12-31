@@ -51,9 +51,9 @@ import app as app_package
 from app.integrations.billing.paymob import PaymobProvider
 from app.integrations.email.base import EmailMessage, EmailSendState
 from app.integrations.email.resend import RESEND_ENDPOINT, ResendEmailProvider
-from app.integrations.openai import client as openai_client
-from app.integrations.openai import embeddings
 from app.integrations.whatsapp import client as whatsapp_client
+from app.shared.openai import client as openai_client
+from app.shared.openai import embeddings
 from app.shared.security.net import (
     GuardedTransport,
     UnsafeUrlError,
@@ -415,7 +415,7 @@ EXEMPT_MODULES: Final[dict[str, str]] = {
     # deployment unreachable while protecting against nothing. Argued in the
     # module docstring and asserted by
     # `test_the_object_store_is_deliberately_not_an_integration_client`.
-    "app.core.object_store": "an object store endpoint is configuration, not a response",
+    "app.shared.storage.object_store": "an object store endpoint is configuration, not a response",
 }
 
 
@@ -482,8 +482,8 @@ def _integration_clients() -> dict[str, httpx.AsyncClient]:
     produce anything but a guarded client, and there is no object to reach.
     """
     return {
-        "app.integrations.openai.client": openai_client.build_http_client(),
-        "app.integrations.openai.embeddings": embeddings.build_http_client(),
+        "app.shared.openai.client": openai_client.build_http_client(),
+        "app.shared.openai.embeddings": embeddings.build_http_client(),
         "app.integrations.whatsapp.client": whatsapp_client.build_http_client(),
         "app.integrations.billing.paymob": PaymobProvider(
             secret_key="sk_test_notreal000000000000",
@@ -677,7 +677,7 @@ def test_the_object_store_is_deliberately_not_an_integration_client() -> None:
     """
     import inspect
 
-    from app.core.object_store import S3MediaStorage
+    from app.shared.storage.object_store import S3MediaStorage
 
     signature = inspect.signature(S3MediaStorage.__init__)
     assert "endpoint_url" in signature.parameters
@@ -688,5 +688,5 @@ def test_the_object_store_is_deliberately_not_an_integration_client() -> None:
     assert "settings.media_s3_endpoint_url" in source
 
     # And nothing anywhere hands it a URL from another source.
-    callers = inspect.getsource(__import__("app.core.storage", fromlist=["x"]))
+    callers = inspect.getsource(__import__("app.shared.storage.storage", fromlist=["x"]))
     assert "endpoint_url" not in callers

@@ -50,7 +50,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.timezones import validated as validated_timezone
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import CampaignStopReason
@@ -81,6 +80,7 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_lifecycle_event
+from app.shared.text.timezones import validated as validated_timezone
 
 logger = get_logger(__name__)
 

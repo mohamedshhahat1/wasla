@@ -22,7 +22,6 @@ from redis.asyncio import Redis
 from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import events
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.campaign import Campaign, RecipientStatus
@@ -40,6 +39,7 @@ from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.lead import ActorKind
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.tenant import Tenant
+from app.shared import realtime as events
 from scripts.omnichannel_invariants import (
     REALTIME_CHECK,
     campaign_violations,

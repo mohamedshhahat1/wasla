@@ -41,7 +41,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Final
 
-from app.core.text_safety import storable_problem
+from app.shared.text.text_safety import storable_problem
 
 # Per-node overhead in compact JSON: the braces or brackets around a container,
 # the quotes around a string, the separator after an entry. Counted so the

@@ -25,9 +25,7 @@ from typing import Any
 
 import pytest
 
-from app.workers.ingestion_queue import IngestionJob, IngestionQueue
-from app.workers.media_queue import MediaJob, MediaQueue
-from app.workers.queue import (
+from app.shared.jobs.queue import (
     DEFAULT_VISIBILITY_TIMEOUT_SECONDS,
     AgentJob,
     AgentQueue,
@@ -35,7 +33,7 @@ from app.workers.queue import (
     Reservation,
     ReservationStage,
 )
-from app.workers.retry import (
+from app.shared.jobs.retry import (
     IDEMPOTENT_RETRY,
     NEEDS_OPERATOR,
     NO_RETRY,
@@ -44,6 +42,8 @@ from app.workers.retry import (
     RetryPolicy,
     classify,
 )
+from app.workers.ingestion_queue import IngestionJob, IngestionQueue
+from app.workers.media_queue import MediaJob, MediaQueue
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 

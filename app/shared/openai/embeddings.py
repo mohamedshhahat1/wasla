@@ -53,17 +53,6 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.circuit import CircuitBreaker
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-
-# The Responses client's primitives, reused rather than copied: one parser for
-# `Retry-After` and one bounded reader means one place each can be wrong.
-from app.integrations.openai.client import (
-    _attempt_outcome,
-    _read_bounded,
-    _ResponseTooLargeError,
-    retry_after_seconds,
-)
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -72,6 +61,17 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
+
+# The Responses client's primitives, reused rather than copied: one parser for
+# `Retry-After` and one bounded reader means one place each can be wrong.
+from app.shared.openai.client import (
+    _attempt_outcome,
+    _read_bounded,
+    _ResponseTooLargeError,
+    retry_after_seconds,
+)
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.resilience.circuit import CircuitBreaker
 from app.shared.security.net import build_guarded_client
 
 logger = get_logger(__name__)

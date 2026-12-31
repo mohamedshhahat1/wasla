@@ -23,7 +23,6 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql.base import PGDialect as PostgresDialect
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import LocalMediaStorage, MediaStorage, StorageError
 from app.db.models.media import MediaStorageState, MessageMedia
 from app.repositories.media_repository import PlatformMediaRepository
 from app.services.media_upload_service import (
@@ -33,6 +32,7 @@ from app.services.media_upload_service import (
 )
 from app.shared.config.settings import Settings
 from app.shared.observability.telemetry import REDIS_COUNTERS
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage, StorageError
 from app.workers import runner
 from app.workers.upload_worker import UploadRecoveryWorker
 from tests.fakes import as_session

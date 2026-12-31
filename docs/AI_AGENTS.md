@@ -168,7 +168,7 @@ A rolling conversation summary is still planned. Long conversations currently lo
 
 ## Provider integration
 
-All inference goes through `app/integrations/openai/`, over HTTP with no vendor SDK, using the Responses API (ADR-007, ADR-014). Requests set `store: false` and never thread turns provider-side: the conversation lives in the workspace's own tables.
+All inference goes through `app/shared/openai/`, over HTTP with no vendor SDK, using the Responses API (ADR-007, ADR-014). Requests set `store: false` and never thread turns provider-side: the conversation lives in the workspace's own tables.
 
 **Verified against the real Responses API**, not only against a fake transport: authentication and endpoint, the request shape this application builds, the four tool schemas, a returned tool call and its parsing, two-round tool results, the `input_tokens`/`output_tokens`/`total_tokens` fields the meter reads, and the handling of an unknown model, invalid credentials and a timeout. `tests/real_provider/` holds those and is skipped without `OPENAI_API_KEY`, so CI stays green without credentials. What remains unverified against the real provider is listed in the same file's docstring.
 
@@ -231,7 +231,7 @@ Every AI feature calls OpenAI. This is the complete list of what is sent, and it
 | Image | Responses (vision) | The image itself |
 | Sentiment | Responses | Recent conversation text, capped |
 
-**What is never sent.** No `tenant_id`, `conversation_id`, `user_id`, agent id or any other internal identifier appears in a provider payload — verified against every request builder in `app/integrations/openai/`. No API key but OpenAI's own, which travels in the `Authorization` header and never in a body. Nothing from `.env` reaches a prompt: prompts are assembled from database rows only.
+**What is never sent.** No `tenant_id`, `conversation_id`, `user_id`, agent id or any other internal identifier appears in a provider payload — verified against every request builder in `app/shared/openai/`. No API key but OpenAI's own, which travels in the `Authorization` header and never in a body. Nothing from `.env` reaches a prompt: prompts are assembled from database rows only.
 
 **What is persisted, and where.** Replies are stored as ordinary messages in the workspace's own tables. Prompts are not stored: the memory window is rebuilt from messages on every turn and discarded afterwards, so there is no prompt archive to leak or to delete. Requests set `store: false` and never use `previous_response_id`, so no conversation state is threaded provider-side.
 

@@ -29,7 +29,6 @@ from app.channels.policy import (
     SendMechanism,
     TextUnit,
 )
-from app.core.media_types import CANONICAL_TYPES
 from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Conversation,
@@ -49,10 +48,11 @@ from app.db.models.media import (
     MessageMedia,
 )
 from app.db.models.sentiment import ConversationPriority, SentimentLabel
-from app.schemas.bounds import TEMPLATE_COMPONENTS, check_json
 from app.schemas.follow_up import FollowUpStateRead
-from app.schemas.text import StorableText
 from app.shared.channel import Channel
+from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json
+from app.shared.text.media_types import CANONICAL_TYPES
+from app.shared.text.text import StorableText
 
 # The largest text any supported channel accepts, before the conversation's
 # channel is known (OMNI-044). The schema rejects early and politely;
@@ -75,7 +75,7 @@ class SendTemplateRequest(BaseModel):
     language: StorableText = Field(min_length=2, max_length=16)
     # Forwarded to Meta, whose shape this deliberately does not model. Bounded
     # so an oversized structure is refused here rather than after a database
-    # write and a Graph API round trip - see `app.schemas.bounds`.
+    # write and a Graph API round trip - see `app.shared.text.bounds`.
     components: list[dict[str, Any]] | None = None
     # A file of the workspace's template header library (HMT-02): required for
     # a template whose header is an image, a video or a document. A raw media

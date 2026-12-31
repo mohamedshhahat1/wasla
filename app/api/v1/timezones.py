@@ -6,7 +6,7 @@ derived from the pinned IANA database and carries nothing about any customer.
 Counted per client address like the rest of the unauthenticated surface.
 
 The list it serves is exactly the list `POST /workspaces`, registration and
-`PATCH /workspace` validate against (`app.core.timezones`): an id from here is
+`PATCH /workspace` validate against (`app.shared.text.timezones`): an id from here is
 always accepted, and nothing else is.
 """
 
@@ -17,16 +17,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
 
-from app.core.timezones import (
+from app.schemas.timezone import TimezoneListResponse, TimezoneRead
+from app.shared.http.rate_limits import PublicRateLimit
+from app.shared.http.route import CommittingRoute
+from app.shared.text.timezones import (
     MAX_TIMEZONE_QUERY_LENGTH,
     TZDATA_VERSION,
     listing,
     listing_etag,
     suggested,
 )
-from app.schemas.timezone import TimezoneListResponse, TimezoneRead
-from app.shared.http.rate_limits import PublicRateLimit
-from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, tags=["Timezones"])
 

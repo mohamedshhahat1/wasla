@@ -40,8 +40,8 @@ from app.db.models.enums import TenantRole
 from app.db.models.membership import Membership
 from app.db.models.sentiment import SentimentLabel
 from app.db.models.user import User
-from app.integrations.openai.types import AgentReply, TokenUsage
 from app.services.inbox_service import InboxService
+from app.shared.openai.types import AgentReply, TokenUsage
 from tests.fakes import as_responses
 from tests.integration.ai_harness import (
     FakeProviders,

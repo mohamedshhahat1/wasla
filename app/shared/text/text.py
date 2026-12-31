@@ -18,7 +18,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator
 
-from app.core.text_safety import storable_problem
+from app.shared.text.text_safety import storable_problem
 
 
 def storable(value: str) -> str:

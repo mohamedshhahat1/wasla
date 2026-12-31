@@ -14,8 +14,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.shared.config.settings import Settings as RealSettings
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.telemetry import COUNTER_PREFIX, set_counter_sink
-from app.workers.queue import AgentJob, AgentQueue
 from app.workers.recovery import RecoveryWorker
 from app.workers.runner import ALL_KINDS, RECOVERY, build_workers, reservation_queues
 from tests.fake_queue_redis import FakeQueueRedis
@@ -272,9 +272,9 @@ def test_every_queue_reports_under_the_name_the_registry_uses(redis: FakeQueueRe
     gauge was labelled `agent`, which would have split a queue into two
     unrelated series and made "recovered jobs on the agent queue" unanswerable.
     """
+    from app.shared.jobs.queue import QUEUES
     from app.workers.ingestion_queue import IngestionQueue
     from app.workers.media_queue import MediaQueue
-    from app.workers.queue import QUEUES
 
     for build in (AgentQueue, IngestionQueue, MediaQueue):
         queue = build(as_redis(redis))

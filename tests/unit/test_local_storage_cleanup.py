@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.storage import LocalMediaStorage, StorageError, build_key
+from app.shared.storage.storage import LocalMediaStorage, StorageError, build_key
 
 TENANT = "3f2b8c1e-7d4a-4c9b-9e1f-2a6b5c8d0e7f"
 

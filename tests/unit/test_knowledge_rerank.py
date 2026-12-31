@@ -16,9 +16,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.integrations.openai.client import ResponsesClient
 from app.services.knowledge_rerank import ERROR, OK, TIMEOUT, LlmReranker
 from app.services.retrieval_ranking import VECTOR, Candidate
+from app.shared.openai.client import ResponsesClient
 from tests.integration.ai_harness import text_response
 
 Handler = Callable[[dict[str, Any]], Awaitable[httpx.Response]]

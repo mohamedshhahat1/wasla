@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import uuid
 
-from app.core.timezones import validated as validated_timezone
 from app.db.models import Tenant, TenantStatus
 from app.shared.database.repository import BaseRepository
 from app.shared.exceptions import ConflictError, NotFoundError
+from app.shared.text.timezones import validated as validated_timezone
 
 
 def normalise_slug(slug: str) -> str:

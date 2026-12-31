@@ -17,7 +17,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -33,9 +32,10 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.services.media_reader import ReadResult
 from app.shared.config.settings import Settings
+from app.shared.jobs.queue import AgentJob
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
-from app.workers.queue import AgentJob
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

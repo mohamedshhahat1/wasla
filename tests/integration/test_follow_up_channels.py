@@ -32,7 +32,6 @@ from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.tenant import Tenant
-from app.integrations.openai.types import ToolSpec
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService
@@ -40,6 +39,7 @@ from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.shared.openai.types import ToolSpec
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant

@@ -26,7 +26,6 @@ from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.timezones import zone
 from app.db.models.campaign import Campaign, CampaignStatus
 from app.db.models.tenant import Tenant
 from app.db.models.usage import UsageEvent, UsageEventType, unit_for
@@ -34,6 +33,7 @@ from app.repositories.usage_repository import UsageEventRepository
 from app.schemas.campaign import CampaignRead
 from app.services.quiet_hours import QuietHours
 from app.shared.database.session import Database
+from app.shared.text.timezones import zone
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,

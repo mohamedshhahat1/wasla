@@ -39,13 +39,13 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 import app.workers.queues as queues_module
-from app.core.redis import RedisClient
 from app.db.models.knowledge import Document, DocumentIndexGeneration, GenerationState
 from app.services.knowledge_service import KnowledgeService
+from app.shared.jobs.queue import JobEnvelope
+from app.shared.redis import RedisClient
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.workers.knowledge_repair import reindex_all
-from app.workers.queue import JobEnvelope
 from tests.integration.test_upload_dedupe_concurrency import (
     PRICE_LIST,
     Space,

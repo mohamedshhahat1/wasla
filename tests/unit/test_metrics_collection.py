@@ -14,6 +14,9 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.services.metrics_service import MetricsService
+from app.shared.jobs.heartbeat import heartbeat_key
+from app.shared.jobs.queue import QUEUES, AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.retry import FailureCategory
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import (
     CallOutcome,
@@ -23,9 +26,6 @@ from app.shared.observability.telemetry import (
     record_provider_call,
     set_counter_sink,
 )
-from app.workers.heartbeat import heartbeat_key
-from app.workers.queue import QUEUES, AgentJob, AgentQueue, JobEnvelope
-from app.workers.retry import FailureCategory
 from app.workers.runner import ALL_KINDS
 from tests.fake_queue_redis import FailingRedis, FakeQueueRedis
 from tests.fakes import as_redis

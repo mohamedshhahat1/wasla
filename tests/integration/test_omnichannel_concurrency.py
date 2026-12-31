@@ -35,7 +35,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool
 
 from app.channels.adapter import ChannelAdapter
-from app.core.redis import RedisClient
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
@@ -53,9 +52,10 @@ from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue
+from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workers.media_queue import MediaQueue
-from app.workers.queue import AgentJob, AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.fake_queue_redis import FakeQueueRedis
 

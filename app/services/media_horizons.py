@@ -28,8 +28,8 @@ from datetime import timedelta
 from typing import Final
 
 from app.shared.config.settings import Settings
-from app.workers.queue import LEASE_RENEWAL_FRACTION
-from app.workers.retry import IDEMPOTENT_RETRY
+from app.shared.jobs.queue import LEASE_RENEWAL_FRACTION
+from app.shared.jobs.retry import IDEMPOTENT_RETRY
 
 # Database round trips, scheduling and the few statements between network
 # calls. Generous on purpose: the cost of a lease slightly too long is a

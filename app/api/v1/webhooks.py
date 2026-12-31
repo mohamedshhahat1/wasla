@@ -29,6 +29,7 @@ from app.shared.database.errors import is_data_exception
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, RedisDep, SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
+from app.shared.jobs.queue import AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     CallOutcome,
@@ -38,7 +39,6 @@ from app.shared.observability.telemetry import (
 )
 from app.shared.security.secure_compare import secrets_match
 from app.workers.media_queue import MediaQueue
-from app.workers.queue import AgentQueue
 
 logger = get_logger(__name__)
 

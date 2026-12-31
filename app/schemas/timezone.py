@@ -6,7 +6,7 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.core.timezones import TimezoneEntry
+from app.shared.text.timezones import TimezoneEntry
 
 
 class TimezoneRead(BaseModel):

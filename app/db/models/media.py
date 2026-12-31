@@ -41,10 +41,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.filenames import MAX_FILENAME_LENGTH
-from app.core.media_types import MAX_MIME_TYPE_LENGTH
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
+from app.shared.text.filenames import MAX_FILENAME_LENGTH
+from app.shared.text.media_types import MAX_MIME_TYPE_LENGTH
 
 # How many times a file may be taken up by a worker before it is given up on.
 #
@@ -316,7 +316,7 @@ class MessageMedia(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin)
     )
     mime_type: Mapped[str | None] = mapped_column(String(MAX_MIME_TYPE_LENGTH), nullable=True)
     # As the customer's phone reported it, brought to one canonical, bounded
-    # form before it is stored (`app.core.filenames`). Shown to people; never
+    # form before it is stored (`app.shared.text.filenames`). Shown to people; never
     # used to build a path, a key or a header.
     filename: Mapped[str | None] = mapped_column(String(MAX_FILENAME_LENGTH), nullable=True)
     byte_size: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

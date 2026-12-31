@@ -26,7 +26,6 @@ from app.core.oauth_flow import (
     OAuthFlowStore,
     code_challenge,
 )
-from app.core.redis import RedisClient
 from app.integrations.google.client import (
     GOOGLE_AUTHORIZATION_URL,
     MAX_CODE_LENGTH,
@@ -35,6 +34,7 @@ from app.integrations.google.client import (
     GoogleOAuthClient,
 )
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.redis import RedisClient
 
 CLIENT_ID = "1234567890-abcdef.apps.googleusercontent.com"
 REDIRECT_URI = "https://app.wasla.test/auth/google/callback"

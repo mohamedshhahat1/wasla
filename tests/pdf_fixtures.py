@@ -131,7 +131,7 @@ def failing_parser_child(directory: Path, escape_class: str) -> Path:
     release is installed. Patch it in with
     `monkeypatch.setattr(extraction, "CHILD_SCRIPT", ...)`.
     """
-    from app.services import extraction
+    from app.shared.documents import extraction
 
     script = directory / f"failing_pdf_child_{escape_class}.py"
     child_path = str(extraction.CHILD_SCRIPT)
@@ -168,7 +168,7 @@ def stalling_parser_child(directory: Path) -> Path:
     stream"). This stalls on any release, so only the parent's clock can end it.
     Patch it in with `monkeypatch.setattr(extraction, "CHILD_SCRIPT", ...)`.
     """
-    from app.services import extraction
+    from app.shared.documents import extraction
 
     script = directory / "stalling_pdf_child.py"
     child_path = str(extraction.CHILD_SCRIPT)

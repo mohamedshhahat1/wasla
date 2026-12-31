@@ -28,8 +28,7 @@ from typing import Final, Self
 
 from redis.asyncio import Redis
 
-from app.core.redis import MAX_BLOCKING_SECONDS
-from app.workers.queue import (
+from app.shared.jobs.queue import (
     DEFAULT_VISIBILITY_TIMEOUT_SECONDS,
     MEDIA_NAMESPACE,
     MalformedJobError,
@@ -37,6 +36,7 @@ from app.workers.queue import (
     _decode_object,
     _identifier,
 )
+from app.shared.redis import MAX_BLOCKING_SECONDS
 
 # From the Redis client, which sizes its read timeout around this. The two must
 # be chosen together or a blocking reserve trips its own socket.

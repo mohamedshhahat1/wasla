@@ -38,19 +38,19 @@ from redis.exceptions import RedisError
 from redis.exceptions import TimeoutError as RedisTimeoutError
 from sqlalchemy import delete, select, text, update
 
-from app.core.storage import LocalMediaStorage
 from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
 from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
 from app.repositories.agent_turn_repository import MEDIA_RELEASE_HOLDER, OwedReleaseSweep
 from app.services.media_horizons import claim_lease, release_horizon
 from app.services.metrics_service import MetricsService
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
 from app.shared.observability.metrics import MetricsRegistry
+from app.shared.storage.storage import LocalMediaStorage
 from app.workers import media_recovery as media_recovery_module
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.media_recovery import MediaRecoveryWorker
 from app.workers.media_worker import MediaWorker
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.integration.ai_harness import (
     FakeProviders,

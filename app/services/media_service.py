@@ -68,9 +68,6 @@ from app.channels.media import (
     MediaUnavailableError,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.media_types import SNIFF_BYTES, MediaTypeError
-from app.core.media_types import resolve as resolve_media_type
-from app.core.storage import MediaStorage, StorageError, build_key
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.media import (
@@ -88,7 +85,6 @@ from app.repositories.media_repository import MediaRepository
 from app.services.audit_service import AuditTrail
 from app.services.credential_service import CredentialService
 from app.services.entitlement_service import EntitlementService
-from app.services.extraction import UnreadableDocumentError
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import (
     MAX_REASON_LENGTH,
@@ -109,6 +105,7 @@ from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released
+from app.shared.documents.extraction import UnreadableDocumentError
 from app.shared.exceptions import (
     ExternalServiceError,
     NotFoundError,
@@ -117,6 +114,9 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_media_outcome
+from app.shared.storage.storage import MediaStorage, StorageError, build_key
+from app.shared.text.media_types import SNIFF_BYTES, MediaTypeError
+from app.shared.text.media_types import resolve as resolve_media_type
 
 logger = get_logger(__name__)
 

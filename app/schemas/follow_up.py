@@ -21,7 +21,6 @@ from pydantic import (
     model_validator,
 )
 
-from app.core.timezones import local
 from app.db.models.follow_up import (
     MAX_BODY_LENGTH,
     MAX_REASON_LENGTH,
@@ -30,10 +29,11 @@ from app.db.models.follow_up import (
     FollowUpStatus,
 )
 from app.db.models.lead import ActorKind
-from app.schemas.bounds import TEMPLATE_COMPONENTS, check_json
-from app.schemas.text import StorableText
 from app.services.follow_up_sequences import FollowUpState
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY
+from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json
+from app.shared.text.text import StorableText
+from app.shared.text.timezones import local
 
 MIN_DELAY_MINUTES = int(MIN_DELAY.total_seconds() // 60)
 MAX_DELAY_MINUTES = int(MAX_DELAY.total_seconds() // 60)
@@ -57,7 +57,7 @@ class FollowUpCreateRequest(BaseModel):
     template_name: StorableText | None = Field(default=None, max_length=512)
     template_language: StorableText | None = Field(default=None, min_length=2, max_length=16)
     # Forwarded to Meta when the follow-up fires, so it is bounded on the way
-    # in rather than on the way out - see `app.schemas.bounds`.
+    # in rather than on the way out - see `app.shared.text.bounds`.
     template_components: list[dict[str, Any]] | None = None
     # The template header's file, from the workspace's library (HMT-03).
     header_media_id: uuid.UUID | None = None

@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.models import WhatsAppAccountStatus
-from app.schemas.text import StorableText
+from app.shared.text.text import StorableText
 
 
 class _Payload(BaseModel):

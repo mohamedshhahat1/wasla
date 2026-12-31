@@ -14,7 +14,6 @@ from pathlib import Path
 
 import pytest
 
-from app.agents.memory import estimate_tokens
 from app.agents.registry import SEARCH_KNOWLEDGE_DEFINITION
 from app.services import chunking
 from app.services.chunking import CHUNK_OVERLAP_TOKENS, MAX_CHUNK_TOKENS, MIN_CHUNK_TOKENS
@@ -27,6 +26,7 @@ from app.services.retrieval_service import (
     Passage,
     Retrieval,
 )
+from app.shared.openai.tokens import estimate_tokens
 
 CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "rag" / "eval" / "corpus"
 SAMPLES = {

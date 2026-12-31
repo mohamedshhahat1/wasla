@@ -24,11 +24,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import MessageKind
 from app.db.models.media import MediaStatus
-from app.services import extraction
-from app.services.knowledge_limits import EXTRACTION_TIMEOUT_SECONDS
 from app.services.media_reader import DocumentBeyondLimitsError, ReadResult
 from app.services.media_service import READER_FAILED
 from app.shared.config.settings import Settings
+from app.shared.documents import extraction
+from app.shared.documents.limits import EXTRACTION_TIMEOUT_SECONDS
 from tests import media_harness as h
 from tests.pdf_fixtures import (
     POISON_PDF_CLASSES,

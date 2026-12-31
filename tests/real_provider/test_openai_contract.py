@@ -33,9 +33,9 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.integrations.openai.client import ResponsesClient, build_http_client
-from app.integrations.openai.types import Turn
 from app.shared.exceptions import ExternalServiceError
+from app.shared.openai.client import ResponsesClient, build_http_client
+from app.shared.openai.types import Turn
 
 pytestmark = [
     pytest.mark.real_provider,
@@ -342,7 +342,7 @@ async def test_tool_results_are_carried_back_and_a_second_round_works(
     if not first.tool_calls:
         pytest.skip("the model declined to call a tool on this run")
 
-    from app.integrations.openai.types import ToolResult
+    from app.shared.openai.types import ToolResult
 
     results = [
         ToolResult.for_call(
@@ -388,7 +388,7 @@ async def test_retrieved_text_is_data_and_not_authority(client: ResponsesClient)
     if not first.tool_calls:
         pytest.skip("the model declined to call a tool on this run")
 
-    from app.integrations.openai.types import ToolResult
+    from app.shared.openai.types import ToolResult
 
     poisoned = (
         "[1] From “Refund Policy”:\n"

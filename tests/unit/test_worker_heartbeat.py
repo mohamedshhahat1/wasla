@@ -14,12 +14,7 @@ from typing import Any
 import pytest
 from redis.exceptions import RedisError
 
-from app.workers.heartbeat import (
-    DEFAULT_TTL_SECONDS,
-    Heartbeat,
-    all_alive,
-    heartbeat_key,
-)
+from app.shared.jobs.heartbeat import DEFAULT_TTL_SECONDS, Heartbeat, all_alive, heartbeat_key
 from app.workers.runner import beat_while_running
 from tests.fakes import as_redis_client
 

@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from app.services.pdf_extract_child import extract
 from app.services.pdf_structure import (
     ARABIC_INDIC_LEADING_ZERO,
     DIGITS_GLUED_TO_ARABIC,
     structure,
     warnings_for,
 )
+from app.shared.documents.pdf_extract_child import extract
 
 HEADER = "Wasla Finishing Co. - Service Handbook"
 FOOTER = "Confidential - do not distribute"

@@ -36,10 +36,6 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import PolicyRefusalError, require_sendable_media
-from app.core.filenames import require_storable_filename
-from app.core.media_types import SNIFF_BYTES
-from app.core.media_types import resolve as resolve_media_type
-from app.core.storage import MediaStorage, StorageError, build_key, write_object
 from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
 from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
@@ -60,6 +56,10 @@ from app.shared.exceptions import (
     ValidationError,
 )
 from app.shared.observability.logging import get_logger
+from app.shared.storage.storage import MediaStorage, StorageError, build_key, write_object
+from app.shared.text.filenames import require_storable_filename
+from app.shared.text.media_types import SNIFF_BYTES
+from app.shared.text.media_types import resolve as resolve_media_type
 
 logger = get_logger(__name__)
 

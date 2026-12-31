@@ -28,10 +28,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
-from app.integrations.openai.client import RESPOND_RERANK, ResponsesClient
-from app.integrations.openai.types import StructuredFormat, TokenUsage, Turn
 from app.services.retrieval_ranking import Candidate
 from app.shared.observability.logging import get_logger
+from app.shared.openai.client import RESPOND_RERANK, ResponsesClient
+from app.shared.openai.types import StructuredFormat, TokenUsage, Turn
 
 logger = get_logger(__name__)
 

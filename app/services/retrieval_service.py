@@ -42,11 +42,8 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.memory import estimate_tokens
-from app.core.embedding_space import EmbeddingSpace
 from app.db.models.knowledge import DocumentChunk, KnowledgeSearchGap
 from app.db.models.usage import UsageEventType
-from app.integrations.openai.embeddings import EmbeddingBatch, EmbeddingsClient
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
     EmbeddingSpaceRepository,
@@ -90,6 +87,9 @@ from app.shared.observability.telemetry import (
     record_rerank,
     record_retrieval,
 )
+from app.shared.openai.embedding_space import EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingBatch, EmbeddingsClient
+from app.shared.openai.tokens import estimate_tokens
 
 logger = get_logger(__name__)
 

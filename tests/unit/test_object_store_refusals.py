@@ -17,9 +17,9 @@ import logging
 import httpx
 import pytest
 
-from app.core.object_store import S3MediaStorage
-from app.core.storage import StorageError
 from app.shared.observability.logging import JsonFormatter
+from app.shared.storage.object_store import S3MediaStorage
+from app.shared.storage.storage import StorageError
 
 ACCESS_KEY = "SENTINELACCESSKEY7Q2"
 SECRET = "SENTINEL-S3-SECRET-8f41aa"

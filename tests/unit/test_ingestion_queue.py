@@ -10,13 +10,13 @@ import uuid
 
 import pytest
 
+from app.shared.jobs.queue import QUEUE_NAMESPACE, DeadLetterRecord, JobEnvelope, MalformedJobError
+from app.shared.jobs.retry import FailureCategory
 from app.workers.ingestion_queue import (
     INGESTION_NAMESPACE,
     IngestionJob,
     IngestionQueue,
 )
-from app.workers.queue import QUEUE_NAMESPACE, DeadLetterRecord, JobEnvelope, MalformedJobError
-from app.workers.retry import FailureCategory
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 

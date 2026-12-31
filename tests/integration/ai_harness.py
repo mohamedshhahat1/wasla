@@ -53,8 +53,8 @@ from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.workers.ai_worker import AgentWorker
-from app.workers.queue import AgentJob, AgentQueue
 from tests.workspace_timezone import TEST_TIMEZONE
 
 # A logical database of its own by default, and overridable so a run can point
@@ -697,7 +697,7 @@ class TurnRunner:
 
 
 def _redis_client(settings: Settings) -> Any:
-    from app.core.redis import RedisClient
+    from app.shared.redis import RedisClient
 
     return RedisClient(settings)
 

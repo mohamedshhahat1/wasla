@@ -1,6 +1,6 @@
 """The process a knowledge PDF is parsed in, and nothing else.
 
-Run by `app.services.extraction.extract_pdf_bounded` as a separate interpreter,
+Run by `app.shared.documents.extraction.extract_pdf_bounded` as a separate interpreter,
 with the PDF on stdin and one JSON object on stdout. It exists as a *process*
 rather than a thread because a thread cannot be stopped: a timed-out `pypdf` call
 in a thread keeps burning a core after its caller has given up, and the audit's

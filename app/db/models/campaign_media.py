@@ -43,10 +43,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.filenames import MAX_FILENAME_LENGTH
-from app.core.media_types import MAX_MIME_TYPE_LENGTH
 from app.db.models.media import MEDIA_STORAGE_STATE_TYPE, MediaStorageState
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.text.filenames import MAX_FILENAME_LENGTH
+from app.shared.text.media_types import MAX_MIME_TYPE_LENGTH
 
 
 class HeaderMediaKind(StrEnum):

@@ -35,7 +35,6 @@ import httpx
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import MediaStorage, build_key
 from app.db.models.audit import AuditLog
 from app.db.models.billing import Plan, Subscription
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
@@ -64,6 +63,7 @@ from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.storage.storage import MediaStorage, build_key
 from app.workers.campaign_worker import CampaignWorker
 from tests.billing_fixtures import erase_ledger
 from tests.channel_plans import EVERY_CHANNEL, allow_channels

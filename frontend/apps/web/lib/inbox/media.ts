@@ -7,7 +7,7 @@
  * tab, oldest dropped first; never Cache Storage, IndexedDB or a service worker.
  */
 
-/** The canonical send types (app/core/media_types.py CANONICAL_TYPES; plan section 11). */
+/** The canonical send types (app/shared/text/media_types.py CANONICAL_TYPES; plan section 11). */
 export const SEND_TYPES: readonly string[] = [
   "image/jpeg",
   "image/png",

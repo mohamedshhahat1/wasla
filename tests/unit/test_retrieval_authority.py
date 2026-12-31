@@ -12,7 +12,6 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.agents.memory import estimate_tokens
 from app.services.retrieval_service import (
     DEFAULT_TOP_K,
     MAX_CONTEXT_TOKENS,
@@ -23,6 +22,7 @@ from app.services.retrieval_service import (
     effective_distance,
     effective_top_k,
 )
+from app.shared.openai.tokens import estimate_tokens
 
 # ------------------------------------------------------------ server authority
 

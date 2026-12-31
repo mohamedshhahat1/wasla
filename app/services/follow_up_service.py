@@ -75,7 +75,6 @@ from app.channels.registry import (
     default_registry,
 )
 from app.channels.throughput import ConnectionThrottledError
-from app.core.storage import MediaStorage, build_media_storage
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -136,6 +135,7 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_defer, record_follow_up_step
+from app.shared.storage.storage import MediaStorage, build_media_storage
 
 logger = get_logger(__name__)
 

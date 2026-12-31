@@ -17,9 +17,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.core.reauth import ReauthProofStore
-from app.core.storage import build_media_storage
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, PlatformRole, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import LimitKey
@@ -80,8 +78,10 @@ from app.shared.exceptions import AuthenticationError, NotFoundError, Permission
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.shared.http.providers import MediaStorageDep, ProviderHttpDep
 from app.shared.observability.telemetry import observe_auth_event
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.security.rate_limit import RateLimiter
 from app.shared.security.security import TokenClaims, TokenType, decode_token
+from app.shared.storage.storage import build_media_storage
 from app.workers.ingestion_queue import IngestionQueue
 
 # auto_error is off so a missing header raises the same domain error as a bad

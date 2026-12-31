@@ -17,9 +17,9 @@ from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.consent import ConsentAction
 from app.db.models.conversation import MAX_CONTACT_NAME_LENGTH, shown_name
 from app.schemas.campaign import ChannelConsentRead, ContactIdentityRead, consent_channels
-from app.schemas.text import StorableText
 from app.services.contact_service import ConsentEventView, ContactView
 from app.shared.channel import Channel
+from app.shared.text.text import StorableText
 
 #: The `error_code` of a name that is empty once trimmed (send null to clear it).
 CONTACT_NAME_INVALID = "contact_name_invalid"

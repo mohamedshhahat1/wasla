@@ -68,12 +68,12 @@ from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import AgentJob, AgentQueue, ReliableQueue
 from app.workers.ai_worker import AGENT_RETRY, AgentWorker
 from app.workers.ingestion_queue import IngestionJob
 from app.workers.ingestion_worker import IngestionWorker
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
-from app.workers.queue import AgentJob, AgentQueue, ReliableQueue
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -287,8 +287,8 @@ async def test_an_agent_job_succeeds_once_its_creator_commits(
     fixed, so the send is counted rather than merely prevented.
     """
     from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
-    from app.integrations.openai.types import TokenUsage
     from app.services.messaging_service import MessagingService
+    from app.shared.openai.types import TokenUsage
 
     answered: list[uuid.UUID] = []
     sent: list[str] = []

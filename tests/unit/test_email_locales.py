@@ -7,7 +7,6 @@ import string
 
 import pytest
 
-from app.core.locales import SUPPORTED_LOCALES
 from app.services.email_templates import (
     _REQUIRED_KEYS,
     _SUBJECTS,
@@ -16,6 +15,7 @@ from app.services.email_templates import (
     subject_for,
 )
 from app.services.email_translations import REVIEWED, TRANSLATIONS
+from app.shared.text.locales import SUPPORTED_LOCALES
 
 PUBLIC_URL = "https://app.example.test"
 TRANSLATED = [code for code in SUPPORTED_LOCALES if code != "en"]

@@ -34,7 +34,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.redis import RedisClient
 from app.db.models.audit import AuditLog
 from app.db.models.knowledge import (
     Document,
@@ -46,9 +45,10 @@ from app.db.models.tenant import Tenant
 from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.jobs.queue import JobEnvelope
+from app.shared.redis import RedisClient
 from app.workers.ingestion_queue import INGESTION_NAMESPACE, IngestionJob, IngestionQueue
 from app.workers.ingestion_recovery import IngestionRecoveryWorker
-from app.workers.queue import JobEnvelope
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.redis_url import redis_url_for
@@ -61,7 +61,7 @@ async def _int(result: Awaitable[int] | int) -> int:
     """Narrow a redis-py command result.
 
     One class backs both the sync and async clients, so every command is typed
-    sync-or-async. The same narrowing `app.workers.queue._command` makes.
+    sync-or-async. The same narrowing `app.shared.jobs.queue._command` makes.
     """
     return await cast("Awaitable[int]", result)
 

@@ -74,7 +74,7 @@ dependencies = [
     # time zone is validated against it and its quiet hours are computed in
     # it, and `zoneinfo` on Windows has no system database to fall back on -
     # so the zones a workspace may choose, and their offsets, come from this
-    # one pinned copy on every platform (`app/core/timezones.py`).
+    # one pinned copy on every platform (`app/shared/text/timezones.py`).
     "tzdata>=2026.2,<2028",
 ]
 

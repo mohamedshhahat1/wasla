@@ -14,12 +14,9 @@ import pytest
 
 from app.db.models.knowledge import DocumentSource
 from app.services.document_indexing import IndexingError, IndexingFailure, split_within_limits
-from app.services.knowledge_limits import (
-    MAX_CHUNKS_PER_DOCUMENT,
-    MAX_EXTRACTED_CHARACTERS,
-    MAX_PDF_PAGES,
-)
+from app.services.knowledge_limits import MAX_CHUNKS_PER_DOCUMENT
 from app.services.knowledge_service import extract
+from app.shared.documents.limits import MAX_EXTRACTED_CHARACTERS, MAX_PDF_PAGES
 from app.shared.exceptions import ValidationError
 from tests.pdf_fixtures import paged_pdf
 

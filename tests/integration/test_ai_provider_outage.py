@@ -16,14 +16,14 @@ from redis.asyncio import Redis
 
 from app.agents.reply import ARABIC_FALLBACK
 from app.channels.outcomes import ProviderUnreachableError
-from app.core import circuit
-from app.core.circuit import FAILURE_THRESHOLD, CircuitBreaker, set_circuit_store
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.conversation import ConversationMode
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.types import Turn
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import ExternalServiceError
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.types import Turn
+from app.shared.resilience import circuit
+from app.shared.resilience.circuit import FAILURE_THRESHOLD, CircuitBreaker, set_circuit_store
 from app.workers.ai_worker import PROVIDER_FAILED_HANDOFF_REASON, AgentWorker
 from tests.integration.ai_harness import (  # noqa: F401
     FakeProviders,

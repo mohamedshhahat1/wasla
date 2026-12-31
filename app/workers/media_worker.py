@@ -52,12 +52,7 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.redis import RedisClient
-from app.core.storage import MediaStorage, build_media_storage
 from app.db.models.media import MessageMedia
-from app.integrations.openai.client import ResponsesClient
-from app.integrations.openai.client import build_http_client as build_openai_client
-from app.integrations.openai.transcription import TranscriptionClient
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.integrations.whatsapp.client import build_http_client as build_whatsapp_client
 from app.repositories.agent_turn_repository import AgentTurnRepository
@@ -66,18 +61,23 @@ from app.services.media_reader import MediaReader
 from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.observability.logging import get_logger
-from app.shared.observability.tracing import JOB_OUTCOME
-from app.workers.dispatch import (
+from app.shared.jobs.dispatch import (
     SUCCEEDED,
     JobIdentity,
     handle_failure,
     job_span,
     record_success,
 )
+from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope, MalformedJobError
+from app.shared.jobs.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory
+from app.shared.observability.logging import get_logger
+from app.shared.observability.tracing import JOB_OUTCOME
+from app.shared.openai.client import ResponsesClient
+from app.shared.openai.client import build_http_client as build_openai_client
+from app.shared.openai.transcription import TranscriptionClient
+from app.shared.redis import RedisClient
+from app.shared.storage.storage import MediaStorage, build_media_storage
 from app.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
-from app.workers.queue import AgentJob, AgentQueue, JobEnvelope, MalformedJobError
-from app.workers.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory
 
 logger = get_logger(__name__)
 

@@ -33,11 +33,11 @@ from app.db.models.sentiment import SentimentLabel
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
-from app.integrations.openai.types import TokenUsage
 from app.repositories.analytics_repository import AnalyticsEventRepository
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import SentimentService
+from app.shared.openai.types import TokenUsage
 from tests.fakes import as_analyzer
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -16,9 +16,9 @@ from typing import Any, ClassVar
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.storage import LocalMediaStorage, MediaStorage
 from app.services.media_retention_service import RetentionOutcome
 from app.shared.config.settings import Settings
+from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from app.workers import runner
 from app.workers.retention_worker import RetentionWorker
 from tests.fakes import as_session

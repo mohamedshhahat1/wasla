@@ -28,7 +28,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
 
 from app.api.dependencies import ActiveWorkspaceDep, ChannelRegistryDep, get_messaging_service
-from app.core import events
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.conversation import (
@@ -44,6 +43,7 @@ from app.main import create_app
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt
 from app.services.messaging_service import MessagingService
 from app.services.read_state_service import ReadStateService
+from app.shared import realtime as events
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.http.dependencies import SessionDep, get_settings_from_state

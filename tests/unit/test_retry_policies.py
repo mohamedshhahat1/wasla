@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import pytest
 
-from app.integrations.openai import client as responses_client
-from app.integrations.openai import embeddings as embeddings_client
-from app.integrations.openai import transcription as transcription_client
 from app.integrations.whatsapp import client as whatsapp_client
+from app.shared.openai import client as responses_client
+from app.shared.openai import embeddings as embeddings_client
+from app.shared.openai import transcription as transcription_client
 
 # Every module that talks to somebody else's server.
 EXTERNAL_CLIENTS = (

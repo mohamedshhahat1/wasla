@@ -16,10 +16,10 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from app.db.models.sentiment import MAX_INTENT_LENGTH, SentimentLabel
-from app.integrations.openai.client import RESPOND_SENTIMENT, ResponsesClient
-from app.integrations.openai.types import StructuredFormat, TokenUsage, Turn
 from app.shared.exceptions import ExternalServiceError
 from app.shared.observability.logging import get_logger
+from app.shared.openai.client import RESPOND_SENTIMENT, ResponsesClient
+from app.shared.openai.types import StructuredFormat, TokenUsage, Turn
 
 logger = get_logger(__name__)
 

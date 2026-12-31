@@ -20,7 +20,6 @@ from __future__ import annotations
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from math import ceil
 from typing import Final
 
 from app.db.models.conversation import (
@@ -29,7 +28,8 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import UNRESOLVED_MEDIA_STATUSES, MessageMedia
-from app.integrations.openai.types import Turn
+from app.shared.openai.tokens import estimate_tokens
+from app.shared.openai.types import Turn
 
 #: What `build_window` accepts per message: its one file, or all of them in the
 #: provider's order. A WhatsApp message carries one; a message on a channel that
@@ -37,8 +37,6 @@ from app.integrations.openai.types import Turn
 #: of them is part of what the customer said.
 Attachments = MessageMedia | Sequence[MessageMedia]
 
-CHARACTERS_PER_TOKEN: Final = 4.0
-NON_ASCII_CHARACTERS_PER_TOKEN: Final = 2.0
 
 #: The most any one message may put into a prompt, in characters (AI-14).
 #:
@@ -57,24 +55,6 @@ MAX_TURN_CHARACTERS: Final = 100_000
 TRUNCATION_NOTICE: Final = (
     "\n\n[The middle of this message was left out because it was too long to include.]\n\n"
 )
-
-
-def estimate_tokens(text: str) -> int:
-    """Approximate the token cost of a string.
-
-    Deliberately an estimate, and deliberately pessimistic on non-Latin scripts.
-    It is used to decide how much history fits, never to report usage: real
-    counts come back from the provider.
-    """
-    if not text:
-        return 0
-
-    ascii_characters = sum(1 for character in text if character.isascii())
-    other_characters = len(text) - ascii_characters
-    estimate = (
-        ascii_characters / CHARACTERS_PER_TOKEN + other_characters / NON_ASCII_CHARACTERS_PER_TOKEN
-    )
-    return max(1, ceil(estimate))
 
 
 @dataclass(frozen=True, slots=True)

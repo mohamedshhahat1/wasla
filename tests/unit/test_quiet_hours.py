@@ -6,8 +6,8 @@ from datetime import UTC, datetime, time
 
 import pytest
 
-from app.core.timezones import zone
 from app.services.quiet_hours import QuietHours
+from app.shared.text.timezones import zone
 
 pytestmark = pytest.mark.quiet_hours
 

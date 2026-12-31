@@ -23,17 +23,17 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.db.models.knowledge import (
     EMBEDDING_DIMENSIONS,
     DocumentIndexGeneration,
     DocumentSource,
     GenerationState,
 )
-from app.integrations.openai.embeddings import EmbeddingsClient
 from app.services.embedding_switch import EmbeddingSwitch, SwitchError
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_service import RetrievalService
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
+from app.shared.openai.embeddings import EmbeddingsClient
 from scripts.rag_invariants import rag_violations
 from tests.fake_embeddings import FAKE_MODEL
 from tests.integration.ai_harness import embedding_response

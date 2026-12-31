@@ -6,9 +6,9 @@ import uuid
 
 import pytest
 
-from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.services.contextual_embedding import LABEL_SEPARATOR, document_label, embedding_input
 from app.services.document_indexing import Claim, prepare
+from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 
 # "7900" in Arabic-Indic digits, built rather than typed.

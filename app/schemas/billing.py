@@ -27,11 +27,11 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.schemas.text import StorableText
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_service import Entitlement, EntitlementService
 from app.services.entitlement_terms import ordered, term_channel_types, term_limit
 from app.shared.channel import Channel
+from app.shared.text.text import StorableText
 
 MAX_PLAN_CODE_INPUT = 50
 

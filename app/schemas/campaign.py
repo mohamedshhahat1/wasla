@@ -20,7 +20,6 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.timezones import local
 from app.db.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_CAMPAIGN_NAME_LENGTH,
@@ -43,7 +42,6 @@ from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
-from app.schemas.text import StorableText
 from app.services.campaign_activity import ActivityEntry, ActivityKind
 from app.services.campaign_planner import Eta
 from app.services.campaign_service import MAX_AUDIENCE_SIZE
@@ -56,6 +54,8 @@ from app.services.personalisation import (
 )
 from app.shared.channel import Channel
 from app.shared.http.payload import _Payload
+from app.shared.text.text import StorableText
+from app.shared.text.timezones import local
 
 # How many variables a template can plausibly want. Meta's own limit is higher;
 # this is a bound on a request body, not a statement about templates.
