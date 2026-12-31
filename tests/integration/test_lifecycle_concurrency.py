@@ -793,7 +793,7 @@ async def test_two_simultaneous_creations_cannot_exceed_the_plan_limit(
     there is no tenant to lock - which is exactly why two simultaneous requests
     both read "none owned, limit one" and both proceed.
 
-    `WorkspaceService._require_workspace_allowance` takes a
+    `WorkspaceLifecycle._require_workspace_allowance` takes a
     `pg_advisory_xact_lock` keyed on the owner instead, held until the request
     commits, so the second creation reads the state the first one left. Both are
     launched together against a limit of one; exactly one may win.

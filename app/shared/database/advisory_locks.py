@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Final
 
-# Workspace creation, per account (`WorkspaceService`).
+# Workspace creation, per account (`WorkspaceLifecycle`).
 WORKSPACE_CREATION: Final = 0x5741_5301
 # The set of platform owners, of which there is one (`platform_authority`).
 PLATFORM_OWNERS: Final = 0x5741_5302

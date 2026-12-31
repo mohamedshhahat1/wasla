@@ -87,6 +87,20 @@ class AccountService:
         self._audit = AuditTrail(session)
         self._outbox = EmailOutbox(session, self._settings)
 
+    async def open(
+        self, *, email: str, password: str, full_name: str | None, locale: str | None
+    ) -> User:
+        """Create an account that signs in with a password, unverified."""
+        user = await self._users.create(
+            email=email,
+            full_name=full_name,
+            hashed_password=hash_password(password),
+        )
+        # The sign-up form's language (FEB-09), set before a verification code
+        # is queued so the first message is already in it.
+        user.locale = locale
+        return user
+
     async def require(self, user_id: uuid.UUID) -> User:
         user = await self._users.get_by_id(user_id)
         if user is None:

@@ -37,6 +37,7 @@ from app.modules.workspaces.repositories.membership_repository import Membership
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
 from app.shared.security.security import TokenType, decode_token
+from app.workflows.workspace_lifecycle.registration import Registration
 from tests.fakes import as_credentials, as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -92,7 +93,8 @@ def auth(db_session: AsyncSession, settings: Settings, redis: _RedisClient) -> A
 
 
 async def _register(auth: AuthService, session: AsyncSession) -> AuthenticatedSession:
-    result = await auth.register(
+    registration = Registration(session=session, settings=auth._settings, auth=auth)
+    result = await registration.register(
         email="ahmed@example.test",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -378,7 +380,8 @@ async def _seed_account_with(
             settings=settings,
             token_store=RefreshTokenStore(as_redis_client(redis)),
         )
-        result = await service.register(
+        registration = Registration(session=session, settings=settings, auth=service)
+        result = await registration.register(
             email=email,
             password=PASSWORD,
             timezone=TEST_TIMEZONE,

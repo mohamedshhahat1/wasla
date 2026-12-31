@@ -34,7 +34,6 @@ from app.modules.identity.schemas.password_reset import (
 )
 from app.modules.identity.services.auth_service import (
     AuthenticatedSession,
-    EmailAlreadyRegisteredError,
     WorkspaceContext,
 )
 from app.modules.identity.services.password_reset_service import (
@@ -44,7 +43,8 @@ from app.modules.identity.services.password_reset_service import (
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.rate_limits import AuthRateLimit, RateLimiterDep
 from app.shared.http.route import CommittingRoute
-from app.workflows.workspace_lifecycle.dependencies import AccountClosureDep
+from app.workflows.workspace_lifecycle.dependencies import AccountClosureDep, RegistrationDep
+from app.workflows.workspace_lifecycle.registration import EmailAlreadyRegisteredError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/auth", tags=["Authentication"])
 
@@ -75,13 +75,14 @@ def _session_response(result: AuthenticatedSession) -> SessionResponse:
 )
 async def register(
     payload: RegistrationRequest,
+    registration: RegistrationDep,
     service: AuthServiceDep,
     # Counted per client address: a caller creating an account has no
     # identity yet, so where the request came from is all there is.
     limit: AuthRateLimit,
 ) -> dict[str, str]:
     try:
-        await service.register(
+        await registration.register(
             email=payload.email,
             password=payload.password,
             full_name=payload.full_name,

@@ -4,7 +4,7 @@ One invariant: **a customer is never charged for a renewal belonging to a
 workspace they closed.** Two things enforce it, and this file tests both,
 because either alone is a single point of failure.
 
-*At deletion*, `WorkspaceService._wind_down_billing` cancels the subscription
+*At deletion*, `WorkspaceLifecycle._wind_down_billing` cancels the subscription
 immediately and revokes every saved card, in the same transaction as the
 tombstone.
 

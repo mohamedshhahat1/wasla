@@ -24,6 +24,7 @@ from app.modules.identity.services.auth_service import (
 )
 from app.shared.exceptions import AuthenticationError, TenantIsolationError
 from app.shared.security.security import TokenClaims, TokenType
+from app.workflows.workspace_lifecycle.dependencies import get_registration
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
@@ -125,6 +126,7 @@ class StubAuthService:
 def service(app: FastAPI, user: User, workspace: WorkspaceContext) -> StubAuthService:
     stub = StubAuthService(user=user, workspace=workspace)
     app.dependency_overrides[get_auth_service] = lambda: stub
+    app.dependency_overrides[get_registration] = lambda: stub
     return stub
 
 

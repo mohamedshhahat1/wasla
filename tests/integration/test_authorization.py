@@ -41,6 +41,7 @@ from app.shared.exceptions import (
     TenantIsolationError,
 )
 from app.shared.security.security import hash_invitation_token, hash_password
+from app.workflows.workspace_lifecycle.registration import Registration
 from tests.fakes import as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -86,6 +87,11 @@ def auth(db_session: AsyncSession, settings: Settings) -> AuthService:
         settings=settings,
         token_store=RefreshTokenStore(as_redis_client(FakeRedis())),
     )
+
+
+@pytest.fixture
+def registration(db_session: AsyncSession, settings: Settings, auth: AuthService) -> Registration:
+    return Registration(session=db_session, settings=settings, auth=auth)
 
 
 @pytest.fixture
@@ -195,9 +201,9 @@ async def test_a_platform_role_grants_nothing_inside_a_workspace(db_session: Asy
 
 
 async def test_registration_creates_an_owner_membership(
-    auth: AuthService, db_session: AsyncSession
+    registration: Registration, db_session: AsyncSession
 ) -> None:
-    session = await auth.register(
+    session = await registration.register(
         email="Owner@Example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -218,8 +224,9 @@ async def test_registration_creates_an_owner_membership(
 
 async def test_a_registered_account_can_log_in_and_a_wrong_password_cannot(
     auth: AuthService,
+    registration: Registration,
 ) -> None:
-    await auth.register(
+    await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -235,8 +242,10 @@ async def test_a_registered_account_can_log_in_and_a_wrong_password_cannot(
         await auth.login(email="owner@example.com", password="not the password")
 
 
-async def test_a_second_registration_with_the_same_address_conflicts(auth: AuthService) -> None:
-    await auth.register(
+async def test_a_second_registration_with_the_same_address_conflicts(
+    registration: Registration,
+) -> None:
+    await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -245,7 +254,7 @@ async def test_a_second_registration_with_the_same_address_conflicts(auth: AuthS
     )
 
     with pytest.raises(ConflictError):
-        await auth.register(
+        await registration.register(
             email="owner@example.com",
             password=PASSWORD,
             timezone=TEST_TIMEZONE,
@@ -254,8 +263,10 @@ async def test_a_second_registration_with_the_same_address_conflicts(auth: AuthS
         )
 
 
-async def test_a_refresh_token_works_once_and_then_never_again(auth: AuthService) -> None:
-    registered = await auth.register(
+async def test_a_refresh_token_works_once_and_then_never_again(
+    auth: AuthService, registration: Registration
+) -> None:
+    registered = await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -272,9 +283,9 @@ async def test_a_refresh_token_works_once_and_then_never_again(auth: AuthService
 
 
 async def test_a_workspace_the_caller_does_not_belong_to_looks_missing(
-    auth: AuthService, db_session: AsyncSession
+    auth: AuthService, registration: Registration, db_session: AsyncSession
 ) -> None:
-    await auth.register(
+    await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -292,9 +303,9 @@ async def test_a_workspace_the_caller_does_not_belong_to_looks_missing(
 
 
 async def test_a_disabled_account_cannot_log_in(
-    auth: AuthService, db_session: AsyncSession
+    auth: AuthService, registration: Registration, db_session: AsyncSession
 ) -> None:
-    await auth.register(
+    await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -311,9 +322,9 @@ async def test_a_disabled_account_cannot_log_in(
 
 
 async def test_an_invitation_grants_membership_exactly_once(
-    auth: AuthService, invitations: InvitationService, db_session: AsyncSession
+    registration: Registration, invitations: InvitationService, db_session: AsyncSession
 ) -> None:
-    owner_session = await auth.register(
+    owner_session = await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -347,16 +358,16 @@ async def test_an_invitation_grants_membership_exactly_once(
 
 
 async def test_an_invited_member_lands_in_the_inviting_workspace_only(
-    auth: AuthService, invitations: InvitationService
+    auth: AuthService, registration: Registration, invitations: InvitationService
 ) -> None:
-    owner_session = await auth.register(
+    owner_session = await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
         workspace_name="Acme",
         workspace_slug="acme",
     )
-    outsider = await auth.register(
+    outsider = await registration.register(
         email="outsider@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,
@@ -390,9 +401,9 @@ async def test_an_invited_member_lands_in_the_inviting_workspace_only(
 
 
 async def test_an_administrator_cannot_invite_an_owner(
-    auth: AuthService, invitations: InvitationService, db_session: AsyncSession
+    registration: Registration, invitations: InvitationService, db_session: AsyncSession
 ) -> None:
-    owner_session = await auth.register(
+    owner_session = await registration.register(
         email="owner@example.com",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,

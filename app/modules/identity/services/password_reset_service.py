@@ -142,7 +142,7 @@ class PasswordResetService:
         # constant *and* the invariant a database fact.
         #
         # `pg_advisory_xact_lock` rather than a row lock on `users`, and its own
-        # namespace, for the reasons `WorkspaceService.create` sets out: locking
+        # namespace, for the reasons `WorkspaceLifecycle.create` sets out: locking
         # the account row would serialise this against every other write to that
         # account, and PostgreSQL releases an advisory transaction lock at
         # commit or rollback with no cleanup path to get wrong.

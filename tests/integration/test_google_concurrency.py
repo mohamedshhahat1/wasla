@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import FederatedIdentity, Tenant, User
 from app.modules.identity.providers.google.client import GoogleOAuthClient
 from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier
-from app.modules.identity.services.auth_service import AuthService, EmailAlreadyRegisteredError
+from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.services.google_auth_service import GoogleAuthService
 from app.modules.identity.sessions.oauth_binding import hash_binding
 from app.modules.identity.sessions.oauth_flow import FlowKind, OAuthFlowStore, StartedFlow
@@ -28,6 +28,7 @@ from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from app.shared.redis import RedisClient
 from app.shared.security.security import hash_password
+from app.workflows.workspace_lifecycle.registration import EmailAlreadyRegisteredError, Registration
 from tests.integration.test_google_endpoints import (
     CLIENT_ID,
     REDIRECT_URI,
@@ -203,11 +204,12 @@ async def test_registration_and_google_login_cannot_auto_link_by_email(race: Rac
     async def register() -> str:
         try:
             async with race.database.session() as session:
-                await AuthService(
+                auth = AuthService(
                     session=session,
                     settings=race.settings,
                     token_store=RefreshTokenStore(race.redis),
-                ).register(
+                )
+                await Registration(session=session, settings=race.settings, auth=auth).register(
                     email=email,
                     password=PASSWORD,
                     timezone=TEST_TIMEZONE,

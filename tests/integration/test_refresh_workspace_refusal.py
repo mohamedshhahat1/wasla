@@ -26,6 +26,7 @@ from app.modules.workspaces.models.enums import MembershipStatus
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError, PermissionDeniedError, TenantIsolationError
 from app.shared.security.security import TokenType, decode_token
+from app.workflows.workspace_lifecycle.registration import Registration
 from tests.fakes import as_redis_client
 from tests.integration.test_refresh_reuse import PASSWORD, _RedisClient
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -50,7 +51,8 @@ def auth(db_session: AsyncSession, settings: Settings, redis: _RedisClient) -> A
 
 
 async def _register(auth: AuthService, session: AsyncSession) -> AuthenticatedSession:
-    result = await auth.register(
+    registration = Registration(session=session, settings=auth._settings, auth=auth)
+    result = await registration.register(
         email="refusal@example.test",
         password=PASSWORD,
         timezone=TEST_TIMEZONE,

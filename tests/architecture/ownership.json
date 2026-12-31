@@ -19,26 +19,5 @@
   "app/workers/retention_worker.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/runner.py": {"layer": "entry", "target": "(stays)"}
  },
- "symbols": {
-  "app/modules/identity/services/auth_service.py": {
-   "workflows/workspace_lifecycle/registration": [
-    "AuthService.register",
-    "AuthService._register",
-    "AuthService._request_email_verification",
-    "AuthService._start_subscription"
-   ]
-  },
-  "app/modules/workspaces/services/workspace_service.py": {
-   "workflows/workspace_lifecycle/lifecycle": [
-    "WorkspaceService.create",
-    "WorkspaceService._create",
-    "WorkspaceService._require_workspace_allowance",
-    "WorkspaceService.delete",
-    "WorkspaceService._wind_down_billing",
-    "WorkspaceService.suspend",
-    "WorkspaceService._stop_automated_messages",
-    "WorkspaceService.restore"
-   ]
-  }
- }
+ "symbols": {}
 }

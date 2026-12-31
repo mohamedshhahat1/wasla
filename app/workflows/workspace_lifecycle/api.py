@@ -6,7 +6,7 @@ from fastapi import APIRouter, status
 
 from app.modules.identity.dependencies import VerifiedUserDep
 from app.modules.workspaces.api.workspaces import _read
-from app.modules.workspaces.dependencies import TenantOwnerDep, WorkspaceServiceDep
+from app.modules.workspaces.dependencies import TenantOwnerDep
 from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.modules.workspaces.schemas.workspace import (
     WorkspaceCreatedResponse,
@@ -16,6 +16,7 @@ from app.modules.workspaces.schemas.workspace import (
 )
 from app.shared.http.rate_limits import AuthRateLimit
 from app.shared.http.route import CommittingRoute
+from app.workflows.workspace_lifecycle.dependencies import WorkspaceLifecycleDep
 
 router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
 
@@ -32,7 +33,7 @@ router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
 async def create_workspace(
     payload: WorkspaceCreateRequest,
     current_user: VerifiedUserDep,
-    service: WorkspaceServiceDep,
+    service: WorkspaceLifecycleDep,
     # Counted per client address, like the rest of the unscoped authenticated
     # surface. The workspace-scoped limiter cannot be used here: it counts by
     # workspace, and this is the request that creates one.
@@ -87,7 +88,7 @@ async def create_workspace(
 async def delete_workspace(
     payload: WorkspaceDeleteRequest,
     workspace: TenantOwnerDep,
-    service: WorkspaceServiceDep,
+    service: WorkspaceLifecycleDep,
     limit: WorkspaceRateLimit,
 ) -> WorkspaceRead:
     """Owner only, and the address must be typed to confirm.

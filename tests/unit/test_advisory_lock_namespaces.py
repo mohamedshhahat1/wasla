@@ -11,8 +11,8 @@ import ast
 
 from app.modules.identity.services import password_reset_service
 from app.modules.identity.services import platform_authority as hierarchy
-from app.modules.workspaces.services import workspace_service
 from app.shared.database import advisory_locks
+from app.workflows.workspace_lifecycle import lifecycle
 from tests.app_modules import app_modules
 
 # The application's namespaces all start 0x5741_53.. ("WAS").
@@ -41,7 +41,7 @@ def test_the_services_use_the_registry() -> None:
         password_reset_service._RESET_REQUEST_LOCK_NAMESPACE
         == advisory_locks.PASSWORD_RESET_REQUEST
     )
-    assert workspace_service._WORKSPACE_CREATION_LOCK_NAMESPACE == advisory_locks.WORKSPACE_CREATION
+    assert lifecycle._WORKSPACE_CREATION_LOCK_NAMESPACE == advisory_locks.WORKSPACE_CREATION
 
 
 def test_no_namespace_is_declared_outside_the_registry() -> None:

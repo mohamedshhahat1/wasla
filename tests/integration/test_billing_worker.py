@@ -43,6 +43,7 @@ from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
+from app.workflows.workspace_lifecycle.registration import Registration
 from tests.billing_fixtures import add_owner, renewal_invoice
 from tests.fakes import as_database, as_redis_client
 from tests.integration.plan_catalogue import own_plan
@@ -295,19 +296,20 @@ async def test_the_due_query_ignores_what_is_not_due(db_session: AsyncSession) -
 # ------------------------------------------------------------- registration
 
 
-def _auth(session: AsyncSession, settings: Settings) -> AuthService:
-    return AuthService(
+def _registration(session: AsyncSession, settings: Settings) -> Registration:
+    auth = AuthService(
         session=session,
         settings=settings,
         token_store=RefreshTokenStore(as_redis_client(FakeTokenStore())),
     )
+    return Registration(session=session, settings=settings, auth=auth)
 
 
 async def test_registering_puts_the_workspace_on_the_default_plan(db_session: AsyncSession) -> None:
     await _plan(db_session, code="starter", trial_days=14)
     settings = _settings(default_plan_code="starter")
 
-    session_result = await _auth(db_session, settings).register(
+    session_result = await _registration(db_session, settings).register(
         email="owner@acme-example.com",
         password="a-very-long-password-1",
         timezone=TEST_TIMEZONE,
@@ -332,7 +334,7 @@ async def test_registration_survives_a_catalogue_that_has_no_such_plan(
     by code, so the worst case is a missing row."""
     settings = _settings(default_plan_code="not-a-plan")
 
-    session_result = await _auth(db_session, settings).register(
+    session_result = await _registration(db_session, settings).register(
         email="owner@acme-example.com",
         password="a-very-long-password-1",
         timezone=TEST_TIMEZONE,
@@ -352,7 +354,7 @@ async def test_a_second_workspace_gets_its_own_subscription(db_session: AsyncSes
     is two companies with two arrangements."""
     await _plan(db_session, code="starter")
     settings = _settings(default_plan_code="starter")
-    service = _auth(db_session, settings)
+    service = _registration(db_session, settings)
 
     first = await service.register(
         email="one@acme-example.com",

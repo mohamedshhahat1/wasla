@@ -124,7 +124,7 @@ ACCOUNT_OR_PLATFORM: frozenset[str] = frozenset(
         # for - "a user with no workspace at all must still be able to read
         # themselves and create one" - and until now nothing satisfied the
         # second half of that sentence. It is still authorized: `VerifiedUserDep`
-        # gates it, and `WorkspaceService.create` bounds how many one account may
+        # gates it, and `WorkspaceLifecycle.create` bounds how many one account may
         # own. Every *other* route on that router is workspace-scoped and is
         # checked by this test in the ordinary way.
         "/workspaces",

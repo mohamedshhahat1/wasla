@@ -233,8 +233,8 @@ async def test_deleting_a_workspace_stamps_a_retention_deadline(
     db_session: AsyncSession,
 ) -> None:
     """Stamped at deletion, so shortening the setting cannot erase data early."""
-    from app.modules.workspaces.services.workspace_service import WorkspaceService
     from app.shared.config.settings import Settings
+    from app.workflows.workspace_lifecycle.lifecycle import WorkspaceLifecycle
 
     settings = Settings(
         _env_file=None,
@@ -256,7 +256,7 @@ async def test_deleting_a_workspace_stamps_a_retention_deadline(
     db_session.add(Membership(tenant_id=tenant.id, user_id=owner.id, role=TenantRole.TENANT_OWNER))
     await db_session.flush()
 
-    await WorkspaceService(db_session, settings=settings).delete(
+    await WorkspaceLifecycle(db_session, settings=settings).delete(
         tenant_id=tenant.id,
         actor=owner,
         confirmation="stamped",

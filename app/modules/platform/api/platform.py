@@ -75,7 +75,10 @@ from app.modules.workspaces.schemas.workspace import WorkspaceRead as WorkspaceS
 from app.shared.exceptions import ValidationError
 from app.shared.http.route import CommittingRoute
 from app.shared.text.text import StorableText
-from app.workflows.workspace_lifecycle.dependencies import AccountClosureDep
+from app.workflows.workspace_lifecycle.dependencies import (
+    AccountClosureDep,
+    WorkspaceLifecycleDep,
+)
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform", tags=["platform"])
 
@@ -337,7 +340,7 @@ async def suspend_workspace(
     tenant_id: uuid.UUID,
     payload: WorkspaceSuspendRequest,
     staff: PlatformStaffDep,
-    workspaces: WorkspaceServiceDep,
+    lifecycle: WorkspaceLifecycleDep,
 ) -> WorkspaceStateRead:
     """Platform authority over a customer's workspace, and the state it reaches.
 
@@ -370,7 +373,7 @@ async def suspend_workspace(
     subscription as well; the two are not the same act and were never intended
     to be. See docs/BILLING.md.
     """
-    tenant = await workspaces.suspend(
+    tenant = await lifecycle.suspend(
         tenant_id=tenant_id,
         actor=staff.user,
         reason=payload.reason,
@@ -390,7 +393,7 @@ async def suspend_workspace(
 async def restore_workspace(
     tenant_id: uuid.UUID,
     staff: PlatformStaffDep,
-    workspaces: WorkspaceServiceDep,
+    lifecycle: WorkspaceLifecycleDep,
 ) -> WorkspaceStateRead:
     """The exact inverse of suspension, and nothing more.
 
@@ -408,7 +411,7 @@ async def restore_workspace(
     request; it is a database operation with the deliberation that implies
     (docs/RUNBOOK.md).
     """
-    tenant = await workspaces.restore(tenant_id=tenant_id, actor=staff.user)
+    tenant = await lifecycle.restore(tenant_id=tenant_id, actor=staff.user)
     return WorkspaceStateRead.from_tenant(tenant)
 
 
@@ -457,5 +460,5 @@ async def repair_workspace_ownership(
         actor=staff.user,
         user_id=payload.user_id,
     )
-    tenant = await workspaces.get(tenant_id=membership.tenant_id)
+    tenant = await workspaces.require(membership.tenant_id)
     return WorkspaceStateRead.from_tenant(tenant)

@@ -33,7 +33,7 @@ invoices reference it and an invoice whose plan cannot be resolved is a worse
 record than one that can.
 
 **Revoked, not merely deleted.** `payment_methods` holds a provider card token.
-It is already revoked at deletion time by `WorkspaceService._wind_down_billing`,
+It is already revoked at deletion time by `WorkspaceLifecycle._wind_down_billing`,
 which is the point at which it stops being usable; the rows are erased here.
 `whatsapp_accounts` holds an encrypted access token and goes with the rest.
 

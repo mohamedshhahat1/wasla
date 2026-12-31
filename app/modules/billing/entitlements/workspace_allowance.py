@@ -116,7 +116,7 @@ class WorkspaceEntitlementService:
         """What this account is entitled to, and what it is using.
 
         Two reads and no writes, so it is safe to call for display as well as
-        before a creation. `WorkspaceService.create` calls it under the caller's
+        before a creation. `WorkspaceLifecycle.create` calls it under the caller's
         transaction with the count taken afterwards - see the note there about
         why the count alone is not what stops a concurrent bypass.
         """

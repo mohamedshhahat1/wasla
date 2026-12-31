@@ -3,7 +3,7 @@
 Ported from the audit's P03 (suspend, delete) and P12 (dunning) probes: on the
 audited head a suspended, soft-deleted or unpaid workspace's scheduled
 campaign sent 10/10. The workspace is suspended and deleted here through
-`WorkspaceService`, exactly as the platform and the owner do it - never by
+`WorkspaceLifecycle`, exactly as the platform and the owner do it - never by
 setting a column - and "sent" is counted at the Meta transport.
 """
 
@@ -28,10 +28,10 @@ from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.modules.workspaces.services.workspace_serving import WorkspaceServing
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.workflows.workspace_lifecycle.lifecycle import WorkspaceLifecycle
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
     FakeMeta,
@@ -89,7 +89,7 @@ async def _suspend(database: Database, workspace: Workspace, staff_id: uuid.UUID
     async with database.session_factory() as session:
         actor = await session.get(User, staff_id)
         assert actor is not None
-        await WorkspaceService(session, settings=_settings()).suspend(
+        await WorkspaceLifecycle(session, settings=_settings()).suspend(
             tenant_id=workspace.tenant_id, actor=actor, reason="Harness suspension."
         )
         await session.commit()
@@ -99,7 +99,7 @@ async def _restore(database: Database, workspace: Workspace, staff_id: uuid.UUID
     async with database.session_factory() as session:
         actor = await session.get(User, staff_id)
         assert actor is not None
-        await WorkspaceService(session, settings=_settings()).restore(
+        await WorkspaceLifecycle(session, settings=_settings()).restore(
             tenant_id=workspace.tenant_id, actor=actor
         )
         await session.commit()
@@ -110,7 +110,7 @@ async def _delete(database: Database, workspace: Workspace, owner_id: uuid.UUID)
         actor = await session.get(User, owner_id)
         tenant = await session.get(Tenant, workspace.tenant_id)
         assert actor is not None and tenant is not None
-        await WorkspaceService(session, settings=_settings()).delete(
+        await WorkspaceLifecycle(session, settings=_settings()).delete(
             tenant_id=workspace.tenant_id, actor=actor, confirmation=tenant.slug
         )
         await session.commit()
@@ -153,7 +153,7 @@ async def world(prepared_database: str) -> Any:
 
 
 async def test_a_suspended_workspace_sends_nothing_and_its_campaign_is_paused(world: Any) -> None:
-    """P03 `suspend`: audit 10/10 sent. Suspended through `WorkspaceService.suspend`."""
+    """P03 `suspend`: audit 10/10 sent. Suspended through `WorkspaceLifecycle.suspend`."""
     meta, each, database = world
     workspace = await seed(database, recipients=10)
     campaign_id = await compose(database, workspace)
@@ -196,7 +196,7 @@ async def test_a_suspension_mid_batch_stops_at_the_next_recipient(world: Any) ->
 
 
 async def test_a_deleted_workspace_sends_nothing(world: Any) -> None:
-    """P03 `delete`: audit 10/10 sent. Deleted through `WorkspaceService.delete`."""
+    """P03 `delete`: audit 10/10 sent. Deleted through `WorkspaceLifecycle.delete`."""
     meta, each, database = world
     workspace = await seed(database, recipients=10)
     campaign_id = await compose(database, workspace)

@@ -260,7 +260,7 @@ class PlatformSubscriptionRepository(BaseRepository[Subscription]):
         finds convenient - and so a workspace cannot be perpetually last.
 
         **A deleted workspace is excluded here as well as at deletion time**,
-        and the redundancy is the point. `WorkspaceService.delete` cancels the
+        and the redundancy is the point. `WorkspaceLifecycle.delete` cancels the
         subscription, so in the ordinary case this filter never fires; it exists
         because "the customer must never be charged for a workspace they closed"
         is an invariant rather than a step, and a step can be missed. A row
