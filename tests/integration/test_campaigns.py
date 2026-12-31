@@ -38,6 +38,7 @@ from app.modules.channels.models.whatsapp_template import (
 )
 from app.modules.contacts.models.consent import OptOutSource
 from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.services.opt_out import ConsentService
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
@@ -620,7 +621,7 @@ async def test_somebody_who_opts_out_mid_campaign_is_skipped(db_session: AsyncSe
     recipients = await CampaignRecipientRepository(
         db_session, tenant_id=tenant.id
     ).list_for_campaign(campaign.id)
-    await service.set_opt_out(
+    await ConsentService(session=db_session, tenant_id=tenant.id).set_opt_out(
         contact_id=recipients[0].contact_id,
         channel=Channel.WHATSAPP,
         source=OptOutSource.CUSTOMER,

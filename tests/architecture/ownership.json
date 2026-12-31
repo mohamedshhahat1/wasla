@@ -20,13 +20,6 @@
   "app/workers/runner.py": {"layer": "entry", "target": "(stays)"}
  },
  "symbols": {
-  "app/modules/campaigns/services/campaign_service.py": {
-   "modules/contacts/services/opt_out": [
-    "CampaignService.set_opt_out",
-    "CampaignService.opt_out_view",
-    "CampaignService.clear_opt_out"
-   ]
-  },
   "app/modules/identity/services/account_service.py": {
    "workflows/workspace_lifecycle/account_closure": [
     "AccountService.delete",

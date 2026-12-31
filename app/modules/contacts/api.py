@@ -34,8 +34,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.modules.campaigns.dependencies import CampaignServiceDep
-from app.modules.contacts.dependencies import ContactServiceDep
+from app.modules.contacts.dependencies import ConsentServiceDep, ContactServiceDep
 from app.modules.contacts.schemas import (
     CONTACT_NAME_INVALID,
     ConsentEventRead,
@@ -118,7 +117,7 @@ async def record_opt_out(
     contact_id: uuid.UUID,
     payload: OptOutRequest,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    consent: ConsentServiceDep,
 ) -> ContactOptOutRead:
     """Take this person out of every future campaign audience on `channel`.
 
@@ -126,13 +125,13 @@ async def record_opt_out(
     the one that matters, and a second one must not make it look freshly
     decided. Other channels are untouched (ENT-19).
     """
-    contact = await campaigns.set_opt_out(
+    contact = await consent.set_opt_out(
         contact_id=contact_id,
         channel=payload.channel,
         source=payload.source,
         actor_id=workspace.user.id,
     )
-    identities, consents = await campaigns.opt_out_view(contact.id)
+    identities, consents = await consent.opt_out_view(contact.id)
     return ContactOptOutRead.from_model(contact, identities=identities, consents=consents)
 
 
@@ -141,13 +140,13 @@ async def clear_opt_out(
     contact_id: uuid.UUID,
     channel: Annotated[Channel, Query(description="The channel to re-admit the person on.")],
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    consent: ConsentServiceDep,
 ) -> ContactOptOutRead:
     """Undo an opt-out on `channel`, and on no other (ENT-19).
 
     Mostly for the case a colleague recorded one in error. Nothing automatic
     reaches this: a customer writing again after opting out is not re-enrolled.
     """
-    contact = await campaigns.clear_opt_out(contact_id, channel=channel, actor_id=workspace.user.id)
-    identities, consents = await campaigns.opt_out_view(contact.id)
+    contact = await consent.clear_opt_out(contact_id, channel=channel, actor_id=workspace.user.id)
+    identities, consents = await consent.opt_out_view(contact.id)
     return ContactOptOutRead.from_model(contact, identities=identities, consents=consents)

@@ -41,6 +41,7 @@ from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.services.opt_out import ConsentService
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
@@ -325,7 +326,7 @@ async def test_a_stop_on_instagram_opts_out_instagram_alone(
 async def test_a_resume_on_whatsapp_resumes_whatsapp_alone(
     db_session: AsyncSession, person: Person
 ) -> None:
-    service = _service(db_session, person.tenant)
+    service = ConsentService(session=db_session, tenant_id=person.tenant.id)
     for channel in (Channel.WHATSAPP, Channel.INSTAGRAM):
         await service.set_opt_out(
             contact_id=person.contact.id, channel=channel, source=OptOutSource.CUSTOMER
@@ -355,13 +356,13 @@ async def test_another_workspaces_consent_is_never_read(
     rival_contact = Contact(tenant_id=rival.id, wa_id=PHONE)
     db_session.add(rival_contact)
     await db_session.flush()
-    await _service(db_session, rival).set_opt_out(
+    await ConsentService(session=db_session, tenant_id=rival.id).set_opt_out(
         contact_id=rival_contact.id, channel=Channel.WHATSAPP, source=OptOutSource.CUSTOMER
     )
     await db_session.flush()
 
     assert await _audience(db_session, person, person.number_a.id) == {person.contact.id}
     with pytest.raises(NotFoundError):
-        await _service(db_session, rival).set_opt_out(
+        await ConsentService(session=db_session, tenant_id=rival.id).set_opt_out(
             contact_id=person.contact.id, channel=Channel.WHATSAPP, source=OptOutSource.TEAM
         )

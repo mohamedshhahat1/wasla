@@ -26,8 +26,8 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.modules.campaigns.dependencies import get_campaign_service
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
+from app.modules.contacts.dependencies import get_consent_service
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
@@ -69,7 +69,7 @@ def _identity(
     )
 
 
-class StubCampaigns:
+class StubConsent:
     """The service's opt-out surface, keeping one consent row per channel."""
 
     def __init__(self, *, wa_id: str | None = PHONE) -> None:
@@ -139,9 +139,9 @@ def _workspace(role: TenantRole) -> ActiveWorkspace:
 
 
 @pytest.fixture
-def campaigns(app: FastAPI) -> StubCampaigns:
-    stub = StubCampaigns()
-    app.dependency_overrides[get_campaign_service] = lambda: stub
+def consent(app: FastAPI) -> StubConsent:
+    stub = StubConsent()
+    app.dependency_overrides[get_consent_service] = lambda: stub
     app.dependency_overrides[get_active_workspace] = lambda: _workspace(TenantRole.MEMBER)
     return stub
 
@@ -162,9 +162,7 @@ def _entry(body: dict[str, Any], channel: str) -> dict[str, Any]:
     return entry
 
 
-async def test_a_member_can_record_an_opt_out(
-    client: AsyncClient, campaigns: StubCampaigns
-) -> None:
+async def test_a_member_can_record_an_opt_out(client: AsyncClient, consent: StubConsent) -> None:
     response = await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json=WHATSAPP)
 
     assert response.status_code == 200
@@ -172,12 +170,12 @@ async def test_a_member_can_record_an_opt_out(
     assert whatsapp["opted_out"] is True
     assert whatsapp["marketing_opt_out_at"] is not None
     assert whatsapp["opt_out_source"] == "team"
-    assert campaigns.set_calls[0]["source"] is OptOutSource.TEAM
-    assert campaigns.set_calls[0]["channel"] is Channel.WHATSAPP
+    assert consent.set_calls[0]["source"] is OptOutSource.TEAM
+    assert consent.set_calls[0]["channel"] is Channel.WHATSAPP
 
 
 async def test_an_opt_out_must_name_its_channel(
-    client: AsyncClient, campaigns: StubCampaigns, as_admin: None
+    client: AsyncClient, consent: StubConsent, as_admin: None
 ) -> None:
     """ENT-19: there is no person-wide opt-out to record or to clear."""
     recorded = await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json={})
@@ -185,39 +183,39 @@ async def test_an_opt_out_must_name_its_channel(
     unknown = await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json={"channel": "fax"})
 
     assert (recorded.status_code, cleared.status_code, unknown.status_code) == (422, 422, 422)
-    assert campaigns.set_calls == [] and campaigns.cleared == []
+    assert consent.set_calls == [] and consent.cleared == []
 
 
 async def test_the_source_can_say_the_customer_asked(
-    client: AsyncClient, campaigns: StubCampaigns
+    client: AsyncClient, consent: StubConsent
 ) -> None:
     await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json={**WHATSAPP, "source": "customer"})
 
-    assert campaigns.set_calls[0]["source"] is OptOutSource.CUSTOMER
+    assert consent.set_calls[0]["source"] is OptOutSource.CUSTOMER
 
 
 async def test_a_source_that_is_not_ours_is_refused(
-    client: AsyncClient, campaigns: StubCampaigns
+    client: AsyncClient, consent: StubConsent
 ) -> None:
     response = await client.post(
         f"{PATH}/{CONTACT_ID}/opt-out", json={**WHATSAPP, "source": "vibes"}
     )
 
     assert response.status_code == 422
-    assert campaigns.set_calls == []
+    assert consent.set_calls == []
 
 
 async def test_a_member_cannot_undo_a_customers_refusal(
-    client: AsyncClient, campaigns: StubCampaigns
+    client: AsyncClient, consent: StubConsent
 ) -> None:
     response = await client.delete(f"{PATH}/{CONTACT_ID}/opt-out", params=WHATSAPP)
 
     assert response.status_code == 403
-    assert campaigns.cleared == []
+    assert consent.cleared == []
 
 
 async def test_an_admin_can_clear_one_recorded_in_error(
-    client: AsyncClient, campaigns: StubCampaigns, as_admin: None
+    client: AsyncClient, consent: StubConsent, as_admin: None
 ) -> None:
     response = await client.delete(f"{PATH}/{CONTACT_ID}/opt-out", params=WHATSAPP)
 
@@ -225,16 +223,16 @@ async def test_an_admin_can_clear_one_recorded_in_error(
     whatsapp = _entry(response.json(), "whatsapp")
     assert (whatsapp["opted_out"], whatsapp["marketing_opt_out_at"]) == (False, None)
     assert whatsapp["resumed_at"] is not None
-    assert campaigns.cleared == [(CONTACT_ID, Channel.WHATSAPP)]
+    assert consent.cleared == [(CONTACT_ID, Channel.WHATSAPP)]
 
 
 async def test_an_opt_out_lists_the_identities_of_its_own_channel(
-    client: AsyncClient, campaigns: StubCampaigns
+    client: AsyncClient, consent: StubConsent
 ) -> None:
     """ENT-19: a WhatsApp opt-out covers each way WhatsApp addresses the person -
     phone and business-scoped id - and nothing on Instagram, which is listed
     under its own channel and stays reachable."""
-    campaigns.identities.append(_identity(IdentityKind.IGSID, "igsid-1", Channel.INSTAGRAM))
+    consent.identities.append(_identity(IdentityKind.IGSID, "igsid-1", Channel.INSTAGRAM))
     response = await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json=WHATSAPP)
 
     body = response.json()
@@ -258,8 +256,8 @@ async def test_a_customer_known_only_by_username_can_be_opted_out(
 ) -> None:
     """OMNI-002: a username sender has no phone. The read used to require
     `wa_id`, so opting such a customer out would have failed to serialise."""
-    stub = StubCampaigns(wa_id=None)
-    app.dependency_overrides[get_campaign_service] = lambda: stub
+    stub = StubConsent(wa_id=None)
+    app.dependency_overrides[get_consent_service] = lambda: stub
     app.dependency_overrides[get_active_workspace] = lambda: _workspace(TenantRole.MEMBER)
 
     response = await client.post(f"{PATH}/{CONTACT_ID}/opt-out", json=WHATSAPP)

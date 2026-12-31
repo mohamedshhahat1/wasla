@@ -119,14 +119,11 @@ from app.modules.channels.services.business_initiated_ledger import (
     PortfolioLimitReachedError,
 )
 from app.modules.channels.services.template_service import refusal_reason_for
-from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
-from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
-from app.modules.contacts.services.opt_out import record_opt_out, record_resume
 from app.modules.conversations.models.conversation import Message, MessageDeliveryState
 from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
@@ -3540,79 +3537,6 @@ class CampaignService:
         )
         await record_campaign_stop(reason.value)
         return BatchOutcome(campaign.id, CampaignStatus.FAILED)
-
-    # ------------------------------------------------------------------ opt-out
-
-    async def set_opt_out(
-        self,
-        *,
-        contact_id: uuid.UUID,
-        channel: Channel,
-        source: OptOutSource,
-        at: datetime | None = None,
-        actor_id: uuid.UUID | None = None,
-    ) -> Contact:
-        """Record that this person wants no marketing on `channel` (ENT-19).
-
-        Idempotent, and it never moves the timestamp forward. The first refusal
-        is the one that matters: a second "stop" from someone already opted out
-        must not make it look as though they only just decided.
-        """
-        contact = await self._contacts.require_by_id(contact_id)
-        # The same writer every other route uses (OMNI-030): recorded by a
-        # colleague, whoever they say decided.
-        await record_opt_out(
-            self._session,
-            tenant_id=self._tenant_id,
-            contact_id=contact.id,
-            channel=channel,
-            source=source,
-            via=OptOutVia.TEAM,
-            at=at or datetime.now(UTC),
-            actor_user_id=actor_id,
-        )
-        return contact
-
-    async def opt_out_view(
-        self, contact_id: uuid.UUID
-    ) -> tuple[list[ContactIdentity], list[ContactChannelConsent]]:
-        """A contact's identities and its consent on each channel (ENT-19).
-
-        An opt-out covers the identities of its own channel - a WhatsApp phone
-        and a WhatsApp business-scoped id alike - and none of another's.
-        """
-        identities = await ContactIdentityRepository(
-            self._session, tenant_id=self._tenant_id
-        ).list_for_contact(contact_id)
-        consents = await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).for_contact(contact_id)
-        return identities, consents
-
-    async def clear_opt_out(
-        self, contact_id: uuid.UUID, *, channel: Channel, actor_id: uuid.UUID | None = None
-    ) -> Contact:
-        """Let this person receive marketing on `channel` again (ENT-19).
-
-        A person's own decision to stop is not one a workspace should undo
-        lightly, and this exists mostly for the case a colleague recorded it in
-        error. What it cannot do is be triggered by anything automatic: nothing
-        on the inbound path calls it, so a customer writing back after opting
-        out does not silently re-enrol. The re-admission is recorded, so a
-        replay of older opt-out evidence cannot undo it (OMNI-030).
-        """
-        contact = await self._contacts.require_by_id(contact_id)
-        await record_resume(
-            self._session,
-            tenant_id=self._tenant_id,
-            contact_id=contact.id,
-            channel=channel,
-            source=OptOutSource.TEAM,
-            via=OptOutVia.TEAM,
-            at=datetime.now(UTC),
-            actor_user_id=actor_id,
-        )
-        return contact
 
 
 class _Deferred:

@@ -19,10 +19,10 @@ import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.services.opt_out import ConsentService
 from app.modules.conversations.models.conversation import Message
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
@@ -155,11 +155,11 @@ async def test_a_colleague_clearing_the_opt_out_is_a_resume_the_replay_respects(
 ) -> None:
     account = await _number(db_session)
     contact = await _lost_tap(db_session, account, tapped_at=datetime.now(UTC) - timedelta(days=2))
-    campaigns = CampaignService(session=db_session, tenant_id=account.tenant_id)
-    await campaigns.set_opt_out(
+    consent = ConsentService(session=db_session, tenant_id=account.tenant_id)
+    await consent.set_opt_out(
         contact_id=contact.id, channel=Channel.WHATSAPP, source=OptOutSource.CUSTOMER
     )
-    await campaigns.clear_opt_out(contact.id, channel=Channel.WHATSAPP)
+    await consent.clear_opt_out(contact.id, channel=Channel.WHATSAPP)
     await db_session.flush()
 
     report = await recover_button_opt_outs(db_session, apply=True)
