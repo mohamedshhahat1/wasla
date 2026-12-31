@@ -70,9 +70,10 @@ from app.shared.redis import MAX_BLOCKING_SECONDS
 
 QUEUE_NAMESPACE: Final = "agent:jobs"
 # The other two queues' namespaces live here rather than each in its own module,
-# so that the closed set below can exist at all: `ingestion_queue` and
-# `media_queue` import *from* this module, so this module cannot import them
-# back. Each still re-exports its own, so every existing import keeps working.
+# so that the closed set below can exist at all: `rag/ingestion/queue` and
+# `media/workers/media_queue` import *from* this module, so this module cannot
+# import them back. Each still re-exports its own, so every existing import
+# keeps working.
 INGESTION_NAMESPACE: Final = "knowledge:ingestion"
 MEDIA_NAMESPACE: Final = "media:understanding"
 

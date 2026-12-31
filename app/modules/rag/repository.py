@@ -762,7 +762,7 @@ class DocumentChunkRepository(TenantScopedRepository[DocumentChunk]):
         a lexical hit on the same scale as a vector one.
 
         `tsquery` is bound as a parameter and cast, never interpolated: it is an
-        OR of quoted lexemes `retrieval_ranking.tsquery_text` built.
+        OR of quoted lexemes `ranking.tsquery_text` built.
         """
         query_value = cast(literal(tsquery, Text), TSQUERY)
         rank = func.ts_rank(DocumentChunk.search_tsv, query_value)

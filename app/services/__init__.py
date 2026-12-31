@@ -1,1 +1,1 @@
-"""Business logic. Services own use cases; routes stay thin."""
+"""Holds `payment_token_service.py` alone, at the path a migration imports it by."""

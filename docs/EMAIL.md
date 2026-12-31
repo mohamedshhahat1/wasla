@@ -151,7 +151,7 @@ template-by-name lookup from outside the enum and no user-supplied template.
 **Four languages (FEB-09, ADR-201).** Every template has an English text
 (the code above, unchanged byte for byte) and **draft** Arabic, French and
 Turkish texts in `email_translations.py`, marked `REVIEWED = False` until the
-owner's review (FEQ-08). `email_service.locale_for_recipient` is the one place a
+owner's review (FEQ-08). `email_outbox.locale_for_recipient` is the one place a
 message's language is chosen: an invitation in the language its inviter picked
 (`tenant_invitations.locale`), every other message in the recipient account's
 `users.locale`, English otherwise. The choice rides inside the outbox row's

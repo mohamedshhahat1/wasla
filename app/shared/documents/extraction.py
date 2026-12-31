@@ -75,7 +75,7 @@ class UnreadableDocumentError(ValidationError):
 
 
 class DocumentTooLargeError(ValidationError):
-    """A document past one of the knowledge limits (`knowledge_limits`)."""
+    """A document past one of the knowledge limits (`limits`)."""
 
     message = "This document is larger than can be indexed."
 

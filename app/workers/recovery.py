@@ -138,9 +138,9 @@ class RecoveryWorker:
 def _agent_policy() -> RetryPolicy:
     """The agent worker's own retry budget, read from where it is defined.
 
-    Imported here rather than at module scope because `ai_worker` imports most
-    of the application to do its job, and the recovery loop needs one constant
-    from it.
+    Imported here rather than at module scope because the agent worker imports
+    most of the application to do its job, and the recovery loop needs one
+    constant from it.
     """
     from app.workflows.agent_turn.worker import AGENT_RETRY
 

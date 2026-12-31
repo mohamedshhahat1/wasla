@@ -12,7 +12,7 @@ to be bigger than it looks. Both are refused here, **before either library reads
 a byte of XML** (`_inspect_archive`):
 
 * an archive that inflates - more entries, more inflated bytes, or a higher
-  compression ratio for any one part than `knowledge_limits` allows;
+  compression ratio for any one part than `limits` allows;
 * XML that expands - any part declaring a `DOCTYPE` or an `ENTITY`. A real
   workbook or document never declares one; a billion-laughs file always does.
 

@@ -1,6 +1,6 @@
 """Entitlement reads on the platform billing control plane (PLAT-G2, -G3, -G5; ADR-132).
 
-Same prefix, authority and contract as `platform_billing`: platform owner or
+Same prefix, authority and contract as `billing.py` beside it: platform owner or
 admin on every route, 403 for every tenant role, `limit` at most 100, and a
 `platform_billing_read` access entry for every read - against the workspace
 when the read is one workspace's.

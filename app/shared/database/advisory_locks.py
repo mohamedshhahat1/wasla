@@ -22,7 +22,7 @@ from typing import Final
 
 # Workspace creation, per account (`WorkspaceService`).
 WORKSPACE_CREATION: Final = 0x5741_5301
-# The set of platform owners, of which there is one (`platform.hierarchy`).
+# The set of platform owners, of which there is one (`platform_authority`).
 PLATFORM_OWNERS: Final = 0x5741_5302
 # Password-reset issuance, per account (`PasswordResetService`).
 PASSWORD_RESET_REQUEST: Final = 0x5741_5303

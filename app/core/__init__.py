@@ -1,1 +1,1 @@
-"""Cross-cutting concerns: configuration, logging, errors, middleware, DI."""
+"""Holds `crypto.py` alone, at the path a migration imports it by."""

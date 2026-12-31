@@ -720,7 +720,7 @@ REDIS_COUNTERS: Final[dict[str, tuple[str, tuple[str, ...]]]] = {
     ),
 }
 
-# Closed domains of the two inbound counters. `app.core` imports nothing from
+# Closed domains of the two inbound counters. `app.shared` imports nothing from
 # `app.modules.channels.gateway`, so they are restated here; a test holds them equal to
 # `Channel` and `RefusalReason`. Anything else is counted as `other`.
 INBOUND_CHANNELS: Final = frozenset({"whatsapp", "instagram", "messenger"})
@@ -765,7 +765,7 @@ OPT_OUT_VIAS: Final = frozenset(
 
 # The closed label domain of `wasla_media_outcomes_total`: `ready` and the
 # media reason tokens (`app.modules.media.rules.media_outcomes.MediaReason`), restated here
-# because `core` imports nothing from `services`; a test holds the two equal.
+# because `shared` imports nothing from a module; a test holds the two equal.
 # Anything else is counted as `unknown`, so no caller can widen the domain.
 MEDIA_OUTCOMES: Final = frozenset(
     {
@@ -1140,8 +1140,7 @@ async def record_job_outcome(
 
     `category` is a `FailureCategory` member for anything that did not
     succeed. It is passed as a string rather than the enum so this module
-    stays free of an import from `app.workers`, which imports the application
-    the way a leaf should not.
+    stays free of an import from `app.shared.jobs`, which imports this one.
     """
     await _increment("wasla_jobs_total", {"queue": queue, "outcome": str(outcome)})
     if category is not None:
@@ -1550,7 +1549,7 @@ async def record_opt_outs(by_via: Mapping[str, int]) -> None:
         )
 
 
-#: The closed domains of the campaign counters. `app.core` imports no model,
+#: The closed domains of the campaign counters. `app.shared` imports no model,
 #: so they are restated; tests hold them equal to `CampaignStopReason` and the
 #: outcomes `CampaignService` records.
 CAMPAIGN_SEND_OUTCOMES: Final = frozenset({"sent", "skipped", "failed", "abandoned", "deferred"})
@@ -1664,7 +1663,7 @@ async def record_template_status_update(source: str) -> None:
 
 
 #: The closed domain of `wasla_provider_errors_total{class}` - `MetaErrorClass`,
-#: restated so `app.core` imports no integration; a test holds them equal.
+#: restated so `app.shared` imports no provider; a test holds them equal.
 PROVIDER_ERROR_CLASSES: Final = frozenset({"throttled", "credential", "connection", "per_message"})
 
 
@@ -1745,8 +1744,8 @@ async def record_upload_reconciliation(
     somebody looks at it.
 
     Six plain integers rather than the reconciler's own result object, so this
-    module keeps importing nothing from `app.services` - `core` is underneath
-    the services, and a metric writer that had to know a service's types would
+    module keeps importing nothing from `app.modules` - `shared` is underneath
+    the modules, and a metric writer that had to know a service's types would
     invert that.
     """
     counts = {

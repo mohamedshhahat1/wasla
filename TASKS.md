@@ -281,7 +281,7 @@ Deferred by decision, not unfinished:
 - [x] Metering wired into every path that consumes something: inbound and outbound messages, conversations opened, agent turns and the sentiment call, retrieval, media reads and transcriptions, stored bytes, leads captured, campaign messages
 - [x] Analytics event model, recording handoffs and who decided them (migration `0015`, ADR-028)
 - [x] Tenant analytics APIs (`GET /analytics`, `GET /analytics/conversations/{id}/events`, `GET /usage`, `GET /usage/daily`)
-- [x] Platform analytics APIs (`GET /platform/overview`, `GET /platform/tenants`, in `app/platform/`)
+- [x] Platform analytics APIs (`GET /platform/overview`, `GET /platform/tenants`, in `app/modules/platform/`)
 
 **COMPLETE.** Verified 2026-08-23 against PostgreSQL 16: 1121 tests passed, 0 failed, 0 skipped; migrations `0014` and `0015` each upgrade, `alembic check` reports no drift, downgrade one step and to base, and reapply clean; Ruff, Black and MyPy clean.
 
@@ -528,7 +528,7 @@ defects rather than only style ones:
 
 - `alembic check` **failed**: migration `0026` declared server defaults the
   model did not, so autogenerate saw permanent drift. The model now declares
-  them, matching the convention the rest of `app/db/models/` follows
+  them, matching the convention the rest of the models follow
 - The worker committed one transaction per **sweep**, so a crash re-sent the
   whole claimed batch. Split into claim-then-per-message
 - Suppression compared addresses case-sensitively while nothing normalised the
@@ -896,7 +896,7 @@ closed.
       to boot at all. `docker-compose.prod.yml` said so in a comment, and
       `docs/DEPLOYMENT.md` already documented the opposite as the intent. Closed
       by ADR-063: the requirement moved to
-      `integrations.email.require_delivery_verification`, called from
+      `app.modules.notifications.providers.require_delivery_verification`, called from
       `create_app`, mirroring what `build_email_provider` already did for
       `RESEND_API_KEY`. Each half of the Resend configuration now reaches
       exactly one container

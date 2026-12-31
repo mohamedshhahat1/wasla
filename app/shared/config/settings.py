@@ -1137,8 +1137,9 @@ class Settings(BaseSettings):
     # rather than a row that waits forever. Delivery is asynchronous through
     # the outbox and the email worker; the API process never sends, which is
     # why RESEND_API_KEY is validated by the sending process at startup
-    # (integrations.email.build_email_provider) rather than here - requiring
-    # it globally would force a credential into a container that never uses it.
+    # (app.modules.notifications.providers.build_email_provider) rather than
+    # here - requiring it globally would force a credential into a container
+    # that never uses it.
     email_enabled: bool = False
     email_provider: Literal["resend", "fake"] = "resend"
     resend_api_key: str | None = None
@@ -1717,10 +1718,11 @@ class Settings(BaseSettings):
                 )
                 # RESEND_WEBHOOK_SECRET is deliberately *not* required here.
                 # It is still required in production - by
-                # `integrations.email.require_delivery_verification`, called
-                # from `create_app` - and the move is the point: this validator
-                # runs in every process, so demanding the secret here forced it
-                # into the worker container, which never verifies a webhook.
+                # `app.modules.notifications.providers.require_delivery_verification`,
+                # called from `create_app` - and the move is the point: this
+                # validator runs in every process, so demanding the secret here
+                # forced it into the worker container, which never verifies a
+                # webhook.
                 # RESEND_API_KEY is kept out of the API by exactly this
                 # reasoning; the two are now symmetric (ADR-063).
 

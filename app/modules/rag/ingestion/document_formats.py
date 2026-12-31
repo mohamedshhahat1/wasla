@@ -8,7 +8,7 @@ have to retype both. Four formats join text, Markdown and PDF:
 - **XLSX, DOCX and HTML** - parsed in `office_extract_child`, the same kind of
   secret-free, killable child process a PDF is parsed in, under the same wall
   clock and memory ceiling plus archive, row, column, cell and sheet limits
-  (`knowledge_limits`). HTML has no archive to inflate, but the standard
+  (`limits`). HTML has no archive to inflate, but the standard
   library's HTML parser has had quadratic inputs, and a parser that can be slow
   on a stranger's file belongs where it can be killed.
 
@@ -116,7 +116,7 @@ class UploadTooLargeError(WaslaError):
 
 
 def child_limits() -> dict[str, int]:
-    """Every bound the child enforces, from `knowledge_limits` alone."""
+    """Every bound the child enforces, from the two `limits` files alone."""
     return {
         "max_characters": MAX_EXTRACTED_CHARACTERS,
         "max_bytes": MAX_BINARY_DOCUMENT_BYTES,

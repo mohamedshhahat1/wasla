@@ -79,7 +79,7 @@ async def raise_incident(
             raise
         return existing
 
-    # Imported here so `core.telemetry` stays importable without services.
+    # Imported here so `telemetry` stays importable without services.
     from app.shared.observability.telemetry import record_billing_incident
 
     await record_billing_incident(kind.value)

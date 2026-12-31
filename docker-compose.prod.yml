@@ -581,8 +581,9 @@ services:
       # way round: only the API serves the delivery webhook, so only the API
       # can verify one. It used to be here because the shared settings
       # validator demanded it; that requirement now lives in the API process
-      # (`integrations.email.require_delivery_verification`), so each half of
-      # the Resend configuration reaches exactly one container (ADR-063).
+      # (`app.modules.notifications.providers.require_delivery_verification`), so
+      # each half of the Resend configuration reaches exactly one container
+      # (ADR-063).
       EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
       EMAIL_FROM: ${EMAIL_FROM:-}

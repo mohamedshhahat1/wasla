@@ -81,8 +81,8 @@ from app.shared.database.session import utc_connect_args
 # overridable from the environment the command runs in.
 DEFAULT_PLAN_CODE = os.environ.get("DEFAULT_PLAN_CODE", "starter")
 DEFAULT_HOLD_TTL_SECONDS = int(os.environ.get("AI_TURN_HOLD_TTL_SECONDS", "900"))
-# The billing worker's pause between passes (`billing_worker.POLL_SECONDS`, held
-# equal by a unit test): how late its bookkeeping may be without being wrong.
+# The billing worker's pause between passes (`app.modules.billing.worker.POLL_SECONDS`,
+# held equal by a unit test): how late its bookkeeping may be without being wrong.
 SWEEP_SECONDS = 600
 
 

@@ -1,6 +1,6 @@
 """Custom plans and top-ups on the platform billing control plane (ADR-113).
 
-Same prefix, same authority and same contract as `platform_billing`: platform
+Same prefix, same authority and same contract as `billing.py` beside it: platform
 owner or admin on every route - owner only for hard-deleting a product - and 403
 for every tenant role. Every mutation carries a reason and, where it changes an
 existing row, the revision it was based on (409 when stale), and is audited.
