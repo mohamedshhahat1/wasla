@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from app.core.exceptions import ValidationError
 from app.db.models.rate_card import PricingCategory
 from app.services.pricing_markets import OTHER_MARKET, default_market_map, market_for
 from app.services.rate_card_service import parse_market_map, parse_rate_card
+from app.shared.exceptions import ValidationError
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "whatsapp_rate_card_usd_2026-10-01.csv"
 

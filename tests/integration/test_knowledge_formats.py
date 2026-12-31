@@ -22,7 +22,6 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.knowledge import DocumentChunk, DocumentSource, DocumentStatus
 from app.services import document_formats
 from app.services.document_formats import (
@@ -34,6 +33,7 @@ from app.services.document_formats import (
 from app.services.knowledge_limits import MAX_TABLE_COLUMNS, MAX_TABLE_ROWS
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_service import RetrievalService
+from app.shared.exceptions import ConflictError, ValidationError
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.rag_harness import Indexing

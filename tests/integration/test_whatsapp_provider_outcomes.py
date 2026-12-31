@@ -39,7 +39,6 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ValidationError
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -54,6 +53,7 @@ from app.integrations.whatsapp import client as client_module
 from app.integrations.whatsapp.client import ProviderAuthError
 from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS, MessagingService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

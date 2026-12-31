@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from sqlalchemy import update
 
-from app.core.exceptions import ValidationError
 from app.db.models.agent import AgentTool
 from app.services.agent_service import AgentService
 from app.services.knowledge_service import KnowledgeService
+from app.shared.exceptions import ValidationError
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.ai_harness import (

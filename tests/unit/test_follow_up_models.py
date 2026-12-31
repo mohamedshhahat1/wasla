@@ -6,7 +6,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.exceptions import ValidationError
 from app.db.models.follow_up import (
     MAX_ATTEMPTS,
     TERMINAL_FOLLOW_UP_STATUSES,
@@ -21,6 +20,7 @@ from app.services.follow_up_service import (
     _validated_body,
     _validated_template,
 )
+from app.shared.exceptions import ValidationError
 
 
 def test_only_pending_is_not_terminal() -> None:

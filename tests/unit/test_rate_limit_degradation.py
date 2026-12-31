@@ -38,7 +38,6 @@ from redis.exceptions import AuthenticationError as RedisAuthError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeout
 
-from app.core.exceptions import DependencyUnavailableError
 from app.core.rate_limit import (
     LOGIN_ACCOUNT_POLICY,
     RateLimiter,
@@ -46,6 +45,7 @@ from app.core.rate_limit import (
     _LocalWindows,
 )
 from app.core.token_store import RefreshTokenStore
+from app.shared.exceptions import DependencyUnavailableError
 from tests.fakes import as_redis_client
 
 FAILURES = [

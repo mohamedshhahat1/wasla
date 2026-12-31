@@ -50,9 +50,9 @@ from typing import Any, Final, Protocol
 
 import httpx
 
-from app.core.exceptions import WaslaError
 from app.core.logging import get_logger
 from app.core.net import build_guarded_client
+from app.shared.exceptions import WaslaError
 
 logger = get_logger(__name__)
 

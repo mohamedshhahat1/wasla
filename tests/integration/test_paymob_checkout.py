@@ -29,7 +29,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -55,6 +54,7 @@ from app.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from tests.billing_fixtures import renewal_invoice
 from tests.fakes import as_table
 from tests.integration.plan_catalogue import own_plan

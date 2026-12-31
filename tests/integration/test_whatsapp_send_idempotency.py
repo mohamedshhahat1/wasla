@@ -42,7 +42,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -63,6 +62,7 @@ from app.db.models.whatsapp_template import (
 from app.integrations.whatsapp import client as client_module
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -13,8 +13,8 @@ from typing import Any
 import pytest
 from redis.exceptions import RedisError
 
-from app.core.exceptions import RateLimitedError
 from app.core.rate_limit import RateLimiter, RateLimitPolicy
+from app.shared.exceptions import RateLimitedError
 from tests.fakes import as_redis_client
 
 POLICY = RateLimitPolicy(name="auth", limit=3, window_seconds=60)

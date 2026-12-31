@@ -42,7 +42,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.exceptions import DependencyUnavailableError, PermissionDeniedError
 from app.core.logging import get_logger
 from app.core.telemetry import observe_auth_event, record_billing_callback
 from app.db.models.billing_incident import BillingIncidentKind
@@ -58,6 +57,7 @@ from app.services.billing_incident_service import raise_incident
 from app.services.checkout_service import CheckoutService
 from app.services.payment_method_service import remember_saved_method
 from app.shared.config.settings import Settings
+from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
 
 logger = get_logger(__name__)
 

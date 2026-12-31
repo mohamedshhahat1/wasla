@@ -28,9 +28,9 @@ from app.api.dependencies import (
     get_invoice_service,
     get_platform_billing_service,
 )
-from app.core.exceptions import ConflictError, TenantIsolationError
 from app.db.models import Membership, PlatformRole, Tenant, TenantRole, TenantStatus, User
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
+from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -51,7 +51,6 @@ from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.exceptions import WaslaError
 from app.db.errors import sqlstate
 from app.db.models.billing import (
     BillingInterval,
@@ -82,6 +81,7 @@ from app.services.plan_catalog import PlanCatalog
 from app.services.settlement_service import InvoiceSettlement
 from app.services.topup_service import TopupService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import WaslaError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE

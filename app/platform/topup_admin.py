@@ -35,12 +35,6 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    TopupNotAvailableError,
-    ValidationError,
-)
 from app.core.telemetry import record_grant_withdrawal, record_topup_purchase
 from app.db.models.audit import AuditAction
 from app.db.models.billing import DEFAULT_CURRENCY, LimitKey, Plan, Subscription
@@ -81,6 +75,12 @@ from app.services.entitlement_terms import term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import TopupLedger, move, purchase_state, validity_window
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    TopupNotAvailableError,
+    ValidationError,
+)
 
 
 @dataclass(frozen=True, slots=True)

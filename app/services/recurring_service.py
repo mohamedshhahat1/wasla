@@ -67,7 +67,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import DependencyUnavailableError
 from app.core.logging import get_logger
 from app.core.telemetry import record_billing_renewal
 from app.db.models.billing import Subscription
@@ -95,6 +94,7 @@ from app.repositories.invoice_repository import InvoiceRepository, PaymentReposi
 from app.repositories.payment_method_repository import PaymentMethodRepository
 from app.services.billing_incident_service import raise_incident
 from app.services.payment_token_service import PaymentTokenProtector
+from app.shared.exceptions import DependencyUnavailableError
 
 logger = get_logger(__name__)
 

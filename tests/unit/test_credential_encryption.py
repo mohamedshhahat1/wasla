@@ -24,7 +24,6 @@ from app.core.crypto import (
     generate_key,
     key_id,
 )
-from app.core.exceptions import DependencyUnavailableError, ValidationError
 from app.db.models.channel import Channel
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.credential_service import (
@@ -33,6 +32,7 @@ from app.services.credential_service import (
     connection_context,
 )
 from app.shared.config.settings import Settings
+from app.shared.exceptions import DependencyUnavailableError, ValidationError
 
 TENANT = str(uuid.uuid4())
 OTHER_TENANT = str(uuid.uuid4())

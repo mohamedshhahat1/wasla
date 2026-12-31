@@ -15,9 +15,9 @@ from typing import Any, Final
 from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import TenantIsolationError
 from app.core.logging import get_logger
 from app.db.base import Base
+from app.shared.exceptions import TenantIsolationError
 
 logger = get_logger(__name__)
 

@@ -29,7 +29,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ValidationError
 from app.db.models.channel import Channel
 from app.db.models.usage import UsageEvent, UsageEventType
 from app.repositories.usage_repository import (
@@ -37,6 +36,7 @@ from app.repositories.usage_repository import (
     UsagePoint,
     UsageTotal,
 )
+from app.shared.exceptions import ValidationError
 
 # What a request gets when it names neither end of the window.
 DEFAULT_WINDOW: Final = timedelta(days=30)

@@ -37,7 +37,7 @@ import httpx
 from redis.exceptions import RedisError
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 
-from app.core.exceptions import (
+from app.shared.exceptions import (
     ConflictError,
     DependencyUnavailableError,
     ExternalServiceError,

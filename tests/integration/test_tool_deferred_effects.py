@@ -195,7 +195,7 @@ async def test_an_agent_cannot_schedule_a_nudge_on_a_human_owned_conversation(
     db_session: AsyncSession,
 ) -> None:
     """Handing a conversation over stops the AI, at scheduling as well (TOOL-06)."""
-    from app.core.exceptions import ConflictError
+    from app.shared.exceptions import ConflictError
 
     tenant, conversation = await _workspace(db_session, mode=ConversationMode.HUMAN)
     service = FollowUpService(session=db_session, tenant_id=tenant.id)

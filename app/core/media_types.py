@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
-from app.core.exceptions import ValidationError
+from app.shared.exceptions import ValidationError
 
 # How much of a file is read to identify it. Enough for every signature below,
 # including an ISO-BMFF `ftyp` box with a long brand list and a ZIP whose first

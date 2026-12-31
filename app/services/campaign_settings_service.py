@@ -20,7 +20,6 @@ from typing import Final
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PermissionDeniedError, ValidationError
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignWaitReason
@@ -29,6 +28,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.services.audit_service import AuditTrail
 from app.services.follow_up_service import release_follow_up_quiet_waits
+from app.shared.exceptions import PermissionDeniedError, ValidationError
 
 logger = get_logger(__name__)
 

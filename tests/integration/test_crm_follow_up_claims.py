@@ -27,7 +27,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -43,6 +42,7 @@ from app.repositories.follow_up_repository import DueFollowUpClaim
 from app.services.follow_up_service import DISPATCH_IN_PROGRESS, FollowUpService
 from app.services.inbox_service import InboxService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.integration.crm_harness import CrmWorld, World
 

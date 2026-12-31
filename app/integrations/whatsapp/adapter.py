@@ -62,7 +62,6 @@ from app.channels.media import MalformedMediaDescriptorError, locator_expired
 from app.channels.outcomes import SendNotAttemptedError
 from app.channels.policy import ChannelPolicy, SendMechanism
 from app.core.crypto import CredentialDecryptionError
-from app.core.exceptions import ValidationError
 from app.core.logging import get_logger
 from app.core.storage import MediaUrlGrant
 from app.db.models.channel import (
@@ -93,6 +92,7 @@ from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.credential_service import CredentialService, ResolvedCredential
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ValidationError
 
 logger = get_logger(__name__)
 

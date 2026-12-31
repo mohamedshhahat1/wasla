@@ -13,7 +13,6 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
 from app.db.models.audit import AuditLog
 from app.db.models.billing import TOPUP_LIMITS, LimitKey, Plan, PlanPrice, PlanVersion
 from app.db.models.billing_incident import BillingIncident, BillingIncidentStatus
@@ -45,6 +44,7 @@ from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
+from app.shared.exceptions import NotFoundError
 
 #: The entitlements a billing page shows, in the order it shows them.
 SUMMARY_KEYS: tuple[LimitKey, ...] = tuple(key for key in LimitKey if key in TOPUP_LIMITS)

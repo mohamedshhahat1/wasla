@@ -44,7 +44,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.memory import estimate_tokens
 from app.core.embedding_space import EmbeddingSpace
-from app.core.exceptions import WaslaError
 from app.core.logging import get_logger
 from app.core.telemetry import record_ai_stage, record_gap_search, record_rerank, record_retrieval
 from app.db.models.knowledge import DocumentChunk, KnowledgeSearchGap
@@ -85,6 +84,7 @@ from app.services.usage_service import (
     EMBEDDING_PURPOSE_QUERY,
     UsageRecorder,
 )
+from app.shared.exceptions import WaslaError
 
 logger = get_logger(__name__)
 

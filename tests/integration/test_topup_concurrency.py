@@ -26,7 +26,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.exceptions import ConflictError, PlanLimitExceededError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
@@ -82,6 +81,7 @@ from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import TopupLedger
 from app.services.topup_service import TopupService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError, PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger
 from tests.integration.topup_harness import Paymob, apply, callback
 from tests.workspace_timezone import TEST_TIMEZONE

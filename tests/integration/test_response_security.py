@@ -31,9 +31,9 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.exceptions import _safe_validation_errors
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.exceptions import _safe_validation_errors
 from tests.conftest import FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
 

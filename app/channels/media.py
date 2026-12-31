@@ -27,11 +27,11 @@ import httpx
 
 from app.channels.adapter import FetchedFile, FileProbe
 from app.channels.inbound import AttachmentLocator
-from app.core.exceptions import ExternalServiceError
 from app.core.hostnames import HostNotAuthorizedError, credential_host, normalize_roots, within
 from app.core.logging import get_logger
 from app.core.net import MAX_REDIRECTS, Resolver, UnsafeUrlError, validate_outbound_url
 from app.db.models.media import MediaLocatorKind
+from app.shared.exceptions import ExternalServiceError
 
 logger = get_logger(__name__)
 

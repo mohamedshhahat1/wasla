@@ -23,7 +23,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select, update
 
-from app.core.exceptions import PlanLimitExceededError, ValidationError
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.channel import Channel
 from app.db.session import Database
@@ -34,6 +33,7 @@ from app.repositories.campaign_repository import (
 )
 from app.services.campaign_service import CHANNEL_NOT_IN_PLAN_CODE, CampaignService
 from app.services.entitlement_service import EntitlementService
+from app.shared.exceptions import PlanLimitExceededError, ValidationError
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,

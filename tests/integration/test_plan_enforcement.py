@@ -26,11 +26,11 @@ from app.api.dependencies import (
     get_entitlement_service,
     get_whatsapp_account_service,
 )
-from app.core.exceptions import PlanLimitExceededError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import LimitKey
 from app.services.channel_capacity import ChannelCapacityExceededError
 from app.services.entitlement_service import Entitlement
+from app.shared.exceptions import PlanLimitExceededError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

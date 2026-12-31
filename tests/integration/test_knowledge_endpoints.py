@@ -24,10 +24,10 @@ from app.api.dependencies import (
     get_active_workspace,
     get_knowledge_service,
 )
-from app.core.exceptions import TenantIsolationError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.knowledge import Document, DocumentSource, DocumentStatus, KnowledgeBase
 from app.services.knowledge_service import DocumentView
+from app.shared.exceptions import TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -36,7 +36,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.core.telemetry import record_capacity_disables, record_capacity_reduction
 from app.db.models.audit import AuditAction, AuditActorKind
@@ -56,6 +55,7 @@ from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import ordered
 from app.shared.config.settings import get_settings
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 logger = get_logger(__name__)
 

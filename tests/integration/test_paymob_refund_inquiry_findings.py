@@ -32,7 +32,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import LimitKey, Plan, Subscription
 from app.db.models.billing_incident import (
@@ -60,6 +59,7 @@ from app.services.checkout_service import (
 from app.services.payment_reconciliation_service import PaymentReconciler
 from app.services.refund_service import RefundService
 from app.services.topup_service import TopupService
+from app.shared.exceptions import ConflictError, NotFoundError
 from tests.integration.test_billing_remediation_journeys import (
     HMAC_SECRET,
     T0,

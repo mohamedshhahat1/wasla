@@ -45,7 +45,6 @@ from app.channels.policy import (
     text_length,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.exceptions import ValidationError
 from app.db.models.channel import Channel
 from app.db.models.conversation import Conversation, MessageOrigin
 from app.db.models.usage import UsageEventType
@@ -57,6 +56,7 @@ from app.integrations.whatsapp.policy import (
     WHATSAPP_TEXT_MAX_CHARS,
     WhatsAppChannelPolicy,
 )
+from app.shared.exceptions import ValidationError
 from tests.channel_fakes import TaggedPolicy
 
 NOW = datetime(2026, 9, 29, 12, 0, tzinfo=UTC)

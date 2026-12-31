@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Self
 
-from app.core.exceptions import ValidationError
+from app.shared.exceptions import ValidationError
 
 # Cursors are compared against a timestamp and a UUID, so this bounds what is
 # worth attempting to decode at all.

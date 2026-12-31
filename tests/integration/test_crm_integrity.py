@@ -407,7 +407,7 @@ async def test_the_reopen_collision_is_a_409_even_when_the_precheck_is_raced(
         return None
 
     monkeypatch.setattr(service._leads, "get_active_for_contact", nothing)
-    from app.core.exceptions import ConflictError
+    from app.shared.exceptions import ConflictError
 
     with pytest.raises(ConflictError):
         await service.change_status(lead_id=desk.lead.id, status=LeadStatus.NEW, actor_id=None)
@@ -444,8 +444,8 @@ async def test_a_naive_scheduled_time_is_refused(http: AsyncClient, desk: Desk) 
 
 
 async def test_the_service_refuses_a_naive_time_too(db_session: AsyncSession, desk: Desk) -> None:
-    from app.core.exceptions import ValidationError
     from app.services.follow_up_service import FollowUpService
+    from app.shared.exceptions import ValidationError
 
     with pytest.raises(ValidationError):
         await FollowUpService(session=db_session, tenant_id=desk.tenant.id).schedule(

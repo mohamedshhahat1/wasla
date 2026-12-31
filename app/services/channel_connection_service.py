@@ -38,7 +38,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import ChannelState
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import (
@@ -53,6 +52,7 @@ from app.repositories.channel_repository import ChannelConnectionRepository, Con
 from app.services.audit_service import AuditTrail
 from app.services.channel_capacity import ChannelCapacityGuard, ChannelSlot
 from app.services.follow_up_service import FollowUpService
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 logger = get_logger(__name__)
 

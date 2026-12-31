@@ -36,12 +36,6 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import PolicyRefusalError, require_sendable_media
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    NotFoundError,
-    PlanLimitExceededError,
-    ValidationError,
-)
 from app.core.filenames import require_storable_filename
 from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES
@@ -60,6 +54,12 @@ from app.services.audit_service import AuditTrail
 from app.services.entitlement_service import EntitlementService
 from app.services.media_service import content_hash
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    NotFoundError,
+    PlanLimitExceededError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

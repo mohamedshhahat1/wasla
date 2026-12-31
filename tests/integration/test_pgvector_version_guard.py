@@ -71,9 +71,9 @@ async def test_readiness_reports_postgresql_down_on_an_old_pgvector() -> None:
     # Settings built here rather than through the AI harness: CI's kept-data
     # sweep runs every file naming that harness and refuses any skip, and
     # this one skips wherever no old pgvector is configured.
-    from app.core.exceptions import DependencyUnavailableError
     from app.db.session import Database
     from app.shared.config.settings import Settings
+    from app.shared.exceptions import DependencyUnavailableError
 
     assert OLD_URL is not None
     database = Database(Settings(_env_file=None, environment="test", database_url=OLD_URL))

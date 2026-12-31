@@ -27,7 +27,6 @@ from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.exceptions import ConflictError
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -50,6 +49,7 @@ from app.schemas.platform_billing import PlanCreate
 from app.services.checkout_service import CheckoutService
 from app.services.custom_plan_offer_service import CustomPlanOfferService
 from app.services.plan_catalog import PlanCatalog
+from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE

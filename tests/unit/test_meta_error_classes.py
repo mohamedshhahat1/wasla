@@ -26,9 +26,9 @@ from app.channels.outcomes import (
     SendNotAttemptedError,
 )
 from app.core import telemetry
-from app.core.exceptions import RateLimitedError
 from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
 from app.integrations.whatsapp.client import WhatsAppClient
+from app.shared.exceptions import RateLimitedError
 
 # ------------------------------------------------------------ the table
 

@@ -43,7 +43,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.exceptions import ConflictError, ValidationError
 from app.core.logging import get_logger
 from app.core.storage import MediaStorage, StorageError, build_key, write_object
 from app.core.telemetry import (
@@ -92,6 +91,7 @@ from app.services.document_indexing import (
 from app.services.entitlement_service import hold_limit_lock
 from app.services.knowledge_limits import MAX_EXTRACTED_CHARACTERS, MAX_SUBMITTED_CHARACTERS
 from app.services.text_normalisation import for_storage
+from app.shared.exceptions import ConflictError, ValidationError
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)

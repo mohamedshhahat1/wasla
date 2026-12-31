@@ -25,11 +25,11 @@ from app.api.dependencies import (
     get_active_workspace,
     get_follow_up_service,
 )
-from app.core.exceptions import TenantIsolationError, ValidationError
 from app.core.pagination import Page
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
+from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

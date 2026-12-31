@@ -27,12 +27,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import DependencyUnavailableError, TenantIsolationError
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
 from app.db.models.audit import AuditAction, AuditLog
 from app.integrations.whatsapp.ownership import NumberOwnershipError
 from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.exceptions import DependencyUnavailableError, TenantIsolationError
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -127,7 +127,7 @@ async def test_a_legacy_row_still_carries_traffic(db_session: AsyncSession) -> N
 
 async def test_nobody_else_can_claim_a_legacy_number(db_session: AsyncSession) -> None:
     """Unverified does not mean unclaimed. The row still holds the number."""
-    from app.core.exceptions import ConflictError
+    from app.shared.exceptions import ConflictError
 
     owner = await _tenant(db_session, "owner")
     attacker = await _tenant(db_session, "attacker")

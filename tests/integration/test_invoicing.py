@@ -18,7 +18,6 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.invoice import Invoice, InvoiceStatus, PaymentStatus
 from app.db.models.tenant import Tenant
@@ -29,6 +28,7 @@ from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.services.invoice_service import InvoiceService
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.integration.plan_catalogue import own_plan
 from tests.workspace_timezone import TEST_TIMEZONE
 

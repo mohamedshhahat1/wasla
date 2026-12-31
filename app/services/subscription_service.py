@@ -45,12 +45,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    PaymentRequiredError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
@@ -74,6 +68,12 @@ from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.services.plan_catalog import NO_SUCH_PRICE, PlanCatalog
 from app.shared.config.settings import Settings, get_settings
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    PaymentRequiredError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

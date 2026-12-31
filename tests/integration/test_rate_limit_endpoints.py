@@ -21,10 +21,10 @@ from app.api.dependencies import (
     get_agent_service,
     get_auth_service,
 )
-from app.core.exceptions import AuthenticationError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.exceptions import AuthenticationError
 from tests.conftest import FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
 

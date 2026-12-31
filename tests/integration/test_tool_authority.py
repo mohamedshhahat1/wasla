@@ -35,7 +35,6 @@ from app.agents.registry import (
     ToolContext,
     build_default_registry,
 )
-from app.core.exceptions import ConflictError
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.analytics import AnalyticsEventType
@@ -52,6 +51,7 @@ from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.db.models.whatsapp import WhatsAppAccount
 from app.repositories.conversation_repository import ConversationRepository
 from app.services.lead_service import ExtractedLead, LeadService
+from app.shared.exceptions import ConflictError
 from tests.integration.ai_harness import (
     FakeProviders,
     JsonObject,

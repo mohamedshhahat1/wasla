@@ -18,8 +18,8 @@ from app.channels.outcomes import (
     ProviderUnreachableError,
     UncertainDeliveryError,
 )
-from app.core.exceptions import ExternalServiceError, RateLimitedError
 from app.integrations.whatsapp.client import MediaUploadRefusedError, WhatsAppClient
+from app.shared.exceptions import ExternalServiceError, RateLimitedError
 
 PHONE_NUMBER_ID = "109876543210"
 

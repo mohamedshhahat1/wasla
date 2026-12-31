@@ -33,7 +33,6 @@ from app.api.route import CommittingRoute
 from app.api.uploads import read_capped
 from app.channels.policy import REQUEST_CAPTION_CEILING
 from app.core.dependencies import RedisDep, SessionDep, SettingsDep
-from app.core.exceptions import NotFoundError, ValidationError
 from app.core.media_types import CANONICAL_TYPES
 from app.core.pagination import MAX_CURSOR_LENGTH
 from app.db.models.channel import Channel
@@ -68,6 +67,7 @@ from app.services.inbox_service import InboxService, InboxStatus
 from app.services.media_retention_service import purge_reason
 from app.services.messaging_service import MessagingService
 from app.services.realtime_streams import open_streams
+from app.shared.exceptions import NotFoundError, ValidationError
 
 # The header a caller sends to say "this is the same request as before", so a
 # double-clicked button or a retried mobile request produces one message rather

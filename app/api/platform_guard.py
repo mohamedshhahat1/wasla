@@ -9,8 +9,8 @@ from fastapi import Request
 from app.api.dependencies import PlatformStaffDep
 from app.api.rate_limits import RateLimiterDep
 from app.core.dependencies import SettingsDep
-from app.core.exceptions import RecentSignInRequiredError
 from app.core.rate_limit import RateLimitPolicy
+from app.shared.exceptions import RecentSignInRequiredError
 
 #: Methods that change nothing.
 READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})

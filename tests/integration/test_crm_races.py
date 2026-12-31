@@ -25,7 +25,6 @@ import uuid
 import pytest
 from sqlalchemy import select, text
 
-from app.core.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.audit import AuditAction
 from app.db.models.conversation import ConversationMode
@@ -35,6 +34,7 @@ from app.db.models.membership import Membership
 from app.services.inbox_service import STALE_ASSIGNMENT, InboxService
 from app.services.lead_service import STALE_LEAD_STATUS, ExtractedLead, LeadService, LeadUpdate
 from app.services.membership_service import MembershipService
+from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.integration.crm_harness import CrmWorld, World
 
 pytestmark = pytest.mark.integration

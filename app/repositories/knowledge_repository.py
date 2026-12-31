@@ -40,7 +40,6 @@ from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
@@ -56,6 +55,7 @@ from app.db.models.knowledge import (
 )
 from app.db.models.tenant import Tenant
 from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.exceptions import ConflictError, ValidationError
 
 # Why a generation exists. Short constants, stored on the row.
 # The knowledge tool's name, as `app.agents.registry` registers it; restated so

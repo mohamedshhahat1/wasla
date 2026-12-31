@@ -22,12 +22,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    ExternalServiceError,
-    TenantIsolationError,
-    ValidationError,
-)
 from app.db.models.campaign import (
     MAX_RECIPIENT_ATTEMPTS,
     Campaign,
@@ -61,6 +55,12 @@ from app.repositories.campaign_repository import (
 )
 from app.schemas.campaign import CampaignRead
 from app.services.campaign_service import CampaignService
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    ExternalServiceError,
+    TenantIsolationError,
+    ValidationError,
+)
 from tests.consent import seed_opt_out
 from tests.fakes import as_messaging
 from tests.workspace_timezone import TEST_TIMEZONE

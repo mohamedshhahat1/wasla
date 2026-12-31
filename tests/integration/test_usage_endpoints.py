@@ -29,7 +29,6 @@ from app.api.dependencies import (
     get_inbox_service,
     get_usage_service,
 )
-from app.core.exceptions import TenantIsolationError, ValidationError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.db.models.conversation import Conversation
@@ -45,6 +44,7 @@ from app.repositories.metrics_repository import (
 from app.repositories.usage_repository import UsagePoint, UsageTotal
 from app.services.analytics_service import TenantAnalytics
 from app.services.usage_service import UsageSummary, UsageWindow
+from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

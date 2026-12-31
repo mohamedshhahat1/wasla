@@ -15,7 +15,6 @@ import httpx
 import pytest
 from sqlalchemy import select, update
 
-from app.core.exceptions import ValidationError
 from app.db.models.campaign import Campaign, CampaignStatus
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.tenant import Tenant
@@ -27,6 +26,7 @@ from app.services.messaging_limit_service import MessagingLimitService, limit_fo
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ValidationError
 from scripts.read_messaging_limits import read_all
 from tests.channel_plans import allow_channels
 from tests.fake_ownership import FakeOwnershipVerifier

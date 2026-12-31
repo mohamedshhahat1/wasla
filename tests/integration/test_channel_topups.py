@@ -43,12 +43,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    TopupNotAvailableError,
-    ValidationError,
-)
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
@@ -85,6 +79,12 @@ from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    TopupNotAvailableError,
+    ValidationError,
+)
 from tests.channel_fakes import SyntheticAdapter
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.topup_harness import (

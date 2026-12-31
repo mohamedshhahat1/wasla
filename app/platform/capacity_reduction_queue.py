@@ -21,7 +21,6 @@ from datetime import UTC, datetime
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
@@ -36,6 +35,7 @@ from app.schemas.platform_entitlements import (
 )
 from app.services.channel_capacity_view import capacity_reductions
 from app.shared.config.settings import Settings
+from app.shared.exceptions import NotFoundError
 
 
 @dataclass(frozen=True, slots=True)

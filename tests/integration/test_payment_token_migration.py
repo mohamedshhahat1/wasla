@@ -13,8 +13,8 @@ from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from app.core.exceptions import DependencyUnavailableError
 from app.db.models.payment_method import PaymentMethod
+from app.shared.exceptions import DependencyUnavailableError
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, PROTECTOR
 
 pytestmark = pytest.mark.integration

@@ -5,8 +5,8 @@ from __future__ import annotations
 import asyncio
 from time import perf_counter
 
-from app.core.exceptions import DependencyUnavailableError
 from app.services.health_service import HealthService
+from app.shared.exceptions import DependencyUnavailableError
 
 
 async def _healthy() -> None:

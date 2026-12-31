@@ -33,7 +33,6 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import CustomPlanNotAvailableError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.db.models.billing import BillingInterval, Plan, PlanPrice, PlanVersion, Subscription
 from app.repositories.billing_repository import (
@@ -42,6 +41,7 @@ from app.repositories.billing_repository import (
     PlanVersionRepository,
 )
 from app.services.entitlement_terms import LEGACY_CHANNEL_TYPES, ordered
+from app.shared.exceptions import CustomPlanNotAvailableError, NotFoundError, ValidationError
 
 logger = get_logger(__name__)
 

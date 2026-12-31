@@ -255,7 +255,7 @@ async def test_the_frozen_file_is_sent_after_the_lead_changes(
 async def test_composition_refuses_foreign_wrong_kind_and_too_many_files(
     prepared_database: str, tmp_path: Path
 ) -> None:
-    from app.core.exceptions import NotFoundError, ValidationError
+    from app.shared.exceptions import NotFoundError, ValidationError
 
     meta = FakeMeta()
     storage = LocalMediaStorage(tmp_path)

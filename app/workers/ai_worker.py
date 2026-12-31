@@ -64,11 +64,6 @@ from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    ExternalServiceError,
-    RateLimitedError,
-)
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import (
@@ -105,6 +100,11 @@ from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
 from app.services.usage_service import AI_PURPOSE_AGENT, UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    ExternalServiceError,
+    RateLimitedError,
+)
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

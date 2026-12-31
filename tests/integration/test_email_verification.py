@@ -30,7 +30,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ValidationError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.email import EmailStatus, OutboundEmail
 from app.db.models.email_verification import EmailVerificationChallenge
@@ -44,6 +43,7 @@ from app.services.email_verification_service import (
     EmailVerificationService,
 )
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ValidationError
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 
 pytestmark = pytest.mark.integration

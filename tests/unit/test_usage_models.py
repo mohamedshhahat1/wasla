@@ -10,7 +10,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.exceptions import ValidationError
 from app.db.models.usage import (
     EVENT_UNITS,
     UsageEvent,
@@ -26,6 +25,7 @@ from app.services.usage_service import (
     resolve_window,
     summarise,
 )
+from app.shared.exceptions import ValidationError
 from tests.fakes import as_table
 
 NOW = datetime(2026, 8, 23, 12, 0, tzinfo=UTC)

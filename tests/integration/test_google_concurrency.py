@@ -14,7 +14,6 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
 from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import FlowKind, OAuthFlowStore, StartedFlow
 from app.core.reauth import ReauthProofStore
@@ -28,6 +27,7 @@ from app.integrations.google.oidc import GoogleIdTokenVerifier
 from app.services.auth_service import AuthService, EmailAlreadyRegisteredError
 from app.services.google_auth_service import GoogleAuthService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError
 from tests.integration.test_google_endpoints import (
     CLIENT_ID,
     REDIRECT_URI,

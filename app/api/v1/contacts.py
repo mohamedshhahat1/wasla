@@ -44,7 +44,6 @@ from app.api.dependencies import (
 )
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep
-from app.core.exceptions import ValidationError
 from app.core.pagination import MAX_CURSOR_LENGTH
 from app.db.models.channel import Channel
 from app.db.models.lead import LeadStatus
@@ -58,6 +57,7 @@ from app.schemas.contact import (
 )
 from app.schemas.conversation import CursorPage
 from app.services.contact_picker import ContactPicker
+from app.shared.exceptions import ValidationError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/contacts", tags=["contacts"])
 

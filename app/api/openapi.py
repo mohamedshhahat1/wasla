@@ -2,7 +2,7 @@
 
 FastAPI declares a 422 on every operation that validates input, with its own
 `HTTPValidationError` - `{"detail": [...]}` - while this API has always answered
-`{"error": {"code": "validation_error", ...}}` (`app/core/exceptions.py`). And it
+`{"error": {"code": "validation_error", ...}}` (`app/shared/exceptions.py`). And it
 declares nothing at all for 401, 403, 404, 409 or 429. A client generated from
 that document types every error wrong.
 

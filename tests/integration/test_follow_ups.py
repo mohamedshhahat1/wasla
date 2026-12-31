@@ -20,7 +20,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -40,6 +39,7 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
 from app.schemas.follow_up import FollowUpRead
 from app.services.follow_up_service import FollowUpService
+from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

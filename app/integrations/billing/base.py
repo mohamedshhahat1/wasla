@@ -29,8 +29,8 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Final, Protocol, runtime_checkable
 
-from app.core.exceptions import ExternalServiceError
 from app.db.models.invoice import PaymentStatus
+from app.shared.exceptions import ExternalServiceError
 
 
 class ProviderError(ExternalServiceError):

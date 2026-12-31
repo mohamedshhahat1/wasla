@@ -12,7 +12,7 @@ from typing import Final
 from fastapi import UploadFile
 
 from app.channels.policy import REQUEST_UPLOAD_CEILING_BYTES
-from app.core.exceptions import ValidationError
+from app.shared.exceptions import ValidationError
 
 # Bounded here as well as in the media settings, because this limit protects the
 # API process rather than the store: the whole upload is held in memory to be

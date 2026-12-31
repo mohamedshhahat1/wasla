@@ -67,12 +67,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    CustomPlanNotAvailableError,
-    NotFoundError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
@@ -107,6 +101,12 @@ from app.services.custom_plan_offer_ledger import CustomPlanOfferLedger
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_ledger import TopupLedger
+from app.shared.exceptions import (
+    ConflictError,
+    CustomPlanNotAvailableError,
+    NotFoundError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

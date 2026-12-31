@@ -67,7 +67,6 @@
   "app/core/dependencies.py": {"layer": "dependencies", "target": "shared/http/dependencies"},
   "app/core/embedding_space.py": {"layer": "shared", "target": "shared/openai/embedding_space"},
   "app/core/events.py": {"layer": "shared", "target": "shared/realtime"},
-  "app/core/exceptions.py": {"layer": "shared", "target": "shared/exceptions"},
   "app/core/filenames.py": {"layer": "shared", "target": "shared/text/filenames"},
   "app/core/hostnames.py": {"layer": "shared", "target": "shared/security/hostnames"},
   "app/core/limits.py": {"layer": "shared", "target": "shared/http/limits"},

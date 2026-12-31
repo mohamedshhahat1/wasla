@@ -35,7 +35,6 @@ from app.api.dependencies import (
 )
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.exceptions import PaymentRequiredError
 from app.db.models.billing import TOPUP_LIMITS, LimitKey, Plan, Subscription
 from app.db.models.invoice import Payment
 from app.db.models.topup import TopupEntitlement, TopupPurchase
@@ -84,6 +83,7 @@ from app.services.billing_calendar import current_usage_period
 from app.services.custom_plan_offer_service import offer_read
 from app.services.entitlement_service import EntitlementService
 from app.services.subscription_service import SubscriptionService
+from app.shared.exceptions import PaymentRequiredError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/billing", tags=["billing"])
 

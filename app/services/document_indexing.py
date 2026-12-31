@@ -71,12 +71,6 @@ from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    TenantIsolationError,
-    ValidationError,
-    WaslaError,
-)
 from app.core.logging import get_logger
 from app.core.telemetry import record_ingested, record_replacement
 from app.core.text_safety import has_visible_content
@@ -121,6 +115,12 @@ from app.services.knowledge_limits import (
 from app.services.retrieval_ranking import lexical_tokens
 from app.services.text_normalisation import for_lexical
 from app.services.usage_service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    TenantIsolationError,
+    ValidationError,
+    WaslaError,
+)
 
 logger = get_logger(__name__)
 

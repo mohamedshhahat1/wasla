@@ -41,9 +41,9 @@ from typing import Any
 import jwt
 import pytest
 
-from app.core.exceptions import AuthenticationError
 from app.core.security import ISSUER, TokenClaims, TokenType, create_access_token, decode_token
 from app.shared.config.settings import Settings
+from app.shared.exceptions import AuthenticationError
 
 SECRET = "a-signing-secret-long-enough-for-the-validator-to-accept-it"
 

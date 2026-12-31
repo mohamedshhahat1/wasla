@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 import pytest
 from httpx import AsyncClient
 
-from app.core.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
+from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
 from app.workers.ai_worker import AGENT_RETRY, AgentWorker, _TurnProgress
 from app.workers.queue import AgentJob, JobEnvelope
 from app.workers.retry import NO_RETRY

@@ -26,7 +26,6 @@ from httpx import AsyncClient
 from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
 from app.db.models import Membership, MembershipStatus, TenantInvitation, TenantRole, User
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.identity import FederatedIdentity, IdentityProvider
@@ -34,6 +33,7 @@ from app.repositories.membership_repository import MembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.services.invitation_service import InvitationService
 from app.services.membership_service import MembershipService
+from app.shared.exceptions import ConflictError
 from tests.integration import test_fe7_account_api as _shared
 from tests.integration.test_fe7_account_api import (
     API,

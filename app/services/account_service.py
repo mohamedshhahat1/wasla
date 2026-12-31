@@ -41,13 +41,6 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    AuthenticationError,
-    ConflictError,
-    DependencyUnavailableError,
-    NotFoundError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.core.security import (
@@ -72,6 +65,13 @@ from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.services.member_departure import release_departing_member
 from app.shared.config.settings import Settings, get_settings
+from app.shared.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    DependencyUnavailableError,
+    NotFoundError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

@@ -18,7 +18,6 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from app.core.exceptions import DependencyUnavailableError
 from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import (
     FLOW_TTL_SECONDS,
@@ -35,6 +34,7 @@ from app.integrations.google.client import (
     GoogleExchangeError,
     GoogleOAuthClient,
 )
+from app.shared.exceptions import DependencyUnavailableError
 
 CLIENT_ID = "1234567890-abcdef.apps.googleusercontent.com"
 REDIRECT_URI = "https://app.wasla.test/auth/google/callback"

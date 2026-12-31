@@ -530,7 +530,7 @@ async def test_removing_a_card_stops_it_being_used_without_erasing_it(
 
 async def test_another_workspaces_card_cannot_be_touched(db_session: AsyncSession) -> None:
     """Not-found rather than forbidden, on an object that can be charged."""
-    from app.core.exceptions import NotFoundError
+    from app.shared.exceptions import NotFoundError
 
     acme, _, _, _ = await _workspace(db_session, slug="acme")
     globex, _, _, _ = await _workspace(db_session, slug="globex")

@@ -16,7 +16,6 @@ from typing import Any, Final, cast
 from sqlalchemy import ColumnElement, CursorResult, and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from app.core.exceptions import NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.db.models.agent_turn import (
     AgentTurn,
@@ -27,6 +26,7 @@ from app.db.models.agent_turn import (
 )
 from app.db.models.conversation import Message, MessageDirection, MessageOrigin
 from app.repositories.base import BaseRepository, TenantScopedRepository
+from app.shared.exceptions import NotFoundError, ValidationError
 
 logger = get_logger(__name__)
 

@@ -21,7 +21,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ValidationError
 from app.core.filenames import MAX_FILENAME_LENGTH, UnstorableFilenameError
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import Message, MessageOrigin, MessageStatus
@@ -29,6 +28,7 @@ from app.db.models.media import MessageMedia
 from app.services import messaging_service as messaging_module
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ValidationError
 from tests import media_harness as h
 
 pytestmark = pytest.mark.integration

@@ -29,8 +29,8 @@ from typing import Final
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
 from app.db.models.conversation import Contact, Message
+from app.shared.exceptions import ConflictError
 
 #: The stable error code a manual marketing template inside the cap meets.
 CONTACT_FREQUENCY_CAP_CODE: Final = "contact_frequency_cap"

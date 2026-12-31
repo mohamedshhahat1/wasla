@@ -38,7 +38,6 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.exceptions import PlanLimitExceededError
 from app.core.storage import LocalMediaStorage, MediaStorage, build_key
 from app.db.models.billing import (
     RESOURCE_LIMITS,
@@ -71,6 +70,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.media_service import content_hash
 from app.services.media_upload_service import MediaUploadReconciler
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import PlanLimitExceededError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

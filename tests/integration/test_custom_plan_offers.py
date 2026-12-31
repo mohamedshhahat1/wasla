@@ -38,7 +38,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
@@ -85,6 +84,7 @@ from app.services.checkout_service import (
 )
 from app.services.custom_plan_offer_service import CustomPlanOfferService
 from app.services.topup_service import TopupService
+from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.test_billing_remediation_journeys import (
     HMAC_SECRET,
     Paymob,

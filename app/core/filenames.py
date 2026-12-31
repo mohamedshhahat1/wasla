@@ -35,7 +35,7 @@ import os
 import unicodedata
 from typing import Final
 
-from app.core.exceptions import ValidationError
+from app.shared.exceptions import ValidationError
 
 # `message_media.filename`. Defined here and imported by the model, so the
 # normaliser and the column cannot disagree about the bound.

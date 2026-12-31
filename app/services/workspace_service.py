@@ -50,12 +50,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    PermissionDeniedError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.telemetry import observe_lifecycle_event
 from app.core.timezones import validated as validated_timezone
@@ -81,6 +75,12 @@ from app.services.subscription_service import (
 )
 from app.services.workspace_entitlement_service import WorkspaceEntitlementService
 from app.shared.config.settings import Settings, get_settings
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    PermissionDeniedError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

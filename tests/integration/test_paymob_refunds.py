@@ -30,7 +30,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, LimitKey
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
@@ -49,6 +48,7 @@ from app.services.checkout_service import (
     CheckoutService,
 )
 from app.services.refund_service import RefundService
+from app.shared.exceptions import ConflictError, NotFoundError
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for
 from tests.workspace_timezone import TEST_TIMEZONE

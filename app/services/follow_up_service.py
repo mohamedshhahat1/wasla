@@ -75,13 +75,6 @@ from app.channels.registry import (
     default_registry,
 )
 from app.channels.throughput import ConnectionThrottledError
-from app.core.exceptions import (
-    ConflictError,
-    ExternalServiceError,
-    NotFoundError,
-    RateLimitedError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.pagination import Cursor, Page, paginate
 from app.core.storage import MediaStorage, build_media_storage
@@ -136,6 +129,13 @@ from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings, get_settings
+from app.shared.exceptions import (
+    ConflictError,
+    ExternalServiceError,
+    NotFoundError,
+    RateLimitedError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

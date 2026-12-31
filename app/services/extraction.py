@@ -28,7 +28,6 @@ import weakref
 from pathlib import Path
 from typing import Final
 
-from app.core.exceptions import ValidationError
 from app.core.logging import get_logger
 from app.services.knowledge_limits import (
     EXTRACTION_MEMORY_BYTES,
@@ -38,6 +37,7 @@ from app.services.knowledge_limits import (
     MAX_PDF_BYTES,
     MAX_PDF_PAGES,
 )
+from app.shared.exceptions import ValidationError
 
 logger = get_logger(__name__)
 

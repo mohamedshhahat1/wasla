@@ -24,7 +24,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_whatsapp_account_service,
 )
-from app.core.exceptions import ConflictError, DependencyUnavailableError, TenantIsolationError
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -36,6 +35,7 @@ from app.db.models import (
     WhatsAppAccountStatus,
 )
 from app.integrations.whatsapp.ownership import NumberOwnershipError
+from app.shared.exceptions import ConflictError, DependencyUnavailableError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

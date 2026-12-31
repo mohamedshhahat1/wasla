@@ -36,7 +36,6 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import DependencyUnavailableError
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import Channel, ConnectionDisabledReason
@@ -51,6 +50,7 @@ from app.services.channel_capacity import ChannelCapacityGuard
 from app.services.channel_connection_service import stop_automation
 from app.services.credential_service import CredentialService
 from app.services.messaging_limit_service import MessagingLimitService
+from app.shared.exceptions import DependencyUnavailableError
 
 logger = get_logger(__name__)
 

@@ -24,12 +24,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    TopupNotAvailableError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.telemetry import record_topup_checkout
 from app.db.models.audit import AuditAction, AuditActorKind
@@ -53,6 +47,12 @@ from app.services.entitlement_service import EntitlementService
 from app.services.entitlement_terms import term_limit
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import validity_window
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    TopupNotAvailableError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

@@ -28,7 +28,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.core.exceptions import NotFoundError
 from app.db.models.campaign import OptOutSource, OptOutVia, RecipientStatus
 from app.db.models.channel import (
     Channel,
@@ -55,6 +54,7 @@ from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import NotFoundError
 from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels

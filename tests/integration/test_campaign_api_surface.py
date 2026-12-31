@@ -18,7 +18,6 @@ import pytest_asyncio
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.core.exceptions import ValidationError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import (
     Campaign,
@@ -34,6 +33,7 @@ from app.db.session import Database
 from app.repositories.campaign_repository import AudienceFilter, CampaignRecipientRepository
 from app.services.campaign_service import NAIVE_SCHEDULE_CODE, CampaignService
 from app.services.opt_out import record_resume
+from app.shared.exceptions import ValidationError
 from tests.consent import consent_of
 from tests.integration.campaign_harness import (
     USER_DOMAIN,

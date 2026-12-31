@@ -48,15 +48,6 @@ from app.channels.outcomes import (
 from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
 from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
-from app.core.exceptions import (
-    ConflictError,
-    DependencyUnavailableError,
-    ExternalServiceError,
-    NotFoundError,
-    PlanLimitExceededError,
-    RateLimitedError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.pagination import Cursor, Page, paginate
 from app.core.storage import MediaStorage, StorageError
@@ -186,6 +177,15 @@ from app.services.template_parameters import (
 from app.services.template_parameters import refusal as parameter_refusal
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import (
+    ConflictError,
+    DependencyUnavailableError,
+    ExternalServiceError,
+    NotFoundError,
+    PlanLimitExceededError,
+    RateLimitedError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

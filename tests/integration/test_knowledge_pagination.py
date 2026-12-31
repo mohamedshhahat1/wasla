@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.exceptions import ConflictError
 from app.db.models.knowledge import Document, DocumentSource, DocumentStatus
 from app.services.knowledge_service import KnowledgeService, content_hash
+from app.shared.exceptions import ConflictError
 from tests.integration.rag_harness import Indexing
 
 pytestmark = pytest.mark.integration

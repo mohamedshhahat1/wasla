@@ -7,7 +7,6 @@ from typing import Any
 
 from sqlalchemy import ColumnElement
 
-from app.core.exceptions import ConflictError
 from app.db.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
     DEFAULT_MEMORY_MESSAGE_LIMIT,
@@ -19,6 +18,7 @@ from app.db.models.agent import (
 )
 from app.db.models.sentiment import SentimentLabel
 from app.repositories.base import TenantScopedRepository
+from app.shared.exceptions import ConflictError
 
 
 class AgentRepository(TenantScopedRepository[Agent]):

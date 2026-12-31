@@ -33,11 +33,11 @@ import pytest
 from sqlalchemy import select
 
 import app.services.retrieval_service as retrieval_module
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.knowledge import Document, DocumentChunk, DocumentSource
 from app.repositories.knowledge_repository import KnowledgeBaseRepository
 from app.services.knowledge_service import KnowledgeService
 from app.services.retrieval_service import RetrievalService
+from app.shared.exceptions import ConflictError, ValidationError
 from tests.fake_embeddings import FakeEmbeddings
 from tests.integration.rag_harness import Indexing
 

@@ -976,8 +976,8 @@ async def test_a_suspended_workspace_cannot_change_its_way_out_of_the_bill(
     which is false for a workspace that owes money and would send somebody down
     a path that does not fix their problem.
     """
-    from app.core.exceptions import ConflictError
     from app.services.subscription_service import SubscriptionService
+    from app.shared.exceptions import ConflictError
 
     tenant = await _tenant(db_session)
     free = await _free_plan(db_session)

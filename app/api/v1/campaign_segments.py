@@ -15,7 +15,6 @@ from fastapi import APIRouter, Header, Response, status
 
 from app.api.dependencies import ActiveWorkspaceDep, CampaignSegmentServiceDep, TenantAdminDep
 from app.api.route import CommittingRoute
-from app.core.exceptions import ValidationError
 from app.schemas.campaign_segment import (
     SegmentCreateRequest,
     SegmentListResponse,
@@ -23,6 +22,7 @@ from app.schemas.campaign_segment import (
     SegmentUpdateRequest,
 )
 from app.services.campaign_segment_service import SEGMENT_VERSION_REQUIRED_CODE
+from app.shared.exceptions import ValidationError
 
 router = APIRouter(
     route_class=CommittingRoute, prefix="/campaign-segments", tags=["campaign segments"]

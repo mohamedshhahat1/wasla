@@ -21,7 +21,6 @@ from app.core.circuit import set_circuit_store
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events
 from app.core.events import set_event_sink
-from app.core.exceptions import register_exception_handlers
 from app.core.limits import BodySizeLimitMiddleware, RequestTimeoutMiddleware
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
@@ -37,6 +36,7 @@ from app.serve import stream_shutdown_active
 from app.services.realtime import stop_every_hub
 from app.shared.config.meta_versions import api_version_warning
 from app.shared.config.settings import Settings, get_settings
+from app.shared.exceptions import register_exception_handlers
 
 logger = get_logger(__name__)
 

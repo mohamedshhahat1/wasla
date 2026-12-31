@@ -23,7 +23,7 @@ text, which is what keeps a provider's error prose out of every decision.
 
 from __future__ import annotations
 
-from app.core.exceptions import ExternalServiceError, RateLimitedError
+from app.shared.exceptions import ExternalServiceError, RateLimitedError
 
 
 class SendNotAttemptedError(ExternalServiceError):

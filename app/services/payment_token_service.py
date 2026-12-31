@@ -9,9 +9,9 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.crypto import CredentialCipher
-from app.core.exceptions import DependencyUnavailableError
 from app.db.models.payment_method import PaymentMethod
 from app.shared.config.settings import Settings
+from app.shared.exceptions import DependencyUnavailableError
 
 
 def _fingerprint_key(raw: str | None) -> bytes:

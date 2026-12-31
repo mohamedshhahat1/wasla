@@ -45,8 +45,8 @@ from typing import Final
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from app.core.exceptions import DependencyUnavailableError, ValidationError
 from app.core.logging import get_logger
+from app.shared.exceptions import DependencyUnavailableError, ValidationError
 
 logger = get_logger(__name__)
 

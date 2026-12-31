@@ -8,7 +8,6 @@ from datetime import timedelta
 
 import pytest
 
-from app.core.exceptions import AuthenticationError, ValidationError
 from app.core.security import (
     MINIMUM_PASSWORD_LENGTH,
     TokenType,
@@ -25,6 +24,7 @@ from app.core.security import (
     verify_password,
 )
 from app.shared.config.settings import Settings
+from app.shared.exceptions import AuthenticationError, ValidationError
 
 PASSWORD = "correct horse battery staple"
 SUBJECT = uuid.UUID("44444444-4444-4444-4444-444444444444")

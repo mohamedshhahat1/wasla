@@ -29,7 +29,6 @@ import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from app.core.exceptions import AuthenticationError
 from app.core.security import TokenType, decode_token
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
@@ -37,6 +36,7 @@ from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.repositories.membership_repository import MembershipRepository
 from app.services.auth_service import AuthenticatedSession, AuthService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import AuthenticationError
 from tests.fakes import as_credentials, as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -39,7 +39,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message, MessageOrigin
@@ -54,6 +53,7 @@ from app.services.channel_ingestion_service import IngestionOutcome
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import NotFoundError
 from app.workers.queue import AgentJob, AgentQueue
 from tests.workspace_timezone import TEST_TIMEZONE
 

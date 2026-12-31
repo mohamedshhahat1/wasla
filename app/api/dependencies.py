@@ -20,7 +20,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.channels.registry import ChannelRegistry, default_registry
 from app.core.dependencies import RedisDep, SessionDep, SettingsDep
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.core.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
 from app.core.rate_limit import RateLimiter
 from app.core.reauth import ReauthProofStore
 from app.core.security import TokenClaims, TokenType, decode_token
@@ -83,6 +82,7 @@ from app.services.usage_service import UsageService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
 from app.services.workspace_service import WorkspaceService
+from app.shared.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
 from app.workers.ingestion_queue import IngestionQueue
 
 # auto_error is off so a missing header raises the same domain error as a bad

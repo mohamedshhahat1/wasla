@@ -22,13 +22,13 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.crypto import generate_key
-from app.core.exceptions import ConflictError, DependencyUnavailableError
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.ownership import NumberOwnershipError
 from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError, DependencyUnavailableError
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -319,7 +319,7 @@ async def test_a_released_account_cannot_be_re_enabled(db_session: AsyncSession)
     )
     await service.release(tenant_id=tenant.id, account_id=account.id)
 
-    from app.core.exceptions import TenantIsolationError
+    from app.shared.exceptions import TenantIsolationError
 
     with pytest.raises(TenantIsolationError):
         await service.set_status(
@@ -342,7 +342,7 @@ async def test_another_workspace_cannot_release_a_number_it_does_not_hold(
         access_token=TOKEN,
     )
 
-    from app.core.exceptions import TenantIsolationError
+    from app.shared.exceptions import TenantIsolationError
 
     with pytest.raises(TenantIsolationError):
         await _service(db_session).release(tenant_id=attacker.id, account_id=account.id)

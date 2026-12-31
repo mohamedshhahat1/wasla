@@ -39,13 +39,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    AuthenticationError,
-    ConflictError,
-    DependencyUnavailableError,
-    NotFoundError,
-    PermissionDeniedError,
-)
 from app.core.logging import get_logger
 from app.core.oauth_binding import hash_binding, matches
 from app.core.oauth_flow import (
@@ -72,6 +65,13 @@ from app.repositories.user_repository import UserRepository, normalise_email
 from app.services.audit_service import AuditTrail
 from app.services.auth_service import AuthenticatedSession, AuthService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    DependencyUnavailableError,
+    NotFoundError,
+    PermissionDeniedError,
+)
 
 logger = get_logger(__name__)
 

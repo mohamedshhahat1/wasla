@@ -26,7 +26,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import CustomPlanNotAvailableError, ValidationError
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, LimitKey, PlanScope, PlanVersion
 from app.db.models.channel import Channel
@@ -50,6 +49,7 @@ from app.services.invoice_service import InvoiceService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import CustomPlanNotAvailableError, ValidationError
 from app.workers import billing_worker as worker_module
 from app.workers.billing_worker import BillingWorker
 from tests.fakes import as_database

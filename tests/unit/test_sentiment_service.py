@@ -15,7 +15,6 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ExternalServiceError, RateLimitedError
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.conversation import (
     Conversation,
@@ -35,6 +34,7 @@ from app.services.sentiment_service import (
     MIN_ESCALATION_CONFIDENCE,
     SentimentService,
 )
+from app.shared.exceptions import ExternalServiceError, RateLimitedError
 from tests.fakes import as_analyzer, as_session
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

@@ -16,8 +16,8 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.exc import DBAPIError
 
-from app.core.exceptions import register_exception_handlers
 from app.db.errors import RETRYABLE_STATES, is_retryable, is_unique_violation
+from app.shared.exceptions import register_exception_handlers
 
 
 class _DriverError(Exception):

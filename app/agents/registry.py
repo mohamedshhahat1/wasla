@@ -38,7 +38,6 @@ from typing import Any, Final, Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import ChannelPolicy, OutOfWindow, TextUnit
-from app.core.exceptions import ConflictError, ValidationError
 from app.core.logging import get_logger
 from app.core.text_safety import storable_problem
 from app.db.models.analytics import AnalyticsSource
@@ -71,6 +70,7 @@ from app.services.retrieval_service import (
     RetrievalService,
     effective_top_k,
 )
+from app.shared.exceptions import ConflictError, ValidationError
 
 logger = get_logger(__name__)
 

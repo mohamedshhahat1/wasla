@@ -56,7 +56,6 @@ from datetime import UTC, datetime, timedelta
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
 from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.telemetry import record_agent_turn_recovery
@@ -79,6 +78,7 @@ from app.services.inbox_service import InboxService
 from app.services.media_horizons import release_horizon
 from app.services.owed_turns import answered_since, end_lost_turn, owe_turn, take_lost_turns
 from app.shared.config.settings import Settings
+from app.shared.exceptions import NotFoundError
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 

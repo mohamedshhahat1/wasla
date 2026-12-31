@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from app.core.exceptions import DependencyUnavailableError
 from app.db.base import Base, SoftDeleteMixin
 from app.db.session import Database
 from app.shared.config.settings import Settings
+from app.shared.exceptions import DependencyUnavailableError
 
 
 def _settings(**overrides: Any) -> Settings:

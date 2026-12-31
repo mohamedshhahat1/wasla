@@ -68,12 +68,6 @@ from app.channels.media import (
     MediaUnavailableError,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.exceptions import (
-    ExternalServiceError,
-    NotFoundError,
-    PlanLimitExceededError,
-    RateLimitedError,
-)
 from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES, MediaTypeError
 from app.core.media_types import resolve as resolve_media_type
@@ -117,6 +111,12 @@ from app.services.media_reader import (
 )
 from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    ExternalServiceError,
+    NotFoundError,
+    PlanLimitExceededError,
+    RateLimitedError,
+)
 
 logger = get_logger(__name__)
 

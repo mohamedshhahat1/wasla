@@ -6,9 +6,9 @@ import uuid
 
 from sqlalchemy import update
 
-from app.core.exceptions import ConflictError
 from app.db.models import User
 from app.repositories.base import BaseRepository
+from app.shared.exceptions import ConflictError
 
 
 def normalise_email(email: str) -> str:

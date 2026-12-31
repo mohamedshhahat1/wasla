@@ -16,7 +16,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import TenantIsolationError
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.conversation import (
     Contact,
@@ -39,6 +38,7 @@ from app.integrations.openai.types import TokenUsage
 from app.repositories.sentiment_repository import SentimentRepository
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.services.sentiment_service import SentimentService
+from app.shared.exceptions import TenantIsolationError
 from tests.fakes import as_analyzer
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -18,7 +18,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
 from app.core.telemetry import record_custom_plan
 from app.db.models.audit import AuditAction, AuditActorKind
@@ -35,6 +34,7 @@ from app.repositories.custom_plan_offer_repository import PlatformCustomPlanOffe
 from app.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
 from app.services.audit_service import AuditTrail
 from app.services.plan_catalog import PlanCatalog
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 logger = get_logger(__name__)
 

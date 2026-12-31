@@ -938,7 +938,7 @@ async def test_a_downgrade_waits_for_the_period_already_paid_for(
 
 async def test_a_manual_payment_restores_a_suspended_workspace(db_session: AsyncSession) -> None:
     """BILL-10: a bank transfer settles exactly as a card does. BILL-20: once."""
-    from app.core.exceptions import ConflictError
+    from app.shared.exceptions import ConflictError
 
     tenant, owner = await _workspace(db_session)
     await _buy(db_session, tenant, owner, Paymob(), "pro", now=T0, transaction=700_101_001)
@@ -980,8 +980,8 @@ async def test_voiding_an_overdue_renewal_needs_an_explicit_policy(
     db_session: AsyncSession,
 ) -> None:
     """BILL-10: a void never silently reactivates; `waive` is recorded as a waiver."""
-    from app.core.exceptions import ValidationError
     from app.db.models.billing import BillingAdjustment, BillingAdjustmentKind
+    from app.shared.exceptions import ValidationError
 
     tenant, owner = await _workspace(db_session)
     await _buy(db_session, tenant, owner, Paymob(), "pro", now=T0, transaction=700_102_001)

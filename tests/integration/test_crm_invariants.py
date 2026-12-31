@@ -20,7 +20,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app.core.exceptions import ConflictError, ValidationError
 from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.db.models.enums import TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
@@ -29,6 +28,7 @@ from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate
 from app.services.membership_service import MembershipService
+from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.crm_harness import CrmWorld, World
 from tests.integration.crm_invariants import sweep
 from tests.integration.test_crm_follow_up_claims import GatedMessaging, _claim, _due, _worker

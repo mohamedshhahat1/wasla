@@ -48,7 +48,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher
 from app.core.events import RealtimeEvent, stage
-from app.core.exceptions import ConflictError, ExternalServiceError, WaslaError
 from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import Channel, ConnectionHealth
@@ -71,6 +70,7 @@ from app.services.audit_service import AuditTrail
 from app.services.credential_service import CredentialService, connection_context
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError, ExternalServiceError, WaslaError
 
 logger = get_logger(__name__)
 

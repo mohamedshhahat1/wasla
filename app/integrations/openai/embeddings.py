@@ -55,12 +55,6 @@ import httpx
 
 from app.core.circuit import CircuitBreaker
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    ExternalServiceError,
-    RateLimitedError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.net import build_guarded_client
 from app.core.telemetry import CallOutcome, Provider, ProviderCall
@@ -72,6 +66,12 @@ from app.integrations.openai.client import (
     _read_bounded,
     _ResponseTooLargeError,
     retry_after_seconds,
+)
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    ExternalServiceError,
+    RateLimitedError,
+    ValidationError,
 )
 
 logger = get_logger(__name__)

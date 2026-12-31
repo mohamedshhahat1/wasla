@@ -1,6 +1,6 @@
 """The error envelope every failed request answers with, as models (FEB-02, ADR-191).
 
-These describe what `app/core/exceptions.py` already writes - `error_payload`
+These describe what `app/shared/exceptions.py` already writes - `error_payload`
 and the handlers registered beside it - and exist so the OpenAPI document can
 say so. They are not used to build a response: the handlers stay the one place
 an error body is made, and `tests/integration/test_error_envelope_contract.py`

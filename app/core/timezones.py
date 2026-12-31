@@ -31,7 +31,7 @@ from zoneinfo import ZoneInfo
 
 import tzdata
 
-from app.core.exceptions import ValidationError
+from app.shared.exceptions import ValidationError
 
 #: The IANA release the zones come from, as the timezones API reports it.
 TZDATA_VERSION: Final[str] = tzdata.IANA_VERSION

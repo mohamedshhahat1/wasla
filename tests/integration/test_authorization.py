@@ -16,12 +16,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    AuthenticationError,
-    ConflictError,
-    PermissionDeniedError,
-    TenantIsolationError,
-)
 from app.core.security import hash_invitation_token, hash_password
 from app.core.token_store import RefreshTokenStore
 from app.db.models import (
@@ -38,6 +32,12 @@ from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.invitation_service import InvitationService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    PermissionDeniedError,
+    TenantIsolationError,
+)
 from tests.fakes import as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -46,7 +46,6 @@ from app.api.route import CommittingRoute
 # cannot drift into different shapes.
 from app.api.v1.auth import _session_response
 from app.core.dependencies import RedisDep, SessionDep, SettingsDep
-from app.core.exceptions import NotFoundError
 from app.core.oauth_binding import attach, clear, ensure, presented
 from app.core.oauth_flow import OAuthFlowStore
 from app.core.rate_limit import RateLimiter
@@ -63,6 +62,7 @@ from app.schemas.google_oauth import (
 )
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
+from app.shared.exceptions import NotFoundError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/auth", tags=["Authentication"])
 

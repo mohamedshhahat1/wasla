@@ -350,7 +350,7 @@ async def test_a_follow_up_template_without_its_file_is_refused_at_scheduling(
     workspace = await seed(database, recipients=1, components=IMAGE_HEADER)
     template = await _template(database, workspace)
     conversation = await _first(database, workspace)
-    from app.core.exceptions import ValidationError
+    from app.shared.exceptions import ValidationError
 
     async with database.session_factory() as session:
         with pytest.raises(ValidationError) as refused:

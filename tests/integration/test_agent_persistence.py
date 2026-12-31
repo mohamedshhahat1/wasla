@@ -15,13 +15,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, TenantIsolationError
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.sentiment import SentimentLabel
 from app.db.models.tenant import Tenant
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.services.agent_service import UNSET, AgentService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

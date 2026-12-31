@@ -25,7 +25,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.exceptions import ExternalServiceError, RateLimitedError
 from app.core.logging import JsonFormatter
 from app.integrations.whatsapp.client import (
     MAX_DESCRIPTOR_BYTES,
@@ -36,6 +35,7 @@ from app.integrations.whatsapp.client import (
     MediaUnavailableError,
     WhatsAppClient,
 )
+from app.shared.exceptions import ExternalServiceError, RateLimitedError
 
 TOKEN = "SENTINEL-META-TOKEN-7f3a91c2"
 # A signed CDN query of the shape Meta hands out. It must never be logged.

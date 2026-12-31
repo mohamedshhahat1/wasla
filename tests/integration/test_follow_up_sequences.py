@@ -16,7 +16,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import delete, update
 
-from app.core.exceptions import ValidationError
 from app.db.models.conversation import ConversationMode, ConversationStatus
 from app.db.models.enums import TenantRole, TenantStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
@@ -28,6 +27,7 @@ from app.services.follow_up_service import SEQUENCES_AUTOMATIC, FollowUpService
 from app.services.follow_up_settings_service import FollowUpSettingsService, Step
 from app.services.inbox_service import InboxService
 from app.services.lead_service import LeadService
+from app.shared.exceptions import ValidationError
 from tests.integration.campaign_harness import USER_DOMAIN, FakeMeta, erase, worker
 from tests.integration.sequence_harness import (
     STEP_PREFIX,

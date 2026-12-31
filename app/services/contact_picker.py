@@ -12,10 +12,10 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ValidationError
 from app.core.pagination import Cursor, Page
 from app.repositories.contact_picker_repository import ContactPickerRepository, PickedContact
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
+from app.shared.exceptions import ValidationError
 
 ACCOUNT_REQUIRED_CODE = "account_required"
 

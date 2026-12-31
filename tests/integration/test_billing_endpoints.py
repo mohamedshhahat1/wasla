@@ -28,7 +28,6 @@ from app.api.dependencies import (
     get_plan_catalog,
     get_subscription_service,
 )
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import (
     BillingInterval,
@@ -39,6 +38,7 @@ from app.db.models.billing import (
 )
 from app.services.entitlement_service import Entitlement
 from app.services.subscription_service import SubscriptionService
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from tests.integration.plan_catalogue import own_plan
 from tests.workspace_timezone import TEST_TIMEZONE
 

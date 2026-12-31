@@ -12,7 +12,6 @@ from datetime import timedelta
 
 import pytest
 
-from app.core.exceptions import WaslaError
 from app.db.models.media import MediaStatus
 from app.services.extraction import UnreadableDocumentError
 from app.services.media_horizons import CLAIM_MARGIN_SECONDS, claim_lease, unclaimed_horizon
@@ -30,6 +29,7 @@ from app.services.media_reader import (
     SilentRecordingError,
 )
 from app.shared.config.settings import Settings
+from app.shared.exceptions import WaslaError
 from app.workers.queue import LEASE_RENEWAL_FRACTION
 from app.workers.retry import IDEMPOTENT_RETRY
 

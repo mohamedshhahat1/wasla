@@ -41,8 +41,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from app.core.exceptions import ValidationError
 from app.db.models.whatsapp_template import PLACEHOLDER
+from app.shared.exceptions import ValidationError
 
 #: Stable error codes a campaign composition is refused with.
 TEMPLATE_NOT_SYNCED: Final = "template_not_synced"

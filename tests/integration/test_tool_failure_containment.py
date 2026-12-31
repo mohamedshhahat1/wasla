@@ -35,9 +35,9 @@ from app.agents.registry import (
     ToolRegistry,
     build_default_registry,
 )
-from app.core.exceptions import ValidationError
 from app.db.models.follow_up import FollowUp
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.shared.exceptions import ValidationError
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

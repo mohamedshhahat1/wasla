@@ -16,7 +16,6 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from app.api.dependencies import CurrentUser, get_auth_service, get_current_user
-from app.core.exceptions import AuthenticationError, TenantIsolationError
 from app.core.security import TokenClaims, TokenType
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.services.auth_service import (
@@ -24,6 +23,7 @@ from app.services.auth_service import (
     WorkspaceAccess,
     WorkspaceContext,
 )
+from app.shared.exceptions import AuthenticationError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

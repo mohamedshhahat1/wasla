@@ -25,9 +25,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Final, Protocol, runtime_checkable
 
-from app.core.exceptions import WaslaError
 from app.core.logging import get_logger
 from app.shared.config.settings import Settings
+from app.shared.exceptions import WaslaError
 
 logger = get_logger(__name__)
 

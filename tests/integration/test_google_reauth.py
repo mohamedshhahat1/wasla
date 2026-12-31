@@ -372,7 +372,7 @@ async def test_a_different_google_account_is_refused(
     infra: _Infra,
 ) -> None:
     """Signing in with *a* Google account is not proof of controlling *this* one."""
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     service = _service(
@@ -400,7 +400,7 @@ async def test_the_same_email_with_a_different_subject_is_refused(
     who controls the mailbox is not thereby the person who linked it. Identity
     is the `sub`, and a flow that compared addresses would accept exactly this.
     """
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     service = _service(
@@ -424,7 +424,7 @@ async def test_a_flow_started_by_another_account_is_refused(
     infra: _Infra,
 ) -> None:
     """`flow.user_id` is written server-side and is the second binding."""
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     other = await _google_user(
@@ -455,7 +455,7 @@ async def test_a_login_flow_cannot_be_completed_as_a_re_authentication(
     flow as proof would accept somebody signing in with any Google account as
     authorisation to delete the account the session belongs to.
     """
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     service = _service(
@@ -477,7 +477,7 @@ async def test_a_callback_from_the_wrong_browser_is_refused(
     reauth_settings: Settings,
     infra: _Infra,
 ) -> None:
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     service = _service(
@@ -500,7 +500,7 @@ async def test_a_replayed_state_is_refused(
     infra: _Infra,
 ) -> None:
     """Single use is the store's, and the second attempt finds nothing."""
-    from app.core.exceptions import AuthenticationError
+    from app.shared.exceptions import AuthenticationError
 
     user = await _google_user(db_session)
     service = _service(
@@ -717,7 +717,7 @@ async def test_starting_a_reauth_without_a_google_identity_is_a_conflict(
 
     A conflict lets a client fall back to asking for a password instead.
     """
-    from app.core.exceptions import ConflictError
+    from app.shared.exceptions import ConflictError
 
     user = User(
         email="password-only@example.com",

@@ -15,7 +15,6 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.exceptions import ValidationError
 from app.schemas.lead import LeadUpdateRequest
 from app.services.lead_service import (
     MAX_TAGS,
@@ -25,6 +24,7 @@ from app.services.lead_service import (
     _validated_budget,
     _validated_tags,
 )
+from app.shared.exceptions import ValidationError
 
 
 @pytest.mark.parametrize(

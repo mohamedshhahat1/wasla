@@ -15,7 +15,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -36,6 +35,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.repositories.lead_repository import LeadFilters, LeadRepository
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate
+from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

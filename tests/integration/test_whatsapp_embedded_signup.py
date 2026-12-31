@@ -21,7 +21,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import generate_key
-from app.core.exceptions import ExternalServiceError
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
 from app.db.models.channel import (
     ChannelConnection,
@@ -63,6 +62,7 @@ from app.services.whatsapp_onboarding_service import (
 )
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import ExternalServiceError
 from tests.fake_onboarding import BUSINESS_TOKEN, EXPIRED_CODE, INVALID_CODE, FakeOnboardingClient
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE

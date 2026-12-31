@@ -16,7 +16,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.exceptions import ExternalServiceError
 from app.db.models.sentiment import MAX_INTENT_LENGTH, SentimentLabel
 from app.integrations.openai.client import ResponsesClient
 from app.services.sentiment_reader import (
@@ -24,6 +23,7 @@ from app.services.sentiment_reader import (
     MAX_ANALYSIS_TOKENS,
     SentimentAnalyzer,
 )
+from app.shared.exceptions import ExternalServiceError
 
 MODEL = "gpt-4.1-mini"
 

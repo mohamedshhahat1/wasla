@@ -58,9 +58,9 @@ from typing import TYPE_CHECKING, Final
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core.exceptions import AuthenticationError, error_payload
 from app.core.logging import get_logger
 from app.core.telemetry import record_body_too_large
+from app.shared.exceptions import AuthenticationError, error_payload
 
 if TYPE_CHECKING:
     from app.shared.config.settings import Settings

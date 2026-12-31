@@ -12,13 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.exceptions import (
-    AuthenticationError,
-    ConflictError,
-    PermissionDeniedError,
-    TenantIsolationError,
-    ValidationError,
-)
 from app.core.logging import get_logger
 from app.core.rate_limit import (
     LOGIN_ACCOUNT_POLICY,
@@ -55,6 +48,13 @@ from app.services.email_verification_service import EmailVerificationService
 from app.services.follow_up_settings_service import default_settings_row
 from app.services.subscription_service import bootstrap_default_subscription
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    PermissionDeniedError,
+    TenantIsolationError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

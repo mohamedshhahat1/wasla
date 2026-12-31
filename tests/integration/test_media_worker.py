@@ -16,7 +16,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import TenantIsolationError
 from app.core.storage import LocalMediaStorage
 from app.db.models.conversation import (
     Contact,
@@ -33,6 +32,7 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor, SentMessage
 from app.services.media_reader import ReadResult
 from app.shared.config.settings import Settings
+from app.shared.exceptions import TenantIsolationError
 from app.workers.media_queue import MediaJob
 from app.workers.media_worker import MediaWorker
 from app.workers.queue import AgentJob
@@ -489,8 +489,8 @@ async def test_an_attachment_outside_the_service_window_is_refused(
     db_session: AsyncSession, tmp_path: Path, settings: Settings
 ) -> None:
     """An attachment is a free-form message, so the same rule applies as to text."""
-    from app.core.exceptions import ValidationError
     from app.services.messaging_service import MessagingService
+    from app.shared.exceptions import ValidationError
 
     tenant, conversation = await _conversation(db_session)
     # `last_inbound_at` stays None: the customer has never written.
@@ -510,8 +510,8 @@ async def test_a_type_meta_will_not_accept_is_refused(
 ) -> None:
     from datetime import UTC, datetime
 
-    from app.core.exceptions import ValidationError
     from app.services.messaging_service import MessagingService
+    from app.shared.exceptions import ValidationError
 
     tenant, conversation = await _conversation(db_session)
     conversation.last_inbound_at = datetime.now(UTC)

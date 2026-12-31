@@ -22,7 +22,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select, update
 
-from app.core.exceptions import ValidationError
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.db.models.conversation import Conversation, Message, MessageOrigin
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
@@ -33,6 +32,7 @@ from app.services.template_parameters import (
     TEMPLATE_PARAMETERS,
     TEMPLATE_UNSUPPORTED,
 )
+from app.shared.exceptions import ValidationError
 from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,

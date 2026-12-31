@@ -103,8 +103,8 @@ async def test_a_replacement_with_the_foreign_workspaces_text_reveals_nothing(
 
 
 async def test_source_keys_and_dedupe_look_only_inside_the_workspace(indexing: Indexing) -> None:
-    from app.core.exceptions import ConflictError
     from app.services.knowledge_service import KnowledgeService
+    from app.shared.exceptions import ConflictError
 
     twins = await build_twins(indexing)
     async with indexing.database.session() as session:
@@ -151,8 +151,8 @@ async def test_listings_similar_documents_and_pages_hold_nothing_foreign(
 
 
 async def test_a_foreign_document_id_is_not_found_on_any_new_route(indexing: Indexing) -> None:
-    from app.core.exceptions import TenantIsolationError
     from app.services.knowledge_service import KnowledgeService
+    from app.shared.exceptions import TenantIsolationError
 
     twins = await build_twins(indexing)
     foreign = twins.foreign_documents["Price list"]

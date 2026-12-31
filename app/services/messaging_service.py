@@ -81,13 +81,6 @@ from app.channels.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.core.exceptions import (
-    ConflictError,
-    ExternalServiceError,
-    PermissionDeniedError,
-    RateLimitedError,
-    ValidationError,
-)
 from app.core.filenames import require_storable_filename
 from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES, MediaClass
@@ -146,6 +139,13 @@ from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings
+from app.shared.exceptions import (
+    ConflictError,
+    ExternalServiceError,
+    PermissionDeniedError,
+    RateLimitedError,
+    ValidationError,
+)
 
 logger = get_logger(__name__)
 

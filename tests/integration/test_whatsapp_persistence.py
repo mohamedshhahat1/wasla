@@ -15,7 +15,6 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, TenantIsolationError
 from app.db.models import (
     Tenant,
     WhatsAppAccount,
@@ -29,6 +28,7 @@ from app.repositories.whatsapp_repository import (
     WhatsAppAccountRepository,
     WhatsAppEventRepository,
 )
+from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.channel_slots import whatsapp_slot
 from tests.workspace_timezone import TEST_TIMEZONE
 

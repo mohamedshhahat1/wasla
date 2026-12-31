@@ -38,7 +38,6 @@ from app.api.dependencies import (
 from app.api.route import CommittingRoute
 from app.api.uploads import UPLOAD_CHUNK_BYTES
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.exceptions import NotFoundError
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import DocumentSource, DocumentStatus
 from app.repositories.knowledge_repository import KnowledgeGapRepository
@@ -63,6 +62,7 @@ from app.schemas.knowledge import (
 )
 from app.schemas.text import StorableText
 from app.services import document_formats, knowledge_limits
+from app.shared.exceptions import NotFoundError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/knowledge", tags=["knowledge"])
 

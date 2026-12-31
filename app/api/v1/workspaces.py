@@ -47,7 +47,6 @@ from app.api.dependencies import (
 from app.api.rate_limits import AuthRateLimit, WorkspaceGatesRateLimit, WorkspaceRateLimit
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.exceptions import ValidationError
 from app.core.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
 from app.db.models import Tenant
 from app.schemas.workspace import (
@@ -78,6 +77,7 @@ from app.services.follow_up_settings_service import (
     Step,
     clean_guidance,
 )
+from app.shared.exceptions import ValidationError
 
 router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
 

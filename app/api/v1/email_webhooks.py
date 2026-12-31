@@ -27,7 +27,6 @@ from fastapi import APIRouter, Request, status
 
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep, SettingsDep
-from app.core.exceptions import DependencyUnavailableError, PermissionDeniedError
 from app.core.logging import get_logger
 from app.core.telemetry import observe_auth_event
 from app.integrations.email.signature import (
@@ -37,6 +36,7 @@ from app.integrations.email.signature import (
     verify_signature,
 )
 from app.services.email_event_service import EmailEventService
+from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
 
 logger = get_logger(__name__)
 

@@ -40,7 +40,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import IdentityScopeRef
 from app.channels.inbound import Identifier
-from app.core.exceptions import ConflictError
 from app.core.logging import get_logger
 from app.db.models.channel import (
     Channel,
@@ -55,6 +54,7 @@ from app.repositories.conversation_repository import (
     CONTACT_IDENTITY_CONSTRAINT,
     ContactRepository,
 )
+from app.shared.exceptions import ConflictError
 
 logger = get_logger(__name__)
 

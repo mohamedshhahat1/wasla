@@ -41,7 +41,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.core.exceptions import ConflictError
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
@@ -53,6 +52,7 @@ from app.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
+from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE

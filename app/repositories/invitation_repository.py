@@ -7,10 +7,10 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, update
 
-from app.core.exceptions import ConflictError
 from app.db.models import InvitationStatus, TenantInvitation, TenantRole
 from app.repositories.base import BaseRepository, TenantScopedRepository
 from app.repositories.user_repository import normalise_email
+from app.shared.exceptions import ConflictError
 
 
 class InvitationRepository(TenantScopedRepository[TenantInvitation]):

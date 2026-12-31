@@ -53,7 +53,6 @@ from typing import Any, Final
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PlanLimitExceededError
 from app.core.logging import get_logger
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AgentTurn, AITurnChargeState
@@ -88,6 +87,7 @@ from app.services.entitlement_terms import (
 )
 from app.services.plan_catalog import PlanCatalog
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import PlanLimitExceededError
 
 logger = get_logger(__name__)
 

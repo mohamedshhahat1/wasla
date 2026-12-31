@@ -40,7 +40,6 @@ from app.agents.registry import (
 )
 from app.channels.policy import ChannelPolicy
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.exceptions import WaslaError
 from app.core.logging import get_logger
 from app.core.telemetry import (
     UNKNOWN_TOOL,
@@ -81,6 +80,7 @@ from app.services.retrieval_ranking import PARTIAL, STRONG
 from app.services.retrieval_service import MAX_QUERY_CHARACTERS
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import PendingAssessment, SentimentService
+from app.shared.exceptions import WaslaError
 
 logger = get_logger(__name__)
 

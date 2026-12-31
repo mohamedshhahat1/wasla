@@ -41,10 +41,10 @@ from typing import Final
 from sqlalchemy import ColumnElement, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PermissionDeniedError, ValidationError
 from app.db import advisory_locks
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
+from app.shared.exceptions import PermissionDeniedError, ValidationError
 
 # The advisory lock over the set of platform owners, in its own namespace
 # (`app.db.advisory_locks`). The key is a constant rather than derived: the

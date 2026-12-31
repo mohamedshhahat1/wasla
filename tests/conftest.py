@@ -34,11 +34,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 # made the module unreachable from inside it.
 import app as app_package
 from app.api.dependencies import get_entitlement_service
-from app.core.exceptions import DependencyUnavailableError
 from app.db.models.billing import LimitKey
 from app.main import create_app
 from app.services.entitlement_service import Entitlement
 from app.shared.config.settings import Settings
+from app.shared.exceptions import DependencyUnavailableError
 
 # The suite must test the checkout it lives in, and until AUTHZ-07 was fixed it
 # could silently not. An editable install left behind by an older clone pointed

@@ -267,7 +267,7 @@ async def test_another_workspaces_conversation_cannot_be_handed_over(
     db_session: AsyncSession,
 ) -> None:
     """The isolation that matters most here: the id arrives in a request."""
-    from app.core.exceptions import TenantIsolationError
+    from app.shared.exceptions import TenantIsolationError
 
     _, conversation = await _conversation(db_session, slug="acme")
     rival, _ = await _conversation(db_session, slug="rival")
@@ -305,7 +305,7 @@ async def test_an_event_belongs_to_the_transaction_that_caused_it(db_session: As
 async def test_an_unknown_conversation_records_nothing(db_session: AsyncSession) -> None:
     tenant, _ = await _conversation(db_session)
     actor = await _colleague(db_session, tenant)
-    from app.core.exceptions import TenantIsolationError
+    from app.shared.exceptions import TenantIsolationError
 
     with pytest.raises(TenantIsolationError):
         await InboxService(session=db_session, tenant_id=tenant.id).set_mode(

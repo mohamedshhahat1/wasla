@@ -18,7 +18,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.exceptions import ExternalServiceError
 from app.integrations.openai.client import ResponsesClient
 from app.integrations.openai.transcription import TranscriptionClient
 from app.services import extraction
@@ -31,6 +30,7 @@ from app.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
+from app.shared.exceptions import ExternalServiceError
 from tests.pdf_fixtures import (
     POISON_PDF_CLASSES,
     amplifying_pdf,

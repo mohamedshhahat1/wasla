@@ -19,7 +19,6 @@ from app.api.dependencies import ActiveWorkspaceDep
 from app.api.rate_limits import WorkspaceRateLimit
 from app.api.route import CommittingRoute
 from app.core.dependencies import RedisDep, SettingsDep
-from app.core.exceptions import AuthenticationError, RateLimitedError
 from app.schemas.events import EventTicketRead
 from app.services import realtime_streams
 from app.services.realtime import (
@@ -31,6 +30,7 @@ from app.services.realtime import (
     redeem_ticket,
     valid_event_id,
 )
+from app.shared.exceptions import AuthenticationError, RateLimitedError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/events", tags=["Events"])
 

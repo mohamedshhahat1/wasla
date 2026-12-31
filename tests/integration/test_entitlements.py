@@ -16,7 +16,6 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PlanLimitExceededError
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.billing import (
     ACCOUNT_LIMITS,
@@ -35,6 +34,7 @@ from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.services.entitlement_service import EntitlementService
 from app.services.usage_service import UsageRecorder
+from app.shared.exceptions import PlanLimitExceededError
 from tests.integration.conftest import built_from_migrations
 from tests.integration.plan_catalogue import own_plan
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -24,7 +24,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
 from app.db.errors import sqlstate
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
@@ -35,6 +34,7 @@ from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.services.checkout_service import APPLIED, CheckoutService
 from app.services.invoice_service import InvoiceService
 from app.services.plan_catalog import PlanCatalog
+from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import price_terms
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE

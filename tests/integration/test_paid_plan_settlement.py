@@ -39,7 +39,6 @@ from app.api.dependencies import (
     get_entitlement_service,
 )
 from app.core.dependencies import SESSION_STATE_ATTRIBUTE, get_session
-from app.core.exceptions import PaymentRequiredError
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -57,6 +56,7 @@ from app.main import create_app
 from app.services.entitlement_service import EntitlementService
 from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
+from app.shared.exceptions import PaymentRequiredError
 from tests.billing_fixtures import renewal_invoice
 from tests.conftest import AllowingEntitlements
 from tests.paymob_orders import order_for

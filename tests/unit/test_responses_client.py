@@ -25,12 +25,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.exceptions import (
-    DependencyUnavailableError,
-    ExternalServiceError,
-    RateLimitedError,
-    ValidationError,
-)
 from app.core.logging import JsonFormatter
 from app.integrations.openai.client import (
     FALLBACK_MAX_OUTPUT_TOKENS,
@@ -46,6 +40,12 @@ from app.integrations.openai.types import (
     TokenUsage,
     ToolSpec,
     Turn,
+)
+from app.shared.exceptions import (
+    DependencyUnavailableError,
+    ExternalServiceError,
+    RateLimitedError,
+    ValidationError,
 )
 
 SENTINEL_KEY = "sk-AUDIT-SENTINEL-0123456789"

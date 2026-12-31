@@ -27,7 +27,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.exceptions import PlanLimitExceededError
 from app.db.models.agent import Agent
 from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription, SubscriptionStatus
 from app.db.models.enums import TenantRole
@@ -36,6 +35,7 @@ from app.db.models.knowledge import Document, KnowledgeBase
 from app.db.models.tenant import Tenant
 from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
+from app.shared.exceptions import PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger
 from tests.workspace_timezone import TEST_TIMEZONE
 

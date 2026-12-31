@@ -41,8 +41,8 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Final
 
-from app.core.exceptions import RateLimitedError
 from app.db.models.conversation import MessageOrigin
+from app.shared.exceptions import RateLimitedError
 
 #: The period an allowance counts over.
 SEND_WINDOW: Final = timedelta(minutes=1)

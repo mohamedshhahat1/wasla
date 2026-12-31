@@ -14,13 +14,13 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.exceptions import ExternalServiceError
 from app.integrations.whatsapp.onboarding import (
     EmbeddedSignupCodeExpiredError,
     EmbeddedSignupCodeInvalidError,
     MetaOnboardingClient,
     OnboardingStepError,
 )
+from app.shared.exceptions import ExternalServiceError
 
 SECRET = "es-app-secret-never-logged"
 CODE = "es-code-never-logged"

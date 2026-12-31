@@ -40,7 +40,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.models.audit import AuditAction
 from app.db.models.billing import (
     RESOURCE_LIMITS,
@@ -85,6 +84,7 @@ from app.schemas.platform_billing import (
 )
 from app.services.entitlement_terms import ordered, term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 # The entitlement keys Wasla actually enforces, and how (spec: feature catalog).
 # Written out rather than derived: "how is this enforced" is a statement about

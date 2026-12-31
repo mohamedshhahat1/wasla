@@ -51,12 +51,6 @@ from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import (
-    ConflictError,
-    NotFoundError,
-    ValidationError,
-    WaslaError,
-)
 from app.core.logging import get_logger
 from app.core.telemetry import (
     record_billing_callback,
@@ -107,6 +101,12 @@ from app.services.settlement_service import (
 )
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_ledger import TopupLedger
+from app.shared.exceptions import (
+    ConflictError,
+    NotFoundError,
+    ValidationError,
+    WaslaError,
+)
 
 logger = get_logger(__name__)
 

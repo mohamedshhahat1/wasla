@@ -13,7 +13,7 @@ import pytest
 from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.exc import IntegrityError, OperationalError
 
-from app.core.exceptions import (
+from app.shared.exceptions import (
     ConflictError,
     DependencyUnavailableError,
     ExternalServiceError,

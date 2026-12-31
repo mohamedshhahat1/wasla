@@ -33,9 +33,9 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.core.exceptions import ExternalServiceError
 from app.integrations.openai.client import ResponsesClient, build_http_client
 from app.integrations.openai.types import Turn
+from app.shared.exceptions import ExternalServiceError
 
 pytestmark = [
     pytest.mark.real_provider,

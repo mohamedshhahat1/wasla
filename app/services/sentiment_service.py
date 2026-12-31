@@ -24,7 +24,6 @@ from typing import Final
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, ExternalServiceError, RateLimitedError
 from app.core.logging import get_logger
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.conversation import Conversation, ConversationMode, Message
@@ -42,6 +41,7 @@ from app.services.analytics_service import AnalyticsRecorder
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.services.usage_service import AI_PURPOSE_SENTIMENT, UsageRecorder
+from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError
 
 logger = get_logger(__name__)
 

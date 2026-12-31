@@ -34,8 +34,8 @@ from types import MappingProxyType
 from app.channels.adapter import ChannelAdapter
 from app.channels.metering import message_meters
 from app.channels.policy import ChannelPolicy, ChannelState
-from app.core.exceptions import ValidationError
 from app.db.models.channel import Channel
+from app.shared.exceptions import ValidationError
 
 #: How long a sweep waits before looking at a paused channel again. Nothing is
 #: staged while it waits, so a pause spends no follow-up or campaign attempt.

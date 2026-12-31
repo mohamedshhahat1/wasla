@@ -15,7 +15,6 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from app.api.dependencies import ActiveWorkspace, get_active_workspace, get_invitation_service
-from app.core.exceptions import AuthenticationError, ConflictError
 from app.db.models import (
     InvitationStatus,
     Membership,
@@ -26,6 +25,7 @@ from app.db.models import (
     User,
 )
 from app.services.invitation_service import AcceptedInvitation
+from app.shared.exceptions import AuthenticationError, ConflictError
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
