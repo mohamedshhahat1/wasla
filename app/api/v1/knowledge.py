@@ -28,15 +28,14 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 
 from app.api.dependencies import (
-    ActiveWorkspaceDep,
     EntitlementServiceDep,
     KnowledgePreviewDep,
     KnowledgeServiceDep,
     KnowledgeSettingsDep,
-    TenantAdminDep,
 )
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import DocumentSource, DocumentStatus
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.knowledge_repository import KnowledgeGapRepository
 from app.schemas.knowledge import (
     MAX_DOCUMENT_TITLE_LENGTH,

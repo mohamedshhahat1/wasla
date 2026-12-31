@@ -44,12 +44,12 @@ from app.db.models import (
     User,
 )
 from app.db.models.billing import BillingInterval, LimitKey, Plan
-from app.db.models.enums import TenantStatus
 from app.main import create_app
 from app.modules.audit.models import AuditLog
 from app.modules.identity.models.password_reset import PasswordResetToken
 from app.modules.identity.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.modules.notifications.models import OutboundEmail
+from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.security.security import generate_reset_token, hash_password
@@ -271,7 +271,7 @@ async def test_two_owners_leaving_at_once_never_empties_the_workspace(
     emails = [f"owner-a-{suffix}@example.com", f"owner-b-{suffix}@example.com"]
     redis = _Redis()
 
-    from app.repositories.tenant_repository import TenantRepository
+    from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 
     original_lock = TenantRepository.lock
     holds_lock = asyncio.Event()
@@ -656,7 +656,7 @@ async def test_two_workspace_creations_with_one_slug_produce_one_winner(
     redis = _Redis()
     barrier = asyncio.Barrier(2)
 
-    from app.repositories.tenant_repository import TenantRepository
+    from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 
     original = TenantRepository.create
 

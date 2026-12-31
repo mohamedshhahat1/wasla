@@ -60,6 +60,7 @@ from app.db.models.lead import (
 )
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.repositories.conversation_repository import ContactRepository, ConversationRepository
 from app.repositories.lead_repository import (
     LeadActivityRepository,
@@ -68,7 +69,6 @@ from app.repositories.lead_repository import (
     LeadRepository,
     LeadStatistics,
 )
-from app.repositories.membership_repository import MembershipRepository
 from app.services.follow_up_sequences import CLOSED_LEAD_STATUSES, SequenceService
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError

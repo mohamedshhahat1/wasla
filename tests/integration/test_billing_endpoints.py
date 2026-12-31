@@ -21,13 +21,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_entitlement_service,
-    get_plan_catalog,
-    get_subscription_service,
-)
+from app.api.dependencies import get_entitlement_service, get_plan_catalog, get_subscription_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import (
     BillingInterval,
@@ -36,6 +30,7 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.services.entitlement_service import Entitlement
 from app.services.subscription_service import SubscriptionService
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

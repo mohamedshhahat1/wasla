@@ -36,10 +36,10 @@ from app.db.models import (
 )
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.conversation import Contact, Conversation, MessageDeliveryState
-from app.db.models.enums import TenantStatus
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.workspaces.models.enums import TenantStatus
 from app.services.workspace_purge_service import (
     PURGED_TABLES,
     RETAINED_TABLES,
@@ -221,7 +221,7 @@ async def test_deleting_a_workspace_stamps_a_retention_deadline(
     db_session: AsyncSession,
 ) -> None:
     """Stamped at deletion, so shortening the setting cannot erase data early."""
-    from app.services.workspace_service import WorkspaceService
+    from app.modules.workspaces.services.workspace_service import WorkspaceService
     from app.shared.config.settings import Settings
 
     settings = Settings(

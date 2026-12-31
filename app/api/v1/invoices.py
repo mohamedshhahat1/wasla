@@ -18,7 +18,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import InvoiceServiceDep, TenantOwnerDep
+from app.api.dependencies import InvoiceServiceDep
+from app.modules.workspaces.dependencies import TenantOwnerDep
 from app.schemas.invoice import InvoiceRead, PaymentRead
 from app.shared.http.route import CommittingRoute
 

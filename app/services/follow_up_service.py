@@ -98,9 +98,12 @@ from app.db.models.follow_up_sequence import (
     end_reason_for,
 )
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.rules.quiet_hours import QuietHours
+from app.modules.workspaces.services import workspace_serving as serving
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import (
@@ -110,9 +113,7 @@ from app.repositories.conversation_repository import (
 )
 from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
-from app.repositories.membership_repository import MembershipRepository
 from app.repositories.template_repository import WhatsAppTemplateRepository
-from app.services import workspace_serving as serving
 from app.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.services.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
@@ -121,7 +122,6 @@ from app.services.entitlement_service import (
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.services.messaging_service import MessagingService
-from app.services.quiet_hours import QuietHours
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.shared.config.settings import Settings, get_settings

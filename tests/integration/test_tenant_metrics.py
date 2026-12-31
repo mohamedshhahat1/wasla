@@ -32,7 +32,6 @@ from app.db.models.conversation import (
 )
 from app.db.models.lead import Lead, LeadSource, LeadStatus
 from app.db.models.sentiment import MessageSentiment, SentimentLabel
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import (
     TemplateCategory,
@@ -41,6 +40,7 @@ from app.db.models.whatsapp_template import (
 )
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.metrics_repository import TenantMetricsRepository
 from app.services.analytics_service import AnalyticsService
 from tests.workspace_timezone import TEST_TIMEZONE

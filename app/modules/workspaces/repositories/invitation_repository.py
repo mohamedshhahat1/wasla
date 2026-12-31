@@ -7,8 +7,9 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, update
 
-from app.db.models import InvitationStatus, TenantInvitation, TenantRole
 from app.modules.identity.repositories.user_repository import normalise_email
+from app.modules.workspaces.models.enums import InvitationStatus, TenantRole
+from app.modules.workspaces.models.invitation import TenantInvitation
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError
 

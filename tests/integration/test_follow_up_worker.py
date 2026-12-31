@@ -27,8 +27,8 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import DispatchOutcome, FollowUpService
 from app.shared.config.settings import Settings
 from app.workers.follow_up_worker import FollowUpWorker

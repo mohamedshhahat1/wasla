@@ -17,8 +17,11 @@ from sqlalchemy.sql import ClauseElement
 
 from app.db.models import Membership, TenantRole, User
 from app.modules.identity.repositories.user_repository import UserRepository
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
-from app.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.fakes import as_session
 from tests.workspace_timezone import TEST_TIMEZONE

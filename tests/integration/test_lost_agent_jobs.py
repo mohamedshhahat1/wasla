@@ -27,8 +27,8 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import (
     INGESTION_HOLDER,
     AgentTurnRepository,

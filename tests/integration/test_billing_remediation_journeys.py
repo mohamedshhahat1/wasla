@@ -31,7 +31,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.enums import TenantStatus
 from app.db.models.invoice import (
     CollectionState,
     Invoice,
@@ -41,9 +40,10 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.payment_method import PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.schemas.platform_billing import PlanMigrationCreate, PlanVersionCreate

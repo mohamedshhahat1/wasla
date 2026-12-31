@@ -29,10 +29,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Membership, MembershipStatus, TenantInvitation, TenantRole, User
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.models.identity import FederatedIdentity, IdentityProvider
-from app.repositories.membership_repository import MembershipRepository
-from app.repositories.tenant_repository import TenantRepository
-from app.services.invitation_service import InvitationService
-from app.services.membership_service import MembershipService
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.services.invitation_service import InvitationService
+from app.modules.workspaces.services.membership_service import MembershipService
 from app.shared.exceptions import ConflictError
 from tests.integration import test_fe7_account_api as _shared
 from tests.integration.test_fe7_account_api import (

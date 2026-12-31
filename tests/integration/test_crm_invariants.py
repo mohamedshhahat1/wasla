@@ -20,14 +20,14 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app.db.models.enums import TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind, Lead, LeadStatus
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.services.membership_service import MembershipService
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate
-from app.services.membership_service import MembershipService
 from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.crm_harness import CrmWorld, World
 from tests.integration.crm_invariants import sweep

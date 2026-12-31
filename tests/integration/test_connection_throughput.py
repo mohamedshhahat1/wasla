@@ -32,9 +32,9 @@ from sqlalchemy.pool import NullPool
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.channel import ChannelConnection
 from app.db.models.conversation import Contact, Conversation, MessageOrigin, MessageStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService

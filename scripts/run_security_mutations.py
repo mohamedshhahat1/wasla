@@ -92,7 +92,7 @@ MUTANTS = (
     ),
     Mutant(
         "R08",
-        "app/schemas/workspace.py",
+        "app/modules/workspaces/schemas/workspace.py",
         "name: StorableText = Field(min_length=1, max_length=MAXIMUM_NAME_LENGTH)",
         "name: str = Field(min_length=1, max_length=MAXIMUM_NAME_LENGTH)",
         TEXT,

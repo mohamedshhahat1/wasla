@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Tenant, TenantRole
 from app.modules.audit.models import AuditAction, AuditLog
-from app.schemas.workspace import WorkspaceCreateRequest
+from app.modules.workspaces.schemas.workspace import WorkspaceCreateRequest
 from app.shared.text.timezones import CANONICAL_TIMEZONES, SUGGESTED_TIMEZONES, TZDATA_VERSION
 from tests.integration.test_workspace_lifecycle import (  # noqa: F401 - fixtures
     API,

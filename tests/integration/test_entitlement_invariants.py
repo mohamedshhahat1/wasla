@@ -56,11 +56,11 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from scripts.omnichannel_invariants import (

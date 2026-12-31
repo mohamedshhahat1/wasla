@@ -52,7 +52,6 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import (
     TemplateCategory,
@@ -60,6 +59,7 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.integrations.whatsapp import client as client_module
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ValidationError

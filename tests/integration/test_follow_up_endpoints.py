@@ -20,14 +20,11 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_follow_up_service,
-)
+from app.api.dependencies import get_follow_up_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.database.pagination import Page
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

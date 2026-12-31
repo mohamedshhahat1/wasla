@@ -20,14 +20,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_entitlement_service,
-    get_whatsapp_account_service,
-)
+from app.api.dependencies import get_entitlement_service, get_whatsapp_account_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import LimitKey
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.services.channel_capacity import ChannelCapacityExceededError
 from app.services.entitlement_service import Entitlement
 from app.shared.exceptions import PlanLimitExceededError

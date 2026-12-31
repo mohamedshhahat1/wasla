@@ -26,9 +26,9 @@ from sqlalchemy import update
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.billing import LimitKey
 from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
-from app.db.models.enums import TenantStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from tests.integration.ai_harness import (
     AgentHandler,
     FakeProviders,

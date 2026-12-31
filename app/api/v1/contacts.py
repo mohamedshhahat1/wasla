@@ -36,13 +36,9 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
-from app.api.dependencies import (
-    ActiveWorkspaceDep,
-    CampaignServiceDep,
-    ContactServiceDep,
-    TenantAdminDep,
-)
+from app.api.dependencies import CampaignServiceDep, ContactServiceDep
 from app.db.models.lead import LeadStatus
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.contact_picker_repository import PickedContact
 from app.schemas.campaign import ContactOptOutRead, OptOutRequest
 from app.schemas.contact import (

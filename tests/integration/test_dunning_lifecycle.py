@@ -40,11 +40,7 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_entitlement_service,
-)
+from app.api.dependencies import get_entitlement_service
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -53,7 +49,6 @@ from app.db.models.billing import (
     SubscriptionStatus,
 )
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.db.models.enums import TenantRole
 from app.db.models.invoice import (
     CollectionState,
     Invoice,
@@ -61,8 +56,6 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.integrations.billing import paymob
@@ -71,6 +64,10 @@ from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.services.entitlement_service import EntitlementService

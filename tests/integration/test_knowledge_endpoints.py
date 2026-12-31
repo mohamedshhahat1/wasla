@@ -19,13 +19,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_knowledge_service,
-)
+from app.api.dependencies import get_knowledge_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.knowledge import Document, DocumentSource, DocumentStatus, KnowledgeBase
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.services.knowledge_service import DocumentView
 from app.shared.exceptions import TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE

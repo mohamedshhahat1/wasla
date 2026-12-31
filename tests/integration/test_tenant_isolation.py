@@ -65,7 +65,6 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import InvitationStatus, TenantStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.db.models.knowledge import (
@@ -83,6 +82,7 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.main import create_app
+from app.modules.workspaces.models.enums import InvitationStatus, TenantStatus
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token

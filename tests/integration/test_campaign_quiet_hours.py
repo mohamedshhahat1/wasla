@@ -22,14 +22,14 @@ import pytest
 from sqlalchemy import select
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.enums import TenantRole
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.rules.quiet_hours import QuietHours
+from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
+from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.services.campaign_service import CampaignService
-from app.services.campaign_settings_service import CampaignSettingsService
-from app.services.quiet_hours import QuietHours
-from app.services.workspace_service import WorkspaceService
 from app.shared.database.session import Database
 from app.shared.text.timezones import zone
 from tests.clock_moments import next_local

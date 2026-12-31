@@ -25,13 +25,13 @@ from app.db.models.conversation import (
     MessageDirection,
     MessageOrigin,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.lead import ActorKind
 from app.db.models.sentiment import ConversationPriority
-from app.db.models.tenant import Tenant
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
 from app.services.campaign_planner import quiet_hours_of
-from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.shared import realtime as events

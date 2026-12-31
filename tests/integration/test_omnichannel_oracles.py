@@ -46,10 +46,10 @@ from app.db.models.conversation import (
     MessageDirection,
     MessageOrigin,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.campaign_repository import AudienceFilter
 from app.services import messaging_service as messaging_module

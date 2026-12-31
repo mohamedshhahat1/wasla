@@ -39,10 +39,10 @@ from app.db.models.conversation import (
     Message,
     MessageOrigin,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.workspaces.models.enums import TenantRole
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.services.messaging_service import MessagingService

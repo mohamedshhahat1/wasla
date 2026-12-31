@@ -33,9 +33,9 @@ from app.channels.registry import ChannelRegistry
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService

@@ -27,8 +27,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.checkout import SavedPaymentMethod
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.payment_method_service import PaymentMethodService, remember_saved_method
 from app.shared.database.errors import sqlstate
 from tests.payment_tokens import SETTINGS, saved_card

@@ -25,9 +25,9 @@ from app.db.models.conversation import (
     ConversationStatus,
 )
 from app.db.models.follow_up import FollowUpStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.follow_up_service import FollowUpService
 from app.services.template_service import WITHDRAWN_REASON, TemplateService

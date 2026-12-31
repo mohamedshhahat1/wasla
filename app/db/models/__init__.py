@@ -22,6 +22,15 @@ from app.modules.notifications.models import (
     OutboundEmail,
 )
 from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
+from app.modules.workspaces.models.enums import (
+    InvitationStatus,
+    MembershipStatus,
+    TenantRole,
+    TenantStatus,
+)
+from app.modules.workspaces.models.invitation import TenantInvitation
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.database.base import Base
 
@@ -93,7 +102,6 @@ from .conversation import (
     MessageStatus,
 )
 from .custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
-from .enums import InvitationStatus, MembershipStatus, TenantRole, TenantStatus
 from .follow_up import (
     MAX_ATTEMPTS,
     TERMINAL_FOLLOW_UP_STATUSES,
@@ -102,7 +110,6 @@ from .follow_up import (
 )
 from .follow_up_sequence import FollowUpSequenceRun
 from .follow_up_settings import FollowUpSettings
-from .invitation import TenantInvitation
 from .invoice import (
     TERMINAL_INVOICE_STATUSES,
     Invoice,
@@ -140,7 +147,6 @@ from .lead import (
 )
 from .media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
 from .media_purge import MediaPurgeObject
-from .membership import Membership
 from .messaging_limit import LimitSource, PortfolioKeyKind, WhatsAppBusinessPortfolio
 from .payment_event import PaymentEvent
 from .payment_method import PaymentMethod, PaymentMethodStatus
@@ -155,7 +161,6 @@ from .sentiment import (
     is_at_least,
     raised_priority,
 )
-from .tenant import Tenant
 from .tool_execution import (
     TERMINAL_TOOL_EXECUTION_STATES,
     ToolExecution,

@@ -45,9 +45,9 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.main import create_app
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.http.rate_limits import UNKNOWN_CLIENT, client_identity

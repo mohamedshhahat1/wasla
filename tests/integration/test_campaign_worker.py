@@ -40,13 +40,13 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker

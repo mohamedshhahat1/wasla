@@ -38,9 +38,9 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.analytics_service import AnalyticsService
 from app.services.campaign_service import CampaignService

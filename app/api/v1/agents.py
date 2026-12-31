@@ -11,7 +11,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import AgentServiceDep, AgentSlotDep, TenantAdminDep
+from app.api.dependencies import AgentServiceDep, AgentSlotDep
+from app.modules.workspaces.dependencies import TenantAdminDep
 from app.schemas.agent import (
     AgentCreate,
     AgentOptionsRead,

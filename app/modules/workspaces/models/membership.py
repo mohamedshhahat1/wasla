@@ -19,7 +19,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.enums import (
+from app.modules.workspaces.models.enums import (
     MEMBERSHIP_STATUS_TYPE,
     TENANT_ROLE_TYPE,
     MembershipStatus,

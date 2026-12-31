@@ -81,9 +81,7 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp_template import PLACEHOLDER, TemplateStatus
 from app.integrations.whatsapp.client import (
     MARKETING_OPTED_OUT_CODE,
@@ -97,6 +95,10 @@ from app.modules.audit.repository import AuditLogRepository
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.rules.quiet_hours import QuietHours
+from app.modules.workspaces.services import workspace_serving as serving
 from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository
 from app.repositories.campaign_repository import (
     DEFAULT_RECIPIENT_BATCH,
@@ -121,7 +123,6 @@ from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services import contact_cap
 from app.services import messaging_limit_service as portfolio_limits
-from app.services import workspace_serving as serving
 from app.services.business_initiated_ledger import (
     MessagingLimitUnknownError,
     PortfolioLimitReachedError,
@@ -154,7 +155,6 @@ from app.services.personalisation import (
     raw_value,
     resolve,
 )
-from app.services.quiet_hours import QuietHours
 from app.services.template_parameters import (
     FILE_HEADER_FORMATS,
     TEMPLATE_PARAMETER_CODES,

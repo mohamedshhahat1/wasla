@@ -45,9 +45,9 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import APPLIED, DUPLICATE, CheckoutService
 from app.services.entitlement_service import EntitlementService
 from tests.billing_fixtures import pin

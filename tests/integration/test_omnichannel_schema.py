@@ -40,13 +40,13 @@ from app.db.models.conversation import (
     MessageOrigin,
 )
 from app.db.models.media import MessageMedia
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.db.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE
 

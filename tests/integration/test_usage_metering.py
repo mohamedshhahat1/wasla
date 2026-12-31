@@ -15,10 +15,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.tenant import Tenant
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.usage.repository import PlatformUsageRepository, UsageEventRepository
 from app.modules.usage.service import UsageRecorder, UsageService
+from app.modules.workspaces.models.tenant import Tenant
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

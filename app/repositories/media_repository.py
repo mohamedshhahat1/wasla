@@ -20,7 +20,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message
-from app.db.models.enums import TenantStatus
 from app.db.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaLocatorKind,
@@ -28,7 +27,8 @@ from app.db.models.media import (
     MediaStorageState,
     MessageMedia,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

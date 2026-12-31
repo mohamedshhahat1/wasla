@@ -18,14 +18,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Response, status
 
-from app.api.dependencies import (
-    ActiveWorkspaceDep,
-    TenantAdminDep,
-    WhatsAppAccountServiceDep,
-    WhatsAppOnboardingServiceDep,
-)
+from app.api.dependencies import WhatsAppAccountServiceDep, WhatsAppOnboardingServiceDep
 from app.db.models import WhatsAppAccountStatus
 from app.db.models.whatsapp import OnboardingMode, WhatsAppAccount
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.schemas.whatsapp import (
     EmbeddedSignupConfigRead,

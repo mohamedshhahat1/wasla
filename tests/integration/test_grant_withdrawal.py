@@ -45,14 +45,14 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.conversation import ConversationMode
-from app.db.models.enums import MembershipStatus, TenantRole
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantCreate, TopupGrantWithdraw
 from app.services.channel_capacity import ChannelCapacityExceededError

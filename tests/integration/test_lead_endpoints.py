@@ -19,11 +19,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_lead_service,
-)
+from app.api.dependencies import get_lead_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.lead import (
     ActorKind,
@@ -34,6 +30,7 @@ from app.db.models.lead import (
     LeadSource,
     LeadStatus,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.repositories.lead_repository import LeadFilters, LeadStatistics
 from app.services.lead_service import LeadUpdate
 from app.shared.database.pagination import Page

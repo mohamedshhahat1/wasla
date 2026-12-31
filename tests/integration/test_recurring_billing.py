@@ -43,8 +43,8 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.recurring_service import (
     ATTEMPTS_EXHAUSTED,
     MAX_COLLECTION_ATTEMPTS,

@@ -29,8 +29,8 @@ from app.channels.policy import SendMechanism
 from app.channels.registry import ChannelRegistry
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, Message, MessageOrigin
-from app.db.models.tenant import Tenant
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.workspaces.models.tenant import Tenant
 from app.schemas.conversation import ReplyPolicyRead
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService

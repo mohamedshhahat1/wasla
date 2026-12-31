@@ -47,10 +47,10 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp import client as client_module
 from app.integrations.whatsapp.client import ProviderAuthError
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS, MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError

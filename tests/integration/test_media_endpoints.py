@@ -18,8 +18,6 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
     get_inbox_service,
     get_media_service,
     get_messaging_service,
@@ -40,6 +38,7 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.exceptions import NotFoundError
 from app.shared.storage.storage import StorageError
 from tests.workspace_timezone import TEST_TIMEZONE

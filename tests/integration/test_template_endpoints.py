@@ -16,11 +16,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_template_service,
-)
+from app.api.dependencies import get_template_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -33,6 +29,7 @@ from app.db.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.services.template_service import SyncOutcome
 from tests.workspace_timezone import TEST_TIMEZONE
 

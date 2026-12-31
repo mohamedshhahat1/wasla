@@ -18,8 +18,8 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,

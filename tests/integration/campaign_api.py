@@ -20,11 +20,11 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.api.dependencies import ActiveWorkspace, get_active_workspace
 from app.db.models import Membership, TenantRole
-from app.db.models.tenant import Tenant
 from app.main import create_app
 from app.modules.identity.models.user import User
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.session import Database
 from app.shared.http.dependencies import SessionDep
 from app.shared.redis import RedisClient

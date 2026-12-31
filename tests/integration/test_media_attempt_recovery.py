@@ -39,7 +39,6 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppEvent,
@@ -47,6 +46,7 @@ from app.db.models.whatsapp import (
     WhatsAppEventState,
 )
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.media_horizons import claim_lease, unclaimed_horizon
 from app.services.media_outcomes import MediaReason, text_for
 from app.services.media_reader import ReadResult

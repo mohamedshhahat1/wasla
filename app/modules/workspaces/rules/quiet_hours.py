@@ -36,7 +36,7 @@ from typing import TYPE_CHECKING, Final
 from app.shared.text.timezones import zone
 
 if TYPE_CHECKING:
-    from app.db.models.tenant import Tenant
+    from app.modules.workspaces.models.tenant import Tenant
 
 
 #: How long before the window opens a campaign stops deciding sends.

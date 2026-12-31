@@ -50,19 +50,24 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.campaign import CampaignStopReason
-from app.db.models.enums import TenantStatus
 from app.db.models.payment_method import PaymentMethodStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository, normalise_slug
+from app.modules.workspaces.services.quiet_hours_settings import release_quiet_waits
 from app.repositories.billing_repository import SubscriptionRepository
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.payment_method_repository import PaymentMethodRepository
-from app.repositories.tenant_repository import TenantRepository, normalise_slug
 from app.services.campaign_service import CampaignService
-from app.services.campaign_settings_service import release_quiet_waits
 from app.services.follow_up_service import FollowUpService, release_follow_up_quiet_waits
 from app.services.follow_up_settings_service import default_settings_row
 from app.services.subscription_service import (

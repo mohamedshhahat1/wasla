@@ -49,10 +49,10 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MediaLocatorKind, MessageMedia
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.usage.models import UsageEvent, UsageEventType
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome

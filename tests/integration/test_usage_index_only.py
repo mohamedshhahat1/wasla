@@ -23,10 +23,10 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from app.db.models.tenant import Tenant
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.repository import UsageEventRepository
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.tenant import Tenant
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

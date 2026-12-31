@@ -41,12 +41,12 @@ from app.db.models.billing_incident import (
 from app.db.models.custom_plan_offer import CustomPlanOfferStatus
 from app.db.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import (
     APPLIED,
     DUPLICATE,

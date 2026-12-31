@@ -41,13 +41,13 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.lead import Lead, LeadSource, LeadStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.db.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import (
     AudienceFilter,
     CampaignRecipientRepository,

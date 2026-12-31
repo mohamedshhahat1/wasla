@@ -45,8 +45,8 @@ from app.db.models.conversation import (
 )
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import (
     EXTERNAL_REPLY_REASON,
     ChannelIngestionService,

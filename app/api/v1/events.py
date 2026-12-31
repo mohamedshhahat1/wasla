@@ -15,7 +15,8 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.api.dependencies import ActiveWorkspaceDep
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
+from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.schemas.events import EventTicketRead
 from app.services import realtime_streams
 from app.services.realtime import (
@@ -29,7 +30,6 @@ from app.services.realtime import (
 )
 from app.shared.exceptions import AuthenticationError, RateLimitedError
 from app.shared.http.dependencies import RedisDep, SettingsDep
-from app.shared.http.rate_limits import WorkspaceRateLimit
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/events", tags=["Events"])

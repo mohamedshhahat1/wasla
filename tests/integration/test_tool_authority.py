@@ -43,12 +43,12 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.enums import TenantStatus
-from app.db.models.tenant import Tenant
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.analytics.models import AnalyticsEventType
 from app.modules.audit.models import AuditLog
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository
 from app.services.lead_service import ExtractedLead, LeadService
 from app.shared.exceptions import ConflictError

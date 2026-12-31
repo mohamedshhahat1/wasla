@@ -70,17 +70,17 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     Document,
     DocumentIndexGeneration,
     DocumentStatus,
     GenerationState,
 )
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.usage.service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.knowledge_repository import (
     TRIGGER_REPLACED,
     TRIGGER_SHADOW,

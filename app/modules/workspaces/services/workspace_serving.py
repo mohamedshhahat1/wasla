@@ -25,8 +25,8 @@ from enum import StrEnum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import TenantStatus
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 
 
 class WorkspaceServing(StrEnum):

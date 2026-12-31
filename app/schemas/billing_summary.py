@@ -16,7 +16,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.db.models.billing import BillingInterval, PlanScope, ScheduledChangeSource
-from app.db.models.enums import TenantStatus
+from app.modules.workspaces.models.enums import TenantStatus
 from app.schemas.billing import EntitlementRead
 from app.schemas.channel_capacity import CapacityReductionRead
 from app.schemas.platform_billing import (

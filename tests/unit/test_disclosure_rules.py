@@ -17,7 +17,7 @@ from app.agents.disclosure import (
 )
 from app.channels.policy import TextUnit, text_length
 from app.integrations.whatsapp.policy import WHATSAPP_CAPABILITIES
-from app.schemas.workspace import WorkspaceUpdateRequest
+from app.modules.workspaces.schemas.workspace import WorkspaceUpdateRequest
 from tests.channel_fakes import TAGGED_CAPABILITIES
 
 NOW = datetime(2026, 10, 2, 12, 0, tzinfo=UTC)

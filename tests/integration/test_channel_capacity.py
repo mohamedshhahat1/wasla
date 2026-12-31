@@ -41,20 +41,20 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import ActiveWorkspace, get_active_workspace
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.billing import LimitKey, Plan
 from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.enums import MembershipStatus, TenantRole
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp import ownership as ownership_module
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.identity.models.user import User
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_capacity import (
     ChannelCapacityExceededError,
     ChannelTypeNotAllowedError,

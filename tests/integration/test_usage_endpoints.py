@@ -22,12 +22,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_analytics_service,
-    get_inbox_service,
-)
+from app.api.dependencies import get_analytics_service, get_inbox_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.conversation import Conversation
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
@@ -35,6 +30,7 @@ from app.modules.usage.dependencies import get_usage_service
 from app.modules.usage.models import UsageEventType, UsageUnit
 from app.modules.usage.repository import UsagePoint, UsageTotal
 from app.modules.usage.service import UsageSummary, UsageWindow
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.repositories.analytics_repository import EventCount
 from app.repositories.metrics_repository import (
     CampaignMetrics,

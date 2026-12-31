@@ -45,8 +45,8 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import TenantStatus
 from app.main import create_app
+from app.modules.workspaces.models.enums import TenantStatus
 from app.services.workspace_entitlement_service import WorkspaceEntitlementService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session

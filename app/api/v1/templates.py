@@ -17,8 +17,9 @@ import uuid
 
 from fastapi import APIRouter
 
-from app.api.dependencies import ActiveWorkspaceDep, TemplateServiceDep, TenantAdminDep
+from app.api.dependencies import TemplateServiceDep
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.schemas.whatsapp_template import (
     TemplateListResponse,
     TemplateOptOutPayloads,

@@ -27,7 +27,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
 
-from app.api.dependencies import ActiveWorkspaceDep, ChannelRegistryDep, get_messaging_service
+from app.api.dependencies import ChannelRegistryDep, get_messaging_service
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.conversation import (
     Conversation,
@@ -37,9 +37,10 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import TenantRole
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
+from app.modules.workspaces.models.enums import TenantRole
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt
 from app.services.messaging_service import MessagingService
 from app.services.read_state_service import ReadStateService

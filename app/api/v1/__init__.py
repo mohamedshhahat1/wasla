@@ -36,11 +36,9 @@ from app.api.v1 import (
     conversations,
     events,
     follow_ups,
-    invitations,
     invoices,
     knowledge,
     leads,
-    members,
     payment_webhooks,
     platform,
     platform_billing,
@@ -49,16 +47,15 @@ from app.api.v1 import (
     platform_rate_cards,
     template_header_media,
     templates,
-    timezones,
     webhooks,
     whatsapp,
-    workspaces,
 )
 from app.modules.audit import api as audit
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.notifications import api as email_webhooks
 from app.modules.usage import api as usage
-from app.shared.http.rate_limits import campaign_rate_limit, workspace_rate_limit
+from app.modules.workspaces.api import invitations, members, timezones, workspaces
+from app.modules.workspaces.rate_limits import campaign_rate_limit, workspace_rate_limit
 from app.shared.http.route import CommittingRoute
 
 # Declared once, so the same policy cannot drift between the routers it is

@@ -19,11 +19,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.db.models.conversation import Conversation, ConversationMode
-from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.follow_up import FollowUpStatus
-from app.db.models.membership import Membership
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
 from app.services.inbox_service import InboxService
 from tests.integration.campaign_harness import USER_DOMAIN, FakeMeta, erase, worker
 from tests.integration.sequence_harness import (

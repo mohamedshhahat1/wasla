@@ -25,13 +25,13 @@ from app.db.models.conversation import (
     MessageKind,
     MessageOrigin,
 )
-from app.db.models.enums import TenantStatus
 from app.db.models.media import MediaStorageState
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import MessageRepository
 from scripts.omnichannel_invariants import campaign_violations
 from tests.consent import seed_opt_out

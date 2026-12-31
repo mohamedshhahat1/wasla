@@ -18,13 +18,13 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import MembershipStatus, TenantRole
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.modules.identity.models.user import User
 from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
-from app.services.membership_service import MembershipService
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.services.membership_service import MembershipService
 from app.shared.config.settings import Settings
 from tests.fakes import as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE

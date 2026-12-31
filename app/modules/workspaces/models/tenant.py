@@ -22,7 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.enums import TENANT_STATUS_TYPE, TenantStatus
+from app.modules.workspaces.models.enums import TENANT_STATUS_TYPE, TenantStatus
 from app.shared.database.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 
 #: Quiet hours every workspace starts with (TZ-03): on, 22:00 to 09:00 in the
@@ -146,3 +146,7 @@ class Tenant(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         enough to stop service.
         """
         return self.status is TenantStatus.ACTIVE and self.deleted_at is None
+
+
+#: The longest wording a workspace may set, so the reply keeps its room.
+MAX_DISCLOSURE_LENGTH: Final = 200

@@ -32,9 +32,9 @@ from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
 from app.db.models.payment_method import PaymentMethod
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import hmac_signature, token_hmac_signature
 from app.main import create_app
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements

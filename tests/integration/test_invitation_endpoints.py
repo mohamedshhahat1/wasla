@@ -14,7 +14,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import ActiveWorkspace, get_active_workspace, get_invitation_service
 from app.db.models import (
     InvitationStatus,
     Membership,
@@ -24,7 +23,12 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.services.invitation_service import AcceptedInvitation
+from app.modules.workspaces.dependencies import (
+    ActiveWorkspace,
+    get_active_workspace,
+    get_invitation_service,
+)
+from app.modules.workspaces.services.invitation_service import AcceptedInvitation
 from app.shared.exceptions import AuthenticationError, ConflictError
 from tests.workspace_timezone import TEST_TIMEZONE
 

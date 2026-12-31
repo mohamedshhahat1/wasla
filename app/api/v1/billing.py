@@ -22,7 +22,6 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import (
-    ActiveWorkspaceDep,
     CheckoutServiceDep,
     CustomPlanOfferServiceDep,
     EntitlementServiceDep,
@@ -30,13 +29,13 @@ from app.api.dependencies import (
     PlanCatalogDep,
     RefundServiceDep,
     SubscriptionServiceDep,
-    TenantOwnerDep,
     TopupServiceDep,
 )
 from app.db.models.billing import TOPUP_LIMITS, LimitKey, Plan, Subscription
 from app.db.models.invoice import Payment
 from app.db.models.topup import TopupEntitlement, TopupPurchase
 from app.integrations.billing import build_checkout_provider
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantOwnerDep
 from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.payment_method_repository import PaymentMethodRepository
 from app.schemas.billing import (

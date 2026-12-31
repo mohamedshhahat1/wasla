@@ -20,7 +20,6 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Header, Query, Request, Response, UploadFile, status
 
 from app.api.dependencies import (
-    ActiveWorkspaceDep,
     FollowUpServiceDep,
     InboxServiceDep,
     MediaServiceDep,
@@ -32,6 +31,7 @@ from app.channels.policy import REQUEST_CAPTION_CEILING
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.db.models.sentiment import ConversationPriority
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.repositories.read_state_repository import EMPTY_READ_STATE, ReadState
 from app.schemas.conversation import (
     AssignmentRequest,

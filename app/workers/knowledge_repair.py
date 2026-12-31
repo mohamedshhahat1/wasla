@@ -44,9 +44,9 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import Document, DocumentSource, DocumentStatus, KnowledgeBase
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.knowledge_repository import TRIGGER_REINDEX
 from app.services.pdf_structure import warnings_for
 from app.services.text_normalisation import for_storage

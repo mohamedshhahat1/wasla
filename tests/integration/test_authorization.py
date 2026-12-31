@@ -22,14 +22,17 @@ from app.db.models import (
     TenantInvitation,
     TenantRole,
 )
-from app.db.models.tenant import Tenant
 from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
-from app.repositories.invitation_repository import InvitationRepository
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
-from app.repositories.tenant_repository import TenantRepository
-from app.services.invitation_service import InvitationService
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.invitation_repository import InvitationRepository
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.services.invitation_service import InvitationService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,

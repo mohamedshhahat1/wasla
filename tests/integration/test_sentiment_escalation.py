@@ -32,8 +32,8 @@ from app.db.models.sentiment import (
     MessageSentiment,
     SentimentLabel,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.sentiment_repository import SentimentRepository
 from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.services.sentiment_service import SentimentService

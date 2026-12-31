@@ -31,11 +31,7 @@ from fastapi.routing import APIRoute, _IncludedRouter
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import (
-    get_active_workspace,
-    get_entitlement_service,
-    get_workspace_membership,
-)
+from app.api.dependencies import get_entitlement_service
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -46,8 +42,12 @@ from app.db.models import (
 )
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
-from app.services.membership_service import MembershipService
+from app.modules.workspaces.dependencies import get_active_workspace, get_workspace_membership
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.services.membership_service import MembershipService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
 from app.shared.http.dependencies import get_session
@@ -643,7 +643,7 @@ async def test_revocation_does_not_disturb_the_persons_other_workspaces(
 async def test_a_revoked_member_can_be_invited_back(db_session: AsyncSession) -> None:
     """`issue` reads active memberships, so a removed person is invitable; and
     `accept` reactivates the row rather than inserting a second one."""
-    from app.services.invitation_service import InvitationService
+    from app.modules.workspaces.services.invitation_service import InvitationService
 
     tenant = await _workspace(db_session, "acme")
     owner = await _person(db_session, "owner@acme.test")
@@ -674,7 +674,7 @@ async def test_a_revoked_member_can_be_invited_back(db_session: AsyncSession) ->
 
 async def test_an_active_member_still_cannot_be_invited_twice(db_session: AsyncSession) -> None:
     """The readmission path must not have loosened the ordinary conflict."""
-    from app.services.invitation_service import InvitationService
+    from app.modules.workspaces.services.invitation_service import InvitationService
 
     tenant = await _workspace(db_session, "acme")
     owner = await _person(db_session, "owner@acme.test")

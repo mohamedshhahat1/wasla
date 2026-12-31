@@ -72,7 +72,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     EMBEDDING_DIMENSIONS,
     Document,
@@ -80,7 +79,8 @@ from app.db.models.knowledge import (
     DocumentSource,
     GenerationState,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import UnresolvedOutboundDirectory
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,

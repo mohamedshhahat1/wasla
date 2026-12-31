@@ -53,7 +53,6 @@ from app.db.models.channel_capacity import (
 )
 from app.db.models.conversation import Contact, Conversation
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
-from app.db.models.tenant import Tenant
 from app.db.models.topup import (
     TopupEntitlement,
     TopupProduct,
@@ -65,6 +64,7 @@ from app.db.models.topup import (
 )
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.entitlement_census import CapacityCensusRow, ChannelCapacityCensus
 from app.services import billing_calendar
 from app.services.entitlement_service import EntitlementService

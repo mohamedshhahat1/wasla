@@ -21,8 +21,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import ActiveWorkspaceDep, LeadServiceDep, TenantAdminDep
+from app.api.dependencies import LeadServiceDep
 from app.db.models.lead import LeadSource, LeadStatus
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.lead_repository import LeadFilters
 from app.schemas.lead import (
     MAX_TAG_LENGTH,

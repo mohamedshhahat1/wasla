@@ -37,10 +37,10 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.payment_method import PaymentMethod
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.schemas.custom_plan import CustomPlanOfferCreate

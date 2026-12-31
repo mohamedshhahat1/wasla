@@ -40,9 +40,9 @@ from app.db.models.channel import (
 from app.db.models.conversation import Contact, Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import (
     AudienceFilter,
     AudienceRepository,

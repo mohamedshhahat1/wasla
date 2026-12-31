@@ -19,10 +19,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.enums import MembershipStatus
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.services.auth_service import AuthenticatedSession, AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
+from app.modules.workspaces.models.enums import MembershipStatus
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError, PermissionDeniedError, TenantIsolationError
 from app.shared.security.security import TokenType, decode_token

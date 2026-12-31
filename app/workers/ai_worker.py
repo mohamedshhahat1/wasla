@@ -68,9 +68,9 @@ from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.db.models.tenant import Tenant
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.usage.service import AI_PURPOSE_AGENT, UsageRecorder
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.agent_turn_repository import (
     AgentTurnRepository,

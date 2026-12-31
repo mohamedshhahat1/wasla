@@ -52,6 +52,7 @@ from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.repositories.billing_repository import (
@@ -60,7 +61,6 @@ from app.repositories.billing_repository import (
 )
 from app.repositories.channel_capacity_repository import PlatformCapacityReductionRepository
 from app.repositories.invoice_repository import PlatformInvoiceRepository
-from app.repositories.tenant_repository import TenantRepository
 from app.repositories.topup_repository import PlatformTopupPurchaseRepository
 from app.services.billing_calendar import current_usage_period
 from app.services.campaign_service import CampaignService

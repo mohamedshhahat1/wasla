@@ -29,7 +29,7 @@ from app.db.models.knowledge import (
     DocumentStatus,
     KnowledgeBase,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from tests.knowledge_seed import add_generation
 from tests.workspace_timezone import TEST_TIMEZONE
 

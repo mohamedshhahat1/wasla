@@ -18,7 +18,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import ActiveWorkspaceDep, AnalyticsServiceDep, InboxServiceDep
+from app.api.dependencies import AnalyticsServiceDep, InboxServiceDep
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.schemas.analytics import AnalyticsEventRead, TenantAnalyticsRead
 from app.shared.http.route import CommittingRoute
 

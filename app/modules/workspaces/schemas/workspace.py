@@ -16,15 +16,14 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.agents.disclosure import MAX_DISCLOSURE_LENGTH
-from app.db.models import Tenant
-from app.db.models.enums import TenantRole, TenantStatus
 from app.modules.identity.schemas.auth import (
     MAXIMUM_NAME_LENGTH,
     MAXIMUM_SLUG_LENGTH,
     MINIMUM_SLUG_LENGTH,
     SLUG_PATTERN,
 )
+from app.modules.workspaces.models.enums import TenantRole, TenantStatus
+from app.modules.workspaces.models.tenant import MAX_DISCLOSURE_LENGTH, Tenant
 from app.shared.text.text import StorableText
 from app.shared.text.timezones import MAX_TIMEZONE_LENGTH, format_offset, offset_of
 

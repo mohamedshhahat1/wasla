@@ -18,10 +18,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import TenantAdminDep
 from app.modules.usage.dependencies import UsageServiceDep
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.schemas import UsageSeriesRead, UsageSummaryRead
+from app.modules.workspaces.dependencies import TenantAdminDep
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/usage", tags=["usage"])

@@ -32,9 +32,9 @@ from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
-from app.db.models.tenant import Tenant
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.inbox_service import InboxService
 from app.services.messaging_service import MessagingService

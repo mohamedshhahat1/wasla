@@ -12,9 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.db.models.enums import TenantRole, TenantStatus
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.identity.models.identity import IdentityProvider
@@ -25,8 +22,14 @@ from app.modules.identity.services.email_verification_service import EmailVerifi
 from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
-from app.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.models.enums import TenantRole, TenantStatus
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.services.follow_up_settings_service import default_settings_row
 from app.services.subscription_service import bootstrap_default_subscription
 from app.shared.config.settings import Settings

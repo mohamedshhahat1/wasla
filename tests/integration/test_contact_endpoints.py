@@ -19,11 +19,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_campaign_service,
-)
+from app.api.dependencies import get_campaign_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -35,6 +31,7 @@ from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE
 

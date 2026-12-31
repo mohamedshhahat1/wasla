@@ -6,9 +6,9 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.api.dependencies import ActiveWorkspaceDep
 from app.modules.audit.platform_access import PlatformAccessAudit
 from app.modules.audit.repository import AuditLogRepository, PlatformAuditLogRepository
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep
 
 

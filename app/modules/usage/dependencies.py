@@ -6,8 +6,8 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.api.dependencies import ActiveWorkspaceDep
 from app.modules.usage.service import UsageService
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep
 
 

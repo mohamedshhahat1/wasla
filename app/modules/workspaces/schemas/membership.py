@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.db.models import MembershipStatus, TenantRole
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 
 
 class _Payload(BaseModel):

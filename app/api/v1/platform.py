@@ -49,12 +49,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import (
-    PlatformAnalyticsServiceDep,
-    PlatformInvoiceServiceDep,
-    WorkspaceServiceDep,
-)
-from app.db.models.enums import TenantStatus
+from app.api.dependencies import PlatformAnalyticsServiceDep, PlatformInvoiceServiceDep
 from app.modules.audit.dependencies import PlatformAccessAuditDep, PlatformAuditLogRepositoryDep
 from app.modules.audit.models import AuditAction
 from app.modules.audit.schemas import AuditEntryRead
@@ -64,6 +59,10 @@ from app.modules.identity.dependencies import (
     PlatformStaffDep,
 )
 from app.modules.identity.schemas.auth import AccountStateResponse
+from app.modules.workspaces.dependencies import WorkspaceServiceDep
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
+from app.modules.workspaces.schemas.workspace import WorkspaceRead as WorkspaceStateRead
 from app.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
 from app.schemas.invoice import (
     InvoiceRead,
@@ -72,8 +71,6 @@ from app.schemas.invoice import (
     PaymentRecordRequest,
 )
 from app.schemas.platform import PlatformOverviewRead, WorkspacePageRead
-from app.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
-from app.schemas.workspace import WorkspaceRead as WorkspaceStateRead
 from app.shared.exceptions import ValidationError
 from app.shared.http.route import CommittingRoute
 from app.shared.text.text import StorableText

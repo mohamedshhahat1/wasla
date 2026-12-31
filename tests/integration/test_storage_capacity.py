@@ -61,10 +61,10 @@ from app.db.models.media import (
     MediaStorageState,
     MessageMedia,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.billing_repository import SubscriptionRepository
 from app.services.entitlement_service import EntitlementService
 from app.services.media_service import content_hash

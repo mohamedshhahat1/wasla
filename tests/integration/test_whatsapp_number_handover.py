@@ -46,12 +46,12 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
     WhatsAppEvent,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.whatsapp_service import WhatsAppIngestionService
 from tests.workspace_timezone import TEST_TIMEZONE
 

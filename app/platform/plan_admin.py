@@ -53,10 +53,10 @@ from app.db.models.billing import (
     Subscription,
 )
 from app.db.models.invoice import Invoice
-from app.db.models.tenant import Tenant
 from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS
 from app.modules.audit.models import AuditAction
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.billing_repository import (
     PlanPriceRepository,

@@ -66,15 +66,15 @@ from app.db.models.billing import (
 )
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.enums import InvitationStatus, MembershipStatus
-from app.db.models.invitation import TenantInvitation
 from app.db.models.knowledge import Document
 from app.db.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
-from app.db.models.membership import Membership
 from app.db.models.topup import TopupSource
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.repository import UsageEventRepository
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.enums import InvitationStatus, MembershipStatus
+from app.modules.workspaces.models.invitation import TenantInvitation
+from app.modules.workspaces.models.membership import Membership
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.services.billing_calendar import current_usage_period

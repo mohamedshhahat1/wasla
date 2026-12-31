@@ -16,8 +16,8 @@ from app.db.models.campaign import Campaign, OptOutSource
 from app.db.models.campaign_segment import CampaignSegment
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
+from app.modules.workspaces.models.enums import TenantRole
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for

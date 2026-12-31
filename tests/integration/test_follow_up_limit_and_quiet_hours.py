@@ -34,17 +34,17 @@ from sqlalchemy import func, select, update
 
 from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.conversation import Conversation, MessageOrigin
-from app.db.models.enums import TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp_template import WhatsAppTemplate
 from app.main import create_app
 from app.modules.identity.models.user import User
-from app.services.campaign_settings_service import CampaignSettingsService
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
+from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
-from app.services.workspace_service import WorkspaceService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError

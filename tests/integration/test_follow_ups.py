@@ -34,8 +34,8 @@ from app.db.models.conversation import (
 )
 from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
 from app.schemas.follow_up import FollowUpRead
 from app.services.follow_up_service import FollowUpService

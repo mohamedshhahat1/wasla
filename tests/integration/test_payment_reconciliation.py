@@ -53,9 +53,9 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.payment_event import PaymentEvent
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
 from app.modules.audit.models import AuditLog
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.payment_reconciliation_service import PaymentReconciler
 from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for

@@ -26,14 +26,14 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import TenantRole
-from app.db.models.membership import Membership
 from app.db.models.sentiment import SentimentLabel
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import SentimentService

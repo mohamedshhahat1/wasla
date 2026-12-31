@@ -44,7 +44,6 @@ from redis.exceptions import RedisError
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     Document,
     DocumentChunk,
@@ -53,9 +52,10 @@ from app.db.models.knowledge import (
     GenerationState,
     WorkspaceEmbeddingSpace,
 )
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.knowledge_repository import (
     TRIGGER_SHADOW,
     EmbeddingSpaceRepository,

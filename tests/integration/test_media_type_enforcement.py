@@ -33,9 +33,9 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService

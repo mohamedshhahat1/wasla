@@ -23,7 +23,7 @@ from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.media import MediaStorageState
 from app.db.models.media_purge import MediaPurgeObject
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.campaign_service import HEADER_MEDIA_NOT_STORED_CODE, CampaignService
 from app.services.media_retention_service import MediaRetentionService
 from app.services.media_upload_service import MediaUploadReconciler, Verdict

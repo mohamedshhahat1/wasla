@@ -16,8 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.billing import TOPUP_LIMITS, LimitKey, Plan, PlanPrice, PlanVersion
 from app.db.models.billing_incident import BillingIncident, BillingIncidentStatus
 from app.db.models.invoice import Invoice, Payment
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditLog
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.topup_repository import TopupPurchaseRepository

@@ -752,7 +752,7 @@ async def test_the_deletion_still_refuses_a_last_owner(
     and closing the account would still strand it.
     """
     from app.db.models import Membership, TenantRole
-    from app.db.models.enums import TenantStatus
+    from app.modules.workspaces.models.enums import TenantStatus
 
     user = await _google_user(db_session, email="owner-google@example.com")
     tenant = Tenant(

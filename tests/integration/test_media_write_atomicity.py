@@ -53,9 +53,9 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.usage.models import UsageEvent, UsageEventType
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.media_repository import PlatformMediaRepository
 from app.services.media_horizons import claim_lease
 from app.services.media_retention_service import MediaRetentionService

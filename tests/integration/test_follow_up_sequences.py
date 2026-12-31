@@ -17,12 +17,12 @@ import pytest
 from sqlalchemy import delete, update
 
 from app.db.models.conversation import ConversationMode, ConversationStatus
-from app.db.models.enums import TenantRole, TenantStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.lead import ActorKind, Lead, LeadSource, LeadStatus
-from app.db.models.tenant import Tenant
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole, TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import SEQUENCES_AUTOMATIC, FollowUpService
 from app.services.follow_up_settings_service import FollowUpSettingsService, Step
 from app.services.inbox_service import InboxService
@@ -68,8 +68,8 @@ async def _person(world: World) -> User:
         )
         session.add(user)
         await session.flush()
-        from app.db.models.enums import MembershipStatus
-        from app.db.models.membership import Membership
+        from app.modules.workspaces.models.enums import MembershipStatus
+        from app.modules.workspaces.models.membership import Membership
 
         session.add(
             Membership(

@@ -33,7 +33,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
-from app.db.models.enums import TenantStatus
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.services.email_outbox import (
     LOCALE_CONTEXT_KEY,
@@ -42,6 +41,7 @@ from app.modules.notifications.services.email_outbox import (
     open_email_context,
 )
 from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import hash_password

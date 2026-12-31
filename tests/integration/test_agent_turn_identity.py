@@ -43,7 +43,6 @@ from app.db.models.conversation import (
     MessageKind,
     MessageOrigin,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
@@ -51,6 +50,7 @@ from app.db.models.whatsapp import (
     WhatsAppEventKind,
     WhatsAppEventState,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

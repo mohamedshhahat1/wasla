@@ -39,13 +39,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Contact, Conversation, Message, MessageKind
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
     WhatsAppEvent,
     WhatsAppEventState,
 )
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.whatsapp_repository import InboundEventSweep
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings

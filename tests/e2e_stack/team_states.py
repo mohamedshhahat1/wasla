@@ -58,9 +58,9 @@ def parse(argv: list[str]) -> tuple[str, str]:
 
 async def apply(session: AsyncSession, command: str, target: str) -> dict[str, object]:
     from app.db.models import InvitationStatus, Tenant
-    from app.db.models.invitation import TenantInvitation
     from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
     from app.modules.audit.recorder import AuditTrail
+    from app.modules.workspaces.models.invitation import TenantInvitation
 
     if command == "expired-invitation":
         invitation = await session.scalar(

@@ -41,8 +41,6 @@ DEFAULT_DISCLOSURES: Final[Mapping[str, str]] = {
 }
 #: Between the disclosure and the reply it opens.
 SEPARATOR: Final = "\n\n"
-#: The longest wording a workspace may set, so the reply keeps its room.
-MAX_DISCLOSURE_LENGTH: Final = 200
 DISCLOSURE_LANGUAGES: Final = frozenset(DEFAULT_DISCLOSURES)
 
 
@@ -91,7 +89,6 @@ def compose(reply: str, disclosure: str, capabilities: ChannelCapabilities) -> s
 __all__ = [
     "DEFAULT_DISCLOSURES",
     "DISCLOSURE_LANGUAGES",
-    "MAX_DISCLOSURE_LENGTH",
     "SEPARATOR",
     "compose",
     "disclosure_due",

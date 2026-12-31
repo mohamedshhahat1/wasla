@@ -40,7 +40,6 @@ from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent import Agent, AgentStatus, AgentTool
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     Document,
     DocumentChunk,
@@ -52,7 +51,8 @@ from app.db.models.knowledge import (
     KnowledgeSearchGap,
     WorkspaceEmbeddingSpace,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.openai.embedding_space import EmbeddingSpace

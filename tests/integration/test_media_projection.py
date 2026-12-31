@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import MessageKind
 from app.db.models.media import MediaStatus
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import MessageRepository
 from app.repositories.media_repository import MediaRepository
 from app.services.whatsapp_service import WhatsAppIngestionService

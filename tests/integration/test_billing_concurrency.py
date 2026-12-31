@@ -44,8 +44,8 @@ from sqlalchemy.pool import NullPool
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import (
     APPLIED,
     DUPLICATE,

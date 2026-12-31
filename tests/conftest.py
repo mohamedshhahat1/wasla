@@ -246,7 +246,7 @@ def _quiet_hours_only_where_tested(
     """
     if request.node.get_closest_marker("quiet_hours") is not None:
         return
-    from app.services.quiet_hours import QuietHours
+    from app.modules.workspaces.rules.quiet_hours import QuietHours
 
     monkeypatch.setattr(QuietHours, "contains", lambda self, at: False)
 

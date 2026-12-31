@@ -20,11 +20,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.invoice import Invoice, InvoiceStatus, PaymentStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing import MANUAL_PROVIDER, ManualProvider
 from app.integrations.billing.base import ChargeOutcome, PaymentProvider
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.services.invoice_service import InvoiceService

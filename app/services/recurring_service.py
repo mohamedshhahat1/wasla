@@ -69,7 +69,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import Subscription
 from app.db.models.billing_incident import BillingIncidentKind
-from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.invoice import (
     CollectionState,
     Invoice,
@@ -78,7 +77,6 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.membership import Membership
 from app.integrations.billing.base import ProviderError, ProviderFailureClass
 from app.integrations.billing.checkout import (
     ChargeNotSentError,
@@ -88,6 +86,8 @@ from app.integrations.billing.checkout import (
     SavedMethodCharge,
 )
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.repositories.payment_method_repository import PaymentMethodRepository
 from app.services.billing_incident_service import raise_incident

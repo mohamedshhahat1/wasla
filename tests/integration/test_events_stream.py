@@ -34,11 +34,11 @@ import uvicorn
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 
-from app.db.models.enums import MembershipStatus, TenantRole, TenantStatus
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.main import create_app
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.serve import StreamClosingServer
 from app.services.realtime import close_every_stream, issue_ticket
 from app.shared import realtime as events

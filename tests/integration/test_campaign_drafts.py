@@ -22,8 +22,8 @@ from app.db.models.campaign import (
     CampaignRecipient,
     CampaignStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
+from app.modules.workspaces.models.enums import TenantRole
 from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for, member_of
 from tests.integration.campaign_harness import (

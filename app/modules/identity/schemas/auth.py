@@ -8,8 +8,8 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.db.models.enums import TenantRole, TenantStatus
 from app.modules.identity.models.enums import PlatformRole
+from app.modules.workspaces.models.enums import TenantRole, TenantStatus
 from app.shared.security.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
 from app.shared.text.locales import Locale
 from app.shared.text.text import StorableText
@@ -21,7 +21,7 @@ SLUG_PATTERN: Final = r"^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$"
 MAXIMUM_NAME_LENGTH: Final = 200
 # Two characters, so a workspace address is at least pronounceable and a
 # single-letter land grab is not on offer. Named rather than repeated as a
-# literal: `app/schemas/workspace.py` builds the same field for the same
+# literal: `app/modules/workspaces/schemas/workspace.py` builds the same field for the same
 # column, and the two rules disagreeing would mean an address accepted by
 # one creation route and refused by the other.
 MINIMUM_SLUG_LENGTH: Final = 2

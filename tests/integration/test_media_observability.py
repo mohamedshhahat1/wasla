@@ -31,8 +31,8 @@ from app.db.models.conversation import (
 )
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.media_purge import MediaPurgeObject
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.media_horizons import claim_lease
 from app.services.media_outcomes import MediaReason
 from app.services.metrics_service import MetricsService

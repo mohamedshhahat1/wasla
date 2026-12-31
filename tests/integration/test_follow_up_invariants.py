@@ -37,8 +37,8 @@ from app.db.models.follow_up_sequence import FollowUpSequenceRun
 from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.lead import ActorKind
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared import realtime as events
 from scripts.omnichannel_invariants import (
     REALTIME_CHECK,

@@ -9,22 +9,22 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import (
-    Membership,
-    MembershipStatus,
-    Tenant,
-    TenantInvitation,
-    TenantRole,
-    User,
-)
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
-from app.repositories.membership_repository import MembershipRepository
-from app.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.invitation import TenantInvitation
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.invitation_repository import (
+    InvitationRepository,
+    InvitationTokenRepository,
+)
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     AuthenticationError,

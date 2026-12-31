@@ -30,7 +30,6 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.lifecycle import refusal_now
-from app.api.dependencies import ActiveWorkspace, get_active_workspace
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
@@ -43,12 +42,9 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.invoice import Payment
 from app.db.models.lead import ActorKind
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
@@ -57,6 +53,10 @@ from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository

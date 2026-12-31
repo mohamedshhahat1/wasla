@@ -36,7 +36,6 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
-from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     EMBEDDING_DIMENSIONS,
     DocumentIndexGeneration,
@@ -45,6 +44,7 @@ from app.db.models.knowledge import (
 )
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.usage.models import UsageEvent
+from app.modules.workspaces.models.enums import TenantStatus
 from app.repositories.knowledge_repository import (
     TRIGGER_STALE_EMBEDDING,
     DocumentChunkRepository,

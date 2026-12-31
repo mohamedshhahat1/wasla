@@ -34,11 +34,11 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.enums import TenantStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService
 from tests.integration.test_follow_up_revalidation import CountingMessaging
 from tests.workspace_timezone import TEST_TIMEZONE

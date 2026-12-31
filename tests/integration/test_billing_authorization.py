@@ -40,17 +40,14 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_entitlement_service,
-)
+from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.integrations.billing import paymob
 from app.main import create_app
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements

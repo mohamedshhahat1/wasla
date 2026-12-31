@@ -73,7 +73,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.invoice import (
     CollectionState,
     Invoice,
@@ -82,12 +81,13 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.membership import Membership
 from app.db.models.payment_method import PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.checkout import SavedMethodCharge
 from app.modules.audit.models import AuditLog
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module

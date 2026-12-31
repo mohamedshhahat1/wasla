@@ -40,8 +40,8 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature, token_hmac_signature
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, NO_CHANGE, CheckoutService
 from app.services.entitlement_service import EntitlementService
 from app.services.payment_method_service import PaymentMethodService, remember_saved_method

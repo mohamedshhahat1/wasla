@@ -34,9 +34,9 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import billing_calendar
 from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog

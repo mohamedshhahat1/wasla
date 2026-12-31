@@ -16,13 +16,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_inbox_service,
-    get_messaging_service,
-    get_sentiment_service,
-)
+from app.api.dependencies import get_inbox_service, get_messaging_service, get_sentiment_service
 from app.channels.policy import ReplyPolicy
 from app.db.models import (
     Membership,
@@ -44,6 +38,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.sentiment import ConversationPriority
 from app.integrations.whatsapp.policy import WhatsAppChannelPolicy
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.repositories.channel_repository import Participant
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page

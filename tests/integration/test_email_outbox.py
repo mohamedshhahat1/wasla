@@ -19,7 +19,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import generate_key
-from app.db.models.tenant import Tenant
 from app.modules.notifications.models import EmailStatus, EmailSuppression, OutboundEmail
 from app.modules.notifications.providers.base import EmailProvider, EmailSendResult, EmailSendState
 from app.modules.notifications.providers.fake import FakeEmailProvider
@@ -30,6 +29,7 @@ from app.modules.notifications.services.email_outbox import (
 )
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.notifications.worker import MAX_BACKOFF_SECONDS, EmailWorker
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_database, as_settings
 from tests.workspace_timezone import TEST_TIMEZONE

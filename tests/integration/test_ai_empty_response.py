@@ -20,8 +20,8 @@ from sqlalchemy import update
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
 from app.agents.reply import ARABIC_FALLBACK, ENGLISH_FALLBACK
 from app.db.models.conversation import ConversationMode
-from app.db.models.enums import TenantStatus
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.workers.ai_worker import EMPTY_RESPONSE_HANDOFF_REASON
 from tests.integration.ai_harness import (
     FakeProviders,

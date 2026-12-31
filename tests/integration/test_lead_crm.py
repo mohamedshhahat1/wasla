@@ -21,7 +21,6 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.lead import (
     ActorKind,
     Lead,
@@ -29,10 +28,11 @@ from app.db.models.lead import (
     LeadSource,
     LeadStatus,
 )
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.lead_repository import LeadFilters, LeadRepository
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError

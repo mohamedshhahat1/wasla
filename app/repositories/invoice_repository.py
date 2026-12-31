@@ -22,7 +22,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import TenantStatus
 from app.db.models.invoice import (
     UNRESOLVED_COLLECTION_STATES,
     CollectionState,
@@ -32,7 +31,8 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 

@@ -27,9 +27,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.checkout import CallbackEvent
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import APPLIED, CheckoutService
 from app.services.invoice_service import InvoiceService
 from app.services.plan_catalog import PlanCatalog

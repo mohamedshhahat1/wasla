@@ -17,9 +17,9 @@ from sqlalchemy import select, update
 
 from app.db.models.campaign import Campaign, CampaignStatus
 from app.db.models.messaging_limit import WhatsAppBusinessPortfolio
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.campaign_service import CampaignService
 from app.services.messaging_limit_service import MessagingLimitService, limit_for_account
 from app.services.whatsapp_account_service import WhatsAppAccountService

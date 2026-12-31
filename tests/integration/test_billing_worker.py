@@ -30,11 +30,11 @@ from app.db.models.billing import (
 )
 from app.db.models.invoice import Invoice, InvoiceStatus
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.services.auth_service import AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,

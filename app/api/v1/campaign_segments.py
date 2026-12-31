@@ -13,7 +13,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Response, status
 
-from app.api.dependencies import ActiveWorkspaceDep, CampaignSegmentServiceDep, TenantAdminDep
+from app.api.dependencies import CampaignSegmentServiceDep
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.schemas.campaign_segment import (
     SegmentCreateRequest,
     SegmentListResponse,

@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
 from app.db.models.channel import ChannelConnection, ConnectionStatus
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import channel_ingestion_service as ingestion_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel

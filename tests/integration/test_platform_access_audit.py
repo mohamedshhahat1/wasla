@@ -27,12 +27,12 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.tenant import Tenant
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.dependencies import CurrentUser, get_current_user
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import TokenClaims, TokenType

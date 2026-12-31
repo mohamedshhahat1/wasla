@@ -33,7 +33,7 @@ from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.services.auth_service import AuthenticatedSession, AuthService
 from app.modules.identity.sessions.token_store import RefreshTokenStore
-from app.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
 from app.shared.security.security import TokenType, decode_token

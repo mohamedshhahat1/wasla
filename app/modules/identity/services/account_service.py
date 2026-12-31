@@ -41,8 +41,6 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import MembershipStatus, TenantStatus
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.identity.models.enums import PlatformRole
@@ -55,8 +53,13 @@ from app.modules.identity.services.platform_authority import (
 from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
-from app.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.models.enums import MembershipStatus, TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.repositories.membership_repository import (
+    MembershipRepository,
+    UserMembershipRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.services.member_departure import release_departing_member
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (

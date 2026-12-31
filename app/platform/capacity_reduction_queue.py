@@ -27,7 +27,7 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from app.schemas.channel_capacity import FallbackPreviewRead
 from app.schemas.platform_entitlements import (
     PlatformCapacityReductionDetail,

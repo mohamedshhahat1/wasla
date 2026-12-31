@@ -24,13 +24,10 @@ from fastapi import APIRouter, File, Header, Query, Request, Response, UploadFil
 from fastapi.responses import StreamingResponse
 
 from app.api.dependencies import (
-    ActiveWorkspace,
-    ActiveWorkspaceDep,
     CampaignHeaderMediaServiceDep,
     CampaignPlannerDep,
     CampaignServiceDep,
     MessagingServiceDep,
-    TenantAdminDep,
 )
 from app.db.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
@@ -39,6 +36,7 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspace, ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.campaign_repository import ExportRow
 from app.schemas.campaign import (
     AudiencePreviewRequest,

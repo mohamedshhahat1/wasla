@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from app.db.models.knowledge import KnowledgeBase
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

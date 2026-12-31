@@ -57,16 +57,13 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.invoice import (
     Invoice,
     InvoicePurpose,
     InvoiceStatus,
     Payment,
 )
-from app.db.models.membership import Membership
 from app.db.models.payment_method import PaymentMethodStatus
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.dependencies import CurrentUser, get_current_user
@@ -74,6 +71,9 @@ from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_admin import CustomPlanAdmin
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers

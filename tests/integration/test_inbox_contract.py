@@ -41,13 +41,13 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
 from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.db.models.whatsapp import WhatsAppAccount
 from app.main import create_app
 from app.modules.audit.models import AuditLog
+from app.modules.workspaces.models.enums import TenantRole
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

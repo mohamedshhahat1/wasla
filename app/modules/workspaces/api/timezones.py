@@ -17,7 +17,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
 
-from app.schemas.timezone import TimezoneListResponse, TimezoneRead
+from app.modules.workspaces.schemas.timezone import TimezoneListResponse, TimezoneRead
 from app.shared.http.rate_limits import PublicRateLimit
 from app.shared.http.route import CommittingRoute
 from app.shared.text.timezones import (

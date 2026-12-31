@@ -11,7 +11,7 @@ import pytest_asyncio
 from sqlalchemy import select
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.enums import TenantRole
+from app.modules.workspaces.models.enums import TenantRole
 from app.shared.database.session import Database
 from app.shared.text.timezones import zone
 from tests.integration.campaign_api import API, client_for

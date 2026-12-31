@@ -38,7 +38,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.billing import DEFAULT_CURRENCY, LimitKey, Plan, Subscription
 from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.invoice import Payment, PaymentStatus
-from app.db.models.tenant import Tenant
 from app.db.models.topup import (
     PLATFORM_GRANT_NAME,
     TopupEntitlement,
@@ -51,6 +50,7 @@ from app.db.models.topup import (
 )
 from app.modules.audit.models import AuditAction
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.topup_repository import (
     PlatformTopupPurchaseRepository,

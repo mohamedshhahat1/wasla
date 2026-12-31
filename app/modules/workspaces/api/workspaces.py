@@ -36,16 +36,17 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Query, Response, status
 
-from app.api.dependencies import (
+from app.modules.identity.dependencies import VerifiedUserDep
+from app.modules.workspaces.dependencies import (
     ActiveWorkspaceDep,
     TenantAdminDep,
     TenantOwnerDep,
     WorkspaceMembershipDep,
     WorkspaceServiceDep,
 )
-from app.db.models import Tenant
-from app.modules.identity.dependencies import VerifiedUserDep
-from app.schemas.workspace import (
+from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.rate_limits import WorkspaceGatesRateLimit, WorkspaceRateLimit
+from app.modules.workspaces.schemas.workspace import (
     CampaignSettingsRead,
     CampaignSettingsUpdateRequest,
     FollowUpSettingsRead,
@@ -61,12 +62,12 @@ from app.schemas.workspace import (
     WorkspaceRead,
     WorkspaceUpdateRequest,
 )
-from app.schemas.workspace_gates import WorkspaceGates
-from app.services import workspace_gates_service
-from app.services.campaign_settings_service import (
+from app.modules.workspaces.services.quiet_hours_settings import (
     CampaignSettings,
     CampaignSettingsService,
 )
+from app.schemas.workspace_gates import WorkspaceGates
+from app.services import workspace_gates_service
 from app.services.follow_up_settings_service import (
     FollowUpSettingsService,
     SequenceSettings,
@@ -75,7 +76,7 @@ from app.services.follow_up_settings_service import (
 )
 from app.shared.exceptions import ValidationError
 from app.shared.http.dependencies import SessionDep, SettingsDep
-from app.shared.http.rate_limits import AuthRateLimit, WorkspaceGatesRateLimit, WorkspaceRateLimit
+from app.shared.http.rate_limits import AuthRateLimit
 from app.shared.http.route import CommittingRoute
 from app.shared.text.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
 

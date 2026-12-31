@@ -30,7 +30,7 @@ from app.db.models.billing import (
     LimitKey,
     PlanScope,
 )
-from app.db.models.enums import TenantStatus
+from app.modules.workspaces.models.enums import TenantStatus
 from app.schemas.platform_billing import (
     FinancialBasis,
     IntervalField,

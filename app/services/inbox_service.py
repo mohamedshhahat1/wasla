@@ -56,6 +56,7 @@ from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.identity.models.user import User
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.repositories.channel_repository import ContactIdentityRepository, Participant
 from app.repositories.conversation_repository import (
     UNASSIGNED,
@@ -65,7 +66,6 @@ from app.repositories.conversation_repository import (
     Unassigned,
 )
 from app.repositories.media_repository import MediaRepository
-from app.repositories.membership_repository import MembershipRepository
 from app.repositories.read_state_repository import ReadState, ReadStateRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService

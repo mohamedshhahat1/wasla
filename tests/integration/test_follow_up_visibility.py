@@ -18,9 +18,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.db.models.enums import TenantRole
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.workspaces.models.enums import TenantRole
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_settings_from_state
 from tests.conftest import FakeDependency

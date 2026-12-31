@@ -22,7 +22,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey, Plan, Subscription
 from app.db.models.invoice import Payment
-from app.db.models.tenant import Tenant
 from app.db.models.topup import (
     TopupEntitlement,
     TopupProduct,
@@ -32,6 +31,7 @@ from app.db.models.topup import (
 )
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.checkout_service import CheckoutService
 from app.services.entitlement_service import Entitlement, EntitlementService
 from app.services.plan_catalog import PlanCatalog

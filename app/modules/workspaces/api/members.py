@@ -16,19 +16,19 @@ import uuid
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import (
+from app.api.dependencies import SeatDep
+from app.modules.workspaces.dependencies import (
     ActiveWorkspaceDep,
     MembershipServiceDep,
-    SeatDep,
     TenantAdminDep,
 )
-from app.schemas.membership import (
+from app.modules.workspaces.schemas.membership import (
     MemberListResponse,
     MemberReinstateRequest,
     MemberResponse,
     MemberRoleChangeRequest,
 )
-from app.services.membership_service import MemberView
+from app.modules.workspaces.services.membership_service import MemberView
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/workspace/members", tags=["Team"])

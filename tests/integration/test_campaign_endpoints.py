@@ -21,12 +21,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_campaign_planner,
-    get_campaign_service,
-)
+from app.api.dependencies import get_campaign_planner, get_campaign_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -40,10 +35,11 @@ from app.db.models.campaign import (
     CampaignStatus,
     RecipientStatus,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
+from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
 from app.services.campaign_planner import Eta
 from app.services.delivery_plan import PlanInputs, plan
-from app.services.quiet_hours import QuietHours
 from app.shared.database.pagination import Cursor, Page
 from tests.workspace_timezone import TEST_TIMEZONE
 

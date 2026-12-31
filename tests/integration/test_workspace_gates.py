@@ -36,8 +36,8 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.enums import MembershipStatus
 from app.main import create_app
+from app.modules.workspaces.models.enums import MembershipStatus
 from app.schemas.channel_capacity import ChannelCapacityRead
 from app.services import channel_capacity_view
 from app.shared.config.settings import Settings

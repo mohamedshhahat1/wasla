@@ -41,13 +41,13 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.enums import MembershipStatus, TenantRole
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.identity.models.user import User
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.channel_capacity import (
     ChannelCapacityExceededError,

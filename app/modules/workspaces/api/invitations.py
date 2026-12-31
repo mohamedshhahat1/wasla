@@ -6,17 +6,20 @@ import uuid
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.dependencies import InvitationServiceDep, SeatDep, TenantAdminDep
-from app.db.models import TenantInvitation, User
+from app.api.dependencies import SeatDep
+from app.modules.identity.models.user import User
 from app.modules.identity.schemas.auth import WorkspaceSummary
-from app.schemas.invitation import (
+from app.modules.workspaces.dependencies import InvitationServiceDep, TenantAdminDep
+from app.modules.workspaces.models.invitation import TenantInvitation
+from app.modules.workspaces.rate_limits import workspace_rate_limit
+from app.modules.workspaces.schemas.invitation import (
     InvitationAcceptedResponse,
     InvitationAcceptRequest,
     InvitationCreateRequest,
     InvitationResponse,
     InvitationSender,
 )
-from app.shared.http.rate_limits import auth_rate_limit, workspace_rate_limit
+from app.shared.http.rate_limits import auth_rate_limit
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/invitations", tags=["Invitations"])

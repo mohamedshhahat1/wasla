@@ -15,12 +15,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Query, Response, UploadFile, status
 
-from app.api.dependencies import (
-    ActiveWorkspaceDep,
-    CampaignHeaderMediaServiceDep,
-    TenantAdminDep,
-)
+from app.api.dependencies import CampaignHeaderMediaServiceDep
 from app.db.models.campaign_media import HeaderMediaKind
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.schemas.campaign import HeaderMediaRead, HeaderMediaUploadRead
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.database.pagination import MAX_CURSOR_LENGTH

@@ -38,11 +38,11 @@ from app.db.models.agent_turn import TurnOutcome
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, Message, MessageOrigin
-from app.db.models.enums import TenantStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
+from app.modules.workspaces.models.enums import TenantStatus
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService

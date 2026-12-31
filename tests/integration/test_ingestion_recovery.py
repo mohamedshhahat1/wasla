@@ -40,8 +40,8 @@ from app.db.models.knowledge import (
     DocumentStatus,
     KnowledgeBase,
 )
-from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditLog
+from app.modules.workspaces.models.tenant import Tenant
 from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

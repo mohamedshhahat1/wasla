@@ -27,12 +27,15 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.enums import InvitationStatus
 from app.main import create_app
 from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.notifications.models import OutboundEmail
-from app.repositories.invitation_repository import InvitationRepository, InvitationTokenRepository
-from app.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.models.enums import InvitationStatus
+from app.modules.workspaces.repositories.invitation_repository import (
+    InvitationRepository,
+    InvitationTokenRepository,
+)
+from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.security.security import generate_invitation_token, hash_password

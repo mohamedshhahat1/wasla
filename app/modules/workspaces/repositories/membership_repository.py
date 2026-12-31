@@ -17,7 +17,9 @@ import uuid
 
 from sqlalchemy import ColumnElement, Select, select
 
-from app.db.models import Membership, MembershipStatus, Tenant, TenantRole
+from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

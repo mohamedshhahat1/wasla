@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from app.db.models import Tenant, TenantStatus
+from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.repository import BaseRepository
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.text.timezones import validated as validated_timezone

@@ -21,8 +21,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import ActiveWorkspaceDep, FollowUpServiceDep
+from app.api.dependencies import FollowUpServiceDep
 from app.db.models.follow_up import FollowUpStatus
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.schemas.follow_up import (
     FollowUpCancelRequest,
     FollowUpCreateRequest,

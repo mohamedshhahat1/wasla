@@ -36,11 +36,8 @@ from app.db.models.conversation import (
     MessageOrigin,
     MessageStatus,
 )
-from app.db.models.enums import TenantRole
 from app.db.models.lead import LeadSource
 from app.db.models.media import MediaStatus, MessageMedia
-from app.db.models.membership import Membership
-from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import (
     TemplateCategory,
@@ -51,6 +48,9 @@ from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.repository import UsageEventRepository
+from app.modules.workspaces.models.enums import TenantRole
+from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService
 from app.services.lead_service import ExtractedLead, LeadService

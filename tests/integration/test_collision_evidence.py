@@ -26,7 +26,7 @@ from app.channels.adapter import ChannelAdapter
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message
-from app.db.models.tenant import Tenant
+from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.channel_event_repository import (
     COLLISION_EVIDENCE_PREFIX,
     EVENT_ID_COLLISION,
