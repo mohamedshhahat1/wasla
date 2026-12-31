@@ -47,13 +47,13 @@ from app.modules.conversations.services.messaging_service import MessagingServic
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.workspaces.models.enums import TenantStatus
-from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token
 from app.workflows.agent_turn.lifecycle import outcome_for, serving_state
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.conftest import AllowingEntitlements, FakeDependency

@@ -45,12 +45,12 @@ from app.modules.conversations.services import messaging_service as messaging_mo
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.workers.media_queue import MediaQueue
-from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.redis import RedisClient
-from app.workers.inbound_recovery import InboundRecoveryWorker
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
+from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.fake_queue_redis import FakeQueueRedis
 

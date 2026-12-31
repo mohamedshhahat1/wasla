@@ -49,8 +49,8 @@ from app.modules.conversations.repositories.conversation_repository import (
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
-from app.services.provider_feedback import act_on_failed_status
 from app.shared.observability.logging import get_logger
+from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
 
 logger = get_logger(__name__)
 

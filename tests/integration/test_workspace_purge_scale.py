@@ -20,7 +20,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.workspace_purge_service import PURGED_TABLES
+from app.workflows.workspace_lifecycle.purge import PURGED_TABLES
 
 pytestmark = pytest.mark.integration
 

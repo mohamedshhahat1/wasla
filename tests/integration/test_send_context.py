@@ -34,10 +34,10 @@ from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.schemas import ReplyPolicyRead
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

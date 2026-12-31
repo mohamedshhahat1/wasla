@@ -32,8 +32,8 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import JsonFormatter
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers import media_worker as media_worker_module
-from app.workers.media_worker import MediaWorker
+from app.workflows.inbound_media import worker as media_worker_module
+from app.workflows.inbound_media.worker import MediaWorker
 from tests import media_harness as h
 
 pytestmark = pytest.mark.integration

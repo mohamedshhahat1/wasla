@@ -21,7 +21,7 @@ from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.consent import OptOutSource
 from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.consent import consent_of, opted_out_at
 from tests.integration.identity_lookup import contact_by_phone
 from tests.workspace_timezone import TEST_TIMEZONE

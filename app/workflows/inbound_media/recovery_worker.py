@@ -29,13 +29,13 @@ from app.modules.agents.repositories.agent_turn_repository import OwedReleaseSwe
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.media.workers.media_queue import MediaQueue
-from app.services.media_recovery_service import MediaRecoveryPass, MediaRecoveryService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_media_recovery
 from app.shared.redis import RedisClient
 from app.shared.storage.storage import MediaStorage, build_media_storage
+from app.workflows.inbound_media.recovery import MediaRecoveryPass, MediaRecoveryService
 
 logger = get_logger(__name__)
 

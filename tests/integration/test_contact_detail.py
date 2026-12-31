@@ -42,10 +42,10 @@ from app.modules.conversations.models.conversation import Conversation, Conversa
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.leads.models import Lead, LeadStatus
 from app.modules.leads.repository import LeadRepository
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared import realtime as events
 from app.shared.channel import Channel
 from app.shared.database import repository as repository_base
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.app_modules import app_modules
 from tests.integration.test_inbox_contract import (
     BSUID,

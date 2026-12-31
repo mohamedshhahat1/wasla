@@ -73,8 +73,8 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from scripts.omnichannel_invariants import (
     DEFAULT_HOLD_TTL_SECONDS,
     SWEEP_SECONDS,

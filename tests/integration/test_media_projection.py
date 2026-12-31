@@ -19,7 +19,7 @@ from app.modules.media.models.media import MediaStatus
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.workers.media_queue import MediaJob
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.fakes import as_agent_queue, as_media_queue
 from tests.workspace_timezone import TEST_TIMEZONE
 

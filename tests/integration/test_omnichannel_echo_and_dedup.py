@@ -52,10 +52,10 @@ from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import IngestionOutcome
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
+from app.workflows.inbound_messages.channel_ingestion import IngestionOutcome
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -51,8 +51,8 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.enums import TenantRole
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.integration.campaign_harness import (
     BODY_ONLY,
     FakeMeta,

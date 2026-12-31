@@ -61,10 +61,10 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.workflows.agent_turn.worker import QUOTA_HANDOFF_REASON
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,

@@ -37,9 +37,9 @@ from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.services.member_departure import release_departing_member
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
 from app.shared.observability.logging import get_logger
+from app.workflows.workspace_lifecycle.member_departure import release_departing_member
 
 logger = get_logger(__name__)
 

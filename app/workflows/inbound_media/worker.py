@@ -59,7 +59,7 @@ from app.modules.channels.providers.whatsapp.client import (
     build_http_client as build_whatsapp_client,
 )
 from app.modules.media.models.media import MessageMedia
-from app.modules.media.repositories.media_repository import ConversationMediaGate, MediaRepository
+from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.services.media_reader import MediaReader
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
@@ -81,6 +81,7 @@ from app.shared.openai.client import build_http_client as build_openai_client
 from app.shared.openai.transcription import TranscriptionClient
 from app.shared.redis import RedisClient
 from app.shared.storage.storage import MediaStorage, build_media_storage
+from app.workflows.inbound_media.repository import ConversationMediaGate
 
 logger = get_logger(__name__)
 

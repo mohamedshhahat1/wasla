@@ -19,11 +19,6 @@ from app.modules.media.workers.upload_worker import UploadRecoveryWorker
 from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.shared.config.settings import Settings
-from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.media_recovery import MediaRecoveryWorker
-from app.workers.media_worker import MediaWorker
-from app.workers.onboarding_worker import OnboardingWorker
-from app.workers.purge_worker import PurgeWorker
 from app.workers.recovery import RecoveryWorker
 from app.workers.retention_worker import RetentionWorker
 from app.workers.runner import (
@@ -39,6 +34,11 @@ from app.workers.runner import (
     selected_kinds,
 )
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_media.recovery_worker import MediaRecoveryWorker
+from app.workflows.inbound_media.worker import MediaWorker
+from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
+from app.workflows.whatsapp_coexistence.worker import OnboardingWorker
+from app.workflows.workspace_lifecycle.purge_worker import PurgeWorker
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_redis_client
 

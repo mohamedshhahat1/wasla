@@ -41,12 +41,12 @@ from app.modules.media.repositories.media_purge_repository import MediaPurgeLedg
 from app.modules.media.services.media_service import MediaService
 from app.modules.rag.models import DocumentIndexGeneration
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.storage.object_store import S3MediaStorage
 from app.shared.storage.storage import StorageError, build_key
-from app.workers.purge_worker import PurgeWorker
+from app.workflows.workspace_lifecycle.purge import WorkspacePurgeService
+from app.workflows.workspace_lifecycle.purge_worker import PurgeWorker
 from tests.fakes import as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE
 

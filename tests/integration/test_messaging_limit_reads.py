@@ -26,10 +26,10 @@ from app.modules.channels.services.messaging_limit_service import (
 )
 from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from scripts.read_messaging_limits import read_all
 from tests.channel_plans import allow_channels
 from tests.fake_ownership import FakeOwnershipVerifier

@@ -10,7 +10,6 @@
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
-  "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
@@ -35,26 +34,13 @@
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
-  "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
-  "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
-  "app/services/media_recovery_service.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery"},
-  "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
-  "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
-  "app/services/provider_feedback.py": {"layer": "workflow", "target": "workflows/inbound_messages/delivery_feedback"},
   "app/services/realtime.py": {"layer": "domain", "target": "modules/realtime/hub"},
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
-  "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
-  "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
-  "app/workers/media_recovery.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery_worker"},
-  "app/workers/media_worker.py": {"layer": "worker", "target": "workflows/inbound_media/worker"},
-  "app/workers/onboarding_worker.py": {"layer": "worker", "target": "workflows/whatsapp_coexistence/worker"},
-  "app/workers/purge_worker.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge_worker"},
   "app/workers/queues.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/recovery.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/retention_worker.py": {"layer": "entry", "target": "(stays)"},
@@ -100,7 +86,6 @@
   },
   "app/modules/media/repositories/media_repository.py": {
    "workflows/inbound_media/repository": [
-    "ConversationMediaGate",
     "PlatformMediaRepository._stranded",
     "PlatformMediaRepository.claim_stranded",
     "PlatformMediaRepository.stranded_backlog"
@@ -111,15 +96,8 @@
     "EmailOutbox.enqueue_for_tenant_owners"
    ]
   },
-  "app/modules/workspaces/api/workspaces.py": {
-   "workflows/workspace_lifecycle/api": [
-    "create_workspace",
-    "delete_workspace"
-   ]
-  },
   "app/modules/workspaces/services/workspace_service.py": {
    "workflows/workspace_lifecycle/lifecycle": [
-    "WorkspaceCreation",
     "WorkspaceService.create",
     "WorkspaceService._create",
     "WorkspaceService._require_workspace_allowance",

@@ -25,10 +25,10 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.services.workspace_purge_service import PURGE_SESSION_BOUNDS
 from app.shared.config.settings import Settings
 from app.shared.database.errors import sqlstate
 from app.shared.database.session import Database
+from app.workflows.workspace_lifecycle.purge import PURGE_SESSION_BOUNDS
 
 pytestmark = pytest.mark.integration
 

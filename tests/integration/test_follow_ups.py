@@ -938,7 +938,7 @@ async def test_an_inbound_webhook_cancels_the_waiting_nudge(db_session: AsyncSes
     before any sweep can send it. Driving it through `WhatsAppIngestionService`
     is what proves the wiring exists, rather than only the method that does it.
     """
-    from app.services.whatsapp_service import WhatsAppIngestionService
+    from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 
     acme = await _tenant(db_session, slug="acme")
     account = WhatsAppAccount(
@@ -1008,7 +1008,7 @@ async def test_a_delivery_status_does_not_cancel_a_nudge(db_session: AsyncSessio
     """Only the customer speaking counts. Our own message being delivered is not
     a reply, and treating it as one would cancel every follow-up we scheduled.
     """
-    from app.services.whatsapp_service import WhatsAppIngestionService
+    from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 
     acme = await _tenant(db_session, slug="acme")
     account = WhatsAppAccount(

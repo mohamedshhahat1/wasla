@@ -51,8 +51,8 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.redis import RedisClient
-from app.workers.inbound_recovery import InboundRecoveryWorker
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
 from tests.integration.ai_harness import wait_for_lock_waiter
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

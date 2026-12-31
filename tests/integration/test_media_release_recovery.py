@@ -52,9 +52,9 @@ from app.shared.database.session import Database
 from app.shared.jobs.queue import JobEnvelope
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers import media_recovery as media_recovery_module
-from app.workers.media_recovery import MediaRecoveryWorker
-from app.workers.media_worker import MediaWorker
+from app.workflows.inbound_media import recovery_worker as media_recovery_module
+from app.workflows.inbound_media.recovery_worker import MediaRecoveryWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.integration.ai_harness import (
     FakeProviders,

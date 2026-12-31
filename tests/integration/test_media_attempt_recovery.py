@@ -51,9 +51,9 @@ from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.retry import RetryPolicy
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers import media_worker as media_worker_module
-from app.workers.media_recovery import MediaRecoveryWorker
-from app.workers.media_worker import MediaWorker
+from app.workflows.inbound_media import worker as media_worker_module
+from app.workflows.inbound_media.recovery_worker import MediaRecoveryWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

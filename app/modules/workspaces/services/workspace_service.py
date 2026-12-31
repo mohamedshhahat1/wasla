@@ -87,6 +87,7 @@ from app.shared.exceptions import (
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_lifecycle_event
 from app.shared.text.timezones import validated as validated_timezone
+from app.workflows.workspace_lifecycle.lifecycle import WorkspaceCreation
 
 logger = get_logger(__name__)
 
@@ -114,14 +115,6 @@ WORKSPACE_CONFIRMATION_INVALID = "workspace_confirmation_invalid"
 WORKSPACE_ORPHANED = "workspace_orphaned"
 WORKSPACE_HAS_OWNER = "workspace_has_owner"
 WORKSPACE_OWNER_REQUIRED = "workspace_owner_required"
-
-
-@dataclass(frozen=True, slots=True)
-class WorkspaceCreation:
-    """A new workspace and the ownership its creator was given."""
-
-    tenant: Tenant
-    membership: Membership
 
 
 @dataclass(frozen=True, slots=True)

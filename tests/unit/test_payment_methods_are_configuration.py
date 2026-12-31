@@ -54,7 +54,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 NOT_PAYMOB_IDS: set[tuple[str, str]] = {
     # Meta's documented code for a history share the business turned off in
     # the WhatsApp Business app (Coexistence, S5; ADR-204).
-    ("app/services/coexistence_service.py", "2593109"),
+    ("app/workflows/whatsapp_coexistence/coexistence.py", "2593109"),
     ("app/modules/channels/providers/whatsapp/client.py", "132001"),
     ("app/modules/channels/providers/whatsapp/client.py", "132015"),
     ("app/modules/channels/providers/whatsapp/client.py", "132016"),
@@ -78,8 +78,8 @@ NOT_PAYMOB_IDS: set[tuple[str, str]] = {
     ("app/modules/campaigns/services/campaign_service.py", "131053"),
     # Meta's held message dropped after portfolio review, and its per-user
     # marketing limit, on a later status (LIM-08, FREQ-01).
-    ("app/services/provider_feedback.py", "135000"),
-    ("app/services/provider_feedback.py", "131049"),
+    ("app/workflows/inbound_messages/delivery_feedback.py", "135000"),
+    ("app/workflows/inbound_messages/delivery_feedback.py", "131049"),
 }
 
 BASE = {

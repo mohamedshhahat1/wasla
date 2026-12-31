@@ -40,11 +40,11 @@ from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.conversations.models.conversation import Message
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.redis import RedisClient
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

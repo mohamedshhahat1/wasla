@@ -52,12 +52,12 @@ from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, MessageDeliveryState
 from app.modules.workspaces.models.enums import TenantStatus
-from app.services.workspace_purge_service import (
+from app.shared.security.security import hash_password
+from app.workflows.workspace_lifecycle.purge import (
     PURGED_TABLES,
     RETAINED_TABLES,
     WorkspacePurgeService,
 )
-from app.shared.security.security import hash_password
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

@@ -42,9 +42,9 @@ from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.fakes import as_database, as_messaging

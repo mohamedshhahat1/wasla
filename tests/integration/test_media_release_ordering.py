@@ -75,8 +75,8 @@ from app.shared.jobs.queue import JobEnvelope
 from app.shared.jobs.retry import IDEMPOTENT_RETRY
 from app.shared.openai.client import ResponsesClient
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.media_worker import MediaWorker
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

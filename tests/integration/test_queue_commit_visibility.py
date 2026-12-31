@@ -68,8 +68,8 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import ReliableQueue
-from app.workers.media_worker import MediaWorker
 from app.workflows.agent_turn.worker import AGENT_RETRY, AgentWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

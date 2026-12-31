@@ -29,15 +29,15 @@ from app.modules.channels.providers.whatsapp.onboarding import (
     OnboardingClient,
 )
 from app.modules.channels.services.credential_service import CredentialService
-from app.services.coexistence_service import (
+from app.shared.config.settings import Settings
+from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.workflows.whatsapp_coexistence.coexistence import (
     CoexistenceProjector,
     ProjectionTally,
     SyncTally,
     request_due_syncs,
 )
-from app.shared.config.settings import Settings
-from app.shared.database.session import Database
-from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -29,8 +29,8 @@ from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.consent import consent_of, seed_opt_out
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant
 

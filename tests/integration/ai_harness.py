@@ -50,11 +50,11 @@ from app.modules.identity.models.user import User
 from app.modules.leads.models import Lead
 from app.modules.usage.models import UsageEvent
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 # A logical database of its own by default, and overridable so a run can point

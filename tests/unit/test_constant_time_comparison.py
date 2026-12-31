@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # by module. A new verifier belongs in this table.
 VERIFIERS: dict[str, tuple[str, ...]] = {
     "app/modules/channels/providers/meta/signature.py": ("verify_signature",),
-    "app/api/v1/webhooks.py": ("verify_subscription",),
+    "app/workflows/inbound_messages/api.py": ("verify_subscription",),
     "app/modules/notifications/providers/signature.py": ("verify_signature",),
     "app/modules/billing/providers/paymob.py": ("verify_callback", "verify_token_callback"),
     "app/modules/identity/sessions/oauth_binding.py": ("matches",),

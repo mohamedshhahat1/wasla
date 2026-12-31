@@ -25,7 +25,7 @@ from app.modules.identity.models.user import User
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.rag.models import DocumentIndexGeneration, GenerationState
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.workspace_purge_service import PURGED_TABLES
+from app.workflows.workspace_lifecycle.purge import PURGED_TABLES
 from tests.fake_embeddings import FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -301,7 +301,7 @@ async def test_purging_a_workspace_erases_every_knowledge_row_and_nothing_of_its
     """At runtime, not only in the table list: bases, documents, generations, chunks."""
     from datetime import UTC, datetime, timedelta
 
-    from app.services.workspace_purge_service import WorkspacePurgeService
+    from app.workflows.workspace_lifecycle.purge import WorkspacePurgeService
     from tests.integration.rag_invariants import sweep
     from tests.knowledge_seed import FAKE_SPACE
 

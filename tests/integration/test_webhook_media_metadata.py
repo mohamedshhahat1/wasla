@@ -42,9 +42,9 @@ from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppEvent
 from app.modules.conversations.models.conversation import Message
 from app.modules.media.models.media import MessageMedia
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.config.settings import Settings
 from app.shared.text.filenames import MAX_FILENAME_LENGTH
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

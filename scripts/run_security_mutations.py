@@ -210,7 +210,7 @@ MUTANTS = (
     ),
     Mutant(
         "S04b",
-        "app/api/v1/webhooks.py",
+        "app/workflows/inbound_messages/api.py",
         "matches = secrets_match(expected, token)",
         "matches = expected == token",
         "tests/unit/test_constant_time_comparison.py::"

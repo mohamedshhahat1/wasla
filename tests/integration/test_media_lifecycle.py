@@ -33,9 +33,9 @@ from app.modules.media.services.media_reader import ReadResult
 from app.modules.media.services.media_service import MediaService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import LocalMediaStorage
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests import media_harness as h
 from tests.fakes import as_agent_queue, as_media_queue, as_media_reader, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

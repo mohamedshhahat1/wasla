@@ -23,9 +23,9 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from scripts.omnichannel_invariants import census, violations
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE

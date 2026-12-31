@@ -19,7 +19,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.integration.identity_lookup import contact_by_phone
 from tests.workspace_timezone import TEST_TIMEZONE
 

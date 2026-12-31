@@ -50,14 +50,14 @@ from app.shared.realtime import drain as drain_events
 from app.shared.realtime import set_event_sink
 from app.shared.redis import RedisClient
 from app.shared.resilience.circuit import set_circuit_store
-from app.workers.inbound_recovery import InboundRecoveryWorker
-from app.workers.media_recovery import MediaRecoveryWorker
-from app.workers.media_worker import MediaWorker
-from app.workers.onboarding_worker import OnboardingWorker
-from app.workers.purge_worker import PurgeWorker
 from app.workers.recovery import RecoveryWorker
 from app.workers.retention_worker import RetentionWorker
 from app.workflows.agent_turn.worker import AgentWorker
+from app.workflows.inbound_media.recovery_worker import MediaRecoveryWorker
+from app.workflows.inbound_media.worker import MediaWorker
+from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
+from app.workflows.whatsapp_coexistence.worker import OnboardingWorker
+from app.workflows.workspace_lifecycle.purge_worker import PurgeWorker
 
 logger = get_logger(__name__)
 

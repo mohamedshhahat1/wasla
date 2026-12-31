@@ -99,7 +99,7 @@ from app.shared.jobs.retry import FailureCategory
 from app.shared.observability.logging import configure_logging, get_logger
 from app.shared.openai.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.shared.redis import RedisClient
-from app.workers.inbound_recovery import unprocessed_since
+from app.workflows.inbound_messages.recovery_worker import unprocessed_since
 
 if TYPE_CHECKING:
     from app.modules.knowledge.services.knowledge_service import DocumentView

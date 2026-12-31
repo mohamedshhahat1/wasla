@@ -50,12 +50,12 @@ from app.modules.channels.repositories.whatsapp_repository import InboundEventSw
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import QUEUE_NAMESPACE
 from app.shared.redis import RedisClient
-from app.workers.inbound_recovery import InboundRecoveryWorker
+from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -22,8 +22,8 @@ from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientSt
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantRole
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (
     FakeMeta,

@@ -28,9 +28,9 @@ from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.rag.models import KnowledgeSearchGap
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
+from app.workflows.workspace_lifecycle.purge import WorkspacePurgeService
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 from tests.fakes import as_embeddings

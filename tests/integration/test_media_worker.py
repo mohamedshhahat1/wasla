@@ -33,7 +33,7 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import TenantIsolationError
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.media_worker import MediaWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_media_reader, as_whatsapp, store_object
 from tests.workspace_timezone import TEST_TIMEZONE

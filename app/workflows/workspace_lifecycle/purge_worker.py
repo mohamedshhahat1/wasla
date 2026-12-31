@@ -50,12 +50,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Final
 
 from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
-from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_lifecycle_event, record_media_purge_objects
 from app.shared.storage.storage import MediaStorage, build_media_storage
+from app.workflows.workspace_lifecycle.purge import WorkspacePurgeService
 
 logger = get_logger(__name__)
 

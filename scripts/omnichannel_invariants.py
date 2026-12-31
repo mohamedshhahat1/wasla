@@ -1143,7 +1143,7 @@ async def _recover(url: str, *, apply: bool) -> int:
     """Replay retained stop taps; read-only unless `apply` (OMNI-030)."""
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from app.services.opt_out_recovery import recover_button_opt_outs
+    from app.workflows.inbound_messages.opt_out_recovery import recover_button_opt_outs
 
     engine = create_async_engine(url, poolclass=NullPool, connect_args=utc_connect_args(url))
     try:

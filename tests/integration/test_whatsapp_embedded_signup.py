@@ -59,14 +59,14 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.usage.models import UsageEvent
-from app.services.coexistence_service import (
+from app.shared.config.settings import Settings
+from app.shared.exceptions import ExternalServiceError
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
+from app.workflows.whatsapp_coexistence.coexistence import (
     CoexistenceProjector,
     apply_account_updates,
     request_due_syncs,
 )
-from app.services.whatsapp_service import WhatsAppIngestionService
-from app.shared.config.settings import Settings
-from app.shared.exceptions import ExternalServiceError
 from tests.fake_onboarding import BUSINESS_TOKEN, EXPIRED_CODE, INVALID_CODE, FakeOnboardingClient
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.workspace_timezone import TEST_TIMEZONE

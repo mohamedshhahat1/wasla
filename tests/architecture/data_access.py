@@ -27,10 +27,7 @@ from tests.architecture.source import (
 
 #: R7: the one deliberate exception (audit 8.2). Erasing a workspace deletes from
 #: many tables in an order written down in one place on purpose.
-PURGE: Final = (
-    "app/services/workspace_purge_service.py",
-    "app/workflows/workspace_lifecycle/purge.py",
-)
+PURGE: Final = ("app/workflows/workspace_lifecycle/purge.py",)
 
 #: R14: the four files that take a `Database` and open short sessions themselves
 #: (audit 8.1, answer 5), and the two that *are* how a session is opened.

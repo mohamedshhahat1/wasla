@@ -35,12 +35,12 @@ from app.modules.conversations.services.messaging_service import MessagingServic
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.openai.types import ToolSpec
 from app.workflows.agent_turn.tools import build_default_registry
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant

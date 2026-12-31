@@ -34,16 +34,16 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.queue import JobEnvelope
 from app.shared.redis import RedisClient
-from app.workers.inbound_recovery import (
+from app.workflows.inbound_messages.recovery_worker import (
     LOST_TURN_HANDOFF_REASON,
     InboundRecoveryWorker,
     LostTurnOutcome,
 )
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 

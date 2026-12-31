@@ -29,9 +29,9 @@ from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
 from app.modules.conversations.models.conversation import Conversation, ConversationStatus
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

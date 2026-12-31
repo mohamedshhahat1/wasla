@@ -39,8 +39,8 @@ from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
+from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from tests.channel_fakes import BYTE_LIMIT, SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.integration.ai_harness import (

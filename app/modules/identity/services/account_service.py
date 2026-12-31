@@ -60,7 +60,6 @@ from app.modules.workspaces.repositories.membership_repository import (
     UserMembershipRepository,
 )
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.services.member_departure import release_departing_member
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     AuthenticationError,
@@ -72,6 +71,7 @@ from app.shared.exceptions import (
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_lifecycle_event
 from app.shared.security.security import hash_password, validate_password_strength, verify_password
+from app.workflows.workspace_lifecycle.member_departure import release_departing_member
 
 logger = get_logger(__name__)
 

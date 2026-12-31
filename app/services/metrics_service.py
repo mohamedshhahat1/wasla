@@ -78,8 +78,8 @@ from app.shared.observability.telemetry import (
     read_redis_histograms,
 )
 from app.shared.openai.embedding_space import EmbeddingSpace
-from app.workers.inbound_recovery import unprocessed_since
 from app.workers.runner import ALL_KINDS
+from app.workflows.inbound_messages.recovery_worker import unprocessed_since
 
 logger = get_logger(__name__)
 

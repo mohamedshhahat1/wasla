@@ -51,12 +51,12 @@ from app.modules.usage.repository import UsageEventRepository
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.openai.types import TokenUsage
 from app.shared.storage.storage import LocalMediaStorage
 from app.workflows.agent_turn.orchestrator import AgentOutcome
 from app.workflows.agent_turn.worker import AgentWorker, _TurnProgress
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_media_reader, as_redis_client, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

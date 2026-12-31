@@ -49,13 +49,13 @@ from app.modules.conversations.services.messaging_service import MessagingServic
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import (
+from app.shared.channel import Channel
+from app.shared.config.settings import Settings
+from app.workflows.inbound_messages.channel_ingestion import (
     EXTERNAL_REPLY_REASON,
     ChannelIngestionService,
     IngestionOutcome,
 )
-from app.shared.channel import Channel
-from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.ai_harness import (

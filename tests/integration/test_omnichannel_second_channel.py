@@ -54,11 +54,14 @@ from app.modules.media.models.media import MessageMedia
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.workflows.inbound_messages.channel_ingestion import (
+    ChannelIngestionService,
+    IngestionOutcome,
+)
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.workspace_timezone import TEST_TIMEZONE

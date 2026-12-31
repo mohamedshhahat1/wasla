@@ -25,7 +25,7 @@ HMAC over the raw request body rather than with a credential: Meta's
 from fastapi import APIRouter, Depends
 
 from app.api.platform_guard import platform_guard
-from app.api.v1 import analytics, events, platform, webhooks
+from app.api.v1 import analytics, events, platform
 from app.modules.agents import api as agents
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
@@ -54,6 +54,8 @@ from app.modules.usage import api as usage
 from app.modules.workspaces.api import invitations, members, timezones, workspaces
 from app.modules.workspaces.rate_limits import campaign_rate_limit, workspace_rate_limit
 from app.shared.http.route import CommittingRoute
+from app.workflows.inbound_messages import api as webhooks
+from app.workflows.workspace_lifecycle import api as workspace_lifecycle
 
 # Declared once, so the same policy cannot drift between the routers it is
 # applied to.
@@ -97,16 +99,16 @@ WORKSPACE_ROUTERS = (
 # a test that overrode the workspace dependency reported it working. A guard
 # whose signature pulls in authentication cannot be attached to a group that
 # contains an unauthenticated route.
-# `workspaces` joined for the same structural reason, found the same way - by a
+# `workspace_lifecycle` joined for the same structural reason, found the same way - by a
 # test rather than by review. `POST /workspaces` *creates* the workspace, so
 # there is no `tid` on the token and no membership yet; attaching a guard that
 # resolves `ActiveWorkspaceDep` made the first request of Google-first
 # onboarding answer "No workspace is selected for this session", which is the
-# dead end the route exists to fix. Its other three routes are workspace-scoped
-# and carry the workspace limit individually. `gates` and `follow_up_settings`
-# were two of them.
+# dead end the route exists to fix. The routers after it held one file with it:
+# their routes are workspace-scoped and carry the workspace limit individually.
 MIXED_ROUTERS = (
     invitations.router,
+    workspace_lifecycle.router,
     workspaces.router,
     gates.router,
     follow_up_settings.router,

@@ -25,11 +25,11 @@ from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSou
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Message
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.opt_out_recovery import recover_button_opt_outs
-from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.workflows.inbound_messages.opt_out_recovery import recover_button_opt_outs
+from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from tests.consent import consent_of, opted_out_at
 from tests.integration.test_omnichannel_reply_actions import (
     CUSTOMER,

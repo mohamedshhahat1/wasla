@@ -39,7 +39,7 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.media_worker import MediaWorker
+from app.workflows.inbound_media.worker import MediaWorker
 from tests import media_harness as h
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

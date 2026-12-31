@@ -31,12 +31,12 @@ from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.media.services.media_retention_service import MediaRetentionService
 from app.modules.media.services.media_upload_service import MediaUploadReconciler, Verdict
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage, build_key
-from app.workers.purge_worker import PurgeWorker
+from app.workflows.workspace_lifecycle.purge import WorkspacePurgeService
+from app.workflows.workspace_lifecycle.purge_worker import PurgeWorker
 from tests.integration.campaign_harness import (
     HEADER_PNG,
     FakeMeta,

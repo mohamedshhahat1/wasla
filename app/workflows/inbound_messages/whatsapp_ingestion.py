@@ -34,17 +34,17 @@ from app.modules.channels.providers.whatsapp.payload import (
 from app.modules.channels.services.messaging_limit_service import MessagingLimitService
 from app.modules.channels.services.template_status_updates import apply_template_status_events
 from app.modules.media.workers.media_queue import MediaQueue
-from app.services.channel_ingestion_service import (
+from app.shared.config.settings import get_settings
+from app.workflows.inbound_messages.channel_ingestion import (
     AGENT_NOT_QUEUED,
     MEDIA_NOT_QUEUED,
     ChannelIngestionService,
     IngestionOutcome,
 )
-from app.services.coexistence_service import (
+from app.workflows.whatsapp_coexistence.coexistence import (
     apply_account_updates,
     store_coexistence_deliveries,
 )
-from app.shared.config.settings import get_settings
 
 
 class WhatsAppIngestionService:

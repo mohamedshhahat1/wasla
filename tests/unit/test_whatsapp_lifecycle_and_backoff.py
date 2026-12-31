@@ -12,7 +12,6 @@ from datetime import date
 import httpx
 import pytest
 
-from app.api.v1.webhooks import _decode, _strip_nul
 from app.modules.channels.providers.whatsapp.client import (
     MAX_RETRY_AFTER_SECONDS,
     RETRY_JITTER,
@@ -23,6 +22,7 @@ from app.shared.config.meta_versions import (
     SUNSET_WARNING_DAYS,
     api_version_warning,
 )
+from app.workflows.inbound_messages.api import _decode, _strip_nul
 
 # ------------------------------------------------------- API version lifecycle
 
