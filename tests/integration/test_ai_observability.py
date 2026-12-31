@@ -23,7 +23,7 @@ import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import delete
 
-from app.db.models.agent_turn import AgentTurn, AgentTurnState
+from app.modules.agents.models.agent_turn import AgentTurn, AgentTurnState
 from app.services.metrics_service import MetricsService
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import read_redis_counters, set_counter_sink

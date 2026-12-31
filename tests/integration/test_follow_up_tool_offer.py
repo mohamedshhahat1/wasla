@@ -11,8 +11,8 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import insert
 
-from app.agents.registry import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.db.models.follow_up_settings import FollowUpSettings
+from app.modules.agents.tool_names import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from tests.integration.ai_harness import FakeProviders, TurnRunner, text_response
 
 pytestmark = pytest.mark.integration

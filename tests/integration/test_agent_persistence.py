@@ -15,11 +15,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.repositories.agent_repository import AgentRepository, AgentToolRepository
+from app.modules.agents.services.agent_service import UNSET, AgentService
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.services.agent_service import UNSET, AgentService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -25,10 +25,11 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import AgentTurn
 from app.db.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
+from app.modules.agents.models.agent_turn import AgentTurn
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.billing.entitlements.entitlement_service import CHANNEL_NOT_IN_PLAN_DETAIL
 from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.modules.channels.contracts import MessageOrigin
@@ -43,7 +44,6 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentQueue
 from app.workers.campaign_worker import CampaignWorker
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe

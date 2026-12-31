@@ -15,13 +15,13 @@ from typing import Any, cast
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import channel_ingestion_service as ingestion_module
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
-from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

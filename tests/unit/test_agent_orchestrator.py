@@ -15,22 +15,17 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents import orchestrator as orchestrator_module
-from app.agents.lifecycle import ServingState
-from app.agents.orchestrator import AgentOrchestrator
-from app.agents.registry import (
-    HANDOFF_TOOL,
-    SEARCH_KNOWLEDGE_TOOL,
+from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent, AgentStatus
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.models.tool_execution import ToolExecution as ToolExecutionRecord
+from app.modules.agents.tool_catalogue import (
     ToolContext,
     ToolDefinition,
     ToolHandler,
     ToolParameter,
     ToolRegistry,
-    build_default_registry,
 )
-from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent, AgentStatus
-from app.db.models.agent_turn import TurnOutcome
-from app.db.models.tool_execution import ToolExecution as ToolExecutionRecord
+from app.modules.agents.tool_names import HANDOFF_TOOL, SEARCH_KNOWLEDGE_TOOL
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.conversations.models.conversation import (
     Conversation,
@@ -41,10 +36,14 @@ from app.modules.conversations.models.conversation import (
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.conversations.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS
 from app.modules.media.models.media import MediaStatus, MessageMedia
-from app.services.sentiment_service import SentimentOutcome
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from app.shared.openai.types import AgentReply, TokenUsage, ToolCall
+from app.workflows.agent_turn import orchestrator as orchestrator_module
+from app.workflows.agent_turn.escalation import SentimentOutcome
+from app.workflows.agent_turn.lifecycle import ServingState
+from app.workflows.agent_turn.orchestrator import AgentOrchestrator
+from app.workflows.agent_turn.tools import build_default_registry
 from tests.fakes import as_embeddings, as_http_client, as_responses, as_sentiment, as_session
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

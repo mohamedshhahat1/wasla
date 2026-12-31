@@ -19,7 +19,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Header, Query, Request, Response, UploadFile, status
 
-from app.api.dependencies import FollowUpServiceDep, SentimentServiceDep
+from app.api.dependencies import FollowUpServiceDep
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import REQUEST_CAPTION_CEILING
@@ -68,6 +68,7 @@ from app.shared.http.route import CommittingRoute
 from app.shared.http.uploads import read_capped
 from app.shared.text.media_types import CANONICAL_TYPES
 from app.shared.text.text import StorableText
+from app.workflows.agent_turn.dependencies import SentimentServiceDep
 
 # The header a caller sends to say "this is the same request as before", so a
 # double-clicked button or a retried mobile request produces one message rather

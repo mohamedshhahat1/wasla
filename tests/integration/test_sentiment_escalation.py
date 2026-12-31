@@ -16,8 +16,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import Agent, AgentStatus
-from app.db.models.sentiment import MessageSentiment
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.models.sentiment import MessageSentiment
+from app.modules.agents.repositories.sentiment_repository import SentimentRepository
+from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -29,11 +31,9 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.sentiment_repository import SentimentRepository
-from app.services.sentiment_reader import SentimentAnalyzer, SentimentReading
-from app.services.sentiment_service import SentimentService
 from app.shared.exceptions import TenantIsolationError
 from app.shared.openai.types import TokenUsage
+from app.workflows.agent_turn.escalation import SentimentService
 from tests.fakes import as_analyzer
 from tests.workspace_timezone import TEST_TIMEZONE
 

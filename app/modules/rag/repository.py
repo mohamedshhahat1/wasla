@@ -37,9 +37,8 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.rag.models import (
     Document,
@@ -58,7 +57,7 @@ from app.shared.exceptions import ValidationError
 from app.shared.openai.embedding_space import EmbeddingSpace
 
 # Why a generation exists. Short constants, stored on the row.
-# The knowledge tool's name, as `app.agents.registry` registers it; restated so
+# The knowledge tool's name, as `app.workflows.agent_turn.tools` registers it; restated so
 # the repository layer does not import the agent runtime (a unit test pins the two).
 SEARCH_KNOWLEDGE_TOOL: Final = "search_knowledge"
 
@@ -1484,22 +1483,6 @@ class KnowledgeGapSweep(BaseRepository[KnowledgeSearchGap]):
             delete(KnowledgeSearchGap).where(KnowledgeSearchGap.id.in_(doomed))
         )
         return int(getattr(result, "rowcount", 0) or 0)
-
-
-async def knowledge_unreachable(session: AsyncSession, *, tenant_id: uuid.UUID) -> bool:
-    """Whether this workspace has ready documents no answering agent can search (RC-7).
-
-    Scoped by `tenant_id` in both halves: the documents and the grant.
-    """
-    found = await session.scalar(
-        select(
-            select(Document.id)
-            .where(Document.tenant_id == tenant_id, Document.status == DocumentStatus.READY)
-            .exists()
-            & ~_answering_agent_can_search(tenant_id)
-        )
-    )
-    return bool(found)
 
 
 def _answering_agent_can_search(tenant_id: Any) -> ColumnElement[bool]:

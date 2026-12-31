@@ -42,9 +42,9 @@ CHARGING = "tests/integration/test_ai_turn_charging.py"
 OBSERVABILITY = "tests/integration/test_entitlement_observability.py"
 RUNNER_TEST = "tests/unit/test_kept_data_sweep.py"
 
-ORCHESTRATOR = "app/agents/orchestrator.py"
-AI_WORKER = "app/workers/ai_worker.py"
-TURNS = "app/repositories/agent_turn_repository.py"
+ORCHESTRATOR = "app/workflows/agent_turn/orchestrator.py"
+AI_WORKER = "app/workflows/agent_turn/worker.py"
+TURNS = "app/modules/agents/repositories/agent_turn_repository.py"
 ENTITLEMENTS = "app/modules/billing/entitlements/entitlement_service.py"
 SWEEP_SCRIPT = "scripts/kept_data_sweep.py"
 

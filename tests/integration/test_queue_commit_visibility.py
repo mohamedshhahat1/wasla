@@ -52,7 +52,8 @@ from redis.asyncio import Redis
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -66,9 +67,9 @@ from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentJob, AgentQueue, ReliableQueue
-from app.workers.ai_worker import AGENT_RETRY, AgentWorker
+from app.shared.jobs.queue import ReliableQueue
 from app.workers.media_worker import MediaWorker
+from app.workflows.agent_turn.worker import AGENT_RETRY, AgentWorker
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -281,9 +282,9 @@ async def test_an_agent_job_succeeds_once_its_creator_commits(
     A retry that answered twice would be a worse defect than the one being
     fixed, so the send is counted rather than merely prevented.
     """
-    from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
     from app.modules.conversations.services.messaging_service import MessagingService
     from app.shared.openai.types import TokenUsage
+    from app.workflows.agent_turn.orchestrator import AgentOrchestrator, AgentOutcome
 
     answered: list[uuid.UUID] = []
     sent: list[str] = []

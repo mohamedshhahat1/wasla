@@ -57,13 +57,19 @@ from typing import Final
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.disclosure import compose, disclosure_due, disclosure_for
-from app.agents.lifecycle import refusal_now
-from app.agents.orchestrator import AgentOrchestrator, AgentOutcome, plan_turn
-from app.agents.registry import ToolRegistry
-from app.agents.reply import fallback_reply, prepare_channel_reply
-from app.db.models.agent import Agent
-from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
+from app.modules.agents.models.agent import Agent
+from app.modules.agents.models.agent_turn import AITurnReleaseReason, TurnOutcome
+from app.modules.agents.repositories.agent_repository import AgentRepository
+from app.modules.agents.repositories.agent_turn_repository import (
+    AgentTurnRepository,
+    TriggerNotAnswerableError,
+)
+from app.modules.agents.rules.disclosure import compose, disclosure_due, disclosure_for
+from app.modules.agents.rules.reply import fallback_reply, prepare_channel_reply
+from app.modules.agents.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
+from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
+from app.modules.agents.tool_catalogue import ToolRegistry
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.channels.contracts import MessageOrigin
@@ -83,14 +89,6 @@ from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.modules.rag.retrieval.rerank import LlmReranker
 from app.modules.usage.service import AI_PURPOSE_AGENT, UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.agent_repository import AgentRepository
-from app.repositories.agent_turn_repository import (
-    AgentTurnRepository,
-    TriggerNotAnswerableError,
-)
-from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.services.sentiment_reader import SentimentAnalyzer
-from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings
 from app.shared.database.errors import is_retryable, sqlstate
 from app.shared.database.session import Database
@@ -106,13 +104,7 @@ from app.shared.jobs.dispatch import (
     job_span,
     record_success,
 )
-from app.shared.jobs.queue import (
-    BLOCK_SECONDS,
-    AgentJob,
-    AgentQueue,
-    JobEnvelope,
-    MalformedJobError,
-)
+from app.shared.jobs.queue import BLOCK_SECONDS, JobEnvelope, MalformedJobError
 from app.shared.jobs.retry import FIRST_ATTEMPT_TRANSIENT, NO_RETRY, FailureCategory, RetryPolicy
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
@@ -124,6 +116,9 @@ from app.shared.observability.tracing import JOB_OUTCOME
 from app.shared.openai.client import ResponsesClient, build_http_client
 from app.shared.openai.embeddings import EMBED_QUERY, EmbeddingsClient
 from app.shared.redis import RedisClient
+from app.workflows.agent_turn.escalation import SentimentService
+from app.workflows.agent_turn.lifecycle import refusal_now
+from app.workflows.agent_turn.orchestrator import AgentOrchestrator, AgentOutcome, plan_turn
 
 logger = get_logger(__name__)
 

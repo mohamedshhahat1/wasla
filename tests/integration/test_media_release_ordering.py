@@ -47,8 +47,9 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.agents.memory import build_window
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.rules.memory import build_window
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import DownloadedMedia, MediaDescriptor
@@ -70,12 +71,12 @@ from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ExternalServiceError
 from app.shared.jobs.dispatch import SUCCEEDED
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.jobs.retry import IDEMPOTENT_RETRY
 from app.shared.openai.client import ResponsesClient
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.ai_worker import AgentWorker
 from app.workers.media_worker import MediaWorker
+from app.workflows.agent_turn.worker import AgentWorker
 from tests.fakes import as_media_reader, as_whatsapp
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

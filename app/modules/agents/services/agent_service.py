@@ -14,8 +14,7 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.registry import SEARCH_KNOWLEDGE_TOOL, ToolRegistry, build_default_registry
-from app.db.models.agent import (
+from app.modules.agents.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
     DEFAULT_MEMORY_MESSAGE_LIMIT,
     DEFAULT_MEMORY_TOKEN_BUDGET,
@@ -24,18 +23,24 @@ from app.db.models.agent import (
     AgentStatus,
     AgentTool,
 )
+from app.modules.agents.repositories.agent_repository import (
+    AgentRepository,
+    AgentToolRepository,
+    knowledge_unreachable,
+)
+from app.modules.agents.tool_catalogue import ToolRegistry
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.identity.models.user import User
 from app.modules.knowledge.repository import KnowledgeBaseRepository
-from app.modules.rag.repository import knowledge_unreachable
 from app.modules.rag.retrieval.policy import KNOWLEDGE_SCOPE_KEY
-from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.openai.types import ToolSpec
+from app.workflows.agent_turn.tools import build_default_registry
 
 logger = get_logger(__name__)
 

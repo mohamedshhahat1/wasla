@@ -16,12 +16,12 @@ from typing import Any
 import httpx
 import pytest
 
-from app.modules.conversations.models.mood import MAX_INTENT_LENGTH, SentimentLabel
-from app.services.sentiment_reader import (
+from app.modules.agents.services.sentiment_reader import (
     MAX_ANALYSED_CHARACTERS,
     MAX_ANALYSIS_TOKENS,
     SentimentAnalyzer,
 )
+from app.modules.conversations.models.mood import MAX_INTENT_LENGTH, SentimentLabel
 from app.shared.exceptions import ExternalServiceError
 from app.shared.openai.client import ResponsesClient
 

@@ -208,7 +208,7 @@ async def test_reading_is_never_refused(
 ) -> None:
     """A workspace over its limit can still see what it has. Locking somebody
     out of their own data over a bill is not a limit, it is a hostage."""
-    from app.api.dependencies import get_agent_service
+    from app.modules.agents.dependencies import get_agent_service
 
     app.dependency_overrides[get_agent_service] = StubAgents
 

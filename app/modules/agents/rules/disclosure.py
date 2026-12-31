@@ -32,7 +32,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Final
 
-from app.agents.reply import is_mostly_arabic, prepare_channel_reply
+from app.modules.agents.rules.reply import is_mostly_arabic, prepare_channel_reply
 from app.modules.channels.gateway.policy import ChannelCapabilities, text_length
 
 DEFAULT_DISCLOSURES: Final[Mapping[str, str]] = {

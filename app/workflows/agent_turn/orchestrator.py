@@ -25,28 +25,33 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.lifecycle import serving_state, tool_refusal_for
-from app.agents.memory import build_window
-from app.agents.registry import (
-    HANDOFF_TOOL,
-    SCHEDULE_FOLLOW_UP_TOOL,
-    SEARCH_KNOWLEDGE_TOOL,
+from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.models.tool_execution import ToolExecution as ToolExecutionRecord
+from app.modules.agents.models.tool_execution import (
+    ToolExecutionReason,
+    ToolExecutionState,
+    meta_for,
+)
+from app.modules.agents.repositories.agent_repository import AgentRepository, AgentToolRepository
+from app.modules.agents.repositories.tool_execution_repository import (
+    ToolExecutionRepository,
+    terminal_values,
+)
+from app.modules.agents.rules import number_grounding
+from app.modules.agents.rules.memory import build_window
+from app.modules.agents.services.sentiment_reader import SentimentReading
+from app.modules.agents.tool_catalogue import (
     ToolArgumentError,
     ToolContext,
     ToolDefinition,
     ToolRegistry,
-    build_default_registry,
     validate_arguments,
 )
-from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
-from app.db.models.agent_turn import TurnOutcome
-from app.db.models.tool_execution import (
-    ToolExecution as ToolExecutionRecord,
-)
-from app.db.models.tool_execution import (
-    ToolExecutionReason,
-    ToolExecutionState,
-    meta_for,
+from app.modules.agents.tool_names import (
+    HANDOFF_TOOL,
+    SCHEDULE_FOLLOW_UP_TOOL,
+    SEARCH_KNOWLEDGE_TOOL,
 )
 from app.modules.channels.gateway.policy import ChannelPolicy
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
@@ -66,15 +71,7 @@ from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
 from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
 from app.modules.rag.retrieval.rerank import LlmReranker
 from app.modules.rag.retrieval.retrieval_service import MAX_QUERY_CHARACTERS
-from app.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.repositories.tool_execution_repository import (
-    ToolExecutionRepository,
-    terminal_values,
-)
-from app.services import number_grounding
 from app.services.follow_up_sequences import SequenceService
-from app.services.sentiment_reader import SentimentReading
-from app.services.sentiment_service import PendingAssessment, SentimentService
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger
@@ -89,6 +86,9 @@ from app.shared.observability.telemetry import (
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.embeddings import EmbeddingsClient
 from app.shared.openai.types import TokenUsage, ToolCall, ToolResult, ToolSpec, Turn
+from app.workflows.agent_turn.escalation import PendingAssessment, SentimentService
+from app.workflows.agent_turn.lifecycle import serving_state, tool_refusal_for
+from app.workflows.agent_turn.tools import build_default_registry
 
 logger = get_logger(__name__)
 

@@ -12,38 +12,17 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.modules.billing.dependencies import require_entitlement
-from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.channels.services.messaging_limit_service import MessagingLimitService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.platform.platform_analytics import PlatformAnalyticsService
-from app.services.agent_service import AgentService
 from app.services.analytics_service import AnalyticsService
 from app.services.campaign_planner import CampaignPlanner
 from app.services.campaign_segment_service import CampaignSegmentService
 from app.services.campaign_service import CampaignService
 from app.services.follow_up_service import FollowUpService
-from app.services.knowledge_preview_service import KnowledgePreviewService
 from app.services.lead_service import LeadService
-from app.services.sentiment_service import SentimentService
 from app.shared.http.dependencies import SessionDep, SettingsDep
-from app.shared.http.providers import ProviderHttpDep
-
-
-def get_agent_service(
-    settings: SettingsDep,
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-) -> AgentService:
-    return AgentService(
-        session=session,
-        settings=settings,
-        tenant_id=workspace.tenant.id,
-    )
-
-
-AgentServiceDep = Annotated[AgentService, Depends(get_agent_service)]
 
 
 def get_campaign_service(
@@ -125,43 +104,12 @@ def get_follow_up_service(
 FollowUpServiceDep = Annotated[FollowUpService, Depends(get_follow_up_service)]
 
 
-def get_knowledge_preview(
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-    settings: SettingsDep,
-    http: ProviderHttpDep,
-) -> KnowledgePreviewService:
-    """The admin search preview, workspace-scoped (FX-3.9)."""
-    return KnowledgePreviewService(
-        session=session, tenant_id=workspace.tenant.id, settings=settings, http=http
-    )
-
-
-KnowledgePreviewDep = Annotated[KnowledgePreviewService, Depends(get_knowledge_preview)]
-
-
 def get_lead_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> LeadService:
     """Workspace-scoped, so no route can pass a tenant id of its own choosing."""
     return LeadService(session=session, tenant_id=workspace.tenant.id)
 
 
 LeadServiceDep = Annotated[LeadService, Depends(get_lead_service)]
-
-
-def get_sentiment_service(
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-) -> SentimentService:
-    """Workspace-scoped, and deliberately without an analyzer.
-
-    Nothing reachable over the API classifies anything. Assessment happens in
-    the worker, before an agent replies; what a request needs from this service
-    is the one operation a person performs - giving a priority back.
-    """
-    return SentimentService(session=session, tenant_id=workspace.tenant.id)
-
-
-SentimentServiceDep = Annotated[SentimentService, Depends(get_sentiment_service)]
 
 
 def get_analytics_service(
@@ -189,6 +137,3 @@ PlatformAnalyticsServiceDep = Annotated[
     PlatformAnalyticsService,
     Depends(get_platform_analytics_service),
 ]
-
-
-AgentSlotDep = Annotated[Entitlement, Depends(require_entitlement(LimitKey.AGENTS))]

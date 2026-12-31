@@ -24,10 +24,10 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.orchestrator import AgentOutcome
-from app.db.models.agent import Agent, AgentStatus
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.lead import LeadSource
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.turn_queue import AgentJob
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -53,10 +53,10 @@ from app.services.campaign_service import CampaignService
 from app.services.lead_service import ExtractedLead, LeadService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentJob
 from app.shared.openai.types import TokenUsage
 from app.shared.storage.storage import LocalMediaStorage
-from app.workers.ai_worker import AgentWorker, _TurnProgress
+from app.workflows.agent_turn.orchestrator import AgentOutcome
+from app.workflows.agent_turn.worker import AgentWorker, _TurnProgress
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_media_reader, as_redis_client, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -663,7 +663,7 @@ def _worker(
     settings: Settings,
     outcome: AgentOutcome,
 ) -> AgentWorker:
-    from app.workers import ai_worker as worker_module
+    from app.workflows.agent_turn import worker as worker_module
 
     monkeypatch.setattr(worker_module, "AgentOrchestrator", lambda **_: StubOrchestrator(outcome))
     monkeypatch.setattr(

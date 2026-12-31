@@ -28,6 +28,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -66,7 +67,6 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.metrics_service import MetricsService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import InboundRecoveryWorker

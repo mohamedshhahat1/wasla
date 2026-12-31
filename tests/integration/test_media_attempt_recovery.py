@@ -29,6 +29,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import QueuePool
 
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
@@ -48,7 +49,6 @@ from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentQueue
 from app.shared.jobs.retry import RetryPolicy
 from app.shared.storage.storage import LocalMediaStorage
 from app.workers import media_worker as media_worker_module

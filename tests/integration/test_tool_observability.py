@@ -31,8 +31,8 @@ from redis.asyncio import Redis
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 
-from app.agents.registry import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
-from app.db.models.tool_execution import ToolExecutionState
+from app.modules.agents.models.tool_execution import ToolExecutionState
+from app.modules.agents.tool_names import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.session import Database
 from app.shared.observability.telemetry import REDIS_COUNTERS, REDIS_HISTOGRAMS, set_counter_sink

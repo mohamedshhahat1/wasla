@@ -32,6 +32,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import IdentityKind, IdentityScope, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact, ContactIdentity
@@ -42,7 +43,6 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import IngestionOutcome
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

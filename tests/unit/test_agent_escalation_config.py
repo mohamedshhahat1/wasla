@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.db.models.agent import DEFAULT_ESCALATION_SENTIMENT
+from app.modules.agents.models.agent import DEFAULT_ESCALATION_SENTIMENT
+from app.modules.agents.schemas import AgentCreate, AgentUpdate
 from app.modules.conversations.models.mood import SentimentLabel
-from app.schemas.agent import AgentCreate, AgentUpdate
 
 
 def test_a_new_agent_escalates_on_anger_unless_told_otherwise() -> None:

@@ -17,7 +17,6 @@ from app.modules.media.workers.upload_worker import UploadRecoveryWorker
 from app.modules.rag.workers.ingestion_recovery import IngestionRecoveryWorker
 from app.modules.rag.workers.ingestion_worker import IngestionWorker
 from app.shared.config.settings import Settings
-from app.workers.ai_worker import AgentWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.follow_up_worker import FollowUpWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
@@ -39,6 +38,7 @@ from app.workers.runner import (
     run,
     selected_kinds,
 )
+from app.workflows.agent_turn.worker import AgentWorker
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_redis_client
 

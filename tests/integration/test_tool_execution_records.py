@@ -23,10 +23,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.agents.orchestrator import MAX_TOOL_CALLS_PER_RESPONSE, MAX_TOOL_CALLS_PER_TURN
-from app.agents.registry import HANDOFF_TOOL, RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
-from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.tool_names import HANDOFF_TOOL, RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.conversations.models.conversation import ConversationMode
+from app.workflows.agent_turn.orchestrator import (
+    MAX_TOOL_CALLS_PER_RESPONSE,
+    MAX_TOOL_CALLS_PER_TURN,
+)
 from tests.integration.ai_harness import (
     FakeProviders,
     JsonObject,

@@ -30,10 +30,11 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import LEASE_RENEWAL_FRACTION, AgentQueue, ReliableQueue
+from app.shared.jobs.queue import LEASE_RENEWAL_FRACTION, ReliableQueue
 from app.shared.jobs.retry import IDEMPOTENT_RETRY, RetryPolicy
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import JobOutcome, record_job_outcome
@@ -141,7 +142,7 @@ def _agent_policy() -> RetryPolicy:
     of the application to do its job, and the recovery loop needs one constant
     from it.
     """
-    from app.workers.ai_worker import AGENT_RETRY
+    from app.workflows.agent_turn.worker import AGENT_RETRY
 
     return AGENT_RETRY
 

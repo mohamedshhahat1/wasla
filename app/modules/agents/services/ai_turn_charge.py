@@ -33,7 +33,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import AgentTurn, AITurnChargeState, AITurnReleaseReason
+from app.modules.agents.models.agent_turn import AgentTurn, AITurnChargeState, AITurnReleaseReason
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.usage.models import UsageEvent, UsageEventType, unit_for
 from app.shared.observability.logging import get_logger

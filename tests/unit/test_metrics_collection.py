@@ -13,9 +13,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.services.metrics_service import MetricsService
 from app.shared.jobs.heartbeat import heartbeat_key
-from app.shared.jobs.queue import QUEUES, AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.queue import QUEUES, JobEnvelope
 from app.shared.jobs.retry import FailureCategory
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import (

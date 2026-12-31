@@ -35,10 +35,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.orchestrator import AgentOrchestrator
-from app.agents.registry import ToolContext, ToolDefinition, ToolRegistry
-from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.main import create_app
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.tool_catalogue import ToolContext, ToolDefinition, ToolRegistry
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.contacts.models.contact import Contact
@@ -53,6 +52,7 @@ from app.shared.http.dependencies import get_session
 from app.shared.http.rate_limits import UNKNOWN_CLIENT, client_identity
 from app.shared.openai.types import ToolCall
 from app.shared.security.rate_limit import account_identity
+from app.workflows.agent_turn.orchestrator import AgentOrchestrator
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fakes import as_request, as_responses
 from tests.workspace_timezone import TEST_TIMEZONE

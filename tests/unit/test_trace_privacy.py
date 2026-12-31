@@ -30,8 +30,9 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.shared.jobs.dispatch import job_span
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.observability.tracing import (
     ALLOWED_ATTRIBUTES,

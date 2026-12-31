@@ -44,6 +44,8 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up_sequence import SequenceEndReason
+from app.modules.agents.services.owed_turns import owe_turn
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityScopeRef
@@ -83,9 +85,7 @@ from app.modules.media.rules.media_outcomes import MediaReason, status_for, text
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
-from app.services.owed_turns import owe_turn
 from app.shared.database.errors import is_data_exception
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     record_inbound_outcomes,

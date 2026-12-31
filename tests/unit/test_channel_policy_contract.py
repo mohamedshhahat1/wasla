@@ -25,8 +25,7 @@ from typing import Any, cast
 
 import pytest
 
-from app.agents.orchestrator import _reply_instructions
-from app.agents.reply import prepare_channel_reply
+from app.modules.agents.rules.reply import prepare_channel_reply
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway import registry as registry_module
 from app.modules.channels.gateway.adapter import ChannelAdapter
@@ -62,6 +61,7 @@ from app.modules.conversations.models.conversation import Conversation
 from app.modules.usage.models import UsageEventType
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
+from app.workflows.agent_turn.orchestrator import _reply_instructions
 from tests.channel_fakes import TaggedPolicy
 
 NOW = datetime(2026, 9, 29, 12, 0, tzinfo=UTC)

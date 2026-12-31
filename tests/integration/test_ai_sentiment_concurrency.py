@@ -23,9 +23,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.sentiment import MessageSentiment
+from app.modules.agents.models.sentiment import MessageSentiment
+from app.modules.agents.repositories.sentiment_repository import SentimentRepository
 from app.modules.conversations.models.mood import SentimentLabel
-from app.repositories.sentiment_repository import SentimentRepository
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

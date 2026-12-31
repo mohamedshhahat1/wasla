@@ -30,7 +30,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import (
+from app.modules.agents.models.agent_turn import (
     AgentTurn,
     AgentTurnState,
     AITurnChargeState,

@@ -337,7 +337,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "let an agent turn be claimed for a message that is not a customer's",
         (
             Edit(
-                "app/repositories/agent_turn_repository.py",
+                "app/modules/agents/repositories/agent_turn_repository.py",
                 "            row.conversation_id != conversation_id\n"
                 "            or row.direction is not MessageDirection.INBOUND\n"
                 "            or row.origin is not MessageOrigin.CUSTOMER\n",

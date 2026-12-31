@@ -25,10 +25,11 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.shared.config.settings import Settings
 from app.shared.http.request_metrics import UNMATCHED
 from app.shared.jobs.dispatch import job_span
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.observability import tracing
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.observability.tracing import (

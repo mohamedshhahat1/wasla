@@ -14,7 +14,6 @@ from pathlib import Path
 
 import pytest
 
-from app.agents.registry import SEARCH_KNOWLEDGE_DEFINITION
 from app.modules.rag.ingestion import chunking
 from app.modules.rag.ingestion.chunking import (
     CHUNK_OVERLAP_TOKENS,
@@ -31,6 +30,7 @@ from app.modules.rag.retrieval.retrieval_service import (
     Retrieval,
 )
 from app.shared.openai.tokens import estimate_tokens
+from app.workflows.agent_turn.tools import SEARCH_KNOWLEDGE_DEFINITION
 
 CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "rag" / "eval" / "corpus"
 SAMPLES = {

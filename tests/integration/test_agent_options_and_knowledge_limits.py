@@ -18,9 +18,12 @@ from fastapi.routing import APIRoute
 from httpx import ASGITransport, AsyncClient
 from pydantic import BaseModel
 
-from app.api.v1 import agents as agents_routes
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
+from app.modules.agents import api as agents_routes
+from app.modules.agents import schemas as agent_schema
+from app.modules.agents.schemas import AgentCreate, AgentUpdate
+from app.modules.agents.services.agent_service import AgentService
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.knowledge import api as knowledge_routes
 from app.modules.knowledge.api import NEXT_CURSOR_HEADER
@@ -29,9 +32,6 @@ from app.modules.rag.ingestion import document_formats
 from app.modules.rag.ingestion import limits as knowledge_limits
 from app.modules.rag.models import DocumentSource
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.schemas import agent as agent_schema
-from app.schemas.agent import AgentCreate, AgentUpdate
-from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.documents import limits as document_limits
 from app.shared.exceptions import ValidationError

@@ -8,7 +8,8 @@ from __future__ import annotations
 import time
 import unicodedata
 
-from app.agents.reply import (
+from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS
+from app.modules.agents.rules.reply import (
     ARABIC_CONTINUATION,
     ARABIC_FALLBACK,
     ENGLISH_CONTINUATION,
@@ -16,7 +17,6 @@ from app.agents.reply import (
     fallback_reply,
     prepare_channel_reply,
 )
-from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS
 from app.modules.channels.providers.whatsapp.policy import (
     MAX_SAFE_AI_WHATSAPP_REPLY_CHARS,
     WHATSAPP_CAPABILITIES,

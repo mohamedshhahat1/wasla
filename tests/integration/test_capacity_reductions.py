@@ -29,12 +29,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.lifecycle import refusal_now
-from app.db.models.agent import Agent, AgentStatus
-from app.db.models.agent_turn import TurnOutcome
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.main import create_app
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
 from app.modules.billing.admin.topup_admin import TopupAdmin
@@ -91,6 +90,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.http.dependencies import get_session
+from app.workflows.agent_turn.lifecycle import refusal_now
 from tests.billing_fixtures import add_owner
 from tests.channel_fakes import SyntheticAdapter
 from tests.fakes import as_database

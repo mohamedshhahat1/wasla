@@ -27,7 +27,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 
-from app.api.dependencies import KnowledgePreviewDep
+from app.modules.agents.dependencies import KnowledgePreviewDep
 from app.modules.billing.dependencies import EntitlementServiceDep
 from app.modules.billing.models.billing import LimitKey
 from app.modules.knowledge.dependencies import KnowledgeServiceDep, KnowledgeSettingsDep

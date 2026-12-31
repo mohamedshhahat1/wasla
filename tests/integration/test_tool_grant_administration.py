@@ -24,12 +24,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.registry import HANDOFF_TOOL, RECORD_LEAD_TOOL
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.services.agent_service import AgentService
+from app.modules.agents.tool_names import HANDOFF_TOOL, RECORD_LEAD_TOOL
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

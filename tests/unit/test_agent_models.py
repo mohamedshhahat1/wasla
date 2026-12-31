@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import Column, Table, UniqueConstraint
 from sqlalchemy.sql.schema import ScalarElementColumnDefault
 
-from app.db.models.agent import (
+from app.modules.agents.models.agent import (
     DEFAULT_MEMORY_MESSAGE_LIMIT,
     DEFAULT_MEMORY_TOKEN_BUDGET,
     DEFAULT_TEMPERATURE,

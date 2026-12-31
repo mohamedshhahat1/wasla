@@ -48,7 +48,6 @@ from app.shared.realtime import drain as drain_events
 from app.shared.realtime import set_event_sink
 from app.shared.redis import RedisClient
 from app.shared.resilience.circuit import set_circuit_store
-from app.workers.ai_worker import AgentWorker
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.follow_up_worker import FollowUpWorker
 from app.workers.inbound_recovery import InboundRecoveryWorker
@@ -58,6 +57,7 @@ from app.workers.onboarding_worker import OnboardingWorker
 from app.workers.purge_worker import PurgeWorker
 from app.workers.recovery import RecoveryWorker
 from app.workers.retention_worker import RetentionWorker
+from app.workflows.agent_turn.worker import AgentWorker
 
 logger = get_logger(__name__)
 

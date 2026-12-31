@@ -21,10 +21,11 @@ from datetime import UTC, datetime
 import pytest
 from httpx import AsyncClient
 
+from app.modules.agents.turn_queue import AgentJob
 from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
-from app.shared.jobs.queue import AgentJob, JobEnvelope
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.jobs.retry import NO_RETRY
-from app.workers.ai_worker import AGENT_RETRY, AgentWorker, _TurnProgress
+from app.workflows.agent_turn.worker import AGENT_RETRY, AgentWorker, _TurnProgress
 from tests.fake_queue_redis import FakeQueueRedis
 
 TENANT = uuid.UUID("11111111-1111-1111-1111-111111111111")

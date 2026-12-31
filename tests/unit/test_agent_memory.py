@@ -7,7 +7,7 @@ assert on what an agent would actually see.
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from app.agents.memory import MAX_TURN_CHARACTERS, TRUNCATION_NOTICE, build_window
+from app.modules.agents.rules.memory import MAX_TURN_CHARACTERS, TRUNCATION_NOTICE, build_window
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.conversations.models.conversation import Message, MessageDirection
 from app.modules.media.models.media import MediaStatus, MessageMedia

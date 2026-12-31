@@ -16,7 +16,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_sentiment_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -48,6 +47,7 @@ from app.modules.conversations.repositories.participants import Participant
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page
+from app.workflows.agent_turn.dependencies import get_sentiment_service
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

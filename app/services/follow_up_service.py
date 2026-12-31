@@ -58,7 +58,6 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.memory import build_window
 from app.db.models.follow_up import (
     MAX_ATTEMPTS,
     MAX_BODY_LENGTH,
@@ -74,6 +73,8 @@ from app.db.models.follow_up_sequence import (
     end_reason_for,
 )
 from app.db.models.lead import ActorKind
+from app.modules.agents.repositories.agent_repository import AgentRepository
+from app.modules.agents.rules.memory import build_window
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,
@@ -118,7 +119,6 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
-from app.repositories.agent_repository import AgentRepository
 from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
 from app.services.follow_up_sequences import SequenceService
@@ -1403,7 +1403,7 @@ class FollowUpService:
     async def _workspace_is_served(self) -> bool:
         """Whether this workspace is still one Wasla sends for.
 
-        Columns rather than the mapped row, for the reason `app.agents.lifecycle`
+        Columns rather than the mapped row, for the reason `app.workflows.agent_turn.lifecycle`
         gives: the tenant may already be in this session's identity map with the
         attributes it was loaded with, and what this needs is the row as it is
         now. Suspension and soft deletion both stop service; retention decides

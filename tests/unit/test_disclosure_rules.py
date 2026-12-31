@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
-from app.agents.disclosure import (
+from app.modules.agents.rules.disclosure import (
     DEFAULT_DISCLOSURES,
     SEPARATOR,
     compose,

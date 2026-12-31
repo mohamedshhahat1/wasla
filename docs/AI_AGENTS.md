@@ -50,7 +50,7 @@ Reading is open to members because staffing an inbox means seeing what the agent
 | `models` | the permitted list, the default first and then `OPENAI_ALLOWED_MODELS` in its order, without a duplicate - or `null` when the deployment restricts nothing |
 | `default_model` | `OPENAI_MODEL` |
 | `max_output_tokens` | `{default, ceiling}`, both `OPENAI_MAX_OUTPUT_TOKENS` (what an agent naming none is given, and the most it may ask for) |
-| `bounds` | `name`, `description`, `system_prompt` (`max_length`), `temperature`, `memory_message_limit`, `memory_token_budget` (`min`, `max`) - the constants `app/schemas/agent.py` validates with |
+| `bounds` | `name`, `description`, `system_prompt` (`max_length`), `temperature`, `memory_message_limit`, `memory_token_budget` (`min`, `max`) - the constants `app/modules/agents/schemas.py` validates with |
 | `default_knowledge_grant` | `AGENT_DEFAULT_KNOWLEDGE_GRANT` |
 
 `AgentService.permitted_models()` is the one resolver behind both this read and the `422 agent_model_not_permitted` refusal, so a screen cannot offer a model the API would refuse. The read carries model names and numbers only: no key, no provider address, nothing of a workspace.
@@ -94,7 +94,7 @@ one transaction, so a turn that dies partway leaves the work it finished; and a
 commit ends a snapshot, so everything a reply depends on is read again before it
 is sent — the workspace's status and deletion, the agent's status, the
 conversation's mode and status, and the number. They are read as column values
-(`app/agents/lifecycle.py`), never as the objects already in the session, which
+(`app/workflows/agent_turn/lifecycle.py`), never as the objects already in the session, which
 would hand back the snapshot. A workspace suspended, an agent disabled, a
 conversation closed or taken over while the model was composing gets no AI
 answer arriving underneath it, and an old turn never reopens a closed
@@ -131,7 +131,7 @@ Every turn the worker completes writes `agent_turns.outcome`, counted by `wasla_
 
 `agent_turns.provider_response_id` keeps the provider's id for the turn's last response, for correlating a support question with the provider's records. It is an id, never a body.
 
-**A reply is always one WhatsApp message within the limit.** WhatsApp refuses a body over 4,096 characters, and a model cannot be relied on to stay under it: the default output ceiling of English is roughly twice that. `app/agents/reply.py` sends a reply that fits exactly as written; a longer one is cut at the last paragraph, else sentence, else line or word break inside a 3,800-character target, followed by a short offer to continue in the reply's own language. It is never split across several messages — that decision (MSG-25) stands.
+**A reply is always one WhatsApp message within the limit.** WhatsApp refuses a body over 4,096 characters, and a model cannot be relied on to stay under it: the default output ceiling of English is roughly twice that. `app/modules/agents/rules/reply.py` sends a reply that fits exactly as written; a longer one is cut at the last paragraph, else sentence, else line or word break inside a 3,800-character target, followed by a short offer to continue in the reply's own language. It is never split across several messages — that decision (MSG-25) stands.
 
 **Every provider request carries an output ceiling** — the smaller of the agent's `max_output_tokens` and `OPENAI_MAX_OUTPUT_TOKENS`, so a deployment that lowers its ceiling holds existing agents to it. `agents.max_output_tokens` is NOT NULL since migration 0060.
 
@@ -248,7 +248,7 @@ Implemented:
 - `schedule_follow_up` — **offered only while the workspace's automatic follow-ups do not cover the conversation's platform** (FUS-03): with them on, the tool is not described to the model and a call that arrives anyway is refused in words it reads ("Follow-ups are automatic in this workspace..."). Otherwise it arranges to message the customer again later if they go quiet. Names no follow-up: the nudge belongs to the conversation the turn is already in, and calling it again reschedules rather than queueing a second message. A delay outside the permitted bounds comes back as text the model can correct on its next turn. Details in [CRM.md](CRM.md).
 - `record_lead_details` — saves what the customer said about themselves onto their lead. Every argument is optional, because extraction is partial by nature: a name arrives in one message and a budget three messages later, and a required field would push the model into inventing one. The tool offers no way to name a lead, set a status or set a score — it reports what it heard, and the service resolves which lead that is from the conversation's contact. Fields a person entered are never overwritten. Details in [CRM.md](CRM.md).
 
-Those four are the whole tool surface. There is no payment, refund, order, invoice, booking, ticket, campaign, outbound-message, email, calendar, webhook or generic-HTTP tool, and a grant can only name what `app/agents/registry.py` registers.
+Those four are the whole tool surface. There is no payment, refund, order, invoice, booking, ticket, campaign, outbound-message, email, calendar, webhook or generic-HTTP tool, and a grant can only name what `app/workflows/agent_turn/tools.py` registers.
 
 Planned, in the phase that gives each one something to act on: `create_lead`, `update_lead`, `get_lead`, `assign_lead` (Phase 7), `send_media` (Phase 9), and later `get_product`, `get_price`, `create_ticket`, `get_order`, `check_availability`, `create_appointment`, `cancel_appointment`, `reschedule_appointment`. **None of the high-risk ones may be added yet.** A tool with an external or financial effect needs a provider-level idempotency key derived from a durable execution identity, reconciliation for an outcome nobody can determine, risk classification and an approval path — and the framework has the first of those and not the rest (see `TOOLS_TOOL_EXECUTION_FINDINGS_REMEDIATION.md`, §Future).
 

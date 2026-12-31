@@ -15,9 +15,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_agent_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
+from app.modules.agents.dependencies import get_agent_service
 from app.modules.identity.dependencies import get_auth_service
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.config.settings import Settings

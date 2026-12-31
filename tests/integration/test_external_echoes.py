@@ -31,9 +31,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import TurnOutcome
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
@@ -55,7 +56,6 @@ from app.services.channel_ingestion_service import (
 )
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.ai_harness import (

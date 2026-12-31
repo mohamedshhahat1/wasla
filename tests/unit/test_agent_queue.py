@@ -13,17 +13,16 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.shared.jobs.queue import (
     DEAD_LETTER_LIMIT,
     DEFAULT_VISIBILITY_TIMEOUT_SECONDS,
-    AgentJob,
-    AgentQueue,
     DeadLetterRecord,
     JobEnvelope,
     MalformedJobError,
 )
 from app.shared.jobs.retry import FailureCategory
-from app.workers.ai_worker import AGENT_RETRY
+from app.workflows.agent_turn.worker import AGENT_RETRY
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_redis
 

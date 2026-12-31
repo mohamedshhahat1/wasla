@@ -17,7 +17,7 @@ import json
 
 import pytest
 
-from app.agents.registry import HANDOFF_TOOL
+from app.modules.agents.tool_names import HANDOFF_TOOL
 from app.modules.conversations.models.conversation import ConversationMode
 from tests.integration.ai_harness import (
     FakeProviders,

@@ -30,10 +30,10 @@ import httpx
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import Agent, AgentStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_sequence import FollowUpSequenceRun
 from app.db.models.follow_up_settings import FollowUpSettings
+from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact

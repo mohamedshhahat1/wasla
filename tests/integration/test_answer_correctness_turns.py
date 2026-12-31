@@ -249,7 +249,7 @@ async def test_a_calm_message_in_parallel_is_answered_and_its_reading_stored(
 ) -> None:
     from sqlalchemy import func, select
 
-    from app.db.models.sentiment import MessageSentiment as Reading
+    from app.modules.agents.models.sentiment import MessageSentiment as Reading
 
     ai_turns.configure(rag_parallel_sentiment_enabled=True)
     workspace = await ai_turns.workspace()

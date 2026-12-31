@@ -21,7 +21,10 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.agents.orchestrator import MAX_TOOL_CALLS_PER_RESPONSE, MAX_TOOL_CALLS_PER_TURN
+from app.workflows.agent_turn.orchestrator import (
+    MAX_TOOL_CALLS_PER_RESPONSE,
+    MAX_TOOL_CALLS_PER_TURN,
+)
 
 pytestmark = pytest.mark.integration
 

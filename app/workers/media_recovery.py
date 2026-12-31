@@ -25,13 +25,13 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
+from app.modules.agents.repositories.agent_turn_repository import OwedReleaseSweep
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.media.workers.media_queue import MediaQueue
-from app.repositories.agent_turn_repository import OwedReleaseSweep
 from app.services.media_recovery_service import MediaRecoveryPass, MediaRecoveryService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_media_recovery
 from app.shared.redis import RedisClient

@@ -408,7 +408,7 @@ async def test_a_search_records_its_best_distance_drops_and_context_without_text
 async def test_the_duplicate_and_unreachable_gauges_equal_the_databases_truth(
     indexing: Indexing,
 ) -> None:
-    from app.db.models.agent import Agent, AgentStatus, AgentTool
+    from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
 
     reachable = await indexing.workspace()
     unreachable = await indexing.workspace()

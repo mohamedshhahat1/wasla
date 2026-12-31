@@ -38,9 +38,8 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.pool import QueuePool
 
-from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
-from app.agents.registry import ToolRegistry
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.tool_catalogue import ToolRegistry
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -71,6 +70,7 @@ from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.openai.types import AgentReply, TokenUsage
+from app.workflows.agent_turn.orchestrator import AgentOrchestrator, AgentOutcome
 from tests.billing_fixtures import erase_ledger
 from tests.fakes import as_recurring, as_responses
 from tests.payment_tokens import PROTECTOR, saved_card

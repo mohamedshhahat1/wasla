@@ -26,7 +26,6 @@ from fastapi import APIRouter, Depends
 
 from app.api.platform_guard import platform_guard
 from app.api.v1 import (
-    agents,
     analytics,
     campaign_segments,
     campaigns,
@@ -37,6 +36,7 @@ from app.api.v1 import (
     platform_rate_cards,
     webhooks,
 )
+from app.modules.agents import api as agents
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
 from app.modules.billing.admin.api import commercial as platform_commercial

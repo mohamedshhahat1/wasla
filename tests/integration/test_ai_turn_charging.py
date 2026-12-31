@@ -38,13 +38,19 @@ import pytest
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
-from app.agents.registry import HANDOFF_TOOL
-from app.db.models.agent_turn import (
+from app.modules.agents.models.agent_turn import (
     AgentTurn,
     AITurnChargeState,
     AITurnReleaseReason,
     TurnOutcome,
 )
+from app.modules.agents.repositories.agent_turn_repository import (
+    AgentTurnRepository,
+    ExpiredHoldSweep,
+)
+from app.modules.agents.services.ai_turn_charge import AITurnCharge, SettleResult
+from app.modules.agents.tool_names import HANDOFF_TOOL
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.billing.worker import BillingWorker
@@ -55,13 +61,10 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
-from app.repositories.agent_turn_repository import AgentTurnRepository, ExpiredHoldSweep
-from app.services.ai_turn_charge import AITurnCharge, SettleResult
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentQueue
-from app.workers.ai_worker import QUOTA_HANDOFF_REASON
+from app.workflows.agent_turn.worker import QUOTA_HANDOFF_REASON
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,

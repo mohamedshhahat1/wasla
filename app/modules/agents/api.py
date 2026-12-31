@@ -11,9 +11,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import AgentServiceDep, AgentSlotDep
-from app.modules.workspaces.dependencies import TenantAdminDep
-from app.schemas.agent import (
+from app.modules.agents.dependencies import AgentServiceDep, AgentSlotDep
+from app.modules.agents.schemas import (
     AgentCreate,
     AgentOptionsRead,
     AgentRead,
@@ -24,7 +23,8 @@ from app.schemas.agent import (
     ToolSpecRead,
     agent_bounds,
 )
-from app.services.agent_service import UNSET
+from app.modules.agents.services.agent_service import UNSET
+from app.modules.workspaces.dependencies import TenantAdminDep
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/agents", tags=["agents"])

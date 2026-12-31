@@ -25,8 +25,9 @@ from typing import cast
 import pytest
 from sqlalchemy import select, update
 
-from app.agents.disclosure import DEFAULT_DISCLOSURES
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
+from app.modules.agents.rules.disclosure import DEFAULT_DISCLOSURES
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.adapter import ChannelAdapter, TextContent
 from app.modules.channels.gateway.policy import TextUnit, text_length
@@ -40,7 +41,6 @@ from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
-from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import BYTE_LIMIT, SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.integration.ai_harness import (

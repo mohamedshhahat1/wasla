@@ -53,11 +53,11 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.agent import Agent, AgentStatus
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import Lead, LeadNote, LeadSource, LeadStatus
 from app.main import create_app
+from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus

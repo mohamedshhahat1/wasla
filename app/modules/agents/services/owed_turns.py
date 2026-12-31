@@ -12,8 +12,8 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import AgentTurn, TurnOutcome
-from app.repositories.agent_turn_repository import (
+from app.modules.agents.models.agent_turn import AgentTurn, TurnOutcome
+from app.modules.agents.repositories.agent_turn_repository import (
     INGESTION_HOLDER,
     AgentTurnRepository,
     LostTurnSweep,

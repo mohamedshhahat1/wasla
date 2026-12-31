@@ -24,14 +24,14 @@ import json
 
 import pytest
 
-from app.agents.registry import (
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.tool_names import (
     HANDOFF_TOOL,
     RECORD_LEAD_TOOL,
     SCHEDULE_FOLLOW_UP_TOOL,
     SEARCH_KNOWLEDGE_TOOL,
 )
-from app.db.models.agent_turn import TurnOutcome
-from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.modules.conversations.models.conversation import ConversationMode
 from tests.integration.ai_harness import (
     FakeProviders,

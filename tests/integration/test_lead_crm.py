@@ -882,7 +882,9 @@ async def test_the_agent_tool_captures_a_lead_end_to_end(db_session: AsyncSessio
     Driven through `ToolRegistry.run`, so argument validation, the handler and
     the service all take part - which is what a model actually reaches.
     """
-    from app.agents.registry import RECORD_LEAD_TOOL, ToolContext, build_default_registry
+    from app.modules.agents.tool_catalogue import ToolContext
+    from app.modules.agents.tool_names import RECORD_LEAD_TOOL
+    from app.workflows.agent_turn.tools import build_default_registry
 
     acme = await _tenant(db_session, slug="acme")
     conversation = await _conversation(db_session, tenant=acme, wa_id="201000000020")
@@ -914,7 +916,9 @@ async def test_the_agent_tool_captures_a_lead_end_to_end(db_session: AsyncSessio
 
 
 async def test_the_agent_tool_is_idempotent_across_a_conversation(db_session: AsyncSession) -> None:
-    from app.agents.registry import RECORD_LEAD_TOOL, ToolContext, build_default_registry
+    from app.modules.agents.tool_catalogue import ToolContext
+    from app.modules.agents.tool_names import RECORD_LEAD_TOOL
+    from app.workflows.agent_turn.tools import build_default_registry
 
     acme = await _tenant(db_session, slug="acme")
     conversation = await _conversation(db_session, tenant=acme, wa_id="201000000021")
@@ -936,7 +940,9 @@ async def test_the_agent_tool_is_idempotent_across_a_conversation(db_session: As
 
 async def test_the_agent_tool_says_so_when_it_was_given_nothing(db_session: AsyncSession) -> None:
     """A call with no details must not create an empty lead."""
-    from app.agents.registry import RECORD_LEAD_TOOL, ToolContext, build_default_registry
+    from app.modules.agents.tool_catalogue import ToolContext
+    from app.modules.agents.tool_names import RECORD_LEAD_TOOL
+    from app.workflows.agent_turn.tools import build_default_registry
 
     acme = await _tenant(db_session, slug="acme")
     conversation = await _conversation(db_session, tenant=acme, wa_id="201000000022")
@@ -965,7 +971,9 @@ async def test_the_agent_tool_stops_when_a_colleague_has_taken_over(
     The tool answers in words the model can act on rather than raising, because
     a raised domain error would become a 500 somewhere it does not belong.
     """
-    from app.agents.registry import RECORD_LEAD_TOOL, ToolContext, build_default_registry
+    from app.modules.agents.tool_catalogue import ToolContext
+    from app.modules.agents.tool_names import RECORD_LEAD_TOOL
+    from app.workflows.agent_turn.tools import build_default_registry
 
     acme = await _tenant(db_session, slug="acme")
     conversation = await _conversation(db_session, tenant=acme, wa_id="201000000023")

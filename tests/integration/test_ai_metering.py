@@ -18,11 +18,11 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select, update
 
-from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.billing.models.billing import LimitKey
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.usage.models import UsageEvent, UsageEventType
-from app.workers.ai_worker import QUOTA_HANDOFF_REASON
+from app.workflows.agent_turn.worker import QUOTA_HANDOFF_REASON
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

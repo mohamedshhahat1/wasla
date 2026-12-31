@@ -22,6 +22,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.channels.providers.whatsapp.payload import (
     account_alert_events,
@@ -44,7 +45,6 @@ from app.services.coexistence_service import (
     store_coexistence_deliveries,
 )
 from app.shared.config.settings import get_settings
-from app.shared.jobs.queue import AgentQueue
 
 
 class WhatsAppIngestionService:

@@ -22,7 +22,7 @@ from app.db.models.campaign import (
     RecipientStatus,
 )
 from app.db.models.lead import Lead, LeadSource, LeadStatus
-from app.db.models.sentiment import MessageSentiment
+from app.modules.agents.models.sentiment import MessageSentiment
 from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
 from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus

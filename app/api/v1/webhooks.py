@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.providers.meta.signature import SIGNATURE_HEADER, verify_signature
 from app.modules.media.workers.media_queue import MediaQueue
 from app.services.whatsapp_service import WhatsAppIngestionService
@@ -30,7 +31,6 @@ from app.shared.database.errors import is_data_exception
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, RedisDep, SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
-from app.shared.jobs.queue import AgentQueue
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     CallOutcome,

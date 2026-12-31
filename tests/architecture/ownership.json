@@ -1,20 +1,12 @@
 {
  "files": {
   "app/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/agents/__init__.py": {"layer": "workflow", "target": "workflows/agent_turn/__init__"},
-  "app/agents/disclosure.py": {"layer": "rule", "target": "modules/agents/rules/disclosure"},
-  "app/agents/lifecycle.py": {"layer": "workflow", "target": "workflows/agent_turn/lifecycle"},
-  "app/agents/memory.py": {"layer": "rule", "target": "modules/agents/rules/memory"},
-  "app/agents/orchestrator.py": {"layer": "workflow", "target": "workflows/agent_turn/orchestrator"},
-  "app/agents/registry.py": {"layer": "workflow", "target": "workflows/agent_turn/tools"},
-  "app/agents/reply.py": {"layer": "rule", "target": "modules/agents/rules/reply"},
   "app/api/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/dependencies.py": {"layer": "dependencies", "target": "(stays)"},
   "app/api/health.py": {"layer": "entry", "target": "(stays)"},
   "app/api/metrics.py": {"layer": "entry", "target": "(stays)"},
   "app/api/platform_guard.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/api/v1/agents.py": {"layer": "api", "target": "modules/agents/api"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
@@ -28,8 +20,6 @@
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
-  "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
-  "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
   "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
   "app/db/models/campaign_segment.py": {"layer": "model", "target": "modules/campaigns/models/campaign_segment"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
@@ -37,8 +27,6 @@
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
   "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
-  "app/db/models/sentiment.py": {"layer": "model", "target": "modules/agents/models/sentiment"},
-  "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/__init__.py": {"layer": "domain", "target": "modules/platform/__init__"},
@@ -47,8 +35,6 @@
   "app/platform/roles.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/tenant_billing_summary.py": {"layer": "api", "target": "modules/platform/api/tenant_billing_summary"},
   "app/repositories/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/repositories/agent_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_repository"},
-  "app/repositories/agent_turn_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_turn_repository"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
@@ -56,10 +42,7 @@
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
   "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
-  "app/repositories/sentiment_repository.py": {"layer": "repository", "target": "modules/agents/repositories/sentiment_repository"},
-  "app/repositories/tool_execution_repository.py": {"layer": "repository", "target": "modules/agents/repositories/tool_execution_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/schemas/agent.py": {"layer": "schema", "target": "modules/agents/schemas"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
@@ -72,8 +55,6 @@
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
-  "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
   "app/services/campaign_activity.py": {"layer": "service", "target": "modules/campaigns/services/campaign_activity"},
@@ -92,14 +73,11 @@
   "app/services/follow_up_settings_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_settings_service"},
   "app/services/follow_up_writer.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_writer"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
-  "app/services/knowledge_preview_service.py": {"layer": "service", "target": "modules/agents/services/knowledge_preview"},
   "app/services/lead_service.py": {"layer": "service", "target": "modules/leads/service"},
   "app/services/media_recovery_service.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery"},
   "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
-  "app/services/number_grounding.py": {"layer": "rule", "target": "modules/agents/rules/number_grounding"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
-  "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
   "app/services/personalisation.py": {"layer": "rule", "target": "modules/campaigns/rules/personalisation"},
   "app/services/pricing_markets.py": {"layer": "rule", "target": "modules/campaigns/rules/pricing_markets"},
@@ -107,12 +85,9 @@
   "app/services/rate_card_service.py": {"layer": "service", "target": "modules/campaigns/services/rate_card_service"},
   "app/services/realtime.py": {"layer": "domain", "target": "modules/realtime/hub"},
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
-  "app/services/sentiment_reader.py": {"layer": "service", "target": "modules/agents/services/sentiment_reader"},
-  "app/services/sentiment_service.py": {"layer": "workflow", "target": "workflows/agent_turn/escalation"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
   "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/ai_worker.py": {"layer": "worker", "target": "workflows/agent_turn/worker"},
   "app/workers/campaign_worker.py": {"layer": "worker", "target": "modules/campaigns/worker"},
   "app/workers/follow_up_worker.py": {"layer": "worker", "target": "modules/follow_ups/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
@@ -127,36 +102,7 @@
   "app/workers/runner.py": {"layer": "entry", "target": "(stays)"}
  },
  "symbols": {
-  "app/agents/registry.py": {
-   "modules/agents/tool_catalogue": [
-    "logger",
-    "ParameterType",
-    "ToolArgumentError",
-    "ToolContext",
-    "ToolHandler",
-    "ToolParameter",
-    "ToolDefinition",
-    "validate_arguments",
-    "_checked_value",
-    "_checked_range",
-    "_checked_text",
-    "ToolRegistry"
-   ],
-   "modules/agents/tool_names": [
-    "HANDOFF_TOOL",
-    "SEARCH_KNOWLEDGE_TOOL",
-    "RECORD_LEAD_TOOL",
-    "SCHEDULE_FOLLOW_UP_TOOL"
-   ]
-  },
   "app/api/dependencies.py": {
-   "modules/agents/dependencies": [
-    "get_agent_service",
-    "AgentServiceDep",
-    "get_knowledge_preview",
-    "KnowledgePreviewDep",
-    "AgentSlotDep"
-   ],
    "modules/campaigns/dependencies": [
     "get_campaign_service",
     "CampaignServiceDep",
@@ -178,10 +124,6 @@
     "AnalyticsServiceDep",
     "get_platform_analytics_service",
     "PlatformAnalyticsServiceDep"
-   ],
-   "workflows/agent_turn/dependencies": [
-    "get_sentiment_service",
-    "SentimentServiceDep"
    ]
   },
   "app/modules/channels/services/messaging_limit_service.py": {
@@ -246,11 +188,6 @@
     "EmailOutbox.enqueue_for_tenant_owners"
    ]
   },
-  "app/modules/rag/repository.py": {
-   "modules/agents/repositories/agent_repository": [
-    "knowledge_unreachable"
-   ]
-  },
   "app/modules/workspaces/api/workspaces.py": {
    "modules/follow_ups/api/settings": [
     "_follow_up_settings_read",
@@ -292,18 +229,6 @@
     "release_follow_up_quiet_waits"
    ]
   },
-  "app/services/sentiment_service.py": {
-   "modules/conversations/services/inbox_service": [
-    "logger",
-    "SentimentService.set_priority"
-   ]
-  },
-  "app/shared/jobs/queue.py": {
-   "modules/agents/turn_queue": [
-    "AgentJob",
-    "AgentQueue"
-   ]
-  },
   "app/shared/realtime.py": {
    "modules/campaigns/realtime_hints": [
     "_campaign_updated"
@@ -311,6 +236,12 @@
    "modules/follow_ups/realtime_hints": [
     "_follow_up_changed",
     "_follow_up_updated"
+   ]
+  },
+  "app/workflows/agent_turn/escalation.py": {
+   "modules/conversations/services/inbox_service": [
+    "logger",
+    "SentimentService.set_priority"
    ]
   }
  }

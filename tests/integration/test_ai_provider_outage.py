@@ -14,8 +14,8 @@ import httpx
 import pytest
 from redis.asyncio import Redis
 
-from app.agents.reply import ARABIC_FALLBACK
-from app.db.models.agent_turn import TurnOutcome
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.rules.reply import ARABIC_FALLBACK
 from app.modules.channels.gateway.outcomes import ProviderUnreachableError
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.conversations.models.conversation import ConversationMode
@@ -24,7 +24,7 @@ from app.shared.openai.client import ResponsesClient
 from app.shared.openai.types import Turn
 from app.shared.resilience import circuit
 from app.shared.resilience.circuit import FAILURE_THRESHOLD, CircuitBreaker, set_circuit_store
-from app.workers.ai_worker import PROVIDER_FAILED_HANDOFF_REASON, AgentWorker
+from app.workflows.agent_turn.worker import PROVIDER_FAILED_HANDOFF_REASON, AgentWorker
 from tests.integration.ai_harness import (  # noqa: F401
     FakeProviders,
     JsonObject,

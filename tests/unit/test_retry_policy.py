@@ -33,7 +33,7 @@ from app.shared.jobs.retry import (
     RetryPolicy,
     classify,
 )
-from app.workers.ai_worker import AGENT_RETRY
+from app.workflows.agent_turn.worker import AGENT_RETRY
 
 
 @pytest.mark.parametrize(

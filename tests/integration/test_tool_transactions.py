@@ -27,7 +27,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.agents.registry import RECORD_LEAD_TOOL, SEARCH_KNOWLEDGE_TOOL
+from app.modules.agents.tool_names import RECORD_LEAD_TOOL, SEARCH_KNOWLEDGE_TOOL
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

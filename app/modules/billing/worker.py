@@ -36,6 +36,7 @@ from typing import Final, Protocol
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import CampaignStopReason
+from app.modules.agents.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
@@ -73,7 +74,6 @@ from app.modules.channels.repositories.channel_capacity_repository import (
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.services.campaign_service import CampaignService
 from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings

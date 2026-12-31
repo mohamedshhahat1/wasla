@@ -26,8 +26,9 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.shared.jobs.dispatch import job_span
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope, ReliableQueue
+from app.shared.jobs.queue import JobEnvelope, ReliableQueue
 from app.shared.jobs.retry import FailureCategory
 from app.shared.observability.tracing import (
     JOB_ATTEMPT,

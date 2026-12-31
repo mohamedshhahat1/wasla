@@ -5,21 +5,23 @@ from typing import Any
 
 import pytest
 
-from app.agents.registry import (
-    HANDOFF_TOOL,
-    RECORD_LEAD_TOOL,
-    SCHEDULE_FOLLOW_UP_TOOL,
-    SEARCH_KNOWLEDGE_TOOL,
+from app.modules.agents.models.tool_execution import ToolExecutionReason
+from app.modules.agents.tool_catalogue import (
     ToolArgumentError,
     ToolContext,
     ToolDefinition,
     ToolParameter,
     ToolRegistry,
-    build_default_registry,
     validate_arguments,
 )
-from app.db.models.tool_execution import ToolExecutionReason
+from app.modules.agents.tool_names import (
+    HANDOFF_TOOL,
+    RECORD_LEAD_TOOL,
+    SCHEDULE_FOLLOW_UP_TOOL,
+    SEARCH_KNOWLEDGE_TOOL,
+)
 from app.modules.rag.retrieval.retrieval_service import MAX_TOP_K, effective_top_k
+from app.workflows.agent_turn.tools import build_default_registry
 from tests.fakes import as_embeddings, as_session
 
 
@@ -379,7 +381,7 @@ async def test_the_tool_clamps_a_count_even_when_nothing_validated_it(
     `validate_arguments` would have refused - which is exactly the situation the
     clamp exists for.
     """
-    import app.agents.registry as registry_module
+    import app.workflows.agent_turn.tools as registry_module
 
     asked: dict[str, int] = {}
 
@@ -473,7 +475,7 @@ def test_a_text_argument_that_is_not_text_is_refused(tool: str, arguments: dict[
 
 @pytest.mark.parametrize("blank", ["", "   ", "\t\n"])
 def test_a_blank_lead_field_leaves_the_stored_value_alone(blank: str) -> None:
-    from app.agents.registry import _optional_text
+    from app.workflows.agent_turn.tools import _optional_text
 
     assert _optional_text(blank) is None
     assert _optional_text(None) is None

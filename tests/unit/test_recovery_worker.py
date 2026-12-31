@@ -13,8 +13,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.shared.config.settings import Settings as RealSettings
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from app.shared.observability.telemetry import COUNTER_PREFIX, set_counter_sink
 from app.workers.recovery import RecoveryWorker
 from app.workers.runner import ALL_KINDS, RECOVERY, build_workers, reservation_queues

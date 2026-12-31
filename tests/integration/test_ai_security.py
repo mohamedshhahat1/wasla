@@ -36,16 +36,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.agents.registry import (
-    HANDOFF_DEFINITION,
-    RECORD_LEAD_DEFINITION,
-    SCHEDULE_FOLLOW_UP_DEFINITION,
-    ToolArgumentError,
-    ToolContext,
-    build_default_registry,
-    validate_arguments,
-)
 from app.db.models.lead import Lead
+from app.modules.agents.services.agent_service import AgentService
+from app.modules.agents.tool_catalogue import ToolArgumentError, ToolContext, validate_arguments
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
@@ -68,9 +61,14 @@ from app.modules.rag.models import Document, DocumentChunk, DocumentSource, Docu
 from app.modules.rag.retrieval.retrieval_service import DEFAULT_TOP_K, MAX_TOP_K, RetrievalService
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.workflows.agent_turn.tools import (
+    HANDOFF_DEFINITION,
+    RECORD_LEAD_DEFINITION,
+    SCHEDULE_FOLLOW_UP_DEFINITION,
+    build_default_registry,
+)
 from tests.fake_embeddings import FakeEmbeddings, embed_text
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_embeddings

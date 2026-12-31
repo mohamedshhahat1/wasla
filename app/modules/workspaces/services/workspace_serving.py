@@ -10,7 +10,7 @@ never asked it: a suspended or soft-deleted workspace went on broadcasting
 (CAMPAIGNS_OUTBOUND_MESSAGING_AUDIT.md, CMP-02). It lives here so both senders
 ask the same question and cannot drift into two definitions of "served".
 
-Columns rather than the mapped row, for the reason `app.agents.lifecycle`
+Columns rather than the mapped row, for the reason `app.workflows.agent_turn.lifecycle`
 gives: the tenant may already be in the session's identity map with the
 attributes it was loaded with, and what this needs is the row as it is now.
 Retention decides when a deleted workspace's data is erased, not whether it is

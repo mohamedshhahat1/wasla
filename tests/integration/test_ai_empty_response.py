@@ -17,12 +17,12 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import update
 
-from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.agents.reply import ARABIC_FALLBACK, ENGLISH_FALLBACK
+from app.modules.agents.rules.reply import ARABIC_FALLBACK, ENGLISH_FALLBACK
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.conversations.models.conversation import ConversationMode
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.workers.ai_worker import EMPTY_RESPONSE_HANDOFF_REASON
+from app.workflows.agent_turn.worker import EMPTY_RESPONSE_HANDOFF_REASON
 from tests.integration.ai_harness import (
     FakeProviders,
     JsonObject,

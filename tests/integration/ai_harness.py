@@ -35,12 +35,13 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.agents.registry import ToolRegistry
-from app.db.models.agent import Agent, AgentStatus, AgentTool
-from app.db.models.agent_turn import AgentTurn
 from app.db.models.follow_up import FollowUp
 from app.db.models.lead import Lead
-from app.db.models.tool_execution import ToolExecution
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.models.agent_turn import AgentTurn
+from app.modules.agents.models.tool_execution import ToolExecution
+from app.modules.agents.tool_catalogue import ToolRegistry
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.models import AnalyticsEvent
 from app.modules.audit.models import AuditLog
 from app.modules.billing.models.billing import BillingInterval, Plan
@@ -53,8 +54,7 @@ from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentJob, AgentQueue
-from app.workers.ai_worker import AgentWorker
+from app.workflows.agent_turn.worker import AgentWorker
 from tests.workspace_timezone import TEST_TIMEZONE
 
 # A logical database of its own by default, and overridable so a run can point
@@ -706,7 +706,7 @@ def _redis_client(settings: Settings) -> Any:
 def ai_providers(monkeypatch: pytest.MonkeyPatch) -> FakeProviders:
     """Point the agent worker and the messaging service at the fake hosts."""
     import app.modules.conversations.services.messaging_service as messaging_module
-    import app.workers.ai_worker as ai_worker_module
+    import app.workflows.agent_turn.worker as ai_worker_module
 
     providers = FakeProviders()
     transport = providers.transport()

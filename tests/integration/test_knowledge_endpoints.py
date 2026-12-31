@@ -538,7 +538,7 @@ class StubSwitches:
 
 @pytest.fixture
 def preview(app: FastAPI) -> StubPreview:
-    from app.api.dependencies import get_knowledge_preview
+    from app.modules.agents.dependencies import get_knowledge_preview
 
     stub = StubPreview()
     app.dependency_overrides[get_knowledge_preview] = lambda: stub

@@ -17,7 +17,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.memory import build_window
+from app.modules.agents.rules.memory import build_window
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import MessageKind, ReplyActionSource
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
@@ -25,7 +26,6 @@ from app.modules.conversations.models.conversation import Message
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.shared.channel import Channel
-from app.shared.jobs.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

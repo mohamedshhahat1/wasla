@@ -25,12 +25,11 @@ from typing import Any
 
 import pytest
 
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
 from app.shared.jobs.queue import (
     DEFAULT_VISIBILITY_TIMEOUT_SECONDS,
-    AgentJob,
-    AgentQueue,
     JobEnvelope,
     Reservation,
     ReservationStage,

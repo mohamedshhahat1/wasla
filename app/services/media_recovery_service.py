@@ -33,6 +33,8 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.turn_queue import AgentJob
 from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.modules.media.repositories.media_repository import (
     ConversationMediaGate,
@@ -42,9 +44,7 @@ from app.modules.media.repositories.media_repository import (
 from app.modules.media.rules.media_horizons import claim_lease, unclaimed_horizon
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import MediaJob
-from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentJob
 from app.shared.observability.logging import get_logger
 from app.shared.storage.storage import MediaStorage
 

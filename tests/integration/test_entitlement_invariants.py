@@ -30,14 +30,14 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent_turn import (
+from app.db.models.campaign import CampaignRecipient, RecipientStatus
+from app.modules.agents.models.agent_turn import (
     AgentTurn,
     AgentTurnState,
     AITurnChargeState,
     AITurnReleaseReason,
     TurnOutcome,
 )
-from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.models.billing import (

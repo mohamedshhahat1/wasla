@@ -50,6 +50,8 @@ from sqlalchemy.sql.expression import FromClause
 from starlette.requests import Request
 
 from app.core.crypto import generate_key
+from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
+from app.modules.agents.turn_queue import AgentQueue
 from app.modules.billing.providers.checkout import RecurringProvider
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.conversations.services.messaging_service import MessagingService
@@ -59,15 +61,13 @@ from app.modules.identity.sessions.oauth_flow import OAuthFlowStore
 from app.modules.identity.sessions.reauth import ReauthProofStore
 from app.modules.media.services.media_reader import MediaReader
 from app.modules.media.workers.media_queue import MediaQueue
-from app.services.sentiment_reader import SentimentAnalyzer
-from app.services.sentiment_service import SentimentService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentQueue
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.embeddings import EmbeddingsClient
 from app.shared.redis import RedisClient
 from app.shared.storage.storage import MediaStorage, build_key
+from app.workflows.agent_turn.escalation import SentimentService
 
 # One process-local key keeps test outbox rows decryptable without putting a
 # reusable credential in the repository.

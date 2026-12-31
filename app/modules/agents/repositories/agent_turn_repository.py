@@ -16,7 +16,7 @@ from typing import Any, Final, cast
 from sqlalchemy import ColumnElement, CursorResult, and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from app.db.models.agent_turn import (
+from app.modules.agents.models.agent_turn import (
     AgentTurn,
     AgentTurnState,
     AITurnChargeState,

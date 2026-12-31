@@ -30,9 +30,9 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete, select
 
-from app.agents.orchestrator import AgentOrchestrator
-from app.agents.registry import HANDOFF_TOOL, ToolRegistry
-from app.db.models.agent_turn import TurnOutcome
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.tool_catalogue import ToolRegistry
+from app.modules.agents.tool_names import HANDOFF_TOOL
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.audit.models import AuditAction
 from app.modules.conversations.models.conversation import ConversationMode
@@ -42,6 +42,7 @@ from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.shared.openai.types import AgentReply, TokenUsage
+from app.workflows.agent_turn.orchestrator import AgentOrchestrator
 from tests.fakes import as_responses
 from tests.integration.ai_harness import (
     FakeProviders,

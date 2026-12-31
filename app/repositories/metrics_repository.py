@@ -36,7 +36,7 @@ from sqlalchemy.orm import aliased
 
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.lead import Lead, LeadStatus
-from app.db.models.sentiment import MessageSentiment
+from app.modules.agents.models.sentiment import MessageSentiment
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.channels.contracts import MessageStatus
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection

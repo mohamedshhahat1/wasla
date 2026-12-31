@@ -39,7 +39,7 @@ class MediaServing:
     Read as columns at the moment it is asked, never from mapped objects: a
     worker that loaded the conversation before a suspension would otherwise go
     on seeing the workspace it loaded (the same reasoning as
-    `app.agents.lifecycle`).
+    `app.workflows.agent_turn.lifecycle`).
     """
 
     workspace_active: bool

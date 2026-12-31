@@ -27,15 +27,12 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from app.agents.registry import (
-    SEARCH_KNOWLEDGE_TOOL,
-    ToolArgumentError,
-    build_default_registry,
-    validate_arguments,
-)
+from app.modules.agents.tool_catalogue import ToolArgumentError, validate_arguments
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.shared.exceptions import ExternalServiceError
 from app.shared.openai.client import ResponsesClient, build_http_client
 from app.shared.openai.types import Turn
+from app.workflows.agent_turn.tools import build_default_registry
 
 pytestmark = [
     pytest.mark.real_provider,

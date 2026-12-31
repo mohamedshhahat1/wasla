@@ -24,7 +24,7 @@ from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.agents.memory import build_window
+from app.modules.agents.rules.memory import build_window
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import MessageRepository

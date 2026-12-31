@@ -16,10 +16,10 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.db.models.agent import AgentStatus, AgentTool
+from app.modules.agents.models.agent import AgentStatus, AgentTool
+from app.modules.agents.services.agent_service import AgentService
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.audit.models import AuditAction
-from app.services.agent_service import AgentService
 from tests.integration.rag_harness import Indexing
 
 pytestmark = pytest.mark.integration

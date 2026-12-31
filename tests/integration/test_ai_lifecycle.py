@@ -23,7 +23,7 @@ from typing import Any
 import pytest
 from sqlalchemy import update
 
-from app.db.models.agent import Agent, AgentStatus
+from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.conversations.models.conversation import (

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.number_grounding import CURRENCY, PERCENT, check, quoted_numbers
+from app.modules.agents.rules.number_grounding import CURRENCY, PERCENT, check, quoted_numbers
 
 QUESTIONS = Path(__file__).resolve().parents[1] / "fixtures" / "rag" / "eval" / "questions.jsonl"
 ARABIC_DIGITS = {str(n): chr(0x0660 + n) for n in range(10)}

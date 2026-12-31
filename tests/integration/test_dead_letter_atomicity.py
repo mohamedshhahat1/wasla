@@ -28,7 +28,8 @@ import pytest
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from app.shared.jobs.queue import DEAD_LETTER_LIMIT, AgentQueue, DeadLetterRecord, JobEnvelope
+from app.modules.agents.turn_queue import AgentQueue
+from app.shared.jobs.queue import DEAD_LETTER_LIMIT, DeadLetterRecord, JobEnvelope
 from app.shared.jobs.retry import FailureCategory
 from tests.redis_url import redis_url_for
 

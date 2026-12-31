@@ -53,8 +53,8 @@ from typing import Any, Final
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import Agent
-from app.db.models.agent_turn import AgentTurn, AITurnChargeState
+from app.modules.agents.models.agent import Agent
+from app.modules.agents.models.agent_turn import AgentTurn, AITurnChargeState
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity
 from app.modules.billing.entitlements.entitlement_terms import (
     LEGACY_CHANNEL_TYPES,

@@ -29,12 +29,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.lifecycle import outcome_for, serving_state
 from app.db.models import Membership, Tenant, TenantRole, User
-from app.db.models.agent_turn import TurnOutcome
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.main import create_app
+from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.dependencies import get_channel_registry
@@ -54,6 +53,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token
+from app.workflows.agent_turn.lifecycle import outcome_for, serving_state
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.conftest import AllowingEntitlements, FakeDependency

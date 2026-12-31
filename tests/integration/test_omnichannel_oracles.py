@@ -37,6 +37,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.db.models.campaign import Campaign, CampaignStatus
+from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
@@ -54,14 +56,12 @@ from app.modules.conversations.services import messaging_service as messaging_mo
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
-from app.shared.jobs.queue import AgentJob, AgentQueue
 from scripts.omnichannel_invariants import (
     CAMPAIGN_INVARIANTS,
     CENSUS,

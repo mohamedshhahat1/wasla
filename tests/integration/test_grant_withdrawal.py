@@ -59,7 +59,7 @@ from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
-from app.workers.ai_worker import QUOTA_HANDOFF_REASON
+from app.workflows.agent_turn.worker import QUOTA_HANDOFF_REASON
 from scripts.omnichannel_invariants import entitlement_violations
 from tests.integration.ai_harness import FakeProviders, TurnRunner
 from tests.integration.plan_catalogue import own_plan

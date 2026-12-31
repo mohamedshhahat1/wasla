@@ -25,8 +25,8 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.registry import SCHEDULE_FOLLOW_UP_TOOL, build_default_registry
 from app.db.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.agents.tool_names import SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
@@ -40,6 +40,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.openai.types import ToolSpec
+from app.workflows.agent_turn.tools import build_default_registry
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.integration.test_omnichannel_operations import _customer, _number, _tenant

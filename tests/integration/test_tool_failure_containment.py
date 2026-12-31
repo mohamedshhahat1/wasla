@@ -27,17 +27,17 @@ from typing import Any
 
 import pytest
 
-from app.agents.registry import (
-    RECORD_LEAD_TOOL,
+from app.db.models.follow_up import FollowUp
+from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.tool_catalogue import (
     ToolContext,
     ToolDefinition,
     ToolParameter,
     ToolRegistry,
-    build_default_registry,
 )
-from app.db.models.follow_up import FollowUp
-from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.tool_names import RECORD_LEAD_TOOL
 from app.shared.exceptions import ValidationError
+from app.workflows.agent_turn.tools import build_default_registry
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

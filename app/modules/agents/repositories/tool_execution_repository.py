@@ -22,7 +22,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement
 
-from app.db.models.tool_execution import (
+from app.modules.agents.models.tool_execution import (
     ToolExecution,
     ToolExecutionReason,
     ToolExecutionState,

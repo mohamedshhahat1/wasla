@@ -1,5 +1,18 @@
 """Declarative models. Importing this package registers every table on `Base`."""
 
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.models.agent_turn import (
+    TERMINAL_AGENT_TURN_STATES,
+    AgentTurn,
+    AgentTurnState,
+)
+from app.modules.agents.models.sentiment import MessageSentiment
+from app.modules.agents.models.tool_execution import (
+    TERMINAL_TOOL_EXECUTION_STATES,
+    ToolExecution,
+    ToolExecutionReason,
+    ToolExecutionState,
+)
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import (
@@ -158,12 +171,6 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.database.base import Base
 
-from .agent import Agent, AgentStatus, AgentTool
-from .agent_turn import (
-    TERMINAL_AGENT_TURN_STATES,
-    AgentTurn,
-    AgentTurnState,
-)
 from .campaign import (
     MAX_RECIPIENT_ATTEMPTS,
     TERMINAL_CAMPAIGN_STATUSES,
@@ -199,13 +206,6 @@ from .lead import (
     clamp_score,
 )
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
-from .sentiment import MessageSentiment
-from .tool_execution import (
-    TERMINAL_TOOL_EXECUTION_STATES,
-    ToolExecution,
-    ToolExecutionReason,
-    ToolExecutionState,
-)
 
 __all__ = [
     "ACTIVE_TOPUP_STATUSES",

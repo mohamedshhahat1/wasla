@@ -113,7 +113,7 @@ def echoes_for(onboarding_mode: str | None) -> bool:
 # Guidance, not a guarantee. A model asked for brevity usually obliges and
 # sometimes does not, and tokens are not characters - a budget in tokens cannot
 # bound a length in characters, least of all across languages. So this reduces
-# how often a reply has to be shortened; `app.agents.reply` is what guarantees
+# how often a reply has to be shortened; `app.modules.agents.rules.reply` is what guarantees
 # the reply that is sent fits (AI-05).
 AGENT_INSTRUCTIONS: Final = (
     "\n\nYou are replying over WhatsApp. Keep every reply under "

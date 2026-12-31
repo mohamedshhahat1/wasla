@@ -12,12 +12,12 @@ import uuid
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
-from app.db.models.agent import AgentStatus
+from app.modules.agents.models.agent import AgentStatus
+from app.modules.agents.services.agent_service import AgentService
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.knowledge.repository import KnowledgeBaseRepository
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

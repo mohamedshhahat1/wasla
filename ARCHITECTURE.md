@@ -61,7 +61,8 @@ wasla/
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
 |   |                         workspaces, rag, knowledge, billing, channels, media, contacts,
-|   |                         conversations
+|   |                         conversations, agents
+|   |-- workflows/           work that several modules share: agent_turn
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
@@ -70,7 +71,6 @@ wasla/
 |   |-- services/            business logic / use cases, of what has not moved yet
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
 |   |                         (the list of routers, and the routes that have not moved yet)
-|   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
 |   |                         queues; follow-up, campaign, billing, email, retention and upload
 |   |                         recovery polling PostgreSQL; and the lease reaper. A loop that belongs

@@ -52,6 +52,8 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.channels.providers.whatsapp.client import (
     build_http_client as build_whatsapp_client,
@@ -61,7 +63,6 @@ from app.modules.media.repositories.media_repository import ConversationMediaGat
 from app.modules.media.services.media_reader import MediaReader
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
-from app.repositories.agent_turn_repository import AgentTurnRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.dispatch import (
@@ -71,7 +72,7 @@ from app.shared.jobs.dispatch import (
     job_span,
     record_success,
 )
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope, MalformedJobError
+from app.shared.jobs.queue import JobEnvelope, MalformedJobError
 from app.shared.jobs.retry import IDEMPOTENT_RETRY, NO_RETRY, FailureCategory
 from app.shared.observability.logging import get_logger
 from app.shared.observability.tracing import JOB_OUTCOME

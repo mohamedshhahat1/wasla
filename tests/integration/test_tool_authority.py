@@ -28,16 +28,11 @@ import pytest
 from sqlalchemy import insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.registry import (
-    HANDOFF_TOOL,
-    RECORD_LEAD_TOOL,
-    SCHEDULE_FOLLOW_UP_TOOL,
-    ToolContext,
-    build_default_registry,
-)
-from app.db.models.agent import Agent, AgentStatus, AgentTool
-from app.db.models.agent_turn import TurnOutcome
-from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
+from app.modules.agents.tool_catalogue import ToolContext
+from app.modules.agents.tool_names import HANDOFF_TOOL, RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.analytics.models import AnalyticsEventType
 from app.modules.audit.models import AuditLog
 from app.modules.channels.models.whatsapp import WhatsAppAccount
@@ -52,6 +47,7 @@ from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.lead_service import ExtractedLead, LeadService
 from app.shared.exceptions import ConflictError
+from app.workflows.agent_turn.tools import build_default_registry
 from tests.integration.ai_harness import (
     FakeProviders,
     JsonObject,

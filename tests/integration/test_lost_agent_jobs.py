@@ -16,7 +16,13 @@ import pytest
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 
-from app.db.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
+from app.modules.agents.models.agent_turn import AgentTurn, AgentTurnState, TurnOutcome
+from app.modules.agents.repositories.agent_turn_repository import (
+    INGESTION_HOLDER,
+    AgentTurnRepository,
+    LostTurnSweep,
+)
+from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.conversations.models.conversation import (
@@ -28,15 +34,10 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.agent_turn_repository import (
-    INGESTION_HOLDER,
-    AgentTurnRepository,
-    LostTurnSweep,
-)
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
-from app.shared.jobs.queue import AgentJob, AgentQueue, JobEnvelope
+from app.shared.jobs.queue import JobEnvelope
 from app.shared.redis import RedisClient
 from app.workers.inbound_recovery import (
     LOST_TURN_HANDOFF_REASON,

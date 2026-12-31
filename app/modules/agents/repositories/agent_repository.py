@@ -5,9 +5,10 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import ColumnElement
+from sqlalchemy import ColumnElement, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.agent import (
+from app.modules.agents.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
     DEFAULT_MEMORY_MESSAGE_LIMIT,
     DEFAULT_MEMORY_TOKEN_BUDGET,
@@ -17,6 +18,8 @@ from app.db.models.agent import (
     AgentTool,
 )
 from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.rag.models import Document, DocumentStatus
+from app.modules.rag.repository import _answering_agent_can_search
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 
@@ -190,3 +193,19 @@ class AgentToolRepository(TenantScopedRepository[AgentTool]):
     async def set_enabled(self, grant: AgentTool, *, enabled: bool) -> AgentTool:
         grant.enabled = enabled
         return grant
+
+
+async def knowledge_unreachable(session: AsyncSession, *, tenant_id: uuid.UUID) -> bool:
+    """Whether this workspace has ready documents no answering agent can search (RC-7).
+
+    Scoped by `tenant_id` in both halves: the documents and the grant.
+    """
+    found = await session.scalar(
+        select(
+            select(Document.id)
+            .where(Document.tenant_id == tenant_id, Document.status == DocumentStatus.READY)
+            .exists()
+            & ~_answering_agent_can_search(tenant_id)
+        )
+    )
+    return bool(found)

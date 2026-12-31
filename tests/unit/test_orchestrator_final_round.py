@@ -21,13 +21,9 @@ from typing import Any
 import httpx
 import pytest
 
-from app.agents.registry import (
-    HANDOFF_TOOL,
-    SEARCH_KNOWLEDGE_TOOL,
-    ToolDefinition,
-    ToolRegistry,
-)
-from app.db.models.agent_turn import TurnOutcome
+from app.modules.agents.models.agent_turn import TurnOutcome
+from app.modules.agents.tool_catalogue import ToolDefinition, ToolRegistry
+from app.modules.agents.tool_names import HANDOFF_TOOL, SEARCH_KNOWLEDGE_TOOL
 from app.shared.openai.client import ResponsesClient
 from app.shared.openai.types import AgentReply, ToolCall
 from tests.fakes import as_http_client
