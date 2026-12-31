@@ -122,13 +122,17 @@ MUTANTS: tuple[Mutant, ...] = (
         "M3",
         "route outbound to the contact's phone instead of the conversation's participant",
         (
+            # With the line that addresses the message: the check that refuses an
+            # authentication template reads the participant the same way.
             Edit(
                 MESSAGING,
                 "        participant = await self._identities.require_by_id("
-                "conversation.participant_identity_id)\n",
+                "conversation.participant_identity_id)\n"
+                "        recipient = adapter.address(participant)\n",
                 "        participant = await self._identities.phone_of(conversation.contact_id)"
                 " or await self._identities.require_by_id("
-                "conversation.participant_identity_id)\n",
+                "conversation.participant_identity_id)\n"
+                "        recipient = adapter.address(participant)\n",
             ),
         ),
         (f"{IDENTITY}::test_a_reply_goes_to_the_participant_even_after_the_contact_gains_a_phone",),
@@ -353,17 +357,29 @@ MUTANTS: tuple[Mutant, ...] = (
         "B2",
         "hand a live text turn off before its message has an id",
         (
+            # Down to the direction: an echo and an imported line are staged the
+            # same way, and neither is handed to an agent.
             Edit(
                 CONVERSATION_REPOSITORY,
                 "            id=uuid.uuid4(),\n            tenant_id=self.tenant_id,\n"
                 "            conversation_id=conversation_id,\n"
-                "            connection_id=connection_id,\n",
+                "            connection_id=connection_id,\n"
+                "            wa_message_id=provider_message_id,\n"
+                "            direction=MessageDirection.INBOUND,\n",
                 "            tenant_id=self.tenant_id,\n"
                 "            conversation_id=conversation_id,\n"
-                "            connection_id=connection_id,\n",
+                "            connection_id=connection_id,\n"
+                "            wa_message_id=provider_message_id,\n"
+                "            direction=MessageDirection.INBOUND,\n",
             ),
         ),
-        (f"{LIVE}::test_a_text_message_hands_off_a_turn_naming_that_message",),
+        (
+            f"{LIVE}::test_a_text_message_hands_off_a_turn_naming_that_message",
+            # The test above cannot see this alone: its session flushes by
+            # itself, so the message gets its id anyway. The application's own
+            # session does not, and this one runs on that.
+            f"{LIVE}::test_a_live_text_turn_is_claimed_rather_than_dead_lettered",
+        ),
     ),
     Mutant(
         "B3",
