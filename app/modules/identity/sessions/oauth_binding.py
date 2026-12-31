@@ -60,7 +60,7 @@ from typing import Final
 
 from fastapi import Request, Response
 
-from app.core.oauth_flow import FLOW_TTL_SECONDS
+from app.modules.identity.sessions.oauth_flow import FLOW_TTL_SECONDS
 from app.shared.config.settings import Settings
 from app.shared.security.secure_compare import secrets_match
 

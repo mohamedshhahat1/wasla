@@ -23,9 +23,9 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import PlatformRole
-from app.db.models.user import User
-from app.platform.owner_service import PlatformRoleService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.identity.services.platform_roles import PlatformRoleService
 from app.shared.exceptions import ValidationError
 
 pytestmark = pytest.mark.integration

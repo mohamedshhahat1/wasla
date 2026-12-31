@@ -16,7 +16,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.token_store import RefreshTokenStore
 from app.db.models import (
     InvitationStatus,
     PlatformRole,
@@ -24,11 +23,12 @@ from app.db.models import (
     TenantRole,
 )
 from app.db.models.tenant import Tenant
+from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.repositories.invitation_repository import InvitationRepository
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.tenant_repository import TenantRepository
-from app.repositories.user_repository import UserRepository
-from app.services.auth_service import AuthService
 from app.services.invitation_service import InvitationService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (

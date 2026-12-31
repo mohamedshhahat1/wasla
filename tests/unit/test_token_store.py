@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from redis.exceptions import ConnectionError
 
-from app.core.token_store import RefreshTokenStore
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.exceptions import DependencyUnavailableError
 from tests.fakes import as_redis_client
 

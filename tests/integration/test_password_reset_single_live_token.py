@@ -44,10 +44,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models import User
-from app.db.models.password_reset import PasswordResetToken
 from app.main import create_app
+from app.modules.identity.models.password_reset import PasswordResetToken
+from app.modules.identity.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.modules.notifications.models import OutboundEmail
-from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.security.security import generate_reset_token, hash_password

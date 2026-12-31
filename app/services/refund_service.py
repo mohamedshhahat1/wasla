@@ -42,11 +42,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing_incident import BillingIncidentKind
 from app.db.models.invoice import Payment
-from app.db.models.user import User
 from app.integrations.billing.base import ProviderError
 from app.integrations.billing.checkout import CheckoutProvider, RefundRequest
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.services.billing_incident_service import raise_incident
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

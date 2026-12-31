@@ -24,11 +24,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.dependencies import ChannelRegistryDep, PlatformStaffDep
+from app.api.dependencies import ChannelRegistryDep
 from app.channels.policy import ChannelState
 from app.db.models.channel_capacity import CapacityReductionCause, CapacityReductionStatus
 from app.db.models.tenant import Tenant
 from app.modules.audit.dependencies import PlatformAccessAuditDep
+from app.modules.identity.dependencies import PlatformStaffDep
 from app.platform.capacity_reduction_queue import CapacityReductionQueue
 from app.schemas.channel_capacity import ChannelCapacityRead
 from app.schemas.channel_connection import ChannelConnectionRead

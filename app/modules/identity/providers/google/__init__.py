@@ -6,7 +6,7 @@ users. `client` performs the authorization-code exchange. Neither knows what a
 session is; that decision belongs to the service layer.
 """
 
-from app.integrations.google.oidc import (
+from app.modules.identity.providers.google.oidc import (
     GOOGLE_ISSUERS,
     GOOGLE_JWKS_URL,
     ID_TOKEN_ALGORITHM,

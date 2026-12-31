@@ -84,7 +84,6 @@ from app.db.models.conversation import (
 from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp_template import PLACEHOLDER, TemplateStatus
 from app.integrations.whatsapp.client import (
     MARKETING_OPTED_OUT_CODE,
@@ -95,6 +94,7 @@ from app.integrations.whatsapp.client import (
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository

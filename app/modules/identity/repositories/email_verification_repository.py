@@ -22,7 +22,7 @@ from typing import Any, cast
 from sqlalchemy import CursorResult, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.email_verification import EmailVerificationChallenge
+from app.modules.identity.models.email_verification import EmailVerificationChallenge
 
 
 class EmailVerificationRepository:

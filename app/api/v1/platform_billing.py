@@ -29,11 +29,11 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.api.dependencies import PlatformOwnerDep, PlatformStaffDep
 from app.db.models.billing import BillingInterval, PlanScope, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncidentKind, BillingIncidentStatus
 from app.db.models.invoice import InvoicePurpose, InvoiceStatus, PaymentStatus
 from app.modules.audit.dependencies import PlatformAccessAuditDep
+from app.modules.identity.dependencies import PlatformOwnerDep, PlatformStaffDep
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.schemas.platform_billing import (

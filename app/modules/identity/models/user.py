@@ -25,7 +25,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.enums import PLATFORM_ROLE_TYPE, PlatformRole
+from app.modules.identity.models.enums import PLATFORM_ROLE_TYPE, PlatformRole
 from app.shared.database.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.text.locales import MAX_LOCALE_LENGTH, locale_check_sql
 

@@ -22,8 +22,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.user import User
 
 # What a system actor is called in the log. A name rather than a blank, because
 # "nobody did this, time did" is a real answer to "who cancelled my plan".

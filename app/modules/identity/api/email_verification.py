@@ -23,8 +23,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.api.dependencies import CurrentUserDep
-from app.services.email_verification_service import EmailVerificationService
+from app.modules.identity.dependencies import CurrentUserDep
+from app.modules.identity.services.email_verification_service import EmailVerificationService
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
 from app.shared.security.rate_limit import RateLimiter

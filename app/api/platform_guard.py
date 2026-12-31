@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import Request
 
-from app.api.dependencies import PlatformStaffDep
+from app.modules.identity.dependencies import PlatformStaffDep
 from app.shared.exceptions import RecentSignInRequiredError
 from app.shared.http.dependencies import SettingsDep
 from app.shared.http.rate_limits import RateLimiterDep

@@ -85,9 +85,9 @@ from app.db.models.invoice import (
 from app.db.models.membership import Membership
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.checkout import SavedMethodCharge
 from app.modules.audit.models import AuditLog
+from app.modules.identity.models.user import User
 from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module

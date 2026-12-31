@@ -16,9 +16,9 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.api.dependencies import PlatformOwnerDep, PlatformStaffDep
 from app.db.models.topup import TopupEntitlement, TopupScope, TopupSource, TopupStatus
 from app.modules.audit.dependencies import PlatformAccessAuditDep
+from app.modules.identity.dependencies import PlatformOwnerDep, PlatformStaffDep
 from app.platform.custom_plan_admin import CustomPlanAdmin
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.tenant_billing_summary import TenantBillingSummaryBuilder

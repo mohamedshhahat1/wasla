@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.crypto import CredentialCipher
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.providers.base import validate_address
 from app.modules.notifications.repository import EmailOutboxRepository

@@ -50,11 +50,11 @@ from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp import ownership as ownership_module
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
+from app.modules.identity.models.user import User
 from app.services.channel_capacity import (
     ChannelCapacityExceededError,
     ChannelTypeNotAllowedError,

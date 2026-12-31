@@ -37,9 +37,9 @@ from app.db.models.conversation import ConversationMode
 from app.db.models.enums import TenantRole
 from app.db.models.membership import Membership
 from app.db.models.sentiment import SentimentLabel
-from app.db.models.user import User
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.audit.models import AuditAction
+from app.modules.identity.models.user import User
 from app.services.inbox_service import InboxService
 from app.shared.openai.types import AgentReply, TokenUsage
 from tests.fakes import as_responses

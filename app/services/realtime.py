@@ -47,7 +47,7 @@ from starlette.types import Receive, Scope, Send
 
 from app.db.models.enums import MembershipStatus
 from app.db.models.membership import Membership
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.services import realtime_streams
 from app.services.workspace_serving import workspace_is_served
 from app.shared.database.session import Database

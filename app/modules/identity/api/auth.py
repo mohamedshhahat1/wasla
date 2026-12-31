@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from fastapi import APIRouter, status
 
-from app.api.dependencies import (
+from app.modules.identity.dependencies import (
     AccountServiceDep,
     AuthServiceDep,
     CurrentUserDep,
     VerifiedUserDep,
 )
-from app.db.models import User
-from app.schemas.auth import (
+from app.modules.identity.models.user import User
+from app.modules.identity.schemas.auth import (
     AccessTokenResponse,
     AccountDeleteRequest,
     AccountStateResponse,
@@ -27,17 +27,17 @@ from app.schemas.auth import (
     WorkspaceSummary,
     WorkspaceSwitchRequest,
 )
-from app.schemas.password_reset import (
+from app.modules.identity.schemas.password_reset import (
     PasswordResetConfirmPayload,
     PasswordResetRequestedResponse,
     PasswordResetRequestPayload,
 )
-from app.services.auth_service import (
+from app.modules.identity.services.auth_service import (
     AuthenticatedSession,
     EmailAlreadyRegisteredError,
     WorkspaceContext,
 )
-from app.services.password_reset_service import (
+from app.modules.identity.services.password_reset_service import (
     RESET_REQUESTED_MESSAGE,
     PasswordResetService,
 )

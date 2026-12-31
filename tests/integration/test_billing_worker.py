@@ -22,7 +22,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.token_store import RefreshTokenStore
 from app.db.models.billing import (
     BillingInterval,
     Plan,
@@ -34,12 +33,13 @@ from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,
 )
 from app.repositories.invoice_repository import InvoiceRepository
-from app.services.auth_service import AuthService
 from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
 from app.workers.billing_worker import BillingWorker

@@ -31,9 +31,9 @@ from app.db.models.custom_plan_offer import (
     CustomPlanOfferStatus,
     offer_may_move,
 )
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.custom_plan_offer_repository import CustomPlanOfferRepository
 from app.schemas.custom_plan import (
     CUSTOM_PLAN_KEYS,

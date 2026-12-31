@@ -25,9 +25,9 @@ from app.db.models.custom_plan_offer import (
     offer_may_move,
 )
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.custom_plan_offer_repository import PlatformCustomPlanOfferRepository
 from app.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate

@@ -13,12 +13,13 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete, func, select, update
 
-from app.api.dependencies import CurrentUser, get_current_user
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.enums import PlatformRole, TenantRole
+from app.db.models.enums import TenantRole
 from app.db.models.rate_card import WhatsAppRateCard
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.dependencies import CurrentUser, get_current_user
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.shared.database.session import Database
 from app.shared.security.security import TokenClaims, TokenType
 from tests.integration.campaign_api import API, client_for

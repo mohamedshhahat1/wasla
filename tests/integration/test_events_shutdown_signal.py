@@ -38,7 +38,7 @@ from redis.asyncio import Redis
 
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.services.realtime import issue_ticket
 from app.shared.database.session import Database
 from app.shared.observability.telemetry import COUNTER_PREFIX

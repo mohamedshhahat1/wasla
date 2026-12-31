@@ -21,12 +21,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import BillingInterval, Plan
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccountStatus
 from app.integrations.billing import MANUAL_PROVIDER
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository, PlatformAuditLogRepository
+from app.modules.identity.models.user import User
 from app.services.subscription_service import SubscriptionService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from tests.fake_ownership import FakeOwnershipVerifier

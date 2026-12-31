@@ -28,17 +28,14 @@ from app.api.platform_guard import platform_guard
 from app.api.v1 import (
     agents,
     analytics,
-    auth,
     billing,
     campaign_segments,
     campaigns,
     channel_connections,
     contacts,
     conversations,
-    email_verification,
     events,
     follow_ups,
-    google_oauth,
     invitations,
     invoices,
     knowledge,
@@ -58,6 +55,7 @@ from app.api.v1 import (
     workspaces,
 )
 from app.modules.audit import api as audit
+from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.notifications import api as email_webhooks
 from app.modules.usage import api as usage
 from app.shared.http.rate_limits import campaign_rate_limit, workspace_rate_limit

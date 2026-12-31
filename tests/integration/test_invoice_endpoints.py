@@ -24,12 +24,12 @@ from httpx import AsyncClient
 from app.api.dependencies import (
     ActiveWorkspace,
     get_active_workspace,
-    get_current_user,
     get_invoice_service,
     get_platform_billing_service,
 )
 from app.db.models import Membership, PlatformRole, Tenant, TenantRole, TenantStatus, User
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
+from app.modules.identity.dependencies import get_current_user
 from app.shared.exceptions import ConflictError, TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
 
@@ -182,7 +182,7 @@ def _as(app: FastAPI, role: TenantRole) -> None:
 
 
 def _as_platform(app: FastAPI, platform_role: PlatformRole | None) -> None:
-    from app.api.dependencies import CurrentUser
+    from app.modules.identity.dependencies import CurrentUser
     from app.shared.security.security import TokenClaims, TokenType
 
     user = User(

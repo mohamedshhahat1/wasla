@@ -48,7 +48,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher
 from app.db.models.channel import ConnectionHealth
-from app.db.models.user import User
 from app.db.models.whatsapp import (
     OnboardingMethod,
     OnboardingMode,
@@ -63,6 +62,7 @@ from app.integrations.whatsapp.onboarding import (
 from app.integrations.whatsapp.ownership import OwnershipVerifier
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.credential_service import CredentialService, connection_context

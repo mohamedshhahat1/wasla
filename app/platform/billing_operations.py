@@ -53,9 +53,9 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.user import User
 from app.integrations.billing import build_checkout_provider
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.user import User
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.invoice_repository import InvoiceRepository
 from app.schemas.platform_billing import (

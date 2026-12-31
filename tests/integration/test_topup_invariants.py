@@ -18,9 +18,9 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import TOPUP_LIMITS, BillingInterval, LimitKey, PlanScope
-from app.db.models.enums import PlatformRole
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.db.models.user import User
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.plan_admin import PlanCatalogAdmin

@@ -45,12 +45,13 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.conversation import ConversationMode
-from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
+from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantCreate, TopupGrantWithdraw

@@ -27,8 +27,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.registry import HANDOFF_TOOL, RECORD_LEAD_TOOL
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.user import User
 from app.services.agent_service import AgentService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError

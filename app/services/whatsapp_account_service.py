@@ -38,11 +38,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.channel import ConnectionDisabledReason
 from app.db.models.messaging_limit import LimitSource
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.ownership import OwnershipVerifier, VerifiedNumber
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.channel_capacity import ChannelCapacityGuard

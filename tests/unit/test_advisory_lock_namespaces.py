@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import ast
 
-from app.platform import hierarchy
-from app.services import password_reset_service, workspace_service
+from app.modules.identity.services import password_reset_service
+from app.modules.identity.services import platform_authority as hierarchy
+from app.services import workspace_service
 from app.shared.database import advisory_locks
 from tests.app_modules import app_modules
 

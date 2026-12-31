@@ -64,7 +64,6 @@ from app.db.models.invoice import (
     payment_may_move,
 )
 from app.db.models.payment_event import MAX_DETAIL_LENGTH, PaymentEvent
-from app.db.models.user import User
 from app.integrations.billing.checkout import (
     CallbackEvent,
     CheckoutProvider,
@@ -73,6 +72,7 @@ from app.integrations.billing.checkout import (
 )
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.repositories.topup_repository import TopupPurchaseRepository

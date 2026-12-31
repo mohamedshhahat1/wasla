@@ -31,8 +31,8 @@ from app.db.models.lead import (
 )
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.identity.models.user import User
 from app.repositories.lead_repository import LeadFilters, LeadRepository
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError

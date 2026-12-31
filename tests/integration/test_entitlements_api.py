@@ -26,9 +26,10 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.enums import PlatformRole, TenantRole
+from app.db.models.enums import TenantRole
 from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditActorKind
+from app.modules.identity.models.enums import PlatformRole
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.shared.channel import Channel
 from tests.billing_fixtures import add_owner

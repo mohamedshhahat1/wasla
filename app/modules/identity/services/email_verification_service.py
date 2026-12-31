@@ -21,17 +21,19 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import User
-from app.db.models.email_verification import (
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
     EmailVerificationChallenge,
 )
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
+from app.modules.identity.repositories.email_verification_repository import (
+    EmailVerificationRepository,
+)
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.repositories.email_verification_repository import EmailVerificationRepository
 from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError, ValidationError
 from app.shared.observability.logging import get_logger

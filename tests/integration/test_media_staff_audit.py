@@ -21,8 +21,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import MessageOrigin
 from app.db.models.media import MediaStorageState
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.user import User
 from app.services import messaging_service as messaging_module
 from app.services.media_service import MediaService
 from app.services.messaging_service import MessagingService

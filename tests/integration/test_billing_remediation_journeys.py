@@ -42,8 +42,8 @@ from app.db.models.invoice import (
 )
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.identity.models.user import User
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.schemas.platform_billing import PlanMigrationCreate, PlanVersionCreate

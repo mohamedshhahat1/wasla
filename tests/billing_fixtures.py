@@ -26,7 +26,7 @@ from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.services.plan_catalog import PlanCatalog
 
 

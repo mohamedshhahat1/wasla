@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, status
 
 from app.api.dependencies import InvitationServiceDep, SeatDep, TenantAdminDep
 from app.db.models import TenantInvitation, User
-from app.schemas.auth import WorkspaceSummary
+from app.modules.identity.schemas.auth import WorkspaceSummary
 from app.schemas.invitation import (
     InvitationAcceptedResponse,
     InvitationAcceptRequest,

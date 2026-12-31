@@ -40,11 +40,11 @@ from app.api.dependencies import (
     ActiveWorkspaceDep,
     TenantAdminDep,
     TenantOwnerDep,
-    VerifiedUserDep,
     WorkspaceMembershipDep,
     WorkspaceServiceDep,
 )
 from app.db.models import Tenant
+from app.modules.identity.dependencies import VerifiedUserDep
 from app.schemas.workspace import (
     CampaignSettingsRead,
     CampaignSettingsUpdateRequest,

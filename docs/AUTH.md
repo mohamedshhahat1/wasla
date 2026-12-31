@@ -167,7 +167,7 @@ Every protected operation answers five questions: who is the user, which members
 
 Planned future tenant roles: `SALES`, `SUPPORT`, `MANAGER`. Platform and tenant scopes never share authorization dependencies: owning a workspace grants nothing across the platform, and platform staff hold no workspace membership implicitly.
 
-Authorization is expressed as dependencies built by `require_tenant_roles(...)` and `require_platform_roles(...)` in `app/api/dependencies.py`, so a route cannot be written that forgets the check.
+Authorization is expressed as dependencies built by `require_tenant_roles(...)` in `app/api/dependencies.py` and `require_platform_roles(...)` in `app/modules/identity/dependencies.py`, so a route cannot be written that forgets the check.
 
 ## Workspace context
 

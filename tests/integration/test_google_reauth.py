@@ -34,16 +34,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.oauth_binding import hash_binding
-from app.core.oauth_flow import FlowKind, OAuthFlow
-from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.db.models import Tenant, User
-from app.db.models.identity import FederatedIdentity, IdentityProvider
-from app.integrations.google.oidc import GoogleIdentityClaims
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
-from app.services.auth_service import AuthService
-from app.services.google_auth_service import GoogleAuthService
+from app.modules.identity.models.identity import FederatedIdentity, IdentityProvider
+from app.modules.identity.providers.google.oidc import GoogleIdentityClaims
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.services.google_auth_service import GoogleAuthService
+from app.modules.identity.sessions.oauth_binding import hash_binding
+from app.modules.identity.sessions.oauth_flow import FlowKind, OAuthFlow
+from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token, hash_password
@@ -277,7 +277,7 @@ def _service(
     flow: OAuthFlow | None,
     claims: GoogleIdentityClaims,
 ) -> GoogleAuthService:
-    from app.core.token_store import RefreshTokenStore
+    from app.modules.identity.sessions.token_store import RefreshTokenStore
 
     return GoogleAuthService(
         session=session,

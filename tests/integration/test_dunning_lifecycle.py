@@ -63,13 +63,13 @@ from app.db.models.invoice import (
 )
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.integrations.billing import paymob
 from app.integrations.billing.paymob import hmac_signature
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository

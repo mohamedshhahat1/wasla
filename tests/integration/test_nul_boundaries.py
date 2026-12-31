@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import get_entitlement_service
 from app.db.models import Tenant
 from app.db.models.conversation import Message
-from app.schemas.auth import MAXIMUM_NAME_LENGTH
+from app.modules.identity.schemas.auth import MAXIMUM_NAME_LENGTH
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.observability.telemetry import UNHANDLED_ERRORS

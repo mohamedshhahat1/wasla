@@ -79,7 +79,6 @@ from app.db.models.invoice import (
     PaymentStatus,
 )
 from app.db.models.membership import Membership
-from app.db.models.user import User
 from app.integrations.billing.base import ProviderError, ProviderFailureClass
 from app.integrations.billing.checkout import (
     ChargeNotSentError,
@@ -88,6 +87,7 @@ from app.integrations.billing.checkout import (
     RecurringUnavailableError,
     SavedMethodCharge,
 )
+from app.modules.identity.models.user import User
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.repositories.payment_method_repository import PaymentMethodRepository
 from app.services.billing_incident_service import raise_incident

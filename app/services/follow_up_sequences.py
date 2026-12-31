@@ -51,9 +51,9 @@ from app.db.models.follow_up_sequence import (
     SequenceRunState,
 )
 from app.db.models.lead import ActorKind, Lead, LeadStatus
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.consent_repository import ContactConsentRepository
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings

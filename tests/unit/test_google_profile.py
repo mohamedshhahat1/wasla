@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from app.db.models.user import User
-from app.integrations.google.oidc import GoogleIdentityClaims
-from app.services.google_auth_service import GoogleAuthService
+from app.modules.identity.models.user import User
+from app.modules.identity.providers.google.oidc import GoogleIdentityClaims
+from app.modules.identity.services.google_auth_service import GoogleAuthService
 
 SUBJECT = "109876543210987654321"
 EMAIL = "person@example.com"

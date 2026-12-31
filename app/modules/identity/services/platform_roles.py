@@ -27,11 +27,11 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import PlatformRole
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.platform.hierarchy import (
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.identity.services.platform_authority import (
     live_platform_role,
     live_platform_staff,
     require_surviving_platform_owner,
@@ -103,7 +103,8 @@ class PlatformRoleService:
         owners, then revoke the survivor, and the guard says yes. No adversary
         is required; that is just the order an operator does things in.
 
-        The filter now comes from `app.platform.hierarchy`, shared with the
+        The filter now comes from
+        `app.modules.identity.services.platform_authority`, shared with the
         account lifecycle. The defect was never a wrong `WHERE` clause - it was
         that "is a platform owner" had two independent spellings which disagreed
         about what a deleted account is.

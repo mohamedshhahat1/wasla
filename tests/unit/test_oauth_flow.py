@@ -18,20 +18,20 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from app.core.oauth_binding import hash_binding
-from app.core.oauth_flow import (
-    FLOW_TTL_SECONDS,
-    KEY_PREFIX,
-    FlowKind,
-    OAuthFlowStore,
-    code_challenge,
-)
-from app.integrations.google.client import (
+from app.modules.identity.providers.google.client import (
     GOOGLE_AUTHORIZATION_URL,
     MAX_CODE_LENGTH,
     SCOPES,
     GoogleExchangeError,
     GoogleOAuthClient,
+)
+from app.modules.identity.sessions.oauth_binding import hash_binding
+from app.modules.identity.sessions.oauth_flow import (
+    FLOW_TTL_SECONDS,
+    KEY_PREFIX,
+    FlowKind,
+    OAuthFlowStore,
+    code_challenge,
 )
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.redis import RedisClient

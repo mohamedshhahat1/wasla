@@ -49,8 +49,8 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction
+from app.modules.identity.models.user import User
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.topup_repository import (
     PlatformTopupPurchaseRepository,

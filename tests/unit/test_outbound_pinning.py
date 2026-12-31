@@ -510,7 +510,7 @@ def test_the_discovery_finds_the_modules_it_is_supposed_to() -> None:
     assert len(modules) >= 8, sorted(modules)
     assert modules["app.shared.security.net"] == {"constructs"}
     assert "constructs" in modules["app.modules.notifications.providers.resend"]
-    assert modules["app.integrations.google.oidc"] == {"guarded"}
+    assert modules["app.modules.identity.providers.google.oidc"] == {"guarded"}
 
 
 def test_no_integration_builds_an_unguarded_client() -> None:

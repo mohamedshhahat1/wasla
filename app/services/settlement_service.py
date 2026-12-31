@@ -84,10 +84,10 @@ from app.db.models.invoice import (
     Payment,
     invoice_may_move,
 )
-from app.db.models.user import User
 from app.integrations.billing.checkout import CallbackEvent
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.billing_repository import (
     BillingAdjustmentRepository,
     PlanRepository,

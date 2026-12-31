@@ -27,7 +27,7 @@ from app.db.models.conversation import (
     MessageDirection,
     MessageKind,
 )
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 
 #: The most a conversation's unread count says (UR-03): the screen shows "99+".
 UNREAD_CAP: Final = 100

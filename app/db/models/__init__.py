@@ -2,6 +2,19 @@
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.identity.models.email_verification import (
+    DEFAULT_MAX_VERIFICATION_ATTEMPTS,
+    DEFAULT_VERIFICATION_TTL_SECONDS,
+    EmailVerificationChallenge,
+)
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.identity import (
+    MAX_PROVIDER_SUBJECT_LENGTH,
+    FederatedIdentity,
+    IdentityProvider,
+)
+from app.modules.identity.models.password_reset import PasswordResetToken
+from app.modules.identity.models.user import User
 from app.modules.notifications.models import (
     TERMINAL_EMAIL_STATUSES,
     EmailStatus,
@@ -80,18 +93,7 @@ from .conversation import (
     MessageStatus,
 )
 from .custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
-from .email_verification import (
-    DEFAULT_MAX_VERIFICATION_ATTEMPTS,
-    DEFAULT_VERIFICATION_TTL_SECONDS,
-    EmailVerificationChallenge,
-)
-from .enums import (
-    InvitationStatus,
-    MembershipStatus,
-    PlatformRole,
-    TenantRole,
-    TenantStatus,
-)
+from .enums import InvitationStatus, MembershipStatus, TenantRole, TenantStatus
 from .follow_up import (
     MAX_ATTEMPTS,
     TERMINAL_FOLLOW_UP_STATUSES,
@@ -100,11 +102,6 @@ from .follow_up import (
 )
 from .follow_up_sequence import FollowUpSequenceRun
 from .follow_up_settings import FollowUpSettings
-from .identity import (
-    MAX_PROVIDER_SUBJECT_LENGTH,
-    FederatedIdentity,
-    IdentityProvider,
-)
 from .invitation import TenantInvitation
 from .invoice import (
     TERMINAL_INVOICE_STATUSES,
@@ -145,7 +142,6 @@ from .media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
 from .media_purge import MediaPurgeObject
 from .membership import Membership
 from .messaging_limit import LimitSource, PortfolioKeyKind, WhatsAppBusinessPortfolio
-from .password_reset import PasswordResetToken
 from .payment_event import PaymentEvent
 from .payment_method import PaymentMethod, PaymentMethodStatus
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
@@ -176,7 +172,6 @@ from .topup import (
     TopupStatus,
     TopupValidity,
 )
-from .user import User
 from .whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,

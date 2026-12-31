@@ -15,14 +15,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import (
-    ActiveWorkspace,
-    get_active_workspace,
-    get_agent_service,
-    get_auth_service,
-)
+from app.api.dependencies import ActiveWorkspace, get_active_workspace, get_agent_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
+from app.modules.identity.dependencies import get_auth_service
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
 from tests.conftest import FakeDependency

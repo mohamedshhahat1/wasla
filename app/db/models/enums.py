@@ -19,17 +19,6 @@ class TenantStatus(StrEnum):
     SUSPENDED = "suspended"
 
 
-class PlatformRole(StrEnum):
-    """Roles that act across every tenant. Reserved for platform staff.
-
-    Customers never hold a platform role; their permissions live on a
-    membership and are therefore always scoped to one tenant.
-    """
-
-    PLATFORM_OWNER = "platform_owner"
-    PLATFORM_ADMIN = "platform_admin"
-
-
 class TenantRole(StrEnum):
     """Roles held inside one tenant, through a membership."""
 
@@ -63,7 +52,6 @@ class InvitationStatus(StrEnum):
 # One shared type object per enum, reused by every column that needs it, so the
 # PostgreSQL type is created exactly once.
 TENANT_STATUS_TYPE = _enum_type(TenantStatus, name="tenant_status")
-PLATFORM_ROLE_TYPE = _enum_type(PlatformRole, name="platform_role")
 TENANT_ROLE_TYPE = _enum_type(TenantRole, name="tenant_role")
 INVITATION_STATUS_TYPE = _enum_type(InvitationStatus, name="invitation_status")
 MEMBERSHIP_STATUS_TYPE = _enum_type(MembershipStatus, name="membership_status")

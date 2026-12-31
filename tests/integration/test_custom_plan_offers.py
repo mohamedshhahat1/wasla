@@ -47,7 +47,6 @@ from app.db.models.billing import (
 )
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
 from app.db.models.custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
-from app.db.models.enums import PlatformRole
 from app.db.models.invoice import (
     Invoice,
     InvoicePurpose,
@@ -58,9 +57,10 @@ from app.db.models.invoice import (
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement
-from app.db.models.user import User
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.plan_admin import PlanCatalogAdmin

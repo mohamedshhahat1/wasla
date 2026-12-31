@@ -38,9 +38,9 @@ from app.db.models.billing import (
 from app.db.models.invoice import Invoice, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.checkout import CallbackEvent
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.identity.models.user import User
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.services.checkout_service import (

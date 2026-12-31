@@ -43,7 +43,7 @@ from app.db.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
+from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.membership import Membership
 from app.db.models.payment_event import PaymentEvent
@@ -56,10 +56,11 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.plan_admin import PlanCatalogAdmin

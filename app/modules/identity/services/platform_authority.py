@@ -41,8 +41,8 @@ from typing import Final
 from sqlalchemy import ColumnElement, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.enums import PlatformRole
-from app.db.models.user import User
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.shared.database import advisory_locks
 from app.shared.exceptions import PermissionDeniedError, ValidationError
 

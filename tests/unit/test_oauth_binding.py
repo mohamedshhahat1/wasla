@@ -19,7 +19,7 @@ from fastapi import Response
 from starlette.datastructures import Headers
 from starlette.requests import Request
 
-from app.core.oauth_binding import (
+from app.modules.identity.sessions.oauth_binding import (
     BINDING_BYTES,
     COOKIE_NAME,
     SECURE_COOKIE_NAME,
@@ -32,7 +32,7 @@ from app.core.oauth_binding import (
     presented,
     uses_secure_cookies,
 )
-from app.core.oauth_flow import FLOW_TTL_SECONDS
+from app.modules.identity.sessions.oauth_flow import FLOW_TTL_SECONDS
 from app.shared.config.settings import Settings
 
 SECRET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFG"  # 43 chars, the issued shape

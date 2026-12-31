@@ -38,10 +38,10 @@ from app.db.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
-from app.db.models.enums import PlatformRole
 from app.db.models.topup import TopupPurchase, TopupStatus
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantWithdraw
 from app.services.capacity_reduction import ChannelCapacityReductions

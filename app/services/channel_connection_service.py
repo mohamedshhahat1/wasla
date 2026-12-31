@@ -39,10 +39,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.policy import ChannelState
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.channel_repository import ChannelConnectionRepository, ConnectionDirectory
 from app.services.channel_capacity import ChannelCapacityGuard, ChannelSlot
 from app.services.follow_up_service import FollowUpService

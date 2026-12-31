@@ -20,12 +20,12 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.password_reset import PasswordResetToken
-from app.db.models.user import User
+from app.modules.identity.models.password_reset import PasswordResetToken
+from app.modules.identity.models.user import User
+from app.modules.identity.services.password_reset_service import PasswordResetService
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.services.email_outbox import open_email_context
 from app.modules.notifications.services.email_templates import EmailTemplate, render
-from app.services.password_reset_service import PasswordResetService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.rate_limit import RateLimiter

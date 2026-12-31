@@ -50,12 +50,12 @@ from sqlalchemy.sql.expression import FromClause
 from starlette.requests import Request
 
 from app.core.crypto import generate_key
-from app.core.oauth_flow import OAuthFlowStore
-from app.core.reauth import ReauthProofStore
 from app.integrations.billing.checkout import RecurringProvider
-from app.integrations.google.client import GoogleOAuthClient
-from app.integrations.google.oidc import GoogleIdTokenVerifier
 from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.identity.providers.google.client import GoogleOAuthClient
+from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier
+from app.modules.identity.sessions.oauth_flow import OAuthFlowStore
+from app.modules.identity.sessions.reauth import ReauthProofStore
 from app.services.media_reader import MediaReader
 from app.services.messaging_service import MessagingService
 from app.services.sentiment_reader import SentimentAnalyzer

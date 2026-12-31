@@ -41,14 +41,18 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.api.v1 import google_oauth as google_routes
-from app.db.models.identity import MAX_PROVIDER_SUBJECT_LENGTH, FederatedIdentity, IdentityProvider
-from app.db.models.user import MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH, User
-from app.integrations.google.client import GoogleOAuthClient
-from app.integrations.google.oidc import GoogleKeyRing
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
-from app.services.google_auth_service import GOOGLE_FAILED
+from app.modules.identity.api import google_oauth as google_routes
+from app.modules.identity.models.identity import (
+    MAX_PROVIDER_SUBJECT_LENGTH,
+    FederatedIdentity,
+    IdentityProvider,
+)
+from app.modules.identity.models.user import MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH, User
+from app.modules.identity.providers.google.client import GoogleOAuthClient
+from app.modules.identity.providers.google.oidc import GoogleKeyRing
+from app.modules.identity.services.google_auth_service import GOOGLE_FAILED
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from app.shared.security.security import create_access_token

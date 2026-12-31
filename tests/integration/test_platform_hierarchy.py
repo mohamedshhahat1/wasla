@@ -38,7 +38,7 @@ from app.api.dependencies import get_entitlement_service
 from app.db.models import PlatformRole, User
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
-from app.platform.hierarchy import live_platform_role
+from app.modules.identity.services.platform_authority import live_platform_role
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import hash_password

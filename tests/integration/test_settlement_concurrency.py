@@ -59,13 +59,13 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupProduct, TopupScope, TopupValidity
-from app.db.models.user import User
 from app.integrations.billing.checkout import ChargeInquiry, InquiryVerdict
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.plan_admin import PlanCatalogAdmin

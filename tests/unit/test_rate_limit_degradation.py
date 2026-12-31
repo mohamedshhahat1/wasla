@@ -38,7 +38,7 @@ from redis.exceptions import AuthenticationError as RedisAuthError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeout
 
-from app.core.token_store import RefreshTokenStore
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.security.rate_limit import (
     LOGIN_ACCOUNT_POLICY,

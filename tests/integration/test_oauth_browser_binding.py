@@ -37,10 +37,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.api.v1 import google_oauth as google_routes
-from app.core.oauth_binding import COOKIE_NAME
-from app.db.models.user import User
 from app.main import create_app
+from app.modules.identity.api import google_oauth as google_routes
+from app.modules.identity.models.user import User
+from app.modules.identity.sessions.oauth_binding import COOKIE_NAME
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, get_session
 from tests.conftest import AllowingEntitlements, FakeDependency

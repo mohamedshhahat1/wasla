@@ -1,6 +1,6 @@
 """Request and response shapes for the workspace lifecycle.
 
-The slug rules are imported from `app.schemas.auth` rather than restated.
+The slug rules are imported from `app.modules.identity.schemas.auth` rather than restated.
 Registration and `POST /workspaces` create the same kind of object, and a second
 copy of the pattern is a second policy: the day one is tightened, workspaces
 created through the other route keep whatever the old rule allowed, and the
@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.agents.disclosure import MAX_DISCLOSURE_LENGTH
 from app.db.models import Tenant
 from app.db.models.enums import TenantRole, TenantStatus
-from app.schemas.auth import (
+from app.modules.identity.schemas.auth import (
     MAXIMUM_NAME_LENGTH,
     MAXIMUM_SLUG_LENGTH,
     MINIMUM_SLUG_LENGTH,

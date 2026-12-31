@@ -55,9 +55,9 @@ from app.db.models.billing import (
     SubscriptionStatus,
 )
 from app.db.models.channel_capacity import CapacityReductionCause
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository

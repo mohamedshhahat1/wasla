@@ -14,15 +14,15 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.oauth_binding import hash_binding
-from app.core.oauth_flow import FlowKind, OAuthFlowStore, StartedFlow
-from app.core.reauth import ReauthProofStore
-from app.core.token_store import RefreshTokenStore
 from app.db.models import FederatedIdentity, Tenant, User
-from app.integrations.google.client import GoogleOAuthClient
-from app.integrations.google.oidc import GoogleIdTokenVerifier
-from app.services.auth_service import AuthService, EmailAlreadyRegisteredError
-from app.services.google_auth_service import GoogleAuthService
+from app.modules.identity.providers.google.client import GoogleOAuthClient
+from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier
+from app.modules.identity.services.auth_service import AuthService, EmailAlreadyRegisteredError
+from app.modules.identity.services.google_auth_service import GoogleAuthService
+from app.modules.identity.sessions.oauth_binding import hash_binding
+from app.modules.identity.sessions.oauth_flow import FlowKind, OAuthFlowStore, StartedFlow
+from app.modules.identity.sessions.reauth import ReauthProofStore
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError

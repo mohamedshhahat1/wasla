@@ -34,10 +34,10 @@ from app.db.models.billing import BillingInterval, LimitKey
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.base import ProviderError
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.user import User
 from app.services.checkout_service import (
     APPLIED,
     DUPLICATE,

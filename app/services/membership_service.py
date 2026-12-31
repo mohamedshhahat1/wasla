@@ -32,9 +32,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Membership, MembershipStatus, TenantRole, User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.repositories.user_repository import UserRepository
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.tenant_repository import TenantRepository
-from app.repositories.user_repository import UserRepository
 from app.services.member_departure import release_departing_member
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
 from app.shared.observability.logging import get_logger

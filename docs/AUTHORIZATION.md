@@ -781,7 +781,7 @@ assumed to.
 platform_role = PLATFORM_OWNER  AND  is_active  AND  deleted_at IS NULL
 ```
 
-It lives in `app/platform/hierarchy.py`, and every last-owner question uses it.
+It lives in `app/modules/identity/services/platform_authority.py`, and every last-owner question uses it.
 The second finding was that it had two: `PlatformRoleService.owners()` selected
 on `platform_role` alone, and because a tombstoned account keeps its role, a
 deleted owner still counted as "remaining". Delete one of two owners, revoke the

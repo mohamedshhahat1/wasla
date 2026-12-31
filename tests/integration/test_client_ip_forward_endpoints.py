@@ -27,8 +27,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_auth_service, get_entitlement_service
+from app.api.dependencies import get_entitlement_service
 from app.main import create_app
+from app.modules.identity.dependencies import get_auth_service
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
 from app.shared.http import client_ip_forward

@@ -16,17 +16,14 @@
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/agents.py": {"layer": "api", "target": "modules/agents/api"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
-  "app/api/v1/auth.py": {"layer": "api", "target": "modules/identity/api/auth"},
   "app/api/v1/billing.py": {"layer": "api", "target": "modules/billing/api/billing"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
   "app/api/v1/channel_connections.py": {"layer": "api", "target": "modules/channels/api/channel_connections"},
   "app/api/v1/contacts.py": {"layer": "api", "target": "modules/contacts/api"},
   "app/api/v1/conversations.py": {"layer": "api", "target": "modules/conversations/api"},
-  "app/api/v1/email_verification.py": {"layer": "api", "target": "modules/identity/api/email_verification"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
-  "app/api/v1/google_oauth.py": {"layer": "api", "target": "modules/identity/api/google_oauth"},
   "app/api/v1/invitations.py": {"layer": "api", "target": "modules/workspaces/api/invitations"},
   "app/api/v1/invoices.py": {"layer": "api", "target": "modules/billing/api/invoices"},
   "app/api/v1/knowledge.py": {"layer": "api", "target": "modules/knowledge/api"},
@@ -55,10 +52,6 @@
   "app/channels/throughput.py": {"layer": "gateway", "target": "modules/channels/gateway/throughput"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
-  "app/core/oauth_binding.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_binding"},
-  "app/core/oauth_flow.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_flow"},
-  "app/core/reauth.py": {"layer": "sessions", "target": "modules/identity/sessions/reauth"},
-  "app/core/token_store.py": {"layer": "sessions", "target": "modules/identity/sessions/token_store"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
@@ -75,12 +68,10 @@
   "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
   "app/db/models/custom_plan_offer.py": {"layer": "model", "target": "modules/billing/models/custom_plan_offer"},
-  "app/db/models/email_verification.py": {"layer": "model", "target": "modules/identity/models/email_verification"},
   "app/db/models/enums.py": {"layer": "model", "target": "modules/workspaces/models/enums"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
-  "app/db/models/identity.py": {"layer": "model", "target": "modules/identity/models/identity"},
   "app/db/models/invitation.py": {"layer": "model", "target": "modules/workspaces/models/invitation"},
   "app/db/models/invoice.py": {"layer": "model", "target": "modules/billing/models/invoice"},
   "app/db/models/knowledge.py": {"layer": "model", "target": "modules/rag/models"},
@@ -89,7 +80,6 @@
   "app/db/models/media_purge.py": {"layer": "model", "target": "modules/media/models/media_purge"},
   "app/db/models/membership.py": {"layer": "model", "target": "modules/workspaces/models/membership"},
   "app/db/models/messaging_limit.py": {"layer": "model", "target": "modules/channels/models/messaging_limit"},
-  "app/db/models/password_reset.py": {"layer": "model", "target": "modules/identity/models/password_reset"},
   "app/db/models/payment_event.py": {"layer": "model", "target": "modules/billing/models/payment_event"},
   "app/db/models/payment_method.py": {"layer": "model", "target": "modules/billing/models/payment_method"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
@@ -97,7 +87,6 @@
   "app/db/models/tenant.py": {"layer": "model", "target": "modules/workspaces/models/tenant"},
   "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
   "app/db/models/topup.py": {"layer": "model", "target": "modules/billing/models/topup"},
-  "app/db/models/user.py": {"layer": "model", "target": "modules/identity/models/user"},
   "app/db/models/whatsapp.py": {"layer": "model", "target": "modules/channels/models/whatsapp"},
   "app/db/models/whatsapp_template.py": {"layer": "model", "target": "modules/channels/models/whatsapp_template"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
@@ -106,9 +95,6 @@
   "app/integrations/billing/checkout.py": {"layer": "provider", "target": "modules/billing/providers/checkout"},
   "app/integrations/billing/manual.py": {"layer": "provider", "target": "modules/billing/providers/manual"},
   "app/integrations/billing/paymob.py": {"layer": "provider", "target": "modules/billing/providers/paymob"},
-  "app/integrations/google/__init__.py": {"layer": "provider", "target": "modules/identity/providers/google/__init__"},
-  "app/integrations/google/client.py": {"layer": "provider", "target": "modules/identity/providers/google/client"},
-  "app/integrations/google/oidc.py": {"layer": "provider", "target": "modules/identity/providers/google/oidc"},
   "app/integrations/meta/__init__.py": {"layer": "provider", "target": "modules/channels/providers/meta/__init__"},
   "app/integrations/meta/errors.py": {"layer": "provider", "target": "modules/channels/providers/meta/errors"},
   "app/integrations/meta/signature.py": {"layer": "provider", "target": "modules/channels/providers/meta/signature"},
@@ -128,8 +114,6 @@
   "app/platform/capacity_reduction_queue.py": {"layer": "api", "target": "modules/channels/api/admin_capacity_view"},
   "app/platform/custom_plan_admin.py": {"layer": "admin", "target": "modules/billing/admin/custom_plan_admin"},
   "app/platform/custom_plan_offers.py": {"layer": "admin", "target": "modules/billing/admin/custom_plan_offers"},
-  "app/platform/hierarchy.py": {"layer": "service", "target": "modules/identity/services/platform_authority"},
-  "app/platform/owner_service.py": {"layer": "service", "target": "modules/identity/services/platform_roles"},
   "app/platform/plan_admin.py": {"layer": "admin", "target": "modules/billing/admin/plan_admin"},
   "app/platform/platform_analytics.py": {"layer": "domain", "target": "modules/reporting/platform/platform_analytics"},
   "app/platform/platform_billing.py": {"layer": "admin", "target": "modules/billing/admin/platform_billing"},
@@ -152,10 +136,8 @@
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
   "app/repositories/custom_plan_offer_repository.py": {"layer": "repository", "target": "modules/billing/repositories/custom_plan_offer_repository"},
-  "app/repositories/email_verification_repository.py": {"layer": "repository", "target": "modules/identity/repositories/email_verification_repository"},
   "app/repositories/entitlement_census.py": {"layer": "repository", "target": "modules/channels/repositories/capacity_census"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
-  "app/repositories/identity_repository.py": {"layer": "repository", "target": "modules/identity/repositories/identity_repository"},
   "app/repositories/invitation_repository.py": {"layer": "repository", "target": "modules/workspaces/repositories/invitation_repository"},
   "app/repositories/invoice_repository.py": {"layer": "repository", "target": "modules/billing/repositories/invoice_repository"},
   "app/repositories/knowledge_repository.py": {"layer": "repository", "target": "modules/rag/repository"},
@@ -164,7 +146,6 @@
   "app/repositories/media_repository.py": {"layer": "repository", "target": "modules/media/repositories/media_repository"},
   "app/repositories/membership_repository.py": {"layer": "repository", "target": "modules/workspaces/repositories/membership_repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
-  "app/repositories/password_reset_repository.py": {"layer": "repository", "target": "modules/identity/repositories/password_reset_repository"},
   "app/repositories/payment_method_repository.py": {"layer": "repository", "target": "modules/billing/repositories/payment_method_repository"},
   "app/repositories/read_state_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/read_state_repository"},
   "app/repositories/sentiment_repository.py": {"layer": "repository", "target": "modules/agents/repositories/sentiment_repository"},
@@ -172,12 +153,10 @@
   "app/repositories/tenant_repository.py": {"layer": "repository", "target": "modules/workspaces/repositories/tenant_repository"},
   "app/repositories/tool_execution_repository.py": {"layer": "repository", "target": "modules/agents/repositories/tool_execution_repository"},
   "app/repositories/topup_repository.py": {"layer": "repository", "target": "modules/billing/repositories/topup_repository"},
-  "app/repositories/user_repository.py": {"layer": "repository", "target": "modules/identity/repositories/user_repository"},
   "app/repositories/whatsapp_repository.py": {"layer": "repository", "target": "modules/channels/repositories/whatsapp_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/agent.py": {"layer": "schema", "target": "modules/agents/schemas"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
-  "app/schemas/auth.py": {"layer": "schema", "target": "modules/identity/schemas/auth"},
   "app/schemas/billing.py": {"layer": "schema", "target": "modules/billing/schemas/billing"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
@@ -189,14 +168,12 @@
   "app/schemas/custom_plan.py": {"layer": "schema", "target": "modules/billing/schemas/custom_plan"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
-  "app/schemas/google_oauth.py": {"layer": "schema", "target": "modules/identity/schemas/google_oauth"},
   "app/schemas/health.py": {"layer": "schema", "target": "operations/schemas"},
   "app/schemas/invitation.py": {"layer": "schema", "target": "modules/workspaces/schemas/invitation"},
   "app/schemas/invoice.py": {"layer": "schema", "target": "modules/billing/schemas/invoice"},
   "app/schemas/knowledge.py": {"layer": "schema", "target": "modules/knowledge/schemas"},
   "app/schemas/lead.py": {"layer": "schema", "target": "modules/leads/schemas"},
   "app/schemas/membership.py": {"layer": "schema", "target": "modules/workspaces/schemas/membership"},
-  "app/schemas/password_reset.py": {"layer": "schema", "target": "modules/identity/schemas/password_reset"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
   "app/schemas/platform_billing.py": {"layer": "schema", "target": "modules/billing/schemas/platform_billing"},
   "app/schemas/platform_entitlements.py": {"layer": "schema", "target": "modules/billing/schemas/platform_entitlements"},
@@ -209,11 +186,9 @@
   "app/schemas/workspace_gates.py": {"layer": "schema", "target": "modules/billing/schemas/workspace_gates"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/services/account_service.py": {"layer": "service", "target": "modules/identity/services/account_service"},
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
-  "app/services/auth_service.py": {"layer": "service", "target": "modules/identity/services/auth_service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
   "app/services/billing_calendar.py": {"layer": "rule", "target": "modules/billing/rules/billing_calendar"},
   "app/services/billing_incident_service.py": {"layer": "service", "target": "modules/billing/services/billing_incident_service"},
@@ -249,7 +224,6 @@
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
   "app/services/document_formats.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_formats"},
   "app/services/document_indexing.py": {"layer": "ingestion", "target": "modules/rag/ingestion/document_indexing"},
-  "app/services/email_verification_service.py": {"layer": "service", "target": "modules/identity/services/email_verification_service"},
   "app/services/embedding_spaces.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_spaces"},
   "app/services/embedding_switch.py": {"layer": "embeddings", "target": "modules/rag/embeddings/embedding_switch"},
   "app/services/entitlement_service.py": {"layer": "entitlements", "target": "modules/billing/entitlements/entitlement_service"},
@@ -258,7 +232,6 @@
   "app/services/follow_up_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_service"},
   "app/services/follow_up_settings_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_settings_service"},
   "app/services/follow_up_writer.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_writer"},
-  "app/services/google_auth_service.py": {"layer": "service", "target": "modules/identity/services/google_auth_service"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
   "app/services/inbox_service.py": {"layer": "service", "target": "modules/conversations/services/inbox_service"},
   "app/services/invitation_service.py": {"layer": "service", "target": "modules/workspaces/services/invitation_service"},
@@ -286,7 +259,6 @@
   "app/services/opt_out.py": {"layer": "service", "target": "modules/contacts/services/opt_out"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
-  "app/services/password_reset_service.py": {"layer": "service", "target": "modules/identity/services/password_reset_service"},
   "app/services/payment_method_service.py": {"layer": "service", "target": "modules/billing/services/payment_method_service"},
   "app/services/payment_reconciliation_service.py": {"layer": "service", "target": "modules/billing/services/payment_reconciliation_service"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
@@ -443,24 +415,6 @@
     "get_follow_up_service",
     "FollowUpServiceDep"
    ],
-   "modules/identity/dependencies": [
-    "bearer_scheme",
-    "BearerDep",
-    "get_auth_service",
-    "AuthServiceDep",
-    "get_account_service",
-    "AccountServiceDep",
-    "CurrentUser",
-    "get_current_user",
-    "CurrentUserDep",
-    "require_verified_user",
-    "VerifiedUserDep",
-    "require_platform_roles",
-    "PlatformStaffDep",
-    "PlatformOwnerDep",
-    "require_platform_authority",
-    "PlatformAccountTargetDep"
-   ],
    "modules/knowledge/dependencies": [
     "get_knowledge_service",
     "KnowledgeServiceDep",
@@ -593,12 +547,6 @@
     "Contact"
    ]
   },
-  "app/db/models/enums.py": {
-   "modules/identity/models/enums": [
-    "PlatformRole",
-    "PLATFORM_ROLE_TYPE"
-   ]
-  },
   "app/db/models/knowledge.py": {
    "modules/knowledge/models": [
     "KnowledgeBase"
@@ -624,6 +572,23 @@
     "CONVERSATION_PRIORITY_TYPE",
     "is_at_least",
     "raised_priority"
+   ]
+  },
+  "app/modules/identity/services/account_service.py": {
+   "workflows/workspace_lifecycle/account_closure": [
+    "AccountService.delete",
+    "AccountService.delete_self",
+    "AccountService._sole_ownerships",
+    "AccountService._withdraw_memberships",
+    "AccountService._tombstone"
+   ]
+  },
+  "app/modules/identity/services/auth_service.py": {
+   "workflows/workspace_lifecycle/registration": [
+    "AuthService.register",
+    "AuthService._register",
+    "AuthService._request_email_verification",
+    "AuthService._start_subscription"
    ]
   },
   "app/modules/notifications/services/email_outbox.py": {
@@ -689,23 +654,6 @@
    "modules/channels/schemas/admin_capacity": [
     "PlatformCapacityReductionRead",
     "PlatformCapacityReductionDetail"
-   ]
-  },
-  "app/services/account_service.py": {
-   "workflows/workspace_lifecycle/account_closure": [
-    "AccountService.delete",
-    "AccountService.delete_self",
-    "AccountService._sole_ownerships",
-    "AccountService._withdraw_memberships",
-    "AccountService._tombstone"
-   ]
-  },
-  "app/services/auth_service.py": {
-   "workflows/workspace_lifecycle/registration": [
-    "AuthService.register",
-    "AuthService._register",
-    "AuthService._request_email_verification",
-    "AuthService._start_subscription"
    ]
   },
   "app/services/campaign_service.py": {

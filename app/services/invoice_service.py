@@ -48,9 +48,9 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.user import User
 from app.integrations.billing.base import PaymentProvider
 from app.integrations.billing.paymob import PAYMOB_PROVIDER
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.repository import UsageEventRepository
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository

@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.read_state_repository import (
     EMPTY_READ_STATE,

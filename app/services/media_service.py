@@ -76,11 +76,11 @@ from app.db.models.media import (
     MediaStorageState,
     MessageMedia,
 )
-from app.db.models.user import User
 from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.media_repository import MediaRepository

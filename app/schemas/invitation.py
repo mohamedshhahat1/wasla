@@ -9,7 +9,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.db.models import InvitationStatus, TenantRole
-from app.schemas.auth import MAXIMUM_TOKEN_LENGTH, WorkspaceSummary
+from app.modules.identity.schemas.auth import MAXIMUM_TOKEN_LENGTH, WorkspaceSummary
 from app.shared.security.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
 from app.shared.text.locales import Locale
 from app.shared.text.text import StorableText

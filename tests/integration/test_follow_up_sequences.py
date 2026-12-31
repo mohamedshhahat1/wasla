@@ -22,7 +22,7 @@ from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_settings import FollowUpSettings
 from app.db.models.lead import ActorKind, Lead, LeadSource, LeadStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.services.follow_up_service import SEQUENCES_AUTOMATIC, FollowUpService
 from app.services.follow_up_settings_service import FollowUpSettingsService, Step
 from app.services.inbox_service import InboxService

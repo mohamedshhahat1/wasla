@@ -172,7 +172,7 @@ MUTANTS = (
     ),
     Mutant(
         "R19",
-        "app/api/v1/auth.py",
+        "app/modules/identity/api/auth.py",
         "    except EmailAlreadyRegisteredError:\n"
         "        await service.notify_existing_registration(payload.email)",
         "    except EmailAlreadyRegisteredError:\n        raise EmailAlreadyRegisteredError()",

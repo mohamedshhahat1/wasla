@@ -29,7 +29,7 @@ from app.db.models.enums import TenantRole
 from app.db.models.lead import ActorKind
 from app.db.models.sentiment import ConversationPriority
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.services.campaign_planner import quiet_hours_of
 from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.follow_up_service import FollowUpService

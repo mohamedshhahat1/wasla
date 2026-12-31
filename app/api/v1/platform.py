@@ -50,19 +50,21 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import (
-    AccountServiceDep,
-    PlatformAccountTargetDep,
     PlatformAnalyticsServiceDep,
     PlatformInvoiceServiceDep,
-    PlatformStaffDep,
     WorkspaceServiceDep,
 )
 from app.db.models.enums import TenantStatus
 from app.modules.audit.dependencies import PlatformAccessAuditDep, PlatformAuditLogRepositoryDep
 from app.modules.audit.models import AuditAction
 from app.modules.audit.schemas import AuditEntryRead
+from app.modules.identity.dependencies import (
+    AccountServiceDep,
+    PlatformAccountTargetDep,
+    PlatformStaffDep,
+)
+from app.modules.identity.schemas.auth import AccountStateResponse
 from app.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
-from app.schemas.auth import AccountStateResponse
 from app.schemas.invoice import (
     InvoiceRead,
     InvoiceVoidRequest,

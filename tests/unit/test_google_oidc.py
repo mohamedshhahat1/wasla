@@ -20,9 +20,13 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from app.db.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
-from app.db.models.user import MAX_AVATAR_URL_LENGTH, MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH
-from app.integrations.google.oidc import (
+from app.modules.identity.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
+from app.modules.identity.models.user import (
+    MAX_AVATAR_URL_LENGTH,
+    MAX_EMAIL_LENGTH,
+    MAX_FULL_NAME_LENGTH,
+)
+from app.modules.identity.providers.google.oidc import (
     GOOGLE_ISSUERS,
     JWKS_FRESH_SECONDS,
     JWKS_MIN_REFRESH_SECONDS,
@@ -514,7 +518,7 @@ class _FakeHttpClient:
 
 def _install(monkeypatch: pytest.MonkeyPatch, stream: _FakeStream) -> None:
     monkeypatch.setattr(
-        "app.integrations.google.oidc.build_guarded_client",
+        "app.modules.identity.providers.google.oidc.build_guarded_client",
         lambda *, timeout: _FakeHttpClient(stream),
     )
 

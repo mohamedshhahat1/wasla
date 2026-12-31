@@ -84,7 +84,7 @@ class AuditLogRepository(TenantScopedRepository[AuditLog]):
         (`campaign_duplicated` names its source). Keyset-paged by
         `(occurred_at, id)`; `before` is the last entry of the previous page.
         """
-        from app.db.models.user import User
+        from app.modules.identity.models.user import User
 
         statement = (
             select(AuditLog, User.full_name)

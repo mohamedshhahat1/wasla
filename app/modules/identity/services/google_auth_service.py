@@ -39,29 +39,29 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.oauth_binding import hash_binding, matches
-from app.core.oauth_flow import (
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.identity import FederatedIdentity, IdentityProvider
+from app.modules.identity.models.user import User
+from app.modules.identity.providers.google.client import GoogleExchangeError, GoogleOAuthClient
+from app.modules.identity.providers.google.oidc import (
+    GoogleIdentityClaims,
+    GoogleIdTokenVerifier,
+    GoogleKeysUnavailableError,
+    GoogleTokenInvalidError,
+)
+from app.modules.identity.repositories.identity_repository import FederatedIdentityRepository
+from app.modules.identity.repositories.user_repository import UserRepository, normalise_email
+from app.modules.identity.services.auth_service import AuthenticatedSession, AuthService
+from app.modules.identity.sessions.oauth_binding import hash_binding, matches
+from app.modules.identity.sessions.oauth_flow import (
     FLOW_TTL_SECONDS,
     FlowKind,
     OAuthFlow,
     OAuthFlowStore,
     code_challenge,
 )
-from app.core.reauth import ReauthProofStore, ReauthPurpose
-from app.db.models import FederatedIdentity, User
-from app.db.models.identity import IdentityProvider
-from app.integrations.google.client import GoogleExchangeError, GoogleOAuthClient
-from app.integrations.google.oidc import (
-    GoogleIdentityClaims,
-    GoogleIdTokenVerifier,
-    GoogleKeysUnavailableError,
-    GoogleTokenInvalidError,
-)
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
-from app.repositories.identity_repository import FederatedIdentityRepository
-from app.repositories.user_repository import UserRepository, normalise_email
-from app.services.auth_service import AuthenticatedSession, AuthService
+from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,
@@ -239,7 +239,7 @@ class GoogleAuthService:
           impossible at the identity layer.
 
         Nothing is deleted here. What comes back is a proof that
-        `DELETE /auth/me` consumes - see `app/core/reauth.py` for why that
+        `DELETE /auth/me` consumes - see `app/modules/identity/sessions/reauth.py` for why that
         separation is deliberate.
         """
         self._ensure_live(user)

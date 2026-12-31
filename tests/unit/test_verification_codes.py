@@ -4,7 +4,7 @@ These are the properties the rest of the feature assumes and never re-checks.
 If `generate_verification_code` ever drops a leading zero the keyspace shrinks
 by a tenth and nothing above this file would notice; if `hash_verification_code`
 ever became SHA-256 the storage argument in
-`app/db/models/email_verification.py` would silently stop being true.
+`app/modules/identity/models/email_verification.py` would silently stop being true.
 
 Argon2 is slow on purpose, which is the point of using it here and a real cost
 in a test file. Anything asserting a *shape* rather than the hash substitutes a

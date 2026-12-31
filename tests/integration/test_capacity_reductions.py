@@ -43,18 +43,19 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.conversation import Contact, Conversation
-from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
+from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.invoice import Payment
 from app.db.models.lead import ActorKind
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin

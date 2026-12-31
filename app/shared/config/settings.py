@@ -1443,7 +1443,7 @@ class Settings(BaseSettings):
         only incorrectly.
 
         Note that Google ID tokens *are* RS256, and are verified somewhere else
-        entirely: `app/integrations/google/` names its own algorithm as a
+        entirely: `app/modules/identity/providers/google/` names its own algorithm as a
         literal and never reads this setting. The two token families are
         deliberately not interchangeable - different verifier, different key
         material, different issuer, different required claims.

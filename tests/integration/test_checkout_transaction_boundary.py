@@ -35,12 +35,12 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.checkout import CheckoutRequest, CheckoutSession
 from app.integrations.billing.paymob import PaymobProvider
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.schemas.custom_plan import CustomPlanOfferCreate

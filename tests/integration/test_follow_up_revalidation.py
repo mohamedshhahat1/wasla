@@ -58,8 +58,8 @@ from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.identity.models.user import User
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.shared.config.settings import Settings

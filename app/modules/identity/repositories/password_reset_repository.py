@@ -9,7 +9,7 @@ from typing import Any, cast
 from sqlalchemy import CursorResult, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.password_reset import PasswordResetToken
+from app.modules.identity.models.password_reset import PasswordResetToken
 
 
 class PasswordResetTokenRepository:

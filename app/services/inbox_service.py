@@ -51,11 +51,11 @@ from app.db.models.conversation import (
 from app.db.models.follow_up_sequence import SequenceEndReason
 from app.db.models.media import MessageMedia
 from app.db.models.sentiment import ConversationPriority
-from app.db.models.user import User
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.channel_repository import ContactIdentityRepository, Participant
 from app.repositories.conversation_repository import (
     UNASSIGNED,

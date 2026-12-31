@@ -6,14 +6,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from app.core.oauth_flow import MAX_STATE_LENGTH
-from app.db.models.identity import IdentityProvider
-from app.integrations.google.client import MAX_CODE_LENGTH
+from app.modules.identity.models.identity import IdentityProvider
+from app.modules.identity.providers.google.client import MAX_CODE_LENGTH
 
 # Imported rather than redeclared so `extra="forbid"` cannot drift between the
 # authentication payloads and these. Private by name, deliberately shared in
 # fact: a second copy of the rule is a second thing to forget to change.
-from app.schemas.auth import _Payload
+from app.modules.identity.schemas.auth import _Payload
+from app.modules.identity.sessions.oauth_flow import MAX_STATE_LENGTH
 
 
 class GoogleAuthorizationResponse(BaseModel):

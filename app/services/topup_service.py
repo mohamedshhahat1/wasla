@@ -33,9 +33,9 @@ from app.db.models.topup import (
     TopupSource,
     TopupStatus,
 )
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.topup_repository import TopupProductRepository, TopupPurchaseRepository

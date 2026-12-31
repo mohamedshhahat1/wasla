@@ -1,8 +1,8 @@
 """Single use, against a Redis that can actually interleave two callers.
 
 Both stores in this file spend a credential in *one* Redis operation, and the
-argument for doing so is written down at length in `app/core/token_store.py`
-and `app/core/oauth_flow.py`: a read followed by a write is a race whose losing
+argument for doing so is written down at length in `app/modules/identity/sessions/token_store.py`
+and `app/modules/identity/sessions/oauth_flow.py`: a read followed by a write is a race whose losing
 branch is a replay accepted. `RefreshTokenStore.spend` is a single `SET NX`;
 `OAuthFlowStore.spend` is `GET` and `DEL` inside `MULTI`/`EXEC`.
 
@@ -40,8 +40,8 @@ import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
 
-from app.core.oauth_flow import FlowKind, OAuthFlow, OAuthFlowStore
-from app.core.token_store import RefreshTokenStore
+from app.modules.identity.sessions.oauth_flow import FlowKind, OAuthFlow, OAuthFlowStore
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from tests.fakes import as_redis_client
 from tests.redis_url import redis_url_for
 

@@ -73,7 +73,7 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey, Plan
-from app.db.models.user import User
+from app.modules.identity.models.user import User
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.membership_repository import UserMembershipRepository
 from app.shared.config.settings import Settings, get_settings

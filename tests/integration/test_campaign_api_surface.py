@@ -26,8 +26,8 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.user import User
 from app.repositories.campaign_repository import AudienceFilter, CampaignRecipientRepository
 from app.services.campaign_service import NAIVE_SCHEDULE_CODE, CampaignService
 from app.services.opt_out import record_resume

@@ -39,10 +39,10 @@ from app.channels.policy import PolicyRefusalError, require_sendable_media
 from app.db.models.billing import LimitKey
 from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from app.db.models.media import MediaStorageState
-from app.db.models.user import User
 from app.integrations.whatsapp.policy import WhatsAppChannelPolicy
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository

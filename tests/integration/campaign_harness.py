@@ -49,11 +49,11 @@ from app.db.models.conversation import (
 from app.db.models.media import MediaStorageState
 from app.db.models.messaging_limit import LimitSource
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
 from app.modules.audit.models import AuditLog
+from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService

@@ -45,7 +45,6 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, Payment
 from app.db.models.tenant import Tenant
 from app.db.models.topup import (
@@ -57,9 +56,10 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.user import User
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository

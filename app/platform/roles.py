@@ -28,8 +28,8 @@ import sys
 from collections.abc import Sequence
 
 import app.db.models  # noqa: F401 - registers every table
-from app.db.models.enums import PlatformRole
-from app.platform.owner_service import PlatformRoleService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.services.platform_roles import PlatformRoleService
 from app.shared.config.settings import get_settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError

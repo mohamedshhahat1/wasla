@@ -52,9 +52,9 @@ from app.db.models.knowledge import (
     KnowledgeBase,
 )
 from app.db.models.media_purge import MediaPurgeObject
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,
     TRIGGER_REPLACED,

@@ -41,21 +41,22 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.reauth import ReauthProofStore, ReauthPurpose
-from app.db.models import MembershipStatus, Tenant, TenantStatus
-from app.db.models.enums import PlatformRole
-from app.db.models.user import User
+from app.db.models.enums import MembershipStatus, TenantStatus
+from app.db.models.tenant import Tenant
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.notifications.services.email_outbox import EmailOutbox
-from app.modules.notifications.services.email_templates import EmailTemplate
-from app.platform.hierarchy import (
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.identity.services.platform_authority import (
     require_platform_authority_over,
     require_surviving_platform_owner,
 )
+from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
+from app.modules.notifications.services.email_outbox import EmailOutbox
+from app.modules.notifications.services.email_templates import EmailTemplate
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.tenant_repository import TenantRepository
-from app.repositories.user_repository import UserRepository
 from app.services.member_departure import release_departing_member
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
@@ -301,7 +302,7 @@ class AccountService:
         identity. The person went back through Google, the callback checked the
         returned `sub` against the identity already on this account, and what
         it left behind is a short-lived single-use token this method spends
-        (`app/core/reauth.py`). It was previously the case that a Google-only
+        (`app/modules/identity/sessions/reauth.py`). It was previously the case that a Google-only
         account had to set a password before it could leave, which was secure
         and a poor thing to ask of somebody on their way out; this is the
         answer that does not require acquiring a credential to discard one.

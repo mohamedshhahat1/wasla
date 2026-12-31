@@ -44,8 +44,8 @@ from app.db.models.billing import (
     Subscription,
 )
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.modules.audit.models import AuditAction
+from app.modules.identity.models.user import User
 from app.platform.billing_audit import record_platform_billing
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers

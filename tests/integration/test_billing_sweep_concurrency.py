@@ -48,9 +48,9 @@ from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Paymen
 from app.db.models.membership import Membership
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.integrations.billing.checkout import SavedMethodCharge
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.identity.models.user import User
 from app.modules.notifications.models import OutboundEmail
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.services.plan_catalog import PlanCatalog

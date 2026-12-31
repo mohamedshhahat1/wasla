@@ -21,15 +21,15 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.oauth_binding import hash_binding
-from app.core.oauth_flow import FlowKind, OAuthFlow
-from app.core.token_store import RefreshTokenStore
-from app.db.models.identity import FederatedIdentity, IdentityProvider
-from app.db.models.user import User
-from app.integrations.google.oidc import GoogleIdentityClaims
-from app.repositories.user_repository import UserRepository
-from app.services.auth_service import AuthService
-from app.services.google_auth_service import GoogleAuthService
+from app.modules.identity.models.identity import FederatedIdentity, IdentityProvider
+from app.modules.identity.models.user import User
+from app.modules.identity.providers.google.oidc import GoogleIdentityClaims
+from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.services.google_auth_service import GoogleAuthService
+from app.modules.identity.sessions.oauth_binding import hash_binding
+from app.modules.identity.sessions.oauth_flow import FlowKind, OAuthFlow
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.config.settings import Settings
 from tests.fakes import (
     as_flow_store,

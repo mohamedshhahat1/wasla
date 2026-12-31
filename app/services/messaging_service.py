@@ -96,12 +96,12 @@ from app.db.models.conversation import (
 from app.db.models.enums import TenantRole
 from app.db.models.media import MediaStatus, MediaStorageState
 from app.db.models.tenant import Tenant
-from app.db.models.user import User
 from app.db.models.whatsapp_template import TemplateCategory
 from app.integrations.whatsapp.client import TemplateWithdrawnError, build_http_client
 from app.integrations.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.models.user import User
 from app.modules.usage.service import UsageRecorder
 from app.repositories.channel_repository import (
     ChannelConnectionRepository,

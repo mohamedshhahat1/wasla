@@ -56,11 +56,11 @@ from app.db.models.enums import TenantStatus
 from app.db.models.payment_method import PaymentMethodStatus
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.repositories.user_repository import UserRepository
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.payment_method_repository import PaymentMethodRepository
 from app.repositories.tenant_repository import TenantRepository, normalise_slug
-from app.repositories.user_repository import UserRepository
 from app.services.campaign_service import CampaignService
 from app.services.campaign_settings_service import release_quiet_waits
 from app.services.follow_up_service import FollowUpService, release_follow_up_quiet_waits

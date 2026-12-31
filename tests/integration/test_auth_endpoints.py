@@ -15,9 +15,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import CurrentUser, get_auth_service, get_current_user
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.services.auth_service import (
+from app.modules.identity.dependencies import CurrentUser, get_auth_service, get_current_user
+from app.modules.identity.services.auth_service import (
     AuthenticatedSession,
     WorkspaceAccess,
     WorkspaceContext,

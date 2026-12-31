@@ -52,8 +52,12 @@ from jwt.exceptions import (
     PyJWKSetError,
 )
 
-from app.db.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
-from app.db.models.user import MAX_AVATAR_URL_LENGTH, MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH
+from app.modules.identity.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
+from app.modules.identity.models.user import (
+    MAX_AVATAR_URL_LENGTH,
+    MAX_EMAIL_LENGTH,
+    MAX_FULL_NAME_LENGTH,
+)
 from app.shared.observability.logging import get_logger
 from app.shared.security.net import UnsafeUrlError, build_guarded_client
 from app.shared.security.secure_compare import secrets_match

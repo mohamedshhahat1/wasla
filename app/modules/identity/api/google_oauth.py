@@ -36,27 +36,26 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Request, Response, status
 
-from app.api.dependencies import CurrentUserDep
-
 # Private by name, shared on purpose. Section 14 requires a Google session and a
 # password session to be the same thing; building the body with the same helper
 # makes that a property of the code rather than a promise, because the two
 # cannot drift into different shapes.
-from app.api.v1.auth import _session_response
-from app.core.oauth_binding import attach, clear, ensure, presented
-from app.core.oauth_flow import OAuthFlowStore
-from app.core.reauth import PROOF_TTL_SECONDS, ReauthProofStore
-from app.core.token_store import RefreshTokenStore
-from app.integrations.google.client import GoogleOAuthClient
-from app.integrations.google.oidc import GoogleIdTokenVerifier, GoogleKeyRing
-from app.schemas.auth import ReauthProofResponse, SessionResponse
-from app.schemas.google_oauth import (
+from app.modules.identity.api.auth import _session_response
+from app.modules.identity.dependencies import CurrentUserDep
+from app.modules.identity.providers.google.client import GoogleOAuthClient
+from app.modules.identity.providers.google.oidc import GoogleIdTokenVerifier, GoogleKeyRing
+from app.modules.identity.schemas.auth import ReauthProofResponse, SessionResponse
+from app.modules.identity.schemas.google_oauth import (
     GoogleAuthorizationResponse,
     GoogleCallbackRequest,
     GoogleIdentityResponse,
 )
-from app.services.auth_service import AuthService
-from app.services.google_auth_service import GoogleAuthService
+from app.modules.identity.services.auth_service import AuthService
+from app.modules.identity.services.google_auth_service import GoogleAuthService
+from app.modules.identity.sessions.oauth_binding import attach, clear, ensure, presented
+from app.modules.identity.sessions.oauth_flow import OAuthFlowStore
+from app.modules.identity.sessions.reauth import PROOF_TTL_SECONDS, ReauthProofStore
+from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.shared.exceptions import NotFoundError
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.shared.http.rate_limits import GoogleOAuthRateLimit
