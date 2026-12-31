@@ -16,6 +16,7 @@ from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.contacts import ports as contacts
+from app.modules.conversations import contact_view
 from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.media import limits as media_limits
 from app.modules.workspaces import ports as workspaces
@@ -39,6 +40,8 @@ def install() -> None:
 
     contacts.stop_reminders.fill(follow_up_reactions.stop_for_opt_out)
     contacts.credit_opt_out.fill(attribute_opt_out)
+    contacts.conversations_of.fill(contact_view.conversations_of)
+    contacts.last_wrote.fill(contact_view.last_wrote)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)

@@ -30,7 +30,6 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.contacts.models.contact import Contact
-from app.modules.conversations.models.conversation import Message
 from app.shared.exceptions import ConflictError
 
 #: The stable error code a manual marketing template inside the cap meets.
@@ -102,18 +101,18 @@ async def claim(
     raise ContactFrequencyCapError(available_at=(current or at) + interval)
 
 
-async def release(session: AsyncSession, message: Message, *, contact_id: uuid.UUID) -> bool:
+async def release(
+    session: AsyncSession, *, tenant_id: uuid.UUID, contact_id: uuid.UUID, held: Claim
+) -> bool:
     """Give back the claim a provably undelivered send made, if nobody claimed since."""
-    if message.marketing_cap_claimed_at is None:
-        return False
     result = await session.execute(
         update(Contact)
         .where(
             Contact.id == contact_id,
-            Contact.tenant_id == message.tenant_id,
-            Contact.last_marketing_sent_at == message.marketing_cap_claimed_at,
+            Contact.tenant_id == tenant_id,
+            Contact.last_marketing_sent_at == held.claimed_at,
         )
-        .values(last_marketing_sent_at=message.marketing_cap_previous_at)
+        .values(last_marketing_sent_at=held.previous)
         .execution_options(synchronize_session=False)
     )
     return bool(result.rowcount)  # type: ignore[attr-defined]

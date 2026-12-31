@@ -17,11 +17,12 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
+from app.modules.contacts import ports
 from app.modules.contacts.models.consent import (
     ConsentAction,
     ContactChannelConsent,
@@ -33,7 +34,6 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
-from app.modules.conversations.models.conversation import Conversation
 from app.modules.identity.models.user import User
 from app.shared import realtime as events
 from app.shared.channel import Channel
@@ -111,13 +111,9 @@ class ContactService:
             target_id=contact.id,
             meta={"from": previous, "to": name},
         )
-        conversation_ids = await self._session.scalars(
-            select(Conversation.id).where(
-                Conversation.tenant_id == self._tenant_id,
-                Conversation.contact_id == contact.id,
-            )
-        )
-        for conversation_id in conversation_ids:
+        for conversation_id in await ports.conversations_of()(
+            self._session, self._tenant_id, contact.id
+        ):
             events.stage(
                 self._session.sync_session,
                 events.RealtimeEvent(
@@ -224,12 +220,7 @@ class ContactService:
         consents = await self._consents.for_contact(contact.id)
         # One aggregate, whatever the number of conversations (CD-03): never a
         # read per conversation.
-        last_inbound_at = await self._session.scalar(
-            select(func.max(Conversation.last_inbound_at)).where(
-                Conversation.tenant_id == self._tenant_id,
-                Conversation.contact_id == contact.id,
-            )
-        )
+        last_inbound_at = await ports.last_wrote()(self._session, self._tenant_id, contact.id)
         return ContactView(
             contact=contact,
             identities=identities,

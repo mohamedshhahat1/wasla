@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -35,3 +36,14 @@ class CreditOptOut(Protocol):
 
 stop_reminders: Port[StopReminders] = Port("contacts.stop_reminders")
 credit_opt_out: Port[CreditOptOut] = Port("contacts.credit_opt_out")
+
+
+#: The conversations a contact is in.
+ConversationsOf = Callable[[AsyncSession, uuid.UUID, uuid.UUID], Awaitable[Sequence[uuid.UUID]]]
+
+#: When a contact last wrote, in any conversation; None if never.
+LastWrote = Callable[[AsyncSession, uuid.UUID, uuid.UUID], Awaitable[datetime | None]]
+
+#: Both take the workspace, then the contact.
+conversations_of: Port[ConversationsOf] = Port("contacts.conversations_of")
+last_wrote: Port[LastWrote] = Port("contacts.last_wrote")

@@ -1438,7 +1438,13 @@ class MessagingService:
             conversation = await self._conversations.get_by_id(message.conversation_id)
             if conversation is not None:
                 await contact_cap.release(
-                    self._session, message, contact_id=conversation.contact_id
+                    self._session,
+                    tenant_id=message.tenant_id,
+                    contact_id=conversation.contact_id,
+                    held=contact_cap.Claim(
+                        claimed_at=message.marketing_cap_claimed_at,
+                        previous=message.marketing_cap_previous_at,
+                    ),
                 )
         logger.warning(
             "channel.outbound_failed",

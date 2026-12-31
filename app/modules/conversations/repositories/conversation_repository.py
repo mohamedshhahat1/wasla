@@ -10,6 +10,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Select, and_, case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
@@ -1079,6 +1080,29 @@ class MessageRepository(TenantScopedRepository[Message]):
 # the channel where the caller knows it (OMNI-044) - WhatsApp's wording is
 # unchanged - and neutral where it does not.
 PROVIDER_REPORTED_FAILURE = "The provider reported this message as failed."
+
+
+async def conversations_of(
+    session: AsyncSession, tenant_id: uuid.UUID, contact_id: uuid.UUID
+) -> Sequence[uuid.UUID]:
+    """The conversations one contact is in."""
+    found = await session.scalars(
+        select(Conversation.id).where(
+            Conversation.tenant_id == tenant_id, Conversation.contact_id == contact_id
+        )
+    )
+    return found.all()
+
+
+async def last_wrote(
+    session: AsyncSession, tenant_id: uuid.UUID, contact_id: uuid.UUID
+) -> datetime | None:
+    """When one contact last wrote, over every conversation; one aggregate (CD-03)."""
+    return await session.scalar(
+        select(func.max(Conversation.last_inbound_at)).where(
+            Conversation.tenant_id == tenant_id, Conversation.contact_id == contact_id
+        )
+    )
 
 
 def provider_reported_failure(channel: Channel) -> str:
