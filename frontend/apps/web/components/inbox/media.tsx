@@ -12,10 +12,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ApiError } from "@wasla/api-client";
 import { MediaTile, TranscriptBlock, type MediaTileState } from "@wasla/ui";
 
-import { AUTO_IMAGE_BYTES, blobFits, safeFilename } from "../../lib/inbox/media";
+import { AUTO_IMAGE_BYTES, beingPrepared, blobFits, safeFilename } from "../../lib/inbox/media";
+import { nextInterval, POLL_FIRST_MS } from "../../lib/knowledge/poll";
 import { useSession } from "../session-provider";
 import { useInboxRuntime } from "./inbox-runtime";
-import type { MediaRead } from "./people";
+import type { MediaRead, MessageRead } from "./people";
 
 type Kind = "image" | "audio" | "video" | "document";
 
@@ -43,6 +44,34 @@ async function fetchBlob(
     });
   }
   return result.data as Blob;
+}
+
+/**
+ * A message comes while its photo or voice note is still being prepared, and no update says when
+ * that is done: the messages are read again until it is, with the steps of PO-01 (3 s to 15 s).
+ */
+export function useReadUntilReady(
+  messages: readonly MessageRead[],
+  visible: boolean,
+  readAgain: (options: { cancelRefetch: false }) => unknown,
+): void {
+  const preparing = messages
+    .flatMap((message) => message.media ?? [])
+    .filter(beingPrepared)
+    .map((media) => `${media.id}:${media.status}`)
+    .join();
+  useEffect(() => {
+    if (!preparing || !visible) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const lookIn = (wait: number) => {
+      timer = setTimeout(() => {
+        void readAgain({ cancelRefetch: false });
+        lookIn(nextInterval(wait, false));
+      }, wait);
+    };
+    lookIn(POLL_FIRST_MS);
+    return () => clearTimeout(timer);
+  }, [preparing, visible, readAgain]);
 }
 
 export function MessageMedia({

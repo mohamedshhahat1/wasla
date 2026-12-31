@@ -42,7 +42,7 @@ import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
 import { useInboxRuntime } from "./inbox-runtime";
-import { MessageMedia } from "./media";
+import { MessageMedia, useReadUntilReady } from "./media";
 import { whoOf, type ConversationRead, type MessageRead } from "./people";
 
 export const MESSAGE_PAGE = 30;
@@ -128,6 +128,8 @@ export function Thread({
     () => runtime.queue.reconcile(loaded.map((message) => message.id)),
     [loaded, runtime.queue],
   );
+
+  useReadUntilReady(loaded, visible, history.refetch);
 
   const drawn: Drawn[] = useMemo(() => {
     const settled = new Set(loaded.map((message) => message.id));
@@ -313,7 +315,7 @@ export function Thread({
           <p role="status" className="m-0 text-sm text-text-muted">
             {t("thread.loading")}
           </p>
-        ) : history.isError ? (
+        ) : history.isLoadingError ? (
           <div className="flex flex-col items-start gap-2">
             <p className="m-0 text-sm text-text">{t("thread.error")}</p>
             <Button variant="secondary" onClick={() => void history.refetch()}>
@@ -374,8 +376,9 @@ export function Thread({
                       (message.media ?? []).length ? (
                         <>
                           {(message.media ?? []).map((media) => (
+                            // Drawn afresh when it has become ready, or is gone.
                             <MessageMedia
-                              key={media.id}
+                              key={`${media.id}:${media.status}`}
                               conversationId={conversation.id}
                               media={media}
                               from={customer}

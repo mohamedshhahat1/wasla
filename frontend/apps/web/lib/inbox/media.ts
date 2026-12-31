@@ -65,6 +65,17 @@ export function blobFits(
   return true;
 }
 
+/** Not ready yet, of what a message shows: the file, or a voice note's words. */
+export function beingPrepared(media: {
+  kind: string;
+  status: string;
+  transcript_status: string;
+}): boolean {
+  return (
+    media.status === "pending" || (media.kind === "audio" && media.transcript_status === "pending")
+  );
+}
+
 /** A file name safe to offer as a download's name (no path, no control characters). */
 export function safeFilename(name: string | null | undefined, fallback: string): string {
   const base = (name ?? "")
