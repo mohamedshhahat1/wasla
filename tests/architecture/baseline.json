@@ -6,11 +6,7 @@
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.membership:Membership": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.tenant:Tenant": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
-  "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:Agent": 1,
-  "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:AgentStatus": 1,
-  "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:AgentTool": 1,
-  "app/modules/rag/repository.py | rag -> knowledge | app.modules.knowledge.models:KnowledgeBase": 1
+  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1
  },
  "R3": {
   "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1,
@@ -156,7 +152,6 @@
  },
  "R5": {},
  "R6": {
-  "app/modules/agents/repositories/agent_repository.py | agents -> rag | app.modules.rag.repository:_answering_agent_can_search": 1,
   "app/modules/agents/services/agent_service.py | agents -> knowledge | app.modules.knowledge.repository:KnowledgeBaseRepository": 1,
   "app/modules/billing/entitlements/entitlement_service.py | billing -> usage | app.modules.usage.repository:UsageEventRepository": 1,
   "app/modules/billing/entitlements/workspace_allowance.py | billing -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,

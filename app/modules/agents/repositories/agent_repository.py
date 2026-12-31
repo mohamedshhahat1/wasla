@@ -7,6 +7,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, ScalarSelect, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.agents.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
@@ -17,9 +18,9 @@ from app.modules.agents.models.agent import (
     AgentStatus,
     AgentTool,
 )
+from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.rag.models import Document, DocumentStatus
-from app.modules.rag.repository import _answering_agent_can_search
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 
@@ -195,6 +196,29 @@ class AgentToolRepository(TenantScopedRepository[AgentTool]):
         return grant
 
 
+def answering_agent_can_search(
+    tenant_id: uuid.UUID | InstrumentedAttribute[uuid.UUID],
+) -> ColumnElement[bool]:
+    """Whether the workspace's answering agent holds an enabled knowledge grant (RC-7).
+
+    Only the ACTIVE agent marked default answers a workspace (`plan_turn`), so
+    its grant - not any agent's - decides whether knowledge is reachable.
+    """
+    return (
+        select(Agent.id)
+        .join(AgentTool, AgentTool.agent_id == Agent.id)
+        .where(
+            Agent.tenant_id == tenant_id,
+            AgentTool.tenant_id == tenant_id,
+            Agent.status == AgentStatus.ACTIVE,
+            Agent.is_default.is_(True),
+            AgentTool.name == SEARCH_KNOWLEDGE_TOOL,
+            AgentTool.enabled.is_(True),
+        )
+        .exists()
+    )
+
+
 async def knowledge_unreachable(session: AsyncSession, *, tenant_id: uuid.UUID) -> bool:
     """Whether this workspace has ready documents no answering agent can search (RC-7).
 
@@ -205,7 +229,7 @@ async def knowledge_unreachable(session: AsyncSession, *, tenant_id: uuid.UUID) 
             select(Document.id)
             .where(Document.tenant_id == tenant_id, Document.status == DocumentStatus.READY)
             .exists()
-            & ~_answering_agent_can_search(tenant_id)
+            & ~answering_agent_can_search(tenant_id)
         )
     )
     return bool(found)

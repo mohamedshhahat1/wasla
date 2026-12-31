@@ -14,7 +14,7 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Final
+from typing import Any, Final, Protocol
 
 from sqlalchemy import (
     ColumnElement,
@@ -38,8 +38,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
 
-from app.modules.agents.models.agent import Agent, AgentStatus, AgentTool
-from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag import ports
 from app.modules.rag.models import (
     Document,
     DocumentChunk,
@@ -57,10 +56,6 @@ from app.shared.exceptions import ValidationError
 from app.shared.openai.embedding_space import EmbeddingSpace
 
 # Why a generation exists. Short constants, stored on the row.
-# The knowledge tool's name, as `app.workflows.agent_turn.tools` registers it; restated so
-# the repository layer does not import the agent runtime (a unit test pins the two).
-SEARCH_KNOWLEDGE_TOOL: Final = "search_knowledge"
-
 # The most rows any one search query may read, whatever its caller asks.
 MAX_SEARCH_ROWS: Final = 50
 
@@ -135,7 +130,16 @@ def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
         raise ValidationError("That cursor is not valid.") from error
 
 
-def _page[T: (KnowledgeBase, Document)](rows: list[T], limit: int) -> Page[T]:
+class _Listed(Protocol):
+    """A row a listing can be ordered and resumed by."""
+
+    @property
+    def id(self) -> uuid.UUID: ...
+    @property
+    def created_at(self) -> datetime: ...
+
+
+def _page[T: _Listed](rows: list[T], limit: int) -> Page[T]:
     if len(rows) <= limit:
         return Page(items=rows, next_cursor=None)
     last = rows[limit - 1]
@@ -1383,7 +1387,7 @@ class IndexingSweep(BaseRepository[DocumentIndexGeneration]):
             .select_from(Document)
             .join(Tenant, Tenant.id == Document.tenant_id)
             .where(_served_workspace(), Document.status == DocumentStatus.READY)
-            .where(~_answering_agent_can_search(Document.tenant_id))
+            .where(~ports.answering_agent_can_search()(Document.tenant_id))
         )
 
         def age(moment: datetime | None) -> float:
@@ -1483,27 +1487,6 @@ class KnowledgeGapSweep(BaseRepository[KnowledgeSearchGap]):
             delete(KnowledgeSearchGap).where(KnowledgeSearchGap.id.in_(doomed))
         )
         return int(getattr(result, "rowcount", 0) or 0)
-
-
-def _answering_agent_can_search(tenant_id: Any) -> ColumnElement[bool]:
-    """Whether the workspace's answering agent holds an enabled knowledge grant (RC-7).
-
-    Only the ACTIVE agent marked default answers a workspace (`plan_turn`), so
-    its grant - not any agent's - decides whether knowledge is reachable.
-    """
-    return (
-        select(Agent.id)
-        .join(AgentTool, AgentTool.agent_id == Agent.id)
-        .where(
-            Agent.tenant_id == tenant_id,
-            AgentTool.tenant_id == tenant_id,
-            Agent.status == AgentStatus.ACTIVE,
-            Agent.is_default.is_(True),
-            AgentTool.name == SEARCH_KNOWLEDGE_TOOL,
-            AgentTool.enabled.is_(True),
-        )
-        .exists()
-    )
 
 
 def _not_in_query_space(default: EmbeddingSpace) -> ColumnElement[bool]:
