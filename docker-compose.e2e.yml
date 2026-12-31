@@ -35,6 +35,8 @@ x-app: &app
     # Public test values - not secrets.
     JWT_SECRET: e2e-public-jwt-secret-NOT-A-SECRET-0123456789abcdef
     CREDENTIAL_ENCRYPTION_KEYS: ZTJlLXB1YmxpYy10ZXN0LWtleS1OT1QtQS1TRUNSRVQ=
+    # A test key, as its own text says: base64 of 32 bytes, used to seal a saved card (FEB-46).
+    PAYMENT_TOKEN_FINGERPRINT_KEY: e2eTestFingerprintKeyNotASecret000000000000=
     # FEB-01: the frontend tier's signing secret. FE-2's local tier uses this
     # same public value.
     SESSION_FORWARD_SECRET: e2e-not-a-secret-0123456789abcdef0123456789abcdef

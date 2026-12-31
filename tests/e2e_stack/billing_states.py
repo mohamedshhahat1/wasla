@@ -92,7 +92,12 @@ async def saved_card(
 
 
 async def refunded(session: AsyncSession, slug: str) -> dict[str, object]:
-    """A paid checkout invoice whose one payment was refunded in full."""
+    """A paid checkout whose one payment the platform then refunded in full.
+
+    The rows ``CheckoutService._apply_reversal`` leaves: the payment stays applied with
+    all of it returned, so the invoice holds nothing, and an operator's full refund voids
+    it. A checkout is never issued, and one no longer paid has no ``paid_at``.
+    """
     from app.modules.billing.models.invoice import (
         Invoice,
         InvoicePurpose,
@@ -103,19 +108,23 @@ async def refunded(session: AsyncSession, slug: str) -> dict[str, object]:
 
     tenant_id = await _tenant_id(session, slug)
     now = datetime.now(UTC)
+    paid = now - timedelta(days=3)
+    transaction = 190_000_000 + now.microsecond
     invoice = Invoice(
         tenant_id=tenant_id,
-        status=InvoiceStatus.PAID,
+        status=InvoiceStatus.VOID,
         purpose=InvoicePurpose.CHECKOUT,
         plan_code="pro",
         amount_due=Decimal("99.00"),
-        amount_paid=Decimal("99.00"),
+        amount_paid=Decimal("0.00"),
         currency="EGP",
-        period_start=now - timedelta(days=3),
+        period_start=paid,
         period_end=now + timedelta(days=27),
         lines=[],
-        paid_at=now - timedelta(days=3),
-        issued_at=now - timedelta(days=3),
+        voided_at=now,
+        provider="paymob",
+        provider_reference=str(transaction),
+        notes="Refunded in full at the platform's decision.",
     )
     session.add(invoice)
     await session.flush()
@@ -126,10 +135,13 @@ async def refunded(session: AsyncSession, slug: str) -> dict[str, object]:
         amount=Decimal("99.00"),
         currency="EGP",
         provider="paymob",
-        provider_reference=str(190_000_000 + now.microsecond),
+        provider_reference=str(transaction),
+        processed_at=paid,
+        applied_at=paid,
+        refund_requested_at=now,
+        refund_reference=str(transaction + 1),
         refunded_amount=Decimal("99.00"),
         refunded_at=now,
-        processed_at=now - timedelta(days=3),
     )
     session.add(payment)
     await session.flush()
