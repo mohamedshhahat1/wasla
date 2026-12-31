@@ -9,7 +9,7 @@
  * FE-3's coordinator and the workspace context are unchanged: the open inbox registers the two
  * reactions that need more than an invalidation (`registerInboxHooks`).
  */
-import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient, QueryKey } from "@tanstack/react-query";
 
 import {
   EVENT_TYPES,
@@ -117,6 +117,17 @@ let coalescer = new Coalescer();
 export function setCoalescer(next: Coalescer): void {
   coalescer.clear();
   coalescer = next;
+}
+
+/**
+ * An invalidation that also holds while the query's first read is on its way. Until a query has
+ * data, an invalidation joins the read already sent, and that older answer then counts as fresh:
+ * the change is never shown. So the first read is dropped, and the query is read again.
+ */
+function readAgain(queryClient: QueryClient, key: QueryKey): void {
+  void queryClient
+    .cancelQueries({ queryKey: key })
+    .then(() => queryClient.invalidateQueries({ queryKey: key }));
 }
 
 function dataOf(frame: StreamFrameOut): Record<string, unknown> {
@@ -296,11 +307,7 @@ export const FRAME_HANDLERS: Record<
   // An Embedded Signup number's onboarding moved (OS-05, UD-10): its page and the lists read again.
   "whatsapp.onboarding.updated": (frame, context) => {
     const id = idOf(frame, "connection_id");
-    if (id) {
-      void context.queryClient.invalidateQueries({
-        queryKey: queryKey(context.scope, "whatsapp-onboarding", { id }),
-      });
-    }
+    if (id) readAgain(context.queryClient, queryKey(context.scope, "whatsapp-onboarding", { id }));
     void context.queryClient.invalidateQueries({
       queryKey: queryKey(context.scope, "channel-connections"),
     });
