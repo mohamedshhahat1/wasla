@@ -350,6 +350,32 @@ for (const { locale, dir } of DIRECTIONS) {
       await expect(sheet).toHaveCount(0);
       await expect(trigger).toBeFocused();
     });
+    test(`AppShell ${dir}: on a phone the keyboard's focus never stays under the bottom bar`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openStory(page, "composites-app--shell", locale);
+      const dock = await box(page.locator("[data-nav-dock]"));
+      // A small control right behind the bar, on a page long enough to scroll.
+      await page.locator("#main").evaluate((main, y) => {
+        const field = document.createElement("input");
+        field.id = "behind";
+        field.style.cssText = `position:absolute;top:${y}px;inset-inline-start:40px;width:16px;height:16px`;
+        const room = document.createElement("div");
+        room.style.height = "2000px";
+        main.append(field, room);
+      }, dock.y + 20);
+      await page.keyboard.press("Tab");
+      await page
+        .locator("#behind")
+        .evaluate((field: HTMLElement) => field.focus({ preventScroll: true }));
+      await expect
+        .poll(async () => {
+          const field = await box(page.locator("#behind"));
+          return field.y + field.height <= dock.y;
+        })
+        .toBe(true);
+    });
     test(`Dialog ${dir}: the close button sits at the inline end of the title`, async ({
       page,
     }) => {

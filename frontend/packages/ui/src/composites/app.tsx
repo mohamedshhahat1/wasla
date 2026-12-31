@@ -2,7 +2,14 @@
 
 import { Ellipsis, Moon, Sun, type LucideIcon } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
@@ -63,6 +70,9 @@ const dockItem =
   "relative flex h-dock w-full flex-col items-center justify-center gap-1 rounded-lg px-1 " +
   "text-2xs leading-none font-bold no-underline";
 
+/** The air left between a control and the bar it was scrolled out from under. */
+const CLEAR_OF_BAR = 8;
+
 export function AppShell({
   skipLabel,
   brand,
@@ -81,6 +91,17 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  // A small control can take the keyboard's focus wholly under the phone's bar: WebKit leaves the
+  // page where it is because the control is already in the window (WCAG 2.4.11).
+  const keepClearOfBar = ({ target }: FocusEvent<HTMLElement>) => {
+    const top = bar.current?.getBoundingClientRect();
+    if (!top?.height || !target.matches(":focus-visible")) return;
+    const box = target.getBoundingClientRect();
+    if (box.height > top.top || box.top > top.bottom) return;
+    const hidden = box.bottom + CLEAR_OF_BAR - top.top;
+    if (hidden > 0) window.scrollBy(0, hidden);
+  };
   return (
     <MoreContext.Provider value={() => setMoreOpen(false)}>
       <div className="flex min-h-dvh" data-app-shell="">
@@ -113,7 +134,7 @@ export function AppShell({
             ) : null}
           </div>
         </div>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col" onFocus={keepClearOfBar}>
           {/* Scrolls with the page (SH-02): it never covers a focused field. */}
           <header data-app-bar="" className="px-gutter pt-4 pb-3 md:pt-6">
             <div className="flex min-h-bar items-center gap-3">
@@ -135,6 +156,7 @@ export function AppShell({
           <div aria-hidden="true" className="h-12 md:hidden" />
         </div>
         <nav
+          ref={bar}
           aria-label={navLabel}
           data-nav-dock=""
           data-brand-surface=""
