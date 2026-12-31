@@ -48,6 +48,7 @@ import {
   Textarea,
 } from "@wasla/ui";
 
+import { inTurn, showSaved } from "../../lib/edits";
 import { focusIfLost } from "../../lib/focus";
 import {
   basesKey,
@@ -646,6 +647,7 @@ function BaseScreen({ id }: { id: string }) {
   const changedDocs = useDocumentsChanged();
 
   const rename = useMutation({
+    scope: inTurn(baseKey(scope, id)),
     mutationFn: (body: { name?: string; description?: string }) =>
       unwrap(
         session.api.PATCH("/api/v1/knowledge/bases/{knowledge_base_id}", {
@@ -654,7 +656,7 @@ function BaseScreen({ id }: { id: string }) {
         }),
       ),
     onSuccess: async (updated) => {
-      client.setQueryData(baseKey(scope, id), updated);
+      showSaved(client, baseKey(scope, id), updated);
       await client.invalidateQueries({ queryKey: basesKey(scope) });
     },
   });

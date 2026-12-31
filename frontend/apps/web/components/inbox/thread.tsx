@@ -31,6 +31,7 @@ import {
   type DeliveryState,
 } from "@wasla/ui";
 
+import { showSaved } from "../../lib/edits";
 import { conversationKey, messagesKey } from "../../lib/inbox/keys";
 import { mayMarkRead, READ_DEBOUNCE_MS } from "../../lib/inbox/live";
 import { dedupeById, type PendingSend } from "../../lib/inbox/send-queue";
@@ -208,12 +209,11 @@ export function Thread({
         }),
       ),
     onSuccess: (answer) => {
-      queryClient.setQueryData<ConversationRead>(
+      showSaved<ConversationRead>(
+        queryClient,
         conversationKey(scope, conversation.id),
         (current) =>
-          current
-            ? { ...current, unread_count: answer.unread_count, read: answer.read ?? null }
-            : current,
+          current && { ...current, unread_count: answer.unread_count, read: answer.read ?? null },
       );
     },
   });

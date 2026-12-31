@@ -27,6 +27,7 @@ import {
   returnView,
   type Found,
 } from "../../lib/billing/payment-return";
+import { NewestAnswer } from "../../lib/newest-answer";
 import { appNow } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
@@ -130,22 +131,24 @@ function ReturnScreen() {
     };
   }, [session]);
 
+  const [reads] = useState(() => new NewestAnswer());
   const read = useCallback(async () => {
     if (!payment) return;
+    const isNewest = reads.ask();
     try {
       const fresh = await unwrap(
         session.api.GET("/api/v1/billing/payments/{payment_id}", {
           params: { path: { payment_id: payment.id } },
         }),
       );
-      setPayment(fresh);
+      if (isNewest()) setPayment(fresh);
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) setFound("elsewhere");
       // network_error and the rest: the schedule reads again; nothing is shown.
     } finally {
       setNow(appNow());
     }
-  }, [payment, session]);
+  }, [payment, session, reads]);
 
   // RT-04: the schedule, paused while hidden.
   const status = payment?.status ?? null;
