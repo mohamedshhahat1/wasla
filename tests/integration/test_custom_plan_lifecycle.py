@@ -92,6 +92,7 @@ class _Handle:
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
         yield self._session
+        await self._session.flush()  # `Database.session` commits here
 
 
 async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(

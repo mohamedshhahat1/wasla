@@ -467,6 +467,7 @@ async def test_a_voided_invoice_cannot_be_paid(db_session: AsyncSession) -> None
     plan = await _plan(db_session)
     invoice, _ = await _issue(db_session, tenant, plan)
     await _service(db_session, tenant).void(invoice.id)
+    await db_session.flush()
 
     with pytest.raises(ConflictError):
         await _service(db_session, tenant).record_payment(

@@ -297,6 +297,7 @@ async def test_a_campaign_copy_already_queued_is_skipped_after_a_stop_on_whatsap
 
     await _whatsapp_writes(db_session, person.number_a, "STOP")
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 

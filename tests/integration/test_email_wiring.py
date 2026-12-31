@@ -442,6 +442,7 @@ async def test_no_reset_token_survives_a_completed_send(db_session: AsyncSession
         @asynccontextmanager
         async def session(self) -> AsyncIterator[AsyncSession]:
             yield self._session
+            await self._session.flush()  # `Database.session` commits here
 
     worker = EmailWorker(
         database=as_database(_Handle(db_session)),

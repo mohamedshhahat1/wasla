@@ -113,6 +113,7 @@ def app(webhook_settings: Settings, db_session: AsyncSession) -> Iterator[FastAP
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements
@@ -476,6 +477,7 @@ async def test_a_deployment_without_a_provider_refuses_rather_than_drops(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements

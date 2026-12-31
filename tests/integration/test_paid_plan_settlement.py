@@ -287,6 +287,7 @@ async def _agent_limit(session: AsyncSession, tenant: Tenant) -> int | None:
     entitlement = await EntitlementService(session, tenant_id=tenant.id).check(
         LimitKey.AGENTS, additional=0
     )
+    await session.flush()
     return entitlement.limit
 
 

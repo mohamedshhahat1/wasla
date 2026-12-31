@@ -508,6 +508,7 @@ async def test_scheduling_hands_the_campaign_to_the_worker(db_session: AsyncSess
     tenant, _, _, campaign = await _ready(db_session, slug="schedule-now")
 
     await _service(db_session, tenant).schedule(campaign_id=campaign.id)
+    await db_session.flush()
 
     assert campaign.status is CampaignStatus.SCHEDULED
     assert campaign.scheduled_at is not None
@@ -519,10 +520,13 @@ async def test_a_paused_campaign_can_be_scheduled_again(db_session: AsyncSession
     service = _service(db_session, tenant)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.pause(campaign_id=campaign.id)
+    await db_session.flush()
     assert campaign.status is CampaignStatus.PAUSED
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     status: CampaignStatus = campaign.status
     assert status is CampaignStatus.SCHEDULED
 
@@ -532,7 +536,9 @@ async def test_a_cancelled_campaign_is_finished_for_good(db_session: AsyncSessio
     service = _service(db_session, tenant)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.cancel(campaign_id=campaign.id)
+    await db_session.flush()
 
     assert campaign.status is CampaignStatus.CANCELLED
     assert campaign.cancelled_at is not None
@@ -546,10 +552,13 @@ async def test_cancelling_twice_changes_nothing(db_session: AsyncSession) -> Non
     service = _service(db_session, tenant)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.cancel(campaign_id=campaign.id)
+    await db_session.flush()
     first = campaign.cancelled_at
     assert first is not None
     await service.cancel(campaign_id=campaign.id)
+    await db_session.flush()
 
     assert campaign.cancelled_at == first
 
@@ -570,6 +579,7 @@ async def test_a_batch_sends_the_template_to_everyone_pending(db_session: AsyncS
     service = _service(db_session, tenant, messaging=messaging)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -586,6 +596,7 @@ async def test_the_rate_limit_is_written_down_rather_than_slept(db_session: Asyn
     moment = datetime.now(UTC)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign, now=moment)
     await db_session.flush()
 
@@ -603,6 +614,7 @@ async def test_the_next_batch_finishes_the_campaign(db_session: AsyncSession) ->
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.dispatch_batch(campaign)
     await db_session.flush()
     await service.dispatch_batch(campaign)
@@ -628,6 +640,7 @@ async def test_somebody_who_opts_out_mid_campaign_is_skipped(db_session: AsyncSe
     await db_session.flush()
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -647,6 +660,7 @@ async def test_a_rejected_send_is_retried_until_the_attempts_run_out(
     )
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     for _ in range(MAX_RECIPIENT_ATTEMPTS):
         await service.dispatch_batch(campaign)
         await db_session.flush()
@@ -663,6 +677,7 @@ async def test_a_campaign_whose_template_was_paused_stops_rather_than_grinding(
     tenant, _, template, campaign = await _ready(db_session, slug="template-paused", customers=2)
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     template.status = TemplateStatus.PAUSED
     await db_session.flush()
 
@@ -679,6 +694,7 @@ async def test_a_campaign_whose_number_was_disabled_stops(db_session: AsyncSessi
     tenant, account, _, campaign = await _ready(db_session, slug="number-disabled")
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     account.status = WhatsAppAccountStatus.DISABLED
     await db_session.flush()
 
@@ -693,7 +709,9 @@ async def test_a_paused_campaign_sends_nothing(db_session: AsyncSession) -> None
     service = _service(db_session, tenant, messaging=messaging)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.pause(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
 
     assert outcome.attempted == 0
@@ -711,6 +729,7 @@ async def test_a_provider_failure_leaves_the_recipient_for_the_next_batch(
     )
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -727,6 +746,7 @@ async def test_delivery_counts_come_from_the_message_rows(db_session: AsyncSessi
     tenant, _, _, campaign = await _ready(db_session, slug="delivery-counts", customers=2)
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -797,6 +817,7 @@ async def test_a_missing_credential_stops_the_campaign_rather_than_looping(
     service = _service(db_session, tenant, messaging=UnavailableMessaging())
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -813,6 +834,7 @@ async def test_a_failed_campaign_can_be_resumed_once_the_cause_is_fixed(
     tenant, account, _, campaign = await _ready(db_session, slug="resume-failed", customers=2)
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     account.status = WhatsAppAccountStatus.DISABLED
     await db_session.flush()
 
@@ -823,6 +845,7 @@ async def test_a_failed_campaign_can_be_resumed_once_the_cause_is_fixed(
     account.status = WhatsAppAccountStatus.ACTIVE
     await db_session.flush()
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     outcome = await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -838,6 +861,7 @@ async def test_resuming_sends_to_nobody_twice(db_session: AsyncSession) -> None:
     service = _service(db_session, tenant, messaging=messaging)
 
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.dispatch_batch(campaign, batch_limit=2)
     await db_session.flush()
     assert len(messaging.sends) == 2
@@ -845,6 +869,7 @@ async def test_resuming_sends_to_nobody_twice(db_session: AsyncSession) -> None:
     campaign.status = CampaignStatus.FAILED
     await db_session.flush()
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.dispatch_batch(campaign)
     await db_session.flush()
 
@@ -884,6 +909,7 @@ async def test_a_failed_campaign_can_be_closed_for_good(db_session: AsyncSession
     tenant, account, _, campaign = await _ready(db_session, slug="close-failed")
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     account.status = WhatsAppAccountStatus.DISABLED
     await db_session.flush()
     await service.dispatch_batch(campaign)
@@ -891,6 +917,7 @@ async def test_a_failed_campaign_can_be_closed_for_good(db_session: AsyncSession
     assert campaign.status is CampaignStatus.FAILED
 
     await service.cancel(campaign_id=campaign.id)
+    await db_session.flush()
 
     status: CampaignStatus = campaign.status
     assert status is CampaignStatus.CANCELLED
@@ -905,10 +932,12 @@ async def test_a_completed_campaign_cannot_be_cancelled_into_something_else(
     tenant, _, _, campaign = await _ready(db_session, slug="close-completed")
     service = _service(db_session, tenant, messaging=StubMessaging(db_session, tenant_id=tenant.id))
     await service.schedule(campaign_id=campaign.id)
+    await db_session.flush()
     await service.dispatch_batch(campaign)
     await db_session.flush()
     assert campaign.status is CampaignStatus.COMPLETED
 
     await service.cancel(campaign_id=campaign.id)
+    await db_session.flush()
 
     assert campaign.status is CampaignStatus.COMPLETED

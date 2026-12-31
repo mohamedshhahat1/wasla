@@ -61,6 +61,7 @@ async def _client(session: AsyncSession, settings: Settings) -> AsyncIterator[As
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield session
+        await session.flush()  # the route commits here
 
     app.dependency_overrides[get_session] = _session
     try:

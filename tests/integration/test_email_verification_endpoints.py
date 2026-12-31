@@ -152,6 +152,7 @@ def app(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements
@@ -572,6 +573,7 @@ async def test_asking_for_codes_repeatedly_is_refused(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements
@@ -609,6 +611,7 @@ async def test_guessing_repeatedly_is_refused_and_recorded(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements
@@ -660,6 +663,7 @@ async def test_the_limit_survives_redis_being_unavailable(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements

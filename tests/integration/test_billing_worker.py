@@ -65,6 +65,7 @@ class SessionHandle:
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
         yield self._session
+        await self._session.flush()  # `Database.session` commits here
 
 
 class FakeTokenStore:

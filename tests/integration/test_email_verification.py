@@ -110,6 +110,7 @@ async def _issue(session: AsyncSession, user: User, **kwargs: object) -> str:
     """
     service = _service(session, **kwargs)
     await service.request(user=user)
+    await session.flush()
     challenge = await _live(session, user)
     assert challenge is not None
     row = await _queued(session, challenge.id)

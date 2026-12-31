@@ -1010,6 +1010,7 @@ def app(db_session: AsyncSession) -> Iterator[FastAPI]:
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     try:

@@ -397,6 +397,7 @@ async def test_sy_each_sync_is_requested_once_contacts_first_and_never_after_the
     now = datetime.now(UTC)
 
     await request_due_syncs(db_session, client=client, credentials=credentials, now=now)
+    await db_session.flush()
     assert client.steps() == ["sync:smb_app_state_sync", "sync:history"]
     assert account.contacts_sync_request_id is not None
     assert _now_value(account, "history_sync_request_id") is None
@@ -407,6 +408,7 @@ async def test_sy_each_sync_is_requested_once_contacts_first_and_never_after_the
     await request_due_syncs(
         db_session, client=client, credentials=credentials, now=account.sync_next_attempt_at
     )
+    await db_session.flush()
     # The accepted contacts request is never sent again (SY-03).
     assert client.steps().count("sync:smb_app_state_sync") == 1
     assert _now_value(account, "sync_next_attempt_at") is None
@@ -415,6 +417,7 @@ async def test_sy_each_sync_is_requested_once_contacts_first_and_never_after_the
     late = FakeOnboardingClient()
     account.history_sync_request_id = None
     account.sync_next_attempt_at = account.sync_deadline_at
+    await db_session.flush()
     await request_due_syncs(
         db_session, client=late, credentials=credentials, now=account.sync_deadline_at
     )
@@ -515,9 +518,9 @@ async def test_hi_imported_history_is_the_past_never_a_turn_a_meter_or_a_window(
     for delivery in (late, early, late):
         await ingestion.ingest(delivery)
     await db_session.flush()
-    await CoexistenceProjector(db_session).run()
-    await CoexistenceProjector(db_session).run()
-    await db_session.flush()
+    for _ in range(2):
+        await CoexistenceProjector(db_session).run()
+        await db_session.flush()
 
     lines = (
         (await db_session.execute(select(Message).where(Message.connection_id == account.id)))

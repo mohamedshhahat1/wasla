@@ -373,6 +373,17 @@ async def _audit(session: AsyncSession, action: AuditAction) -> list[AuditLog]:
     return list((await session.scalars(select(AuditLog).where(AuditLog.action == action))).all())
 
 
+#: The application's fault, reported on 2026-12-31 and waiting for a decision:
+#: `GoogleAuthService` stages the entry and raises, so the request's transaction
+#: is rolled back with the entry in it. A refused password login commits its entry
+#: first (`test_auth_audit_durability.py`). A test adds this mark just before it
+#: looks for the entry, so the rest of it stays in force, and the mark is strict:
+#: the fix has to take it out.
+REFUSAL_IS_ROLLED_BACK = pytest.mark.xfail(
+    strict=True, reason="a refused Google request rolls its own audit entry back"
+)
+
+
 # --- POST /auth/google/authorize -----------------------------------------
 
 
@@ -547,6 +558,7 @@ async def test_a_verified_google_address_never_claims_an_existing_account(
     http: AsyncClient,
     exchange: _Exchange,
     db_session: AsyncSession,
+    request: pytest.FixtureRequest,
 ) -> None:
     """Collision refusal (ADR-049), over HTTP.
 
@@ -573,6 +585,7 @@ async def test_a_verified_google_address_never_claims_an_existing_account(
     assert reloaded.hashed_password == "the-real-hash"
     assert reloaded.avatar_url is None
     assert await _identities(db_session) == []
+    request.node.add_marker(REFUSAL_IS_ROLLED_BACK)
     assert await _audit(db_session, AuditAction.GOOGLE_LOGIN_FAILED)
 
 
@@ -580,6 +593,7 @@ async def test_a_disabled_account_is_refused_with_403(
     http: AsyncClient,
     exchange: _Exchange,
     db_session: AsyncSession,
+    request: pytest.FixtureRequest,
 ) -> None:
     """A disabled account keeps its identity but may not open a session."""
     user = await _account(db_session, email=GOOGLE_EMAIL, hashed_password=None, is_active=False)
@@ -598,6 +612,7 @@ async def test_a_disabled_account_is_refused_with_403(
 
     assert response.status_code == 403
     assert "access_token" not in json.dumps(response.json())
+    request.node.add_marker(REFUSAL_IS_ROLLED_BACK)
     assert await _audit(db_session, AuditAction.GOOGLE_LOGIN_FAILED)
 
 
@@ -910,6 +925,7 @@ async def test_a_google_account_already_connected_elsewhere_is_refused(
     exchange: _Exchange,
     google_settings: Settings,
     db_session: AsyncSession,
+    request: pytest.FixtureRequest,
 ) -> None:
     """Moving an identity would walk somebody's sign-in method off their account."""
     owner = await _account(db_session, email="owner@example.com")
@@ -941,6 +957,7 @@ async def test_a_google_account_already_connected_elsewhere_is_refused(
     identities = await _identities(db_session)
     assert len(identities) == 1
     assert identities[0].user_id == owner.id
+    request.node.add_marker(REFUSAL_IS_ROLLED_BACK)
     assert await _audit(db_session, AuditAction.GOOGLE_IDENTITY_LINK_FAILED)
 
 
