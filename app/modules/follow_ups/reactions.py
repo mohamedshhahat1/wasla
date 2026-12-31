@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.channels.gateway.registry import ChannelRegistry
+from app.modules.conversations.models.conversation import Conversation
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpDeferReason, FollowUpStatus
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
@@ -61,8 +63,54 @@ async def stop_for_opt_out(
     )
 
 
+async def conversation_taken_over(
+    session: AsyncSession, *, tenant_id: uuid.UUID, conversation_id: uuid.UUID
+) -> int:
+    """Cancel the agent's waiting nudges and end the reminders; how many nudges (PD-CRM-1)."""
+    cancelled = await FollowUpService(
+        session=session, tenant_id=tenant_id
+    ).cancel_agent_follow_ups_for_conversation(
+        conversation_id=conversation_id, reason="A colleague took the conversation over."
+    )
+    await conversation_assigned(session, tenant_id=tenant_id, conversation_id=conversation_id)
+    return cancelled
+
+
+async def conversation_assigned(
+    session: AsyncSession, *, tenant_id: uuid.UUID, conversation_id: uuid.UUID
+) -> None:
+    await SequenceService(session, tenant_id=tenant_id).stop_conversation(
+        conversation_id, SequenceEndReason.HUMAN_TOOK_OVER
+    )
+
+
+async def conversation_closed(
+    session: AsyncSession, *, tenant_id: uuid.UUID, conversation_id: uuid.UUID
+) -> None:
+    await SequenceService(session, tenant_id=tenant_id).stop_conversation(
+        conversation_id, SequenceEndReason.CONVERSATION_CLOSED
+    )
+
+
+async def conversation_replied(
+    session: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    conversation: Conversation,
+    channels: ChannelRegistry,
+    at: datetime,
+) -> None:
+    await SequenceService(session, tenant_id=tenant_id, channels=channels).on_outbound_reply(
+        conversation, at=at
+    )
+
+
 __all__ = [
     "cancel_for_connection",
+    "conversation_assigned",
+    "conversation_closed",
+    "conversation_replied",
+    "conversation_taken_over",
     "release_follow_up_quiet_waits",
     "stop_for_opt_out",
 ]

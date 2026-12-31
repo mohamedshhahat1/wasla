@@ -116,6 +116,7 @@ from app.modules.contacts.repositories.contact_repository import ContactReposito
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.conversations import ports
 from app.modules.conversations.models.conversation import (
     Conversation,
     Message,
@@ -125,7 +126,6 @@ from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
-from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.identity.models.user import User
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
@@ -1181,9 +1181,13 @@ class MessagingService:
             # An AI reply, or a person's on an AI-owned conversation, is the
             # anchor of the workspace's reminders (FUS-02): in this same
             # transaction, so the run exists exactly when the reply does.
-            await SequenceService(
-                self._session, tenant_id=self._tenant_id, channels=self._channels
-            ).on_outbound_reply(conversation, at=at or datetime.now(UTC))
+            await ports.replied()(
+                self._session,
+                tenant_id=self._tenant_id,
+                conversation=conversation,
+                channels=self._channels,
+                at=at or datetime.now(UTC),
+            )
 
         async with (
             self._pool() as http,

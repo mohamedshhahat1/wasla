@@ -46,6 +46,7 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.conversations import ports
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
@@ -68,9 +69,6 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadState,
     ReadStateRepository,
 )
-from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
-from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.repositories.media_repository import MediaRepository
@@ -240,10 +238,6 @@ class InboxService:
         self._memberships = MembershipRepository(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
-        # Constructed without settings, like the ingestion path's copy: nothing
-        # here sends, and only `dispatch` needs somewhere to send from.
-        self._follow_ups = FollowUpService(session=session, tenant_id=tenant_id)
-        self._sequences = SequenceService(session, tenant_id=tenant_id)
 
     async def list_conversations(
         self,
@@ -537,12 +531,10 @@ class InboxService:
         # The first of two guards. `FollowUpService.dispatch` checks the mode
         # again before it sends an agent's nudge, because a handover landing
         # after the sweep has claimed the row cannot be cancelled by this one.
-        cancelled = await self._follow_ups.cancel_agent_follow_ups_for_conversation(
-            conversation_id=conversation_id,
-            reason="A colleague took the conversation over.",
-        )
         # The workspace's automatic reminders stop with the AI (FUS-06).
-        await self._sequences.stop_conversation(conversation_id, SequenceEndReason.HUMAN_TOOK_OVER)
+        cancelled = await ports.taken_over()(
+            self._session, tenant_id=self._tenant_id, conversation_id=conversation_id
+        )
         if cancelled:
             logger.info(
                 "follow_up.cancelled_on_handoff",
@@ -668,8 +660,8 @@ class InboxService:
         conversation.assigned_to_id = assigned_to_id
         if assigned_to_id is not None:
             # A person now owns it: the automatic reminders stop (FUS-06).
-            await self._sequences.stop_conversation(
-                conversation_id, SequenceEndReason.HUMAN_TOOK_OVER
+            await ports.assigned()(
+                self._session, tenant_id=self._tenant_id, conversation_id=conversation_id
             )
         if assigned_to_id is None:
             action = AuditAction.CONVERSATION_UNASSIGNED
@@ -744,8 +736,8 @@ class InboxService:
         conversation.status = status
         if status is ConversationStatus.CLOSED:
             # A finished conversation is followed up no more (FUS-06).
-            await self._sequences.stop_conversation(
-                conversation_id, SequenceEndReason.CONVERSATION_CLOSED
+            await ports.closed()(
+                self._session, tenant_id=self._tenant_id, conversation_id=conversation_id
             )
         self._record(
             action,
