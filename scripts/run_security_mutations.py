@@ -78,14 +78,14 @@ MUTANTS = (
     ),
     Mutant(
         "R06",
-        "app/core/secure_compare.py",
+        "app/shared/security/secure_compare.py",
         "return hmac.compare_digest(ours, theirs)",
         "return hmac.compare_digest(expected, supplied)",
         "tests/unit/test_constant_time_comparison.py::test_the_helper_answers_and_never_raises",
     ),
     Mutant(
         "R07",
-        "app/core/secure_compare.py",
+        "app/shared/security/secure_compare.py",
         "return hmac.compare_digest(ours, theirs)",
         "return ours == theirs",
         "tests/unit/test_constant_time_comparison.py::test_the_helper_is_built_on_compare_digest_over_bytes",

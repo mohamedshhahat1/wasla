@@ -169,7 +169,7 @@ def _messaging(
     """The real service over a plain transport.
 
     The client it would build for itself resolves once and refuses anything but
-    `https` to a public address (`app.core.net`), which is correct and is what
+    `https` to a public address (`app.shared.security.net`), which is correct and is what
     makes this file need an injected pool: a loopback socket is exactly what
     that guard exists to refuse. What is under test here is the *real*
     `WhatsAppClient` - its retry loop, its status handling, its

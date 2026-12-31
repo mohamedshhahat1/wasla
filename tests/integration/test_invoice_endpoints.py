@@ -183,7 +183,7 @@ def _as(app: FastAPI, role: TenantRole) -> None:
 
 def _as_platform(app: FastAPI, platform_role: PlatformRole | None) -> None:
     from app.api.dependencies import CurrentUser
-    from app.core.security import TokenClaims, TokenType
+    from app.shared.security.security import TokenClaims, TokenType
 
     user = User(
         id=uuid.uuid4(),

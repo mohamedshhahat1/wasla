@@ -359,7 +359,7 @@ Honest accounting, corrected again after the phase was finished and run.
 **Built and executed:** the `email_verified_at` column and
 `is_email_verified` property; the `email_verification_challenges` table with
 its partial unique index, user index and cascade; migrations 0028 and 0029;
-the crypto helpers in `app/core/security.py`; the
+the crypto helpers in `app/shared/security/security.py`; the
 `EmailVerificationRepository` with its atomic consume, atomic attempt
 increment and supersede; the `EmailVerificationService`; the
 `EMAIL_VERIFICATION` template; the three audit actions; the two rate-limit

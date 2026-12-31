@@ -48,8 +48,6 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.net import UnsafeUrlError, build_guarded_client
-from app.core.secure_compare import secrets_match
 from app.db.models.invoice import PaymentStatus
 from app.integrations.billing.base import ProviderError
 from app.integrations.billing.checkout import (
@@ -70,6 +68,8 @@ from app.integrations.billing.checkout import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
+from app.shared.security.net import UnsafeUrlError, build_guarded_client
+from app.shared.security.secure_compare import secrets_match
 
 logger = get_logger(__name__)
 
@@ -801,7 +801,7 @@ class PaymobProvider:
         inside a route. `GoogleOAuthClient.exchange` makes the same catch for
         the same reason. What the caller learns is that Paymob could not be
         reached; which address was refused stays out of the message, following
-        the argument `app/core/net.py` gives for keeping it out of its own log
+        the argument `app/shared/security/net.py` gives for keeping it out of its own log
         line.
         """
         url = f"{self._api_base}{path}"

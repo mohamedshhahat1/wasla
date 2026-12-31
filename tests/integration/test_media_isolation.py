@@ -34,7 +34,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import get_entitlement_service, get_media_storage
 from app.core.dependencies import get_session
 from app.core.object_store import S3MediaStorage
-from app.core.security import hash_password
 from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.conversation import (
@@ -50,6 +49,7 @@ from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.whatsapp import WhatsAppAccount
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.security.security import hash_password
 from tests.conftest import AllowingEntitlements
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import store_object

@@ -37,7 +37,6 @@ from app.api.dependencies import (
     get_workspace_membership,
 )
 from app.core.dependencies import get_session
-from app.core.security import create_access_token
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -52,6 +51,7 @@ from app.repositories.membership_repository import MembershipRepository, UserMem
 from app.services.membership_service import MembershipService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
+from app.shared.security.security import create_access_token
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.workspace_timezone import TEST_TIMEZONE
 

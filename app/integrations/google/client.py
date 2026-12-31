@@ -9,7 +9,7 @@ Both requests go through `build_guarded_client`, which resolves the host,
 refuses any answer that is not globally routable, and pins the connection to
 the address it judged while preserving the `Host` header and SNI so certificate
 verification still binds to the name. That is what closes DNS rebinding, which
-`app/core/net.py` records as having been reproduced against an earlier version
+`app/shared/security/net.py` records as having been reproduced against an earlier version
 of itself.
 """
 
@@ -21,8 +21,8 @@ from urllib.parse import urlencode
 
 import httpx
 
-from app.core.net import UnsafeUrlError, build_guarded_client
 from app.shared.observability.logging import get_logger
+from app.shared.security.net import UnsafeUrlError, build_guarded_client
 
 logger = get_logger(__name__)
 
@@ -53,7 +53,7 @@ class GoogleExchangeError(Exception):
     information about our configuration and about their own code's validity.
 
     Deliberately not a `WaslaError`, so it cannot become an HTTP response by
-    accident - the same reasoning `app/core/net.py` gives for `UnsafeUrlError`.
+    accident - the same reasoning `app/shared/security/net.py` gives for `UnsafeUrlError`.
     """
 
 

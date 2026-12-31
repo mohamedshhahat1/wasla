@@ -246,7 +246,7 @@ async def _invitation_token(engine: AsyncEngine, email: str) -> str:
     which exercises the acceptance path exactly as a real token would while
     keeping the secret out of the database's reach.
     """
-    from app.core.security import generate_invitation_token
+    from app.shared.security.security import generate_invitation_token
 
     raw, token_hash = generate_invitation_token()
     async with engine.begin() as connection:

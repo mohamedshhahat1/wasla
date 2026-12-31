@@ -29,7 +29,7 @@ failure here: the store answers 403 and nothing works.
 ## Why this client is not the guarded transport
 
 Every *integration* client in this system is built by `build_guarded_client`,
-which refuses to connect to a private address (`app.core.net`). That guard
+which refuses to connect to a private address (`app.shared.security.net`). That guard
 exists because those clients fetch URLs that arrive in somebody else's
 response - a WhatsApp media location, a redirect - and the worker sits inside
 the deployment network.

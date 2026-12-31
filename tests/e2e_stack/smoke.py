@@ -38,8 +38,8 @@ from app.core.client_ip_forward import (
     FORWARD_TS_HEADER,
     sign_forward,
 )
-from app.core.security import TokenType, create_access_token, decode_token
 from app.shared.config.settings import Settings
+from app.shared.security.security import TokenType, create_access_token, decode_token
 from tests.e2e_stack.mailbox import code_after, code_mails
 
 FORWARD_SECRET = "e2e-not-a-secret-0123456789abcdef0123456789abcdef"

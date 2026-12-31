@@ -12,24 +12,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.core.rate_limit import (
-    LOGIN_ACCOUNT_POLICY,
-    RateLimiter,
-    RateLimitPolicy,
-    account_identity,
-)
-from app.core.security import (
-    TokenClaims,
-    TokenType,
-    create_access_token,
-    create_refresh_token,
-    decode_token,
-    hash_password,
-    password_needs_rehash,
-    spend_verification_time,
-    validate_password_strength,
-    verify_password,
-)
 from app.core.timezones import validated as validated_timezone
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
@@ -55,6 +37,24 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_auth_event
+from app.shared.security.rate_limit import (
+    LOGIN_ACCOUNT_POLICY,
+    RateLimiter,
+    RateLimitPolicy,
+    account_identity,
+)
+from app.shared.security.security import (
+    TokenClaims,
+    TokenType,
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    hash_password,
+    password_needs_rehash,
+    spend_verification_time,
+    validate_password_strength,
+    verify_password,
+)
 
 logger = get_logger(__name__)
 

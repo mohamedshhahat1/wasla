@@ -55,7 +55,6 @@ import httpx
 
 from app.core.circuit import CircuitBreaker
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.core.net import build_guarded_client
 
 # The Responses client's primitives, reused rather than copied: one parser for
 # `Retry-After` and one bounded reader means one place each can be wrong.
@@ -73,6 +72,7 @@ from app.shared.exceptions import (
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
+from app.shared.security.net import build_guarded_client
 
 logger = get_logger(__name__)
 
@@ -240,7 +240,7 @@ def validate_vector(raw: object, *, dimensions: int) -> list[float]:
 def build_http_client(*, seconds: float = REQUEST_TIMEOUT_SECONDS) -> httpx.AsyncClient:
     """An HTTP client with a bounded timeout, so a stall cannot pin a worker.
 
-    Guarded like every other outbound client (`app.core.net`).
+    Guarded like every other outbound client (`app.shared.security.net`).
     """
     return build_guarded_client(timeout=httpx.Timeout(seconds))
 

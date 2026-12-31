@@ -48,19 +48,19 @@ import httpx
 import pytest
 
 import app as app_package
-from app.core.net import (
-    GuardedTransport,
-    UnsafeUrlError,
-    build_guarded_client,
-    resolve_public_host,
-    validate_outbound_url,
-)
 from app.integrations.billing.paymob import PaymobProvider
 from app.integrations.email.base import EmailMessage, EmailSendState
 from app.integrations.email.resend import RESEND_ENDPOINT, ResendEmailProvider
 from app.integrations.openai import client as openai_client
 from app.integrations.openai import embeddings
 from app.integrations.whatsapp import client as whatsapp_client
+from app.shared.security.net import (
+    GuardedTransport,
+    UnsafeUrlError,
+    build_guarded_client,
+    resolve_public_host,
+    validate_outbound_url,
+)
 
 HOSTNAME = "rebind.example"
 PUBLIC_V4 = "93.184.216.34"
@@ -81,7 +81,7 @@ PRIVATE_ANSWERS = [
 class Resolver:
     """A scripted `getaddrinfo`, patched into both resolution paths.
 
-    Both matter and they are different code: `app.core.net` resolves through
+    Both matter and they are different code: `app.shared.security.net` resolves through
     `socket.getaddrinfo`, and anyio - which is what actually opens the socket -
     resolves through its own async wrapper. A test that patched only one would
     prove nothing about the gap between them, which is precisely the gap.
@@ -408,7 +408,7 @@ async def test_every_hop_of_a_redirect_chain_is_resolved_and_judged(
 # asserted somewhere rather than only written here.
 EXEMPT_MODULES: Final[dict[str, str]] = {
     # The one guarded constructor itself. It *is* the rule.
-    "app.core.net": "builds the guarded client every integration uses",
+    "app.shared.security.net": "builds the guarded client every integration uses",
     # Infrastructure rather than an integration: its endpoint comes from
     # `Settings` and from nowhere else, and `http://minio:9000` is the correct
     # value for a self-hosted stack. Guarding it would make the ordinary
@@ -508,7 +508,7 @@ def test_the_discovery_finds_the_modules_it_is_supposed_to() -> None:
     modules = _outbound_modules()
 
     assert len(modules) >= 8, sorted(modules)
-    assert modules["app.core.net"] == {"constructs"}
+    assert modules["app.shared.security.net"] == {"constructs"}
     assert "constructs" in modules["app.integrations.email.resend"]
     assert modules["app.integrations.google.oidc"] == {"guarded"}
 

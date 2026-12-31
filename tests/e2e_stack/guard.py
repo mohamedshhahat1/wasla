@@ -8,7 +8,7 @@ the fakes service in its own:
   the clients that ignore `HTTP(S)_PROXY` too, which the application's guarded
   clients do by design (they carry an explicit transport).
 - **A reroute.** Every request the application sends through
-  `app.core.net.GuardedTransport` - the one transport every provider client is
+  `app.shared.security.net.GuardedTransport` - the one transport every provider client is
   built with - is rewritten to the fakes service as
   ``{WASLA_E2E_FAKES_URL}/_host/<original host><path>``. The original host
   travels in the path, so the fakes service answers as Meta, OpenAI, Paymob or
@@ -94,7 +94,7 @@ def install_reroute() -> None:
     """Send every guarded provider request to the fakes service instead."""
     import httpx
 
-    from app.core import net
+    from app.shared.security import net
 
     fakes = httpx.URL(os.environ.get("WASLA_E2E_FAKES_URL", "http://fakes:8100"))
     plain = httpx.AsyncHTTPTransport()

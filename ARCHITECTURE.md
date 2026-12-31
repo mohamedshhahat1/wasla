@@ -50,7 +50,8 @@ wasla/
 |   |-- shared/              what every module may use and that knows none of them: channel;
 |   |                         exceptions; config/ (settings, meta_versions); database/ (engine and
 |   |                         sessions, declarative base, mixins, repository base, cursors, locks);
-|   |                         observability/ (logging, metrics, telemetry, tracing)
+|   |                         observability/ (logging, metrics, telemetry, tracing); security/
+|   |                         (tokens, safe outbound addresses, rate limits)
 |   |-- core/                middleware, redis, storage, DI, security
 |   |-- db/                  the table registry, and the models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing

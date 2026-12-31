@@ -18,9 +18,9 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.net import UnsafeUrlError, build_guarded_client
 from app.integrations.email.base import EmailMessage, EmailSendResult, EmailSendState
 from app.shared.observability.logging import get_logger
+from app.shared.security.net import UnsafeUrlError, build_guarded_client
 
 logger = get_logger(__name__)
 
@@ -141,7 +141,7 @@ class ResendEmailProvider:
             # Transient, because the outbox's alternative is marking a message
             # permanently undeliverable over what is usually a resolver having
             # a bad minute. Which address was refused stays out of the result,
-            # following the argument `app/core/net.py` makes for its own log.
+            # following the argument `app/shared/security/net.py` makes for its own log.
             logger.warning(
                 "email.destination_refused",
                 extra={"event": "email.destination_refused", "provider": self.name},

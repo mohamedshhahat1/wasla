@@ -82,14 +82,6 @@ from app.channels.outcomes import (
     UncertainDeliveryError,
 )
 from app.core.circuit import CircuitBreaker
-from app.core.hostnames import HostNotAuthorizedError, credential_host, normalize_roots, within
-from app.core.net import (
-    MAX_REDIRECTS,
-    Resolver,
-    UnsafeUrlError,
-    build_guarded_client,
-    validate_outbound_url,
-)
 from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
 from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS
 from app.shared.exceptions import (
@@ -104,6 +96,19 @@ from app.shared.observability.telemetry import (
     Provider,
     ProviderCall,
     record_provider_error,
+)
+from app.shared.security.hostnames import (
+    HostNotAuthorizedError,
+    credential_host,
+    normalize_roots,
+    within,
+)
+from app.shared.security.net import (
+    MAX_REDIRECTS,
+    Resolver,
+    UnsafeUrlError,
+    build_guarded_client,
+    validate_outbound_url,
 )
 
 logger = get_logger(__name__)
@@ -311,7 +316,7 @@ def build_http_client() -> httpx.AsyncClient:
     stall, so the timeout is set here rather than left to callers.
 
     The transport resolves each request's host once and connects to a validated
-    address rather than to a name (`app.core.net`). That matters most on this
+    address rather than to a name (`app.shared.security.net`). That matters most on this
     client, which is the one that fetches a URL it did not build - the media
     location arrives in a provider response - but it is applied to sends too:
     "which of our clients can be aimed at the deployment network?" should have

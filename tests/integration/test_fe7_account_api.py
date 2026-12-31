@@ -33,7 +33,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.core.dependencies import get_session
-from app.core.security import hash_password
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.email import OutboundEmail
 from app.db.models.enums import TenantStatus
@@ -45,6 +44,7 @@ from app.services.email_service import (
 )
 from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings
+from app.shared.security.security import hash_password
 from tests.conftest import AllowingEntitlements
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 from tests.integration.test_account_self_deletion import _Infra

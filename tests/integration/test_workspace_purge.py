@@ -28,7 +28,6 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password
 from app.db.models import (
     Membership,
     Tenant,
@@ -46,6 +45,7 @@ from app.services.workspace_purge_service import (
     RETAINED_TABLES,
     WorkspacePurgeService,
 )
+from app.shared.security.security import hash_password
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

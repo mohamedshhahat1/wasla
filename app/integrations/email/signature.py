@@ -25,7 +25,7 @@ import hmac
 import time
 from typing import Final
 
-from app.core.secure_compare import secrets_match
+from app.shared.security.secure_compare import secrets_match
 
 ID_HEADER: Final = "svix-id"
 TIMESTAMP_HEADER: Final = "svix-timestamp"

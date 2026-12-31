@@ -17,8 +17,8 @@ from urllib.parse import urlparse, urlsplit
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-from app.core.hostnames import normalize_roots
 from app.core.proxy import parse_trusted_proxies
+from app.shared.security.hostnames import normalize_roots
 
 Environment = Literal["local", "test", "staging", "production"]
 

@@ -1,6 +1,6 @@
 """Deciding whether a URL names a host that may be handed a credential.
 
-A different question from the one `app.core.net` answers. That module asks
+A different question from the one `app.shared.security.net` answers. That module asks
 whether a destination is *reachable safely* - a public address, over https,
 pinned at connect time - and every address on the internet passes it. This one
 asks whether a destination is *entitled to our token*, and almost nothing is.

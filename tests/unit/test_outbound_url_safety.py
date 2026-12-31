@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.net import UnsafeUrlError, _is_public, validate_outbound_url
+from app.shared.security.net import UnsafeUrlError, _is_public, validate_outbound_url
 
 REFUSED_ADDRESSES = [
     pytest.param("169.254.169.254", id="cloud-metadata"),

@@ -40,7 +40,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.security import hash_password
 from app.db.models import PlatformRole, User
 from app.db.models.audit import AuditLog
 from app.main import create_app
@@ -50,6 +49,7 @@ from app.platform.owner_service import PlatformRoleService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
+from app.shared.security.security import hash_password
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 
 pytestmark = pytest.mark.integration

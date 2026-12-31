@@ -55,8 +55,8 @@ from app.api.route import BEFORE_BODY_ATTRIBUTE as ROUTE_BEFORE_BODY_ATTRIBUTE
 from app.core import client_ip_forward
 from app.core.dependencies import RedisDep, SettingsDep
 from app.core.proxy import is_trusted_peer, normalised_address, trusted_networks
-from app.core.rate_limit import RateLimitDecision, RateLimiter, RateLimitPolicy
 from app.shared.config.settings import Settings
+from app.shared.security.rate_limit import RateLimitDecision, RateLimiter, RateLimitPolicy
 
 # When a request arrives with no usable client address at all - an ASGI
 # transport that reports none, which is what the test client does - it is

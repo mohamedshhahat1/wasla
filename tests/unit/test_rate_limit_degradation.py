@@ -38,14 +38,14 @@ from redis.exceptions import AuthenticationError as RedisAuthError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeout
 
-from app.core.rate_limit import (
+from app.core.token_store import RefreshTokenStore
+from app.shared.exceptions import DependencyUnavailableError
+from app.shared.security.rate_limit import (
     LOGIN_ACCOUNT_POLICY,
     RateLimiter,
     RateLimitPolicy,
     _LocalWindows,
 )
-from app.core.token_store import RefreshTokenStore
-from app.shared.exceptions import DependencyUnavailableError
 from tests.fakes import as_redis_client
 
 FAILURES = [
@@ -90,7 +90,7 @@ def _isolated_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     request, so counters held on the instance would never accumulate - which
     means tests have to reset it or they leak into each other.
     """
-    monkeypatch.setattr("app.core.rate_limit._LOCAL_WINDOWS", _LocalWindows())
+    monkeypatch.setattr("app.shared.security.rate_limit._LOCAL_WINDOWS", _LocalWindows())
 
 
 def _security_policy(limit: int = 3) -> RateLimitPolicy:

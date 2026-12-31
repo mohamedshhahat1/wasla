@@ -31,11 +31,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_auth_service, get_entitlement_service
 from app.core.dependencies import get_session
-from app.core.security import create_access_token, hash_password
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
+from app.shared.security.security import create_access_token, hash_password
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.json_schema_subset import schema_errors
 from tests.workspace_timezone import TEST_TIMEZONE

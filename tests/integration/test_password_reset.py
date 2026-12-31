@@ -21,8 +21,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_session
-from app.core.rate_limit import RateLimiter
-from app.core.security import hash_password, hash_reset_token, verify_password
 from app.db.models.email import OutboundEmail
 from app.db.models.password_reset import PasswordResetToken
 from app.db.models.user import User
@@ -30,6 +28,8 @@ from app.services.email_service import open_email_context
 from app.services.email_templates import EmailTemplate, render
 from app.services.password_reset_service import PasswordResetService
 from app.shared.config.settings import Settings
+from app.shared.security.rate_limit import RateLimiter
+from app.shared.security.security import hash_password, hash_reset_token, verify_password
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_redis_client
 
 pytestmark = pytest.mark.integration

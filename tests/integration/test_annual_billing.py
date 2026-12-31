@@ -49,7 +49,6 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import CurrentUser, get_current_user
-from app.core.security import TokenClaims, TokenType
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
@@ -96,6 +95,7 @@ from app.services.topup_service import TopupService
 from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, PaymentRequiredError, ValidationError
+from app.shared.security.security import TokenClaims, TokenType
 from tests.billing_fixtures import add_owner
 from tests.integration.annual_billing_oracle import ledger_violations, oracle_entitlement
 from tests.integration.plan_catalogue import own_plan

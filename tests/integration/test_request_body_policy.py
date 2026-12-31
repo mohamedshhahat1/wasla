@@ -28,10 +28,10 @@ from starlette.types import Message, Scope
 
 from app.api.dependencies import get_auth_service
 from app.core.limits import BodySizeLimitMiddleware
-from app.core.security import create_access_token, create_refresh_token
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
+from app.shared.security.security import create_access_token, create_refresh_token
 from tests.conftest import FakeDependency
 
 pytestmark = pytest.mark.integration

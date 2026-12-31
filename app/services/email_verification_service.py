@@ -21,13 +21,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.rate_limit import RateLimiter, RateLimitPolicy
-from app.core.security import (
-    generate_verification_code,
-    normalise_verification_code,
-    spend_code_verification_time,
-    verify_verification_code,
-)
 from app.db.models import User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.email_verification import (
@@ -43,6 +36,13 @@ from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_auth_event
+from app.shared.security.rate_limit import RateLimiter, RateLimitPolicy
+from app.shared.security.security import (
+    generate_verification_code,
+    normalise_verification_code,
+    spend_code_verification_time,
+    verify_verification_code,
+)
 
 logger = get_logger(__name__)
 

@@ -453,7 +453,7 @@ Both are module constants. Both go through `build_guarded_client`, which
 resolves the host, refuses any answer that is not globally routable, and pins
 the connection to the address it judged while preserving `Host` and SNI so
 certificate verification still binds to the name - the DNS-rebinding defence
-`app/core/net.py` was written for. Both read incrementally against the cap
+`app/shared/security/net.py` was written for. Both read incrementally against the cap
 rather than trusting `Content-Length`.
 
 **No discovery document.** It would be a third dependency whose only output is

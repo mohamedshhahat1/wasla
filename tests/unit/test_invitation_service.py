@@ -40,13 +40,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Executable
 from sqlalchemy.sql.expression import Insert
 
-from app.core.security import hash_invitation_token
 from app.db.models import InvitationStatus, TenantRole, User
 from app.services.email_service import SEALED_CONTEXT_KEY, open_email_context
 from app.services.email_templates import EmailTemplate
 from app.services.invitation_service import InvitationService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import PermissionDeniedError
+from app.shared.security.security import hash_invitation_token
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_session
 
 TENANT_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")

@@ -29,7 +29,6 @@ from app.core.dependencies import (
     SessionDep,
     SettingsDep,
 )
-from app.core.secure_compare import secrets_match
 from app.integrations.meta.signature import SIGNATURE_HEADER, verify_signature
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings, webhook_signing_secret
@@ -42,6 +41,7 @@ from app.shared.observability.telemetry import (
     observe_auth_event,
     record_provider_call,
 )
+from app.shared.security.secure_compare import secrets_match
 from app.workers.media_queue import MediaQueue
 from app.workers.queue import AgentQueue
 

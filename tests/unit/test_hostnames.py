@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.hostnames import (
+from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS, Settings
+from app.shared.security.hostnames import (
     HostNotAuthorizedError,
     credential_host,
     normalize_hostname,
     normalize_roots,
     within,
 )
-from app.shared.config.settings import DEFAULT_META_MEDIA_HOST_ROOTS, Settings
 
 
 @pytest.mark.parametrize(

@@ -42,10 +42,10 @@ MAILBOX = os.environ.get("WASLA_E2E_MAILBOX_INTERNAL", "http://mailbox:8025")
 
 async def seed_staff() -> bool:
     """Create the platform owner if absent. True when something was written."""
-    from app.core.security import hash_password
     from app.db.models import PlatformRole, User
     from app.shared.config.settings import get_settings
     from app.shared.database.session import Database
+    from app.shared.security.security import hash_password
 
     database = Database(get_settings())
     try:

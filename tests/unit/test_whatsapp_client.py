@@ -13,7 +13,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.net import static_resolver
 from app.integrations.whatsapp.client import MediaTooLargeError, WhatsAppClient
 from app.shared.exceptions import (
     DependencyUnavailableError,
@@ -21,6 +20,7 @@ from app.shared.exceptions import (
     RateLimitedError,
     ValidationError,
 )
+from app.shared.security.net import static_resolver
 
 ACCESS_TOKEN = "meta-access-token"
 PHONE_NUMBER_ID = "109876543210"

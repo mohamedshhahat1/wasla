@@ -37,10 +37,10 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.net import GuardedTransport, UnsafeUrlError
 from app.integrations.billing.base import ProviderError
 from app.integrations.billing.checkout import CheckoutRequest
 from app.integrations.billing.paymob import REGIONS, PaymobProvider
+from app.shared.security.net import GuardedTransport, UnsafeUrlError
 from tests.paymob_orders import order_from_request
 
 SECRET_KEY = "sk_test_notreal000000000000"
@@ -92,7 +92,7 @@ def _request() -> CheckoutRequest:
 class _Resolver:
     """A scripted `getaddrinfo` for one host, leaving every other name alone.
 
-    Patched at `socket.getaddrinfo`, which is where `app.core.net` resolves. The
+    Patched at `socket.getaddrinfo`, which is where `app.shared.security.net` resolves. The
     guard rewrites the request to the address it judged, so nothing downstream
     ever asks a resolver again - that is the property `test_outbound_pinning.py`
     pins, and it is why scripting this one function is enough.
@@ -233,7 +233,7 @@ async def test_a_refusal_names_no_address(monkeypatch: pytest.MonkeyPatch) -> No
     """The refusal is the thing being probed for, so it must not describe itself.
 
     A message naming the address that was refused would turn the error into the
-    oracle the refusal exists to prevent - the same reasoning `app/core/net.py`
+    oracle the refusal exists to prevent - the same reasoning `app/shared/security/net.py`
     gives for keeping the address out of its own log line.
     """
     host = _host_of("egypt")

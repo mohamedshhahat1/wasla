@@ -9,10 +9,10 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.locales import Locale
-from app.core.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
 from app.db.models import InvitationStatus, TenantRole
 from app.schemas.auth import MAXIMUM_TOKEN_LENGTH, WorkspaceSummary
 from app.schemas.text import StorableText
+from app.shared.security.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
 
 MAXIMUM_NAME_LENGTH: Final = 200
 

@@ -577,7 +577,7 @@ proxy is absent.
 ## Outbound requests and SSRF
 
 One URL is not constructed here: the WhatsApp media location, which arrives in a
-provider response. It passes through `app/core/net.py` before it is fetched, and
+provider response. It passes through `app/shared/security/net.py` before it is fetched, and
 so does every redirect hop.
 
 Every *other* outbound URL is a constant, and every other client is guarded

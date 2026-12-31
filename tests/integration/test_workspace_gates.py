@@ -30,7 +30,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.core.dependencies import get_session
-from app.core.security import create_access_token, hash_password
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import SubscriptionStatus
 from app.db.models.channel_capacity import (
@@ -43,6 +42,7 @@ from app.main import create_app
 from app.schemas.channel_capacity import ChannelCapacityRead
 from app.services import channel_capacity_view
 from app.shared.config.settings import Settings
+from app.shared.security.security import create_access_token, hash_password
 from tests.billing_fixtures import renewal_invoice
 from tests.channel_plans import plan_with_channels, subscribe
 from tests.conftest import AllowingEntitlements

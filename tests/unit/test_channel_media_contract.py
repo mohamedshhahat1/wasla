@@ -31,11 +31,11 @@ from app.channels.media import (
     MediaUnavailableError,
     UrlMediaFetcher,
 )
-from app.core.net import static_resolver
 from app.db.models.media import MediaLocatorKind
 from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import ExternalServiceError
+from app.shared.security.net import static_resolver
 
 ROOT = "files.provider.example"
 CDN = f"https://cdn.{ROOT}"

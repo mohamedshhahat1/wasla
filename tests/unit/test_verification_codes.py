@@ -18,8 +18,8 @@ import secrets
 
 import pytest
 
-from app.core import security
-from app.core.security import (
+from app.shared.security import security
+from app.shared.security.security import (
     VERIFICATION_CODE_DIGITS,
     generate_verification_code,
     hash_verification_code,

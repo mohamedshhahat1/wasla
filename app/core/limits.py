@@ -229,9 +229,9 @@ class BodySizeLimitMiddleware:
         value = headers.get("authorization")
         if not value or value[: len(_BEARER)].lower() != _BEARER:
             return False
-        # Imported here rather than at the top: `app.core.security` is heavier
+        # Imported here rather than at the top: `app.shared.security.security` is heavier
         # than this module and is only needed for a body over the public cap.
-        from app.core.security import TokenType, decode_token
+        from app.shared.security.security import TokenType, decode_token
 
         try:
             decode_token(

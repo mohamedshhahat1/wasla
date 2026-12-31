@@ -16,7 +16,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_invitation_token, hash_password
 from app.core.token_store import RefreshTokenStore
 from app.db.models import (
     InvitationStatus,
@@ -38,6 +37,7 @@ from app.shared.exceptions import (
     PermissionDeniedError,
     TenantIsolationError,
 )
+from app.shared.security.security import hash_invitation_token, hash_password
 from tests.fakes import as_redis_client
 from tests.workspace_timezone import TEST_TIMEZONE
 

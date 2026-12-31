@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 
-from app.core.secure_compare import secrets_match
+from app.shared.security.secure_compare import secrets_match
 
 SIGNATURE_HEADER = "X-Hub-Signature-256"
 SIGNATURE_PREFIX = "sha256="

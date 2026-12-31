@@ -61,8 +61,8 @@ from typing import Final
 from fastapi import Request, Response
 
 from app.core.oauth_flow import FLOW_TTL_SECONDS
-from app.core.secure_compare import secrets_match
 from app.shared.config.settings import Settings
+from app.shared.security.secure_compare import secrets_match
 
 # 32 bytes, url-safe base64 encoded: 43 characters and 256 bits of entropy, the
 # same sizing as the state and the PKCE verifier next door.

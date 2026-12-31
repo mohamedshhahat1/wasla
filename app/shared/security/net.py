@@ -8,7 +8,7 @@ destination somebody else chose.
 
 This module answers one of two questions a credential-bearing hop must pass:
 whether the destination is safe to *reach*. Whether it may be handed a *token*
-is the other, and it is answered separately (`app.core.hostnames`, enforced by
+is the other, and it is answered separately (`app.shared.security.hostnames`, enforced by
 the WhatsApp client on every hop). This used to claim that httpx strips
 `Authorization` when a redirect leaves the origin, so no redirect could carry a
 credential. That is true only of httpx's own redirect following - which the

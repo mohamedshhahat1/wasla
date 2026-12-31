@@ -22,18 +22,6 @@ from typing import Final
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.rate_limit import (
-    PASSWORD_RESET_ACCOUNT_POLICY,
-    RateLimiter,
-    RateLimitPolicy,
-    account_identity,
-)
-from app.core.security import (
-    generate_reset_token,
-    hash_password,
-    hash_reset_token,
-    validate_password_strength,
-)
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.user import User
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
@@ -46,6 +34,18 @@ from app.shared.database import advisory_locks
 from app.shared.exceptions import AuthenticationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_auth_event
+from app.shared.security.rate_limit import (
+    PASSWORD_RESET_ACCOUNT_POLICY,
+    RateLimiter,
+    RateLimitPolicy,
+    account_identity,
+)
+from app.shared.security.security import (
+    generate_reset_token,
+    hash_password,
+    hash_reset_token,
+    validate_password_strength,
+)
 
 logger = get_logger(__name__)
 

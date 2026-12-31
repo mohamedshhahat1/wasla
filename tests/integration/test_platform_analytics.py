@@ -238,7 +238,7 @@ class StubPlatform:
 
 def _as_user(app: FastAPI, role: PlatformRole | None) -> None:
     from app.api.dependencies import CurrentUser
-    from app.core.security import TokenClaims, TokenType
+    from app.shared.security.security import TokenClaims, TokenType
 
     user = User(
         id=uuid.uuid4(),

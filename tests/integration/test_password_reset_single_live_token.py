@@ -43,7 +43,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.security import generate_reset_token, hash_password
 from app.db.models import User
 from app.db.models.email import OutboundEmail
 from app.db.models.password_reset import PasswordResetToken
@@ -51,6 +50,7 @@ from app.main import create_app
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.security.security import generate_reset_token, hash_password
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
 
 pytestmark = pytest.mark.integration

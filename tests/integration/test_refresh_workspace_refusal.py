@@ -18,7 +18,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import TokenType, decode_token
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.audit import AuditAction, AuditLog
@@ -26,6 +25,7 @@ from app.db.models.enums import MembershipStatus
 from app.services.auth_service import AuthenticatedSession, AuthService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError, PermissionDeniedError, TenantIsolationError
+from app.shared.security.security import TokenType, decode_token
 from tests.fakes import as_redis_client
 from tests.integration.test_refresh_reuse import PASSWORD, _RedisClient
 from tests.workspace_timezone import TEST_TIMEZONE

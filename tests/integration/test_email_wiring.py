@@ -22,7 +22,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -44,6 +43,7 @@ from app.services.email_templates import EmailTemplate
 from app.services.invitation_service import InvitationService
 from app.services.subscription_service import SubscriptionService
 from app.shared.config.settings import Settings
+from app.shared.security.security import hash_password
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY, as_database
 from tests.workspace_timezone import TEST_TIMEZONE
 

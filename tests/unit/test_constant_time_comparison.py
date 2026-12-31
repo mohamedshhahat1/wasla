@@ -8,7 +8,7 @@ the answers are identical either way.
 
 What can be asserted is the shape of the code: every function that decides
 whether a caller-supplied secret is genuine goes through
-`app.core.secure_compare.secrets_match`, that helper goes through
+`app.shared.security.secure_compare.secrets_match`, that helper goes through
 `hmac.compare_digest`, and none of those functions compares a secret with
 `==` or `!=`. A refactor that quietly replaces one fails here.
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core.secure_compare import secrets_match
+from app.shared.security.secure_compare import secrets_match
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -102,7 +102,7 @@ def test_no_authenticity_module_calls_compare_digest_on_strings_directly() -> No
 
 
 def test_the_helper_is_built_on_compare_digest_over_bytes() -> None:
-    helper = _functions("app/core/secure_compare.py")["secrets_match"]
+    helper = _functions("app/shared/security/secure_compare.py")["secrets_match"]
     calls = [
         call
         for call in ast.walk(helper)

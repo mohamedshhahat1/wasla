@@ -6,7 +6,7 @@ Scope: identity, credentials, sessions, membership resolution, and permission ch
 
 ## Passwords
 
-Argon2id via `argon2-cffi`, in `app/core/security.py`. Hashes carry their own parameters, so a login detects a hash made with older cost settings and silently upgrades it. Plaintext credentials are never stored or logged; the log redactor drops any field whose name suggests a secret.
+Argon2id via `argon2-cffi`, in `app/shared/security/security.py`. Hashes carry their own parameters, so a login detects a hash made with older cost settings and silently upgrades it. Plaintext credentials are never stored or logged; the log redactor drops any field whose name suggests a secret.
 
 A login against an unknown address still spends the time a real verification would. Response time discloses whether an address is registered just as surely as a different error message would, so both are made uniform: every credential failure answers `401` with one message.
 

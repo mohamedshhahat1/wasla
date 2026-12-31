@@ -7,7 +7,7 @@ application is allowed to decide that a Google token is genuine.
 **The algorithm is a literal, and this module never reads
 `settings.jwt_algorithm`.** That separation is the entire defence against
 algorithm confusion, and it is worth stating why it takes this shape rather
-than reusing `app/core/security.py`. Wasla's own tokens are HMAC over a shared
+than reusing `app/shared/security/security.py`. Wasla's own tokens are HMAC over a shared
 secret; Google's are RSA over a key Google publishes. If one verifier accepted
 both families, then anybody who learned the *public* key could sign a token
 that the HMAC branch would accept as authentic - the classic confusion. So
@@ -52,11 +52,11 @@ from jwt.exceptions import (
     PyJWKSetError,
 )
 
-from app.core.net import UnsafeUrlError, build_guarded_client
-from app.core.secure_compare import secrets_match
 from app.db.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
 from app.db.models.user import MAX_AVATAR_URL_LENGTH, MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH
 from app.shared.observability.logging import get_logger
+from app.shared.security.net import UnsafeUrlError, build_guarded_client
+from app.shared.security.secure_compare import secrets_match
 
 logger = get_logger(__name__)
 
@@ -134,7 +134,7 @@ class GoogleTokenInvalidError(Exception):
     failed is telling them how to write a better one. Deliberately not a
     `WaslaError`, so it cannot be mapped to an HTTP response by accident - a
     refusal here has to be translated on purpose (the same reasoning
-    `app/core/net.py` gives for `UnsafeUrlError`).
+    `app/shared/security/net.py` gives for `UnsafeUrlError`).
     """
 
     def __init__(self, reason: str) -> None:

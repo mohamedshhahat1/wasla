@@ -10,7 +10,7 @@ gets the same SSRF guard, host allow-list and byte cap rather than a copy of
 them.
 
 **A URL from a payload is a request to fetch something a stranger chose.** It
-is fetched only through `app.core.net`'s guard, which resolves once, refuses any
+is fetched only through `app.shared.security.net`'s guard, which resolves once, refuses any
 non-public address and pins the connection to what it judged; every redirect is
 judged again; and the host must be inside the provider's own allow-list - a
 public host that is not the provider's is refused before any request leaves
@@ -27,11 +27,16 @@ import httpx
 
 from app.channels.adapter import FetchedFile, FileProbe
 from app.channels.inbound import AttachmentLocator
-from app.core.hostnames import HostNotAuthorizedError, credential_host, normalize_roots, within
-from app.core.net import MAX_REDIRECTS, Resolver, UnsafeUrlError, validate_outbound_url
 from app.db.models.media import MediaLocatorKind
 from app.shared.exceptions import ExternalServiceError
 from app.shared.observability.logging import get_logger
+from app.shared.security.hostnames import (
+    HostNotAuthorizedError,
+    credential_host,
+    normalize_roots,
+    within,
+)
+from app.shared.security.net import MAX_REDIRECTS, Resolver, UnsafeUrlError, validate_outbound_url
 
 logger = get_logger(__name__)
 

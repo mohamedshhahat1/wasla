@@ -41,7 +41,6 @@ from app.api.dependencies import (
     get_current_user,
 )
 from app.core.dependencies import get_session
-from app.core.security import TokenClaims, TokenType
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import Plan, PlanScope, PlanVersion
 from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
@@ -53,6 +52,7 @@ from app.db.models.user import User
 from app.integrations.billing import paymob
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.security.security import TokenClaims, TokenType
 from tests.integration.topup_harness import GIB, base_now, catalogue, product, workspace
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY
 from tests.paymob_orders import order_from_request

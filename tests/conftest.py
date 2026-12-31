@@ -211,7 +211,7 @@ def _no_live_dns(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 
     Address literals and `localhost` still resolve, which is how the suites
     reach PostgreSQL, Redis and the object store. A test that needs a name
-    answered injects a resolver (`app.core.net.static_resolver`) or patches
+    answered injects a resolver (`app.shared.security.net.static_resolver`) or patches
     `getaddrinfo` itself, which overrides this for that test. The opt-in
     real-provider suite is the one exception: reaching the provider is its point.
     """

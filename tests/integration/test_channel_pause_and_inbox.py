@@ -34,7 +34,6 @@ from app.api.dependencies import get_channel_registry, get_entitlement_service
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelPausedError, ChannelRegistry
 from app.core.dependencies import get_session
-from app.core.security import create_access_token
 from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
@@ -52,6 +51,7 @@ from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from app.shared.security.security import create_access_token
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.conftest import AllowingEntitlements, FakeDependency

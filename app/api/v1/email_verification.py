@@ -26,9 +26,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.dependencies import CurrentUserDep
 from app.api.route import CommittingRoute
 from app.core.dependencies import RedisDep, SessionDep, SettingsDep
-from app.core.rate_limit import RateLimiter
-from app.core.security import VERIFICATION_CODE_DIGITS
 from app.services.email_verification_service import EmailVerificationService
+from app.shared.security.rate_limit import RateLimiter
+from app.shared.security.security import VERIFICATION_CODE_DIGITS
 
 # `route_class=CommittingRoute` like every other router in this package, and it
 # is load-bearing rather than decorative. `include_router` preserves each
