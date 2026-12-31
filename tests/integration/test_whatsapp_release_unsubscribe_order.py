@@ -22,7 +22,6 @@ from app.api.dependencies import (
     get_whatsapp_account_service,
     get_whatsapp_onboarding_service,
 )
-from app.core.dependencies import get_session
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -34,6 +33,7 @@ from app.db.models import (
     WhatsAppAccountStatus,
 )
 from app.services.whatsapp_onboarding_service import ReleaseFollowUp
+from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

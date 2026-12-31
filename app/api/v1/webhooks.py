@@ -22,18 +22,13 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
-from app.api.route import CommittingRoute
-from app.core.dependencies import (
-    SESSION_STATE_ATTRIBUTE,
-    RedisDep,
-    SessionDep,
-    SettingsDep,
-)
 from app.integrations.meta.signature import SIGNATURE_HEADER, verify_signature
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings, webhook_signing_secret
 from app.shared.database.errors import is_data_exception
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
+from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE, RedisDep, SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     CallOutcome,

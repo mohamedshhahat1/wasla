@@ -23,7 +23,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.dependencies import get_session
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.knowledge import KnowledgeSearchGap
 from app.db.models.tenant import Tenant
@@ -31,6 +30,7 @@ from app.main import create_app
 from app.services.knowledge_service import KnowledgeService
 from app.services.workspace_purge_service import WorkspacePurgeService
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 from tests.fakes import as_embeddings

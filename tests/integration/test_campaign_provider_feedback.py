@@ -29,7 +29,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.core.dependencies import get_settings_from_state
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason, OptOutVia
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
@@ -41,6 +40,7 @@ from app.services.campaign_service import CampaignService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.http.dependencies import get_settings_from_state
 from app.workers.campaign_worker import CampaignWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

@@ -20,7 +20,6 @@ from app.api.dependencies import (
     get_whatsapp_onboarding_service,
 )
 from app.core.crypto import generate_key
-from app.core.dependencies import get_settings_from_state
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -30,6 +29,7 @@ from app.db.models import (
     User,
 )
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_settings_from_state
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

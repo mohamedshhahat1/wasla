@@ -20,14 +20,14 @@ from app.api.dependencies import (
     CampaignHeaderMediaServiceDep,
     TenantAdminDep,
 )
-from app.api.route import CommittingRoute
-from app.api.uploads import read_capped
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.campaign_media import HeaderMediaKind
 from app.schemas.campaign import HeaderMediaRead, HeaderMediaUploadRead
-from app.schemas.conversation import CursorPage
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.pagination import CursorPage
+from app.shared.http.route import CommittingRoute
+from app.shared.http.uploads import read_capped
 
 router = APIRouter(
     route_class=CommittingRoute, prefix="/template-header-media", tags=["Template header media"]

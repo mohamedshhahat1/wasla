@@ -24,9 +24,9 @@ from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUserDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import RedisDep, SessionDep, SettingsDep
 from app.services.email_verification_service import EmailVerificationService
+from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 from app.shared.security.rate_limit import RateLimiter
 from app.shared.security.security import VERIFICATION_CODE_DIGITS
 

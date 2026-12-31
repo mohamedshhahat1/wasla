@@ -24,7 +24,6 @@ from app.api.dependencies import (
     get_current_user,
     get_platform_analytics_service,
 )
-from app.core.dependencies import get_session
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
 from app.db.models.usage import UsageEventType, UsageUnit
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
@@ -39,6 +38,7 @@ from app.platform.platform_usage import PlatformUsageService
 from app.repositories.usage_repository import UsageTotal
 from app.services.usage_service import UsageRecorder, resolve_window, summarise
 from app.shared.channel import Channel
+from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

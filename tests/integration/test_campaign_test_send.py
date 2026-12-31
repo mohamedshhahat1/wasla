@@ -17,8 +17,7 @@ import pytest_asyncio
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import ActiveWorkspaceDep, get_media_storage, get_messaging_service
-from app.core.dependencies import SessionDep
+from app.api.dependencies import ActiveWorkspaceDep, get_messaging_service
 from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.campaign import (
@@ -36,6 +35,8 @@ from app.db.models.whatsapp import WhatsAppAccount
 from app.services.messaging_service import MessagingService
 from app.shared.channel import Channel
 from app.shared.database.session import Database
+from app.shared.http.dependencies import SessionDep
+from app.shared.http.providers import get_media_storage
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (
     FakeMeta,

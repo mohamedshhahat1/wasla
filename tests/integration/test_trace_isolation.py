@@ -25,8 +25,8 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.request_metrics import UNMATCHED
 from app.shared.config.settings import Settings
+from app.shared.http.request_metrics import UNMATCHED
 from app.shared.observability import tracing
 from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.observability.tracing import (

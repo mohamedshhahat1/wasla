@@ -545,7 +545,7 @@ the write was durable, so a commit failing afterwards would leave the caller
 holding a success for something that never happened, with nothing in the
 response to say so.
 
-**Fixed** with `app/api/route.py`: `CommittingRoute` commits the request's
+**Fixed** with `app/shared/http/route.py`: `CommittingRoute` commits the request's
 session inside the handler chain, before the response is emitted, and every
 router declares it. Rollback stays with the session context manager, where it
 belongs — a handler that raised is in no position to decide anything.

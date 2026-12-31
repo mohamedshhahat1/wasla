@@ -17,7 +17,7 @@ from urllib.parse import urlparse, urlsplit
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-from app.core.proxy import parse_trusted_proxies
+from app.shared.http.proxy import parse_trusted_proxies
 from app.shared.security.hostnames import normalize_roots
 
 Environment = Literal["local", "test", "staging", "production"]
@@ -859,7 +859,7 @@ class Settings(BaseSettings):
     # ignored on every request and the identity is exactly what
     # `TRUSTED_PROXY_IPS` alone makes it. It must equal the value set on every
     # frontend Worker, and it is a `SecretStr` so no repr, log or dump of the
-    # settings can print it. See `app/core/client_ip_forward.py`.
+    # settings can print it. See `app/shared/http/client_ip_forward.py`.
     session_forward_secret: SecretStr | None = None
 
     # Rate limiting

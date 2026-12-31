@@ -580,7 +580,7 @@ Found and fixed while finishing work started earlier on this branch:
 - **The router had no `route_class=CommittingRoute`** — the only one in
   `app/api/v1/` without it. Inclusion does not confer it, so verification would
   have answered `200` with a timestamp while the write was rolled back on the
-  way out. `app/api/route.py` claimed in a docstring that every router carries
+  way out. `app/shared/http/route.py` claimed in a docstring that every router carries
   the class; nothing checked, and now a test walks the whole tree
 - **The attempt ceiling was off by one.** An attempt is counted before the code
   is compared, so the consuming UPDATE's `attempts < max` rejected the correct

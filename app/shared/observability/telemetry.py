@@ -165,7 +165,7 @@ LIFECYCLE_EVENTS = REGISTRY.counter(
 #: Why a signed client-IP forward was or was not believed (FEB-01, ADR-190).
 #: Restated here rather than imported, so this module depends on nothing it
 #: counts; `tests/unit/test_client_ip_forward.py` holds it equal to
-#: `app.core.client_ip_forward.ForwardResult`.
+#: `app.shared.http.client_ip_forward.ForwardResult`.
 CLIENT_IP_FORWARD_RESULTS: Final[frozenset[str]] = frozenset(
     {"valid", "absent", "disabled", "bad_signature", "stale", "malformed"}
 )

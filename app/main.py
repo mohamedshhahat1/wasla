@@ -14,18 +14,13 @@ from starlette.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api import health, metrics
-from app.api.openapi import install_error_envelope
 from app.api.v1 import api_router
 from app.api.v1.knowledge import NEXT_CURSOR_HEADER
 from app.core.circuit import set_circuit_store
 from app.core.events import drain as drain_events
 from app.core.events import install as install_events
 from app.core.events import set_event_sink
-from app.core.limits import BodySizeLimitMiddleware, RequestTimeoutMiddleware
-from app.core.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
 from app.core.redis import RedisClient
-from app.core.request_metrics import RequestMetricsMiddleware
-from app.core.request_tracing import RequestTracingMiddleware
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
 from app.integrations.email import require_delivery_verification, warn_when_email_is_off
 from app.serve import stream_shutdown_active
@@ -34,6 +29,11 @@ from app.shared.config.meta_versions import api_version_warning
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database
 from app.shared.exceptions import register_exception_handlers
+from app.shared.http.limits import BodySizeLimitMiddleware, RequestTimeoutMiddleware
+from app.shared.http.middleware import RequestContextMiddleware, SecurityHeadersMiddleware
+from app.shared.http.openapi import install_error_envelope
+from app.shared.http.request_metrics import RequestMetricsMiddleware
+from app.shared.http.request_tracing import RequestTracingMiddleware
 from app.shared.observability.logging import configure_logging, get_logger
 from app.shared.observability.telemetry import set_counter_sink
 from app.shared.observability.tracing import API_SERVICE_NAME, configure_tracing, shutdown_tracing

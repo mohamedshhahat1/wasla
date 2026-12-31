@@ -21,8 +21,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
 
-from app.api.dependencies import get_media_storage
-from app.core.dependencies import get_settings_from_state
 from app.core.storage import LocalMediaStorage, MediaStorage
 from app.db.models.conversation import Conversation
 from app.db.models.enums import TenantRole
@@ -34,6 +32,8 @@ from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.http.dependencies import get_settings_from_state
+from app.shared.http.providers import get_media_storage
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

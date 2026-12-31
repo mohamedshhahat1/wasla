@@ -123,7 +123,7 @@ async def test_an_oversized_upload_is_refused_before_it_is_read_whole(
     """M-R57: the route stops reading at the largest limit, rather than joining the whole file."""
     from starlette.datastructures import UploadFile
 
-    from app.api.uploads import UPLOAD_CHUNK_BYTES
+    from app.shared.http.uploads import UPLOAD_CHUNK_BYTES
 
     read: list[int] = []
     original = UploadFile.read

@@ -19,8 +19,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import InvoiceServiceDep, TenantOwnerDep
-from app.api.route import CommittingRoute
 from app.schemas.invoice import InvoiceRead, PaymentRead
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/invoices", tags=["billing"])
 

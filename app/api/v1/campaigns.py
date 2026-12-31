@@ -29,14 +29,9 @@ from app.api.dependencies import (
     CampaignHeaderMediaServiceDep,
     CampaignPlannerDep,
     CampaignServiceDep,
-    MediaStorageDep,
     MessagingServiceDep,
     TenantAdminDep,
 )
-from app.api.rate_limits import CHARGED_AFTER_ETAG, charge_deferred
-from app.api.route import CommittingRoute
-from app.api.uploads import read_capped
-from app.core.dependencies import SessionDep, SettingsDep
 from app.core.timezones import local, local_midnight
 from app.db.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
@@ -70,7 +65,7 @@ from app.schemas.campaign import (
     RecipientRead,
     TestSendRequest,
 )
-from app.schemas.conversation import CursorPage, MessageRead
+from app.schemas.conversation import MessageRead
 from app.schemas.rate_card import CostEstimateRead
 from app.services.campaign_export import csv_header, csv_rows
 from app.services.campaign_planner import CampaignPlanner
@@ -83,6 +78,12 @@ from app.services.cost_estimate import CampaignCostEstimator
 from app.services.personalisation import ParameterSource
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import ValidationError
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.pagination import CursorPage
+from app.shared.http.providers import MediaStorageDep
+from app.shared.http.rate_limits import CHARGED_AFTER_ETAG, charge_deferred
+from app.shared.http.route import CommittingRoute
+from app.shared.http.uploads import read_capped
 from app.shared.observability.telemetry import record_campaign_event
 
 router = APIRouter(route_class=CommittingRoute, prefix="/campaigns", tags=["campaigns"])

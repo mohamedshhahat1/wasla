@@ -1,6 +1,6 @@
 """One span per served request, named for the route rather than the URL.
 
-The same `route` problem `app/core/request_metrics.py` solves, and the same
+The same `route` problem `app/shared/http/request_metrics.py` solves, and the same
 answer: a span named `POST /api/v1/leads/{lead_id}` is one name out of a bounded
 set, and `POST /api/v1/leads/8f3c…` is a name per lead. A trace backend groups,
 searches and aggregates by span name, so an unbounded one is the tracing
@@ -27,7 +27,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
-from app.core.request_metrics import UNMATCHED, normalise_method, route_template
+from app.shared.http.request_metrics import UNMATCHED, normalise_method, route_template
 from app.shared.observability.tracing import HTTP_METHOD, HTTP_ROUTE, HTTP_STATUS, SpanKind, span
 
 

@@ -14,11 +14,11 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import ActiveWorkspaceDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.schemas.channel_connection import ChannelConnectionRead
 from app.services import channel_capacity_view
 from app.shared.channel import Channel
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(
     route_class=CommittingRoute, prefix="/channel-connections", tags=["channel-connections"]

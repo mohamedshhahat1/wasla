@@ -18,7 +18,6 @@ import uuid
 from fastapi import APIRouter
 
 from app.api.dependencies import ActiveWorkspaceDep, TemplateServiceDep, TenantAdminDep
-from app.api.route import CommittingRoute
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
 from app.schemas.whatsapp_template import (
     TemplateListResponse,
@@ -26,6 +25,7 @@ from app.schemas.whatsapp_template import (
     TemplateRead,
     TemplateSyncResponse,
 )
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/templates", tags=["templates"])
 

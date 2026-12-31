@@ -16,7 +16,7 @@ was refused by `GET /auth/me` - the user row was not yet visible.
 The timing was the symptom. The defect was that the API answered `201 Created`
 before the write was durable, so a commit failing afterwards would leave the
 caller holding a success for something that never happened. See
-`app/api/route.py`.
+`app/shared/http/route.py`.
 
 These tests run the **real application** rather than a model of it, because the
 thing being checked is the wiring: that every router really does carry the route

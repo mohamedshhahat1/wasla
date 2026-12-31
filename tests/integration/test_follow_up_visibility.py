@@ -18,11 +18,11 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.core.dependencies import get_settings_from_state
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.enums import TenantRole
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_settings_from_state
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import PLATFORM_TOKEN, FakeMeta, erase, worker
 from tests.integration.sequence_harness import (

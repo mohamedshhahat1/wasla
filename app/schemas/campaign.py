@@ -55,6 +55,7 @@ from app.services.personalisation import (
     ParameterSource,
 )
 from app.shared.channel import Channel
+from app.shared.http.payload import _Payload
 
 # How many variables a template can plausibly want. Meta's own limit is higher;
 # this is a bound on a request body, not a statement about templates.
@@ -71,12 +72,6 @@ MAX_CAMPAIGN_DESCRIPTION_LENGTH = 2000
 # Enough for a full year of "customers who wrote to us recently", and short
 # enough that a stray number cannot mean "everyone who ever wrote to us".
 MAX_RECENCY_DAYS = 365
-
-
-class _Payload(BaseModel):
-    """Request bodies reject unknown fields rather than ignoring them."""
-
-    model_config = ConfigDict(extra="forbid")
 
 
 class ButtonParameterRequest(_Payload):

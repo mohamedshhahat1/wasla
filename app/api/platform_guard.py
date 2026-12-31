@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 from fastapi import Request
 
 from app.api.dependencies import PlatformStaffDep
-from app.api.rate_limits import RateLimiterDep
-from app.core.dependencies import SettingsDep
 from app.shared.exceptions import RecentSignInRequiredError
+from app.shared.http.dependencies import SettingsDep
+from app.shared.http.rate_limits import RateLimiterDep
 from app.shared.security.rate_limit import RateLimitPolicy
 
 #: Methods that change nothing.

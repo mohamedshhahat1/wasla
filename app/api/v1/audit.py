@@ -19,9 +19,9 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import AuditLogRepositoryDep, TenantAdminDep
-from app.api.route import CommittingRoute
 from app.db.models.audit import AuditAction
 from app.schemas.audit import AuditEntryRead
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/audit-logs", tags=["audit"])
 

@@ -17,8 +17,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
 
-from app.api.rate_limits import PublicRateLimit
-from app.api.route import CommittingRoute
 from app.core.timezones import (
     MAX_TIMEZONE_QUERY_LENGTH,
     TZDATA_VERSION,
@@ -27,6 +25,8 @@ from app.core.timezones import (
     suggested,
 )
 from app.schemas.timezone import TimezoneListResponse, TimezoneRead
+from app.shared.http.rate_limits import PublicRateLimit
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, tags=["Timezones"])
 

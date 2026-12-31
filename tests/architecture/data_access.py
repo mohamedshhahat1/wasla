@@ -41,12 +41,12 @@ SESSION_OPENERS: Final = frozenset(
         "app/services/realtime.py",
         "app/services/metrics_service.py",
         "app/shared/database/session.py",
-        "app/core/dependencies.py",
+        "app/shared/http/dependencies.py",
     }
 )
 
 #: R10: the request's unit of work, and the helper everything else calls.
-COMMIT_OWNERS: Final = frozenset({"app/api/route.py", "app/shared/database/session.py"})
+COMMIT_OWNERS: Final = frozenset({"app/shared/http/route.py", "app/shared/database/session.py"})
 
 #: What is on sale. A row may name a workspace it was made for, but the catalogue
 #: itself belongs to the platform.

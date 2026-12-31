@@ -50,8 +50,9 @@ wasla/
 |   |-- shared/              what every module may use and that knows none of them: channel;
 |   |                         exceptions; config/ (settings, meta_versions); database/ (engine and
 |   |                         sessions, declarative base, mixins, repository base, cursors, locks);
-|   |                         observability/ (logging, metrics, telemetry, tracing); security/
-|   |                         (tokens, safe outbound addresses, rate limits)
+|   |                         http/ (request dependencies, limits, middleware, uploads, the error
+|   |                         envelope); observability/ (logging, metrics, telemetry, tracing);
+|   |                         security/ (tokens, safe outbound addresses, rate limits)
 |   |-- core/                middleware, redis, storage, DI, security
 |   |-- db/                  the table registry, and the models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
@@ -957,8 +958,8 @@ the client's very next call. Worse than the timing: a commit that fails
 afterwards leaves the caller holding a success for something that never
 happened.
 
-`app/api/route.py` holds `CommittingRoute`, which every router declares.
-`app/core/dependencies.get_session` parks the session on the request and does
+`app/shared/http/route.py` holds `CommittingRoute`, which every router declares.
+`app/shared/http/dependencies.get_session` parks the session on the request and does
 not commit; `app/shared/database/session.Database.session` keeps the rollback, because an
 exception should unwind past the handler rather than be interpreted by it. The
 workers use `Database.session` directly, where its commit *is* the unit of work.

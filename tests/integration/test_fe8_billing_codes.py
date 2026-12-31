@@ -19,9 +19,9 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.dependencies import get_session
 from app.db.models import TenantRole
 from app.main import create_app
+from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements
 from tests.integration import test_billing_authorization as _shared
 from tests.integration.test_billing_authorization import (

@@ -11,7 +11,7 @@ instead. This writes it:
 into ``frontend/packages/api-client/``:
 
 - ``openapi.json``       the document, with the error envelope declared on every
-                         operation (`app/api/openapi.py`)
+                         operation (`app/shared/http/openapi.py`)
 - ``event-types.json``   the event stream's vocabulary (`app/core/events.py`)
 
 It builds the application in-process with the factory the server uses and reads

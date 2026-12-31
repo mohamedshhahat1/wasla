@@ -24,15 +24,11 @@ from app.api.dependencies import (
     FollowUpServiceDep,
     InboxServiceDep,
     MediaServiceDep,
-    MediaStorageDep,
     MessagingServiceDep,
     ReadStateServiceDep,
     SentimentServiceDep,
 )
-from app.api.route import CommittingRoute
-from app.api.uploads import read_capped
 from app.channels.policy import REQUEST_CAPTION_CEILING
-from app.core.dependencies import RedisDep, SessionDep, SettingsDep
 from app.core.media_types import CANONICAL_TYPES
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
@@ -42,7 +38,6 @@ from app.schemas.conversation import (
     AssignmentRequest,
     ConversationListPage,
     ConversationRead,
-    CursorPage,
     LastMessageRead,
     MarkReadRequest,
     MessageRead,
@@ -68,6 +63,11 @@ from app.services.realtime_streams import open_streams
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import NotFoundError, ValidationError
+from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.http.pagination import CursorPage
+from app.shared.http.providers import MediaStorageDep
+from app.shared.http.route import CommittingRoute
+from app.shared.http.uploads import read_capped
 
 # The header a caller sends to say "this is the same request as before", so a
 # double-clicked button or a retried mobile request produces one message rather

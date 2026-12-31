@@ -24,15 +24,15 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute
 
-from app.api.openapi import (
+from app.core.events import EVENT_TYPES
+from app.main import create_app
+from app.shared.config.settings import Settings
+from app.shared.http.openapi import (
     ERROR_REF,
     VALIDATION_ERROR_REF,
     declare_error_envelope,
     install_error_envelope,
 )
-from app.core.events import EVENT_TYPES
-from app.main import create_app
-from app.shared.config.settings import Settings
 from scripts import export_openapi
 
 METHODS = frozenset({"get", "put", "post", "delete", "patch"})

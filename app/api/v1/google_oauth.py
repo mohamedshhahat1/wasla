@@ -37,15 +37,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Request, Response, status
 
 from app.api.dependencies import CurrentUserDep
-from app.api.rate_limits import GoogleOAuthRateLimit
-from app.api.route import CommittingRoute
 
 # Private by name, shared on purpose. Section 14 requires a Google session and a
 # password session to be the same thing; building the body with the same helper
 # makes that a property of the code rather than a promise, because the two
 # cannot drift into different shapes.
 from app.api.v1.auth import _session_response
-from app.core.dependencies import RedisDep, SessionDep, SettingsDep
 from app.core.oauth_binding import attach, clear, ensure, presented
 from app.core.oauth_flow import OAuthFlowStore
 from app.core.reauth import PROOF_TTL_SECONDS, ReauthProofStore
@@ -61,6 +58,9 @@ from app.schemas.google_oauth import (
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
 from app.shared.exceptions import NotFoundError
+from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.http.rate_limits import GoogleOAuthRateLimit
+from app.shared.http.route import CommittingRoute
 from app.shared.observability.telemetry import observe_auth_event
 from app.shared.security.rate_limit import RateLimiter
 

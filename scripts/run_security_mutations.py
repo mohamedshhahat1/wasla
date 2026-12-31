@@ -60,14 +60,14 @@ MUTANTS = (
     ),
     Mutant(
         "R04",
-        "app/core/limits.py",
+        "app/shared/http/limits.py",
         "return min(self.json_max_bytes, self.max_bytes)",
         "return self.max_bytes",
         "tests/integration/test_request_body_policy.py::test_an_oversized_login_body_is_refused_with_413",
     ),
     Mutant(
         "R05",
-        "app/api/route.py",
+        "app/shared/http/route.py",
         "            for hook in before_body:\n"
         "                await hook(request)\n"
         "            response = await handler(request)",

@@ -32,13 +32,13 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
-from app.core.client_ip_forward import (
+from app.shared.config.settings import Settings
+from app.shared.http.client_ip_forward import (
     FORWARD_IP_HEADER,
     FORWARD_SIG_HEADER,
     FORWARD_TS_HEADER,
     sign_forward,
 )
-from app.shared.config.settings import Settings
 from app.shared.security.security import TokenType, create_access_token, decode_token
 from tests.e2e_stack.mailbox import code_after, code_mails
 

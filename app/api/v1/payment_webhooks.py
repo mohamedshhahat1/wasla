@@ -40,8 +40,6 @@ from fastapi import APIRouter, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.billing_incident import BillingIncidentKind
 from app.db.models.invoice import Payment
 from app.integrations.billing import build_checkout_provider
@@ -56,6 +54,8 @@ from app.services.checkout_service import CheckoutService
 from app.services.payment_method_service import remember_saved_method
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_auth_event, record_billing_callback
 

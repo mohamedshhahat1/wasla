@@ -12,11 +12,7 @@
   "app/api/dependencies.py": {"layer": "dependencies", "target": "(stays)"},
   "app/api/health.py": {"layer": "entry", "target": "(stays)"},
   "app/api/metrics.py": {"layer": "entry", "target": "(stays)"},
-  "app/api/openapi.py": {"layer": "shared", "target": "shared/http/openapi"},
   "app/api/platform_guard.py": {"layer": "entry", "target": "(stays)"},
-  "app/api/rate_limits.py": {"layer": "shared", "target": "shared/http/rate_limits"},
-  "app/api/route.py": {"layer": "shared", "target": "shared/http/route"},
-  "app/api/uploads.py": {"layer": "shared", "target": "shared/http/uploads"},
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/agents.py": {"layer": "api", "target": "modules/agents/api"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
@@ -62,24 +58,17 @@
   "app/channels/throughput.py": {"layer": "gateway", "target": "modules/channels/gateway/throughput"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/circuit.py": {"layer": "shared", "target": "shared/resilience/circuit"},
-  "app/core/client_ip_forward.py": {"layer": "shared", "target": "shared/http/client_ip_forward"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
-  "app/core/dependencies.py": {"layer": "dependencies", "target": "shared/http/dependencies"},
   "app/core/embedding_space.py": {"layer": "shared", "target": "shared/openai/embedding_space"},
   "app/core/events.py": {"layer": "shared", "target": "shared/realtime"},
   "app/core/filenames.py": {"layer": "shared", "target": "shared/text/filenames"},
-  "app/core/limits.py": {"layer": "shared", "target": "shared/http/limits"},
   "app/core/locales.py": {"layer": "shared", "target": "shared/text/locales"},
   "app/core/media_types.py": {"layer": "shared", "target": "shared/text/media_types"},
-  "app/core/middleware.py": {"layer": "shared", "target": "shared/http/middleware"},
   "app/core/oauth_binding.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_binding"},
   "app/core/oauth_flow.py": {"layer": "sessions", "target": "modules/identity/sessions/oauth_flow"},
   "app/core/object_store.py": {"layer": "shared", "target": "shared/storage/object_store"},
-  "app/core/proxy.py": {"layer": "shared", "target": "shared/http/proxy"},
   "app/core/reauth.py": {"layer": "sessions", "target": "modules/identity/sessions/reauth"},
   "app/core/redis.py": {"layer": "shared", "target": "shared/redis"},
-  "app/core/request_metrics.py": {"layer": "shared", "target": "shared/http/request_metrics"},
-  "app/core/request_tracing.py": {"layer": "shared", "target": "shared/http/request_tracing"},
   "app/core/storage.py": {"layer": "shared", "target": "shared/storage/storage"},
   "app/core/text_safety.py": {"layer": "shared", "target": "shared/text/text_safety"},
   "app/core/timezones.py": {"layer": "shared", "target": "shared/text/timezones"},
@@ -232,7 +221,6 @@
   "app/schemas/contact.py": {"layer": "schema", "target": "modules/contacts/schemas"},
   "app/schemas/conversation.py": {"layer": "schema", "target": "modules/conversations/schemas"},
   "app/schemas/custom_plan.py": {"layer": "schema", "target": "modules/billing/schemas/custom_plan"},
-  "app/schemas/errors.py": {"layer": "shared", "target": "shared/http/error_schemas"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
   "app/schemas/google_oauth.py": {"layer": "schema", "target": "modules/identity/schemas/google_oauth"},
@@ -580,27 +568,9 @@
     "TenantOwnerDep",
     "TenantAdminDep"
    ],
-   "shared/http/providers": [
-    "get_provider_http",
-    "ProviderHttpDep",
-    "get_media_storage",
-    "MediaStorageDep"
-   ],
    "workflows/agent_turn/dependencies": [
     "get_sentiment_service",
     "SentimentServiceDep"
-   ]
-  },
-  "app/api/rate_limits.py": {
-   "modules/workspaces/rate_limits": [
-    "_limit_by_workspace",
-    "_charge_workspace",
-    "workspace_gates_rate_limit",
-    "workspace_rate_limit",
-    "campaign_rate_limit",
-    "WorkspaceRateLimit",
-    "WorkspaceGatesRateLimit",
-    "CampaignRateLimit"
    ]
   },
   "app/api/v1/billing.py": {
@@ -639,11 +609,6 @@
    "workflows/workspace_lifecycle/api": [
     "create_workspace",
     "delete_workspace"
-   ]
-  },
-  "app/channels/policy.py": {
-   "shared/http/uploads": [
-    "REQUEST_UPLOAD_CEILING_BYTES"
    ]
   },
   "app/core/events.py": {
@@ -805,14 +770,6 @@
    "modules/media/schemas": [
     "HeaderMediaRead",
     "HeaderMediaUploadRead"
-   ],
-   "shared/http/payload": [
-    "_Payload"
-   ]
-  },
-  "app/schemas/conversation.py": {
-   "shared/http/pagination": [
-    "CursorPage"
    ]
   },
   "app/schemas/platform_entitlements.py": {
@@ -915,6 +872,18 @@
     "WorkspaceService.suspend",
     "WorkspaceService._stop_automated_messages",
     "WorkspaceService.restore"
+   ]
+  },
+  "app/shared/http/rate_limits.py": {
+   "modules/workspaces/rate_limits": [
+    "_limit_by_workspace",
+    "_charge_workspace",
+    "workspace_gates_rate_limit",
+    "workspace_rate_limit",
+    "campaign_rate_limit",
+    "WorkspaceRateLimit",
+    "WorkspaceGatesRateLimit",
+    "CampaignRateLimit"
    ]
   },
   "app/workers/queue.py": {

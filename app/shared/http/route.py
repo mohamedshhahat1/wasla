@@ -38,8 +38,8 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import SESSION_STATE_ATTRIBUTE
 from app.shared.database.after_commit import run_committed
+from app.shared.http.dependencies import SESSION_STATE_ATTRIBUTE
 
 
 class CommittingRoute(APIRoute):
@@ -77,7 +77,7 @@ class CommittingRoute(APIRoute):
 
 
 # The attribute a dependency carries when part of it must run before the body is
-# read. Defined here, not in `app.api.rate_limits`, because that module imports
+# read. Defined here, not in `app.shared.http.rate_limits`, because that module imports
 # the dependency graph this one sits underneath.
 BEFORE_BODY_ATTRIBUTE = "before_body"
 

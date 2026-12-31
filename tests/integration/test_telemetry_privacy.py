@@ -25,7 +25,7 @@ make this file a lie.** Metrics and traces must carry none of the five, ever:
 both are bounded label spaces, and an identifier in either is a cardinality
 failure as much as a disclosure. Logs are different on purpose. A log is the
 signal an operator reads to answer "what happened to *this* request", and
-`app.core.middleware` records `request.url.path` for exactly that reason — so a
+`app.shared.http.middleware` records `request.url.path` for exactly that reason — so a
 path segment, which is usually a lead id or a conversation id, does reach the
 log store. What must never reach it is a credential, a query string, a header
 or a body. Those are asserted separately below, and the difference is the point

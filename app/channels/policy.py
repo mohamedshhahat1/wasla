@@ -271,7 +271,6 @@ CHANNEL_DISPLAY_NAMES: Final[Mapping[Channel, str]] = {
 #: by the send itself (OMNI-044). A test holds every adapter within them.
 REQUEST_TEXT_CEILING: Final = 4_096
 REQUEST_CAPTION_CEILING: Final = 1_024
-REQUEST_UPLOAD_CEILING_BYTES: Final = 16 * 1024 * 1024
 
 
 def text_length(text: str, unit: TextUnit) -> int:
@@ -442,7 +441,6 @@ __all__ = [
     "CHANNEL_DISPLAY_NAMES",
     "REQUEST_CAPTION_CEILING",
     "REQUEST_TEXT_CEILING",
-    "REQUEST_UPLOAD_CEILING_BYTES",
     "ChannelCapabilities",
     "ChannelPolicy",
     "ChannelState",

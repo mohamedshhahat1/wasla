@@ -17,8 +17,6 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies import PlatformAccessAuditDep, PlatformOwnerDep, PlatformStaffDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.topup import TopupEntitlement, TopupScope, TopupSource, TopupStatus
 from app.platform.custom_plan_admin import CustomPlanAdmin
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
@@ -49,6 +47,8 @@ from app.schemas.topup import (
 )
 from app.services.custom_plan_offer_service import offer_read
 from app.shared.channel import Channel
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])
 

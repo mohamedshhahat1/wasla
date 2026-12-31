@@ -22,7 +22,6 @@ from app.api.dependencies import (
     SeatDep,
     TenantAdminDep,
 )
-from app.api.route import CommittingRoute
 from app.schemas.membership import (
     MemberListResponse,
     MemberReinstateRequest,
@@ -30,6 +29,7 @@ from app.schemas.membership import (
     MemberRoleChangeRequest,
 )
 from app.services.membership_service import MemberView
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/workspace/members", tags=["Team"])
 

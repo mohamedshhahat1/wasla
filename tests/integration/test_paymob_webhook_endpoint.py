@@ -28,7 +28,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.dependencies import get_session
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_event import PaymentEvent
@@ -37,6 +36,7 @@ from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import hmac_signature, token_hmac_signature
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, PROTECTOR
 from tests.paymob_orders import order_for

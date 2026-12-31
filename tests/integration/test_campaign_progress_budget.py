@@ -17,11 +17,11 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from redis.asyncio import Redis
 
-from app.core.dependencies import get_settings_from_state
 from app.core.redis import RedisClient
 from app.db.models.enums import TenantRole
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_settings_from_state
 from tests.integration.campaign_harness import (
     PLATFORM_TOKEN,
     FakeMeta,

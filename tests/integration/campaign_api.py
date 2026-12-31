@@ -21,13 +21,13 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from app.api.dependencies import ActiveWorkspace, get_active_workspace
-from app.core.dependencies import SessionDep
 from app.core.redis import RedisClient
 from app.db.models import Membership, TenantRole
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.main import create_app
 from app.shared.database.session import Database
+from app.shared.http.dependencies import SessionDep
 from tests.integration.campaign_harness import USER_DOMAIN, Workspace, harness_settings
 
 API = "/api/v1"

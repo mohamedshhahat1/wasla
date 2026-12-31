@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
-from app.core.proxy import is_trusted_peer, parse_trusted_proxies
+from app.shared.http.proxy import is_trusted_peer, parse_trusted_proxies
 from app.shared.observability.logging import bind_log_context, clear_log_context, get_logger
 
 logger = get_logger(__name__)
@@ -102,7 +102,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     local development server would pin `localhost` to HTTPS in that developer's
     browser for a year, which is a genuinely unpleasant thing to do to somebody.
     The forwarded protocol is read only from a peer we already trust for
-    forwarding headers; see `app/api/rate_limits.py` for why that matters.
+    forwarding headers; see `app/shared/http/rate_limits.py` for why that matters.
     """
 
     def __init__(

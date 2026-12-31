@@ -25,8 +25,6 @@ HMAC over the raw request body rather than with a credential: Meta's
 from fastapi import APIRouter, Depends
 
 from app.api.platform_guard import platform_guard
-from app.api.rate_limits import campaign_rate_limit, workspace_rate_limit
-from app.api.route import CommittingRoute
 from app.api.v1 import (
     agents,
     analytics,
@@ -62,6 +60,8 @@ from app.api.v1 import (
     whatsapp,
     workspaces,
 )
+from app.shared.http.rate_limits import campaign_rate_limit, workspace_rate_limit
+from app.shared.http.route import CommittingRoute
 
 # Declared once, so the same policy cannot drift between the routers it is
 # applied to.

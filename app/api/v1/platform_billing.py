@@ -30,8 +30,6 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies import PlatformAccessAuditDep, PlatformOwnerDep, PlatformStaffDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.billing import BillingInterval, PlanScope, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncidentKind, BillingIncidentStatus
 from app.db.models.invoice import InvoicePurpose, InvoiceStatus, PaymentStatus
@@ -71,6 +69,8 @@ from app.schemas.platform_billing import (
     TimelineEntry,
 )
 from app.schemas.text import StorableText
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])
 

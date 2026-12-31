@@ -35,13 +35,9 @@ from app.api.dependencies import (
     KnowledgeSettingsDep,
     TenantAdminDep,
 )
-from app.api.route import CommittingRoute
-from app.api.uploads import UPLOAD_CHUNK_BYTES
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import DocumentSource, DocumentStatus
 from app.repositories.knowledge_repository import KnowledgeGapRepository
-from app.schemas.conversation import CursorPage
 from app.schemas.knowledge import (
     MAX_DOCUMENT_TITLE_LENGTH,
     DocumentCreateRequest,
@@ -63,6 +59,10 @@ from app.schemas.knowledge import (
 from app.schemas.text import StorableText
 from app.services import document_formats, knowledge_limits
 from app.shared.exceptions import NotFoundError
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.pagination import CursorPage
+from app.shared.http.route import CommittingRoute
+from app.shared.http.uploads import UPLOAD_CHUNK_BYTES
 
 router = APIRouter(route_class=CommittingRoute, prefix="/knowledge", tags=["knowledge"])
 

@@ -27,12 +27,12 @@ import sys
 from typing import Any
 
 from app.api.dependencies import WhatsAppAccountServiceDep
-from app.core.dependencies import SessionDep, SettingsDep
 from app.integrations.whatsapp.onboarding import MetaOnboardingClient
 from app.services.credential_service import CredentialService, build_cipher
 from app.services.messaging_limit_service import MessagingLimitService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
+from app.shared.http.dependencies import SessionDep, SettingsDep
 from tests.e2e_stack.guard import install_reroute, install_socket_wall
 from tests.fake_ownership import FakeOwnershipVerifier
 

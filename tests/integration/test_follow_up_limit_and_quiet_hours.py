@@ -32,7 +32,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 
-from app.core.dependencies import get_settings_from_state
 from app.core.timezones import zone
 from app.db.models.business_initiated import BusinessInitiatedSend
 from app.db.models.conversation import Conversation, MessageOrigin
@@ -50,6 +49,7 @@ from app.services.workspace_service import WorkspaceService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
+from app.shared.http.dependencies import get_settings_from_state
 from app.workers.follow_up_worker import FollowUpWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (

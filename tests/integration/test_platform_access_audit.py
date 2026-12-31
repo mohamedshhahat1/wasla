@@ -28,13 +28,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import CurrentUser, get_current_user
-from app.core.dependencies import get_session
 from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.enums import PlatformRole
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from app.shared.security.security import TokenClaims, TokenType
 from tests.workspace_timezone import TEST_TIMEZONE
 

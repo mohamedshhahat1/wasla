@@ -11,8 +11,10 @@ from typing import Final
 
 from fastapi import UploadFile
 
-from app.channels.policy import REQUEST_UPLOAD_CEILING_BYTES
 from app.shared.exceptions import ValidationError
+
+REQUEST_UPLOAD_CEILING_BYTES: Final = 16 * 1024 * 1024
+
 
 # Bounded here as well as in the media settings, because this limit protects the
 # API process rather than the store: the whole upload is held in memory to be
@@ -44,4 +46,4 @@ async def read_capped(file: UploadFile) -> bytes:
     return b"".join(chunks)
 
 
-__all__ = ["MAX_UPLOAD_BYTES", "UPLOAD_CHUNK_BYTES", "read_capped"]
+__all__ = ["MAX_UPLOAD_BYTES", "REQUEST_UPLOAD_CEILING_BYTES", "UPLOAD_CHUNK_BYTES", "read_capped"]

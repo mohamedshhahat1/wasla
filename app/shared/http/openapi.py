@@ -32,7 +32,7 @@ from typing import Any
 from fastapi import FastAPI
 from pydantic.json_schema import models_json_schema
 
-from app.schemas.errors import ERROR_MODELS, ErrorEnvelope, ValidationErrorEnvelope
+from app.shared.http.error_schemas import ERROR_MODELS, ErrorEnvelope, ValidationErrorEnvelope
 
 REF_TEMPLATE = "#/components/schemas/{model}"
 ERROR_REF = REF_TEMPLATE.format(model=ErrorEnvelope.__name__)

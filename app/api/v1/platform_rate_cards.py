@@ -18,10 +18,10 @@ from typing import Annotated
 from fastapi import APIRouter, File, Query, UploadFile, status
 
 from app.api.dependencies import PlatformAccessAuditDep, PlatformStaffDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep
 from app.schemas.rate_card import RateCardDetailRead, RateCardRead
 from app.services.rate_card_service import MAX_RATE_CARD_BYTES, RateCardService
+from app.shared.http.dependencies import SessionDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(
     route_class=CommittingRoute, prefix="/platform/whatsapp-rate-cards", tags=["platform"]

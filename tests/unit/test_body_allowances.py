@@ -25,10 +25,10 @@ from typing import Any
 
 import pytest
 
-from app.core.limits import DOCUMENT, UPLOAD, UPLOAD_ALLOWANCES
 from app.main import create_app
 from app.schemas.bounds import LEAD_CUSTOM_FIELDS, TEMPLATE_COMPONENTS, TOOL_CONFIG
 from app.shared.config.settings import Settings
+from app.shared.http.limits import DOCUMENT, UPLOAD, UPLOAD_ALLOWANCES
 
 ESCAPED = 6  # bytes a character costs when sent as \uXXXX
 # The free-shaped fields, and the `JsonBounds` each is checked against *as a

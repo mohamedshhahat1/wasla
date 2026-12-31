@@ -17,9 +17,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.request_metrics import UNMATCHED
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.request_metrics import UNMATCHED
 from app.shared.observability.metrics import REGISTRY
 from tests.conftest import FakeDependency
 from tests.fake_queue_redis import FakeQueueRedis

@@ -42,8 +42,6 @@ from app.api.dependencies import (
     ContactServiceDep,
     TenantAdminDep,
 )
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep
 from app.db.models.lead import LeadStatus
 from app.repositories.contact_picker_repository import PickedContact
 from app.schemas.campaign import ContactOptOutRead, OptOutRequest
@@ -53,11 +51,13 @@ from app.schemas.contact import (
     ContactRead,
     ContactUpdateRequest,
 )
-from app.schemas.conversation import CursorPage
 from app.services.contact_picker import ContactPicker
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import ValidationError
+from app.shared.http.dependencies import SessionDep
+from app.shared.http.pagination import CursorPage
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/contacts", tags=["contacts"])
 

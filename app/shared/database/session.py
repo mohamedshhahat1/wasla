@@ -146,7 +146,7 @@ class Database:
         Used directly by the workers, where this *is* the unit of work. Requests
         take a different path: they commit inside the handler chain rather than
         here, because a commit in this teardown finishes after the response has
-        already been sent (see `app.core.dependencies.get_session`). The commit
+        already been sent (see `app.shared.http.dependencies.get_session`). The commit
         below is then a no-op for them - the transaction is already closed - and
         the rollback still does its job on the way out of an exception.
 

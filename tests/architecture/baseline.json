@@ -81,9 +81,6 @@
   "app/services/membership_service.py | workspaces -> workflows/workspace_lifecycle | app.services.member_departure:release_departing_member": 1
  },
  "R4": {
-  "app/api/rate_limits.py | workspaces -> workspaces | app.api.dependencies:ActiveWorkspace": 1,
-  "app/api/rate_limits.py | workspaces -> workspaces | app.api.dependencies:ActiveWorkspaceDep": 1,
-  "app/api/rate_limits.py | workspaces -> workspaces | app.api.dependencies:WorkspaceMembershipDep": 1,
   "app/api/v1/platform_billing.py | billing -> audit | app.api.dependencies:PlatformAccessAuditDep": 1,
   "app/api/v1/platform_billing.py | billing -> billing | app.schemas.platform_billing:FeatureRead": 1,
   "app/api/v1/platform_billing.py | billing -> billing | app.schemas.platform_billing:IncidentRead": 1,
@@ -225,7 +222,10 @@
   "app/services/knowledge_preview_service.py | agents -> knowledge | app.schemas.knowledge:CandidateRead": 1,
   "app/services/knowledge_preview_service.py | agents -> knowledge | app.schemas.knowledge:PassageRead": 1,
   "app/services/knowledge_preview_service.py | agents -> knowledge | app.schemas.knowledge:SearchRequest": 1,
-  "app/services/knowledge_preview_service.py | agents -> knowledge | app.schemas.knowledge:SearchResponse": 1
+  "app/services/knowledge_preview_service.py | agents -> knowledge | app.schemas.knowledge:SearchResponse": 1,
+  "app/shared/http/rate_limits.py | workspaces -> workspaces | app.api.dependencies:ActiveWorkspace": 1,
+  "app/shared/http/rate_limits.py | workspaces -> workspaces | app.api.dependencies:ActiveWorkspaceDep": 1,
+  "app/shared/http/rate_limits.py | workspaces -> workspaces | app.api.dependencies:WorkspaceMembershipDep": 1
  },
  "R5": {},
  "R6": {

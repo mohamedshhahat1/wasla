@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.proxy import (
+from app.shared.config.settings import Settings
+from app.shared.http.proxy import (
     is_trusted_peer,
     normalised_address,
     parse_trusted_proxies,
     trusted_networks,
 )
-from app.shared.config.settings import Settings
 
 # ------------------------------------------------------------------ parsing
 

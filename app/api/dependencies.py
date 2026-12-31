@@ -8,26 +8,23 @@ could forge to aim a route at another workspace's data.
 from __future__ import annotations
 
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Annotated
 
-import httpx
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.dependencies import RedisDep, SessionDep, SettingsDep
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
 from app.core.reauth import ReauthProofStore
-from app.core.storage import MediaStorage, build_media_storage
+from app.core.storage import build_media_storage
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, PlatformRole, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.billing import build_checkout_provider
-from app.integrations.openai.embeddings import build_http_client as build_embeddings_http_client
 from app.integrations.whatsapp.onboarding import MetaOnboardingClient
 from app.integrations.whatsapp.ownership import MetaOwnershipVerifier
 from app.platform.access_audit import PlatformAccessAudit
@@ -80,6 +77,8 @@ from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
 from app.services.workspace_service import WorkspaceService
 from app.shared.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
+from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
+from app.shared.http.providers import MediaStorageDep, ProviderHttpDep
 from app.shared.observability.telemetry import observe_auth_event
 from app.shared.security.rate_limit import RateLimiter
 from app.shared.security.security import TokenClaims, TokenType, decode_token
@@ -607,15 +606,6 @@ def get_knowledge_settings_service(
 KnowledgeSettingsDep = Annotated[KnowledgeSettingsService, Depends(get_knowledge_settings_service)]
 
 
-async def get_provider_http() -> AsyncIterator[httpx.AsyncClient]:
-    """One request's HTTP client for a provider call; replaced in tests at the transport."""
-    async with build_embeddings_http_client() as http:
-        yield http
-
-
-ProviderHttpDep = Annotated[httpx.AsyncClient, Depends(get_provider_http)]
-
-
 def get_knowledge_preview(
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
@@ -674,25 +664,6 @@ def get_messaging_service(
 
 
 MessagingServiceDep = Annotated[MessagingService, Depends(get_messaging_service)]
-
-
-def get_media_storage(settings: SettingsDep) -> MediaStorage:
-    """The file store this deployment is configured with.
-
-    Returned as the protocol rather than the concrete class, which is what makes
-    the choice between local disk and an object store a line here rather than a
-    change in every service that touches a file (ADR-023, ADR-077).
-
-    A deployment that selected `s3` and configured it incompletely never reaches
-    this function: `Settings` refuses to construct. That matters more than it
-    looks - falling back to local disk on a missing credential would give the
-    API and the worker each their own copy on their own container, and every
-    download would be a coin toss with nothing anywhere to say why.
-    """
-    return build_media_storage(settings)
-
-
-MediaStorageDep = Annotated[MediaStorage, Depends(get_media_storage)]
 
 
 def get_media_service(

@@ -59,7 +59,6 @@ from app.api.dependencies import (
     PlatformStaffDep,
     WorkspaceServiceDep,
 )
-from app.api.route import CommittingRoute
 from app.db.models.audit import AuditAction
 from app.db.models.enums import TenantStatus
 from app.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
@@ -76,6 +75,7 @@ from app.schemas.text import StorableText
 from app.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
 from app.schemas.workspace import WorkspaceRead as WorkspaceStateRead
 from app.shared.exceptions import ValidationError
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform", tags=["platform"])
 

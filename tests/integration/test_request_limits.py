@@ -199,7 +199,7 @@ async def test_the_whatsapp_webhook_is_exempt_from_the_timeout(app: FastAPI) -> 
     Asserted against the middleware's own rule rather than by holding a webhook
     open for a second, which would make the test a stopwatch.
     """
-    from app.core.limits import RequestTimeoutMiddleware
+    from app.shared.http.limits import RequestTimeoutMiddleware
 
     middleware = RequestTimeoutMiddleware(app, timeout_seconds=TIMEOUT_SECONDS)
 

@@ -22,10 +22,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from app.api.dependencies import ActiveWorkspaceDep, LeadServiceDep, TenantAdminDep
-from app.api.route import CommittingRoute
 from app.db.models.lead import LeadSource, LeadStatus
 from app.repositories.lead_repository import LeadFilters
-from app.schemas.conversation import CursorPage
 from app.schemas.lead import (
     MAX_TAG_LENGTH,
     LeadActivityRead,
@@ -41,6 +39,8 @@ from app.schemas.lead import (
 )
 from app.schemas.text import StorableText
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
+from app.shared.http.pagination import CursorPage
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/leads", tags=["leads"])
 

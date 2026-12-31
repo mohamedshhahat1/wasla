@@ -19,11 +19,11 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1 import PLATFORM_ROUTERS
-from app.core.dependencies import get_session
 from app.core.redis import RedisClient
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from app.shared.security.security import (
     TokenType,
     create_access_token,

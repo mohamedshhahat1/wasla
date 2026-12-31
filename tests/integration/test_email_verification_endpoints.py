@@ -9,7 +9,7 @@ That last one is not hypothetical. `include_router` preserves each route's own
 class rather than adopting the parent's, so a router declared without
 `route_class=CommittingRoute` silently never commits - and verification would
 answer 200 with a timestamp while `email_verified_at` was rolled back on the
-way out. `app/api/route.py` claims in its docstring that every router carries
+way out. `app/shared/http/route.py` claims in its docstring that every router carries
 the class; nothing checked, and one did not.
 """
 
@@ -29,9 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.api.route import CommittingRoute
 from app.api.v1 import api_router
-from app.core.dependencies import get_session
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.email import OutboundEmail
 from app.db.models.email_verification import EmailVerificationChallenge
@@ -46,6 +44,8 @@ from app.services.email_verification_service import (
     VERIFICATION_SENT_MESSAGE,
 )
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
+from app.shared.http.route import CommittingRoute
 from app.shared.security.security import create_access_token, hash_password
 from tests.conftest import AllowingEntitlements
 from tests.fakes import TEST_CREDENTIAL_ENCRYPTION_KEY
@@ -252,7 +252,7 @@ def test_every_v1_route_commits_its_work() -> None:
     transaction is discarded on the way out. `email_verification` shipped that
     way, and nothing in the suite noticed: every other test asserts on the
     session it passed in rather than on what was committed, and
-    `app/api/route.py` asserted the property in a docstring instead of a test.
+    `app/shared/http/route.py` asserted the property in a docstring instead of a test.
     """
     routes = list(_api_routes(api_router.routes))
     assert routes, "the walk found no routes, so this test would prove nothing"

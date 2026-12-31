@@ -45,7 +45,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_entitlement_service,
 )
-from app.core.dependencies import get_session
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
@@ -53,6 +52,7 @@ from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.integrations.billing import paymob
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from tests.conftest import AllowingEntitlements
 from tests.payment_tokens import saved_card
 from tests.paymob_orders import order_from_request

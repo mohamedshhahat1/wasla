@@ -53,7 +53,7 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
     the caller holding a success for something that did not happen.
 
     So the session is parked on the request and committed by
-    :class:`~app.api.route.CommittingRoute`, which runs inside the handler
+    :class:`~app.shared.http.route.CommittingRoute`, which runs inside the handler
     chain. The context manager below still owns the rollback: an exception
     unwinds through it and the transaction is discarded, which is exactly where
     that belongs.

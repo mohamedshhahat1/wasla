@@ -39,7 +39,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
-from app.core.dependencies import get_session
 from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
@@ -58,6 +57,7 @@ from app.repositories.billing_repository import (
 )
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
 from app.shared.security.security import hash_password
 from tests.billing_fixtures import renewal_invoice
 from tests.conftest import AllowingEntitlements

@@ -10,9 +10,6 @@ from app.api.dependencies import (
     CurrentUserDep,
     VerifiedUserDep,
 )
-from app.api.rate_limits import AuthRateLimit, RateLimiterDep
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models import User
 from app.schemas.auth import (
     AccessTokenResponse,
@@ -44,6 +41,9 @@ from app.services.password_reset_service import (
     RESET_REQUESTED_MESSAGE,
     PasswordResetService,
 )
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.rate_limits import AuthRateLimit, RateLimiterDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/auth", tags=["Authentication"])
 

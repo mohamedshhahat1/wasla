@@ -36,11 +36,11 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
 from app.api.v1.webhooks import _require_signature, get_ingestion_service
-from app.core.dependencies import get_settings_from_state
 from app.main import create_app
 from app.services.whatsapp_service import IngestionOutcome
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.http.dependencies import get_settings_from_state
 from tests.conftest import FakeDependency
 
 pytestmark = pytest.mark.integration

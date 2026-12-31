@@ -25,9 +25,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.api.dependencies import ChannelRegistryDep, PlatformAccessAuditDep, PlatformStaffDep
-from app.api.route import CommittingRoute
 from app.channels.policy import ChannelState
-from app.core.dependencies import SessionDep, SettingsDep
 from app.db.models.channel_capacity import CapacityReductionCause, CapacityReductionStatus
 from app.db.models.tenant import Tenant
 from app.platform.capacity_reduction_queue import CapacityReductionQueue
@@ -42,6 +40,8 @@ from app.schemas.platform_entitlements import (
 from app.services import channel_capacity_view
 from app.shared.channel import Channel
 from app.shared.exceptions import NotFoundError
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])
 

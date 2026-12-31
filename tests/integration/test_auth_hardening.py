@@ -38,8 +38,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.orchestrator import AgentOrchestrator
 from app.agents.registry import ToolContext, ToolDefinition, ToolRegistry
 from app.api.dependencies import get_entitlement_service
-from app.api.rate_limits import UNKNOWN_CLIENT, client_identity
-from app.core.dependencies import get_session
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.conversation import (
     Contact,
@@ -52,6 +50,8 @@ from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.openai.types import ToolCall
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.http.dependencies import get_session
+from app.shared.http.rate_limits import UNKNOWN_CLIENT, client_identity
 from app.shared.security.rate_limit import account_identity
 from tests.conftest import AllowingEntitlements, FakeDependency
 from tests.fakes import as_request, as_responses

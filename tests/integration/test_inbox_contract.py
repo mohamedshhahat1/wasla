@@ -28,8 +28,6 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select
 
-from app.api.dependencies import get_media_storage
-from app.core.dependencies import get_settings_from_state
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.audit import AuditLog
 from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
@@ -54,6 +52,8 @@ from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.http.dependencies import get_settings_from_state
+from app.shared.http.providers import get_media_storage
 from app.shared.security.security import create_access_token
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import FakeMeta, erase, seed, worker

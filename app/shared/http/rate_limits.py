@@ -51,11 +51,11 @@ from app.api.dependencies import (
     ActiveWorkspaceDep,
     WorkspaceMembershipDep,
 )
-from app.api.route import BEFORE_BODY_ATTRIBUTE as ROUTE_BEFORE_BODY_ATTRIBUTE
-from app.core import client_ip_forward
-from app.core.dependencies import RedisDep, SettingsDep
-from app.core.proxy import is_trusted_peer, normalised_address, trusted_networks
 from app.shared.config.settings import Settings
+from app.shared.http import client_ip_forward
+from app.shared.http.dependencies import RedisDep, SettingsDep
+from app.shared.http.proxy import is_trusted_peer, normalised_address, trusted_networks
+from app.shared.http.route import BEFORE_BODY_ATTRIBUTE as ROUTE_BEFORE_BODY_ATTRIBUTE
 from app.shared.security.rate_limit import RateLimitDecision, RateLimiter, RateLimitPolicy
 
 # When a request arrives with no usable client address at all - an ASGI
@@ -132,7 +132,7 @@ def connection_identity(request: Request, *, trusted_proxies: Collection[str] = 
     to the Docker service name `nginx`, which cannot equal an address - so no
     peer was ever trusted, every client on the internet was counted under the
     proxy's own address, and one shared budget stood in front of `/auth/login`.
-    Entries may now be addresses or CIDR networks; see `app/core/proxy.py`.
+    Entries may now be addresses or CIDR networks; see `app/shared/http/proxy.py`.
     """
     networks = trusted_networks(trusted_proxies)
     peer = request.client.host if request.client and request.client.host else None
@@ -248,7 +248,7 @@ def _limit_by_client(
     return guard
 
 
-# Where the route class (`app.api.route`) looks for the check to run before the
+# Where the route class (`app.shared.http.route`) looks for the check to run before the
 # body, and where the decision it made is left for the dependency to find.
 BEFORE_BODY_ATTRIBUTE = ROUTE_BEFORE_BODY_ATTRIBUTE
 _EARLY_DECISIONS = "early_rate_limit_decisions"

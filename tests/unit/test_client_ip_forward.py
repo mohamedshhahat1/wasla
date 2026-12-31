@@ -22,7 +22,8 @@ import pytest
 from pydantic import ValidationError
 from starlette.datastructures import Headers
 
-from app.core.client_ip_forward import (
+from app.shared.config.settings import Settings
+from app.shared.http.client_ip_forward import (
     FORWARD_IP_HEADER,
     FORWARD_SIG_HEADER,
     FORWARD_TS_HEADER,
@@ -31,7 +32,6 @@ from app.core.client_ip_forward import (
     sign_forward,
     verify_forward,
 )
-from app.shared.config.settings import Settings
 from app.shared.observability.telemetry import CLIENT_IP_FORWARD_RESULTS
 
 ROOT = Path(__file__).resolve().parents[2]

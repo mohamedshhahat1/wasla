@@ -25,8 +25,6 @@ from typing import Any
 
 from fastapi import APIRouter, Request, status
 
-from app.api.route import CommittingRoute
-from app.core.dependencies import SessionDep, SettingsDep
 from app.integrations.email.signature import (
     ID_HEADER,
     SIGNATURE_HEADER,
@@ -35,6 +33,8 @@ from app.integrations.email.signature import (
 )
 from app.services.email_event_service import EmailEventService
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
+from app.shared.http.dependencies import SessionDep, SettingsDep
+from app.shared.http.route import CommittingRoute
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_auth_event
 
