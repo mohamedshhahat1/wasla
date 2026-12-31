@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from app.modules.agents import knowledge_access
 from app.modules.agents import limits as agent_limits
+from app.modules.agents import ports as agents
 from app.modules.audit import ports as audit
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
@@ -32,6 +33,7 @@ from app.modules.notifications import ports as notifications
 from app.modules.rag import ports as rag
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
+from app.workflows.agent_turn.tools import build_default_registry
 from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
 from app.workflows.workspace_lifecycle.member_departure import release_departing_member
 
@@ -73,6 +75,7 @@ def install() -> None:
 
     leads.lead_closed.fill(follow_up_reactions.lead_closed)
 
+    agents.default_tools.fill(build_default_registry)
     rag.answering_agent_can_search.fill(knowledge_access.answering_agent_can_search)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)

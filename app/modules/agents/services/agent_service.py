@@ -14,6 +14,7 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents import ports
 from app.modules.agents.models.agent import (
     DEFAULT_ESCALATION_SENTIMENT,
     DEFAULT_MEMORY_MESSAGE_LIMIT,
@@ -40,7 +41,6 @@ from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.openai.types import ToolSpec
-from app.workflows.agent_turn.tools import build_default_registry
 
 logger = get_logger(__name__)
 
@@ -109,7 +109,7 @@ class AgentService:
         self._tenant_id = tenant_id
         self._agents = AgentRepository(session, tenant_id=tenant_id)
         self._grants = AgentToolRepository(session, tenant_id=tenant_id)
-        self._registry = registry if registry is not None else build_default_registry()
+        self._registry = registry if registry is not None else ports.default_tools()()
 
     async def list_agents(self, *, limit: int = 50) -> list[Agent]:
         return await self._agents.list_all(limit=limit)

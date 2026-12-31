@@ -7,9 +7,7 @@
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1
  },
- "R3": {
-  "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1
- },
+ "R3": {},
  "R4": {
   "app/modules/agents/services/knowledge_preview.py | agents -> knowledge | app.modules.knowledge.schemas:CandidateRead": 1,
   "app/modules/agents/services/knowledge_preview.py | agents -> knowledge | app.modules.knowledge.schemas:PassageRead": 1,
@@ -443,7 +441,6 @@
   "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | reads whatsapp_accounts across workspaces": 1
  },
  "R9": {
-  "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1,
   "app/workflows/inbound_messages/whatsapp_ingestion.py | workflows/inbound_messages -> workflows/whatsapp_coexistence | app.workflows.whatsapp_coexistence.coexistence:apply_account_updates": 1,
   "app/workflows/inbound_messages/whatsapp_ingestion.py | workflows/inbound_messages -> workflows/whatsapp_coexistence | app.workflows.whatsapp_coexistence.coexistence:store_coexistence_deliveries": 1
  },
