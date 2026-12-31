@@ -26,8 +26,13 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import RecipientStatus
 from app.modules.agents.turn_queue import AgentQueue
+from app.modules.campaigns.models.campaign import RecipientStatus
+from app.modules.campaigns.repositories.campaign_repository import (
+    AudienceFilter,
+    AudienceRepository,
+    CampaignRecipientRepository,
+)
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
@@ -42,11 +47,6 @@ from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.campaign_repository import (
-    AudienceFilter,
-    AudienceRepository,
-    CampaignRecipientRepository,
-)
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.channel import Channel

@@ -23,21 +23,17 @@ from typing import Annotated
 from fastapi import APIRouter, File, Header, Query, Request, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 
-from app.api.dependencies import CampaignPlannerDep, CampaignServiceDep
-from app.db.models.campaign import (
+from app.modules.campaigns.dependencies import CampaignPlannerDep, CampaignServiceDep
+from app.modules.campaigns.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
     Campaign,
     CampaignStatus,
     RecipientReason,
     RecipientStatus,
 )
-from app.modules.conversations.dependencies import MessagingServiceDep
-from app.modules.conversations.schemas import MessageRead
-from app.modules.media.dependencies import CampaignHeaderMediaServiceDep
-from app.modules.media.schemas import HeaderMediaRead, HeaderMediaUploadRead
-from app.modules.workspaces.dependencies import ActiveWorkspace, ActiveWorkspaceDep, TenantAdminDep
-from app.repositories.campaign_repository import ExportRow
-from app.schemas.campaign import (
+from app.modules.campaigns.repositories.campaign_repository import ExportRow
+from app.modules.campaigns.rules.personalisation import ParameterSource
+from app.modules.campaigns.schemas.campaign import (
     AudiencePreviewRequest,
     AudiencePreviewResponse,
     AudienceRequest,
@@ -59,16 +55,20 @@ from app.schemas.campaign import (
     RecipientRead,
     TestSendRequest,
 )
-from app.schemas.rate_card import CostEstimateRead
-from app.services.campaign_export import csv_header, csv_rows
-from app.services.campaign_planner import CampaignPlanner
-from app.services.campaign_service import (
+from app.modules.campaigns.schemas.rate_card import CostEstimateRead
+from app.modules.campaigns.services.campaign_export import csv_header, csv_rows
+from app.modules.campaigns.services.campaign_planner import CampaignPlanner
+from app.modules.campaigns.services.campaign_service import (
     CAMPAIGN_VERSION_REQUIRED_CODE,
     PARAMETER_SOURCE_NOT_ALLOWED_CODE,
     CampaignService,
 )
-from app.services.cost_estimate import CampaignCostEstimator
-from app.services.personalisation import ParameterSource
+from app.modules.campaigns.services.cost_estimate import CampaignCostEstimator
+from app.modules.conversations.dependencies import MessagingServiceDep
+from app.modules.conversations.schemas import MessageRead
+from app.modules.media.dependencies import CampaignHeaderMediaServiceDep
+from app.modules.media.schemas import HeaderMediaRead, HeaderMediaUploadRead
+from app.modules.workspaces.dependencies import ActiveWorkspace, ActiveWorkspaceDep, TenantAdminDep
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import ValidationError
 from app.shared.http.dependencies import SessionDep, SettingsDep

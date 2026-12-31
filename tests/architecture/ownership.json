@@ -8,19 +8,13 @@
   "app/api/platform_guard.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
-  "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
-  "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
-  "app/api/v1/platform_rate_cards.py": {"layer": "api", "target": "modules/campaigns/api/admin_rate_cards"},
   "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
   "app/core/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/core/crypto.py": {"layer": "shared", "target": "shared/security/crypto"},
   "app/db/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
-  "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
-  "app/db/models/campaign_segment.py": {"layer": "model", "target": "modules/campaigns/models/campaign_segment"},
-  "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/__init__.py": {"layer": "domain", "target": "modules/platform/__init__"},
@@ -30,50 +24,31 @@
   "app/platform/tenant_billing_summary.py": {"layer": "api", "target": "modules/platform/api/tenant_billing_summary"},
   "app/repositories/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
-  "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
-  "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
-  "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
-  "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
-  "app/schemas/campaign_segment.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign_segment"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/health.py": {"layer": "schema", "target": "operations/schemas"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
-  "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
-  "app/services/campaign_activity.py": {"layer": "service", "target": "modules/campaigns/services/campaign_activity"},
-  "app/services/campaign_export.py": {"layer": "service", "target": "modules/campaigns/services/campaign_export"},
-  "app/services/campaign_planner.py": {"layer": "service", "target": "modules/campaigns/services/campaign_planner"},
-  "app/services/campaign_results.py": {"layer": "service", "target": "modules/campaigns/services/campaign_results"},
-  "app/services/campaign_segment_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_segment_service"},
-  "app/services/campaign_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_service"},
   "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
   "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
-  "app/services/contact_picker.py": {"layer": "service", "target": "modules/campaigns/services/contact_picker"},
-  "app/services/cost_estimate.py": {"layer": "service", "target": "modules/campaigns/services/cost_estimate"},
-  "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
   "app/services/media_recovery_service.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery"},
   "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
-  "app/services/personalisation.py": {"layer": "rule", "target": "modules/campaigns/rules/personalisation"},
-  "app/services/pricing_markets.py": {"layer": "rule", "target": "modules/campaigns/rules/pricing_markets"},
   "app/services/provider_feedback.py": {"layer": "workflow", "target": "workflows/inbound_messages/delivery_feedback"},
-  "app/services/rate_card_service.py": {"layer": "service", "target": "modules/campaigns/services/rate_card_service"},
   "app/services/realtime.py": {"layer": "domain", "target": "modules/realtime/hub"},
   "app/services/realtime_streams.py": {"layer": "domain", "target": "modules/realtime/streams"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
   "app/services/workspace_purge_service.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/purge"},
   "app/workers/__init__.py": {"layer": "entry", "target": "(stays)"},
-  "app/workers/campaign_worker.py": {"layer": "worker", "target": "modules/campaigns/worker"},
   "app/workers/health.py": {"layer": "entry", "target": "(stays)"},
   "app/workers/inbound_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/recovery_worker"},
   "app/workers/media_recovery.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery_worker"},
@@ -87,14 +62,6 @@
  },
  "symbols": {
   "app/api/dependencies.py": {
-   "modules/campaigns/dependencies": [
-    "get_campaign_service",
-    "CampaignServiceDep",
-    "get_campaign_segment_service",
-    "CampaignSegmentServiceDep",
-    "get_campaign_planner",
-    "CampaignPlannerDep"
-   ],
    "modules/reporting/dependencies": [
     "get_analytics_service",
     "AnalyticsServiceDep",
@@ -102,16 +69,11 @@
     "PlatformAnalyticsServiceDep"
    ]
   },
-  "app/modules/channels/services/messaging_limit_service.py": {
-   "modules/campaigns/reactions": [
-    "release_limit_waits"
-   ]
-  },
-  "app/modules/contacts/api.py": {
-   "modules/campaigns/api/contact_picker": [
-    "PickedContactLead",
-    "PickedContactRead",
-    "list_contacts"
+  "app/modules/campaigns/services/campaign_service.py": {
+   "modules/contacts/services/opt_out": [
+    "CampaignService.set_opt_out",
+    "CampaignService.opt_out_view",
+    "CampaignService.clear_opt_out"
    ]
   },
   "app/modules/contacts/repositories/identity_repository.py": {
@@ -136,12 +98,6 @@
     "AuthService._start_subscription"
    ]
   },
-  "app/modules/media/repositories/header_files.py": {
-   "modules/campaigns/repositories/header_references": [
-    "LIVE_CAMPAIGN_STATUSES",
-    "_named_by_live_campaign"
-   ]
-  },
   "app/modules/media/repositories/media_repository.py": {
    "workflows/inbound_media/repository": [
     "ConversationMediaGate",
@@ -161,11 +117,6 @@
     "delete_workspace"
    ]
   },
-  "app/modules/workspaces/services/quiet_hours_settings.py": {
-   "modules/campaigns/reactions": [
-    "release_quiet_waits"
-   ]
-  },
   "app/modules/workspaces/services/workspace_service.py": {
    "workflows/workspace_lifecycle/lifecycle": [
     "WorkspaceCreation",
@@ -177,18 +128,6 @@
     "WorkspaceService.suspend",
     "WorkspaceService._stop_automated_messages",
     "WorkspaceService.restore"
-   ]
-  },
-  "app/services/campaign_service.py": {
-   "modules/contacts/services/opt_out": [
-    "CampaignService.set_opt_out",
-    "CampaignService.opt_out_view",
-    "CampaignService.clear_opt_out"
-   ]
-  },
-  "app/shared/realtime.py": {
-   "modules/campaigns/realtime_hints": [
-    "_campaign_updated"
    ]
   },
   "app/workflows/agent_turn/escalation.py": {

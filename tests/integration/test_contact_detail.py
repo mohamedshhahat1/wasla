@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import User
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.campaigns.repositories.contact_picker_repository import ContactPickerRepository
 from app.modules.contacts.models.consent import (
     ConsentAction,
     ContactChannelConsent,
@@ -41,7 +42,6 @@ from app.modules.conversations.models.conversation import Conversation, Conversa
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.leads.models import Lead, LeadStatus
 from app.modules.leads.repository import LeadRepository
-from app.repositories.contact_picker_repository import ContactPickerRepository
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared import realtime as events
 from app.shared.channel import Channel

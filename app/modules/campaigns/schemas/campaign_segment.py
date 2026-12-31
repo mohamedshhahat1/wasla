@@ -8,14 +8,14 @@ from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.db.models.campaign_segment import (
+from app.modules.campaigns.models.campaign_segment import (
     MAX_SEGMENT_DESCRIPTION_LENGTH,
     MAX_SEGMENT_NAME_LENGTH,
     CampaignSegment,
 )
+from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
+from app.modules.campaigns.schemas.campaign import MAX_RECENCY_DAYS
 from app.modules.leads.models import LeadStatus
-from app.repositories.campaign_repository import AudienceFilter
-from app.schemas.campaign import MAX_RECENCY_DAYS
 from app.shared.text.text import StorableText
 
 

@@ -25,21 +25,15 @@ HMAC over the raw request body rather than with a credential: Meta's
 from fastapi import APIRouter, Depends
 
 from app.api.platform_guard import platform_guard
-from app.api.v1 import (
-    analytics,
-    campaign_segments,
-    campaigns,
-    events,
-    platform,
-    platform_rate_cards,
-    webhooks,
-)
+from app.api.v1 import analytics, events, platform, webhooks
 from app.modules.agents import api as agents
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
 from app.modules.billing.admin.api import commercial as platform_commercial
 from app.modules.billing.admin.api import entitlements as platform_entitlements
 from app.modules.billing.api import billing, gates, invoices, payment_webhooks
+from app.modules.campaigns.api import admin_rate_cards as platform_rate_cards
+from app.modules.campaigns.api import campaign_segments, campaigns, contact_picker
 from app.modules.channels.api import (
     admin_capacity,
     capacity,
@@ -76,6 +70,8 @@ WORKSPACE_ROUTERS = (
     capacity.router,
     channel_connections.router,
     contacts.router,
+    # Choosing a campaign's audience by hand: the same prefix as contacts.
+    contact_picker.router,
     conversations.router,
     conversation_follow_ups.router,
     follow_ups.router,

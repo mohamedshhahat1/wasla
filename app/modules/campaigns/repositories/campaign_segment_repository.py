@@ -6,8 +6,8 @@ import uuid
 
 from sqlalchemy import ColumnElement, func, select, update
 
-from app.db.models.campaign import Campaign
-from app.db.models.campaign_segment import CampaignSegment
+from app.modules.campaigns.models.campaign import Campaign
+from app.modules.campaigns.models.campaign_segment import CampaignSegment
 from app.shared.database.repository import TenantScopedRepository
 
 

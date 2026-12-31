@@ -13,15 +13,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Response, status
 
-from app.api.dependencies import CampaignSegmentServiceDep
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
-from app.schemas.campaign_segment import (
+from app.modules.campaigns.dependencies import CampaignSegmentServiceDep
+from app.modules.campaigns.schemas.campaign_segment import (
     SegmentCreateRequest,
     SegmentListResponse,
     SegmentRead,
     SegmentUpdateRequest,
 )
-from app.services.campaign_segment_service import SEGMENT_VERSION_REQUIRED_CODE
+from app.modules.campaigns.services.campaign_segment_service import SEGMENT_VERSION_REQUIRED_CODE
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.shared.exceptions import ValidationError
 from app.shared.http.route import CommittingRoute
 

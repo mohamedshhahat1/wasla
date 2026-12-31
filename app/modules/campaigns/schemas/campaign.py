@@ -19,7 +19,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_CAMPAIGN_NAME_LENGTH,
     MAX_MESSAGES_PER_MINUTE,
@@ -33,19 +33,22 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.modules.leads.models import LeadStatus
-from app.modules.media.models.header_files import CampaignHeaderMedia
-from app.modules.media.schemas import HeaderMediaRead
-from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
-from app.services.campaign_activity import ActivityEntry, ActivityKind
-from app.services.campaign_planner import Eta
-from app.services.campaign_service import MAX_AUDIENCE_SIZE
-from app.services.delivery_plan import DeliveryPlan, EtaBasis, PlanNotice
-from app.services.personalisation import (
+from app.modules.campaigns.repositories.campaign_repository import (
+    AudienceFilter,
+    CampaignStatistics,
+)
+from app.modules.campaigns.rules.delivery_plan import DeliveryPlan, EtaBasis, PlanNotice
+from app.modules.campaigns.rules.personalisation import (
     MAX_CUSTOM_FIELD_KEY_LENGTH,
     Mapping,
     ParameterSource,
 )
+from app.modules.campaigns.services.campaign_activity import ActivityEntry, ActivityKind
+from app.modules.campaigns.services.campaign_planner import Eta
+from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
+from app.modules.leads.models import LeadStatus
+from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.schemas import HeaderMediaRead
 from app.shared.http.payload import _Payload
 from app.shared.text.text import StorableText
 from app.shared.text.timezones import local

@@ -30,14 +30,14 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
+from app.modules.campaigns.repositories.campaign_repository import prune_create_keys
+from app.modules.campaigns.services.campaign_service import CREATE_KEY_LIFETIME
 from app.modules.channels.repositories.whatsapp_repository import WebhookPayloadRetention
 from app.modules.channels.services.business_initiated_ledger import BusinessInitiatedLedger
 from app.modules.media.services.media_retention_service import (
     MediaRetentionService,
     RetentionOutcome,
 )
-from app.repositories.campaign_repository import prune_create_keys
-from app.services.campaign_service import CREATE_KEY_LIFETIME
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

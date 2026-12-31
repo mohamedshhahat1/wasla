@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import ScalarSelect, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient
 from app.shared.config.settings import get_settings
 
 

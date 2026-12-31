@@ -15,15 +15,15 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import (
+from app.modules.agents.models.sentiment import MessageSentiment
+from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
+from app.modules.analytics.repository import AnalyticsEventRepository
+from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignRecipient,
     CampaignStatus,
     RecipientStatus,
 )
-from app.modules.agents.models.sentiment import MessageSentiment
-from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
-from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (

@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal
 
-from app.services.personalisation import (
+from app.modules.campaigns.rules.personalisation import (
     META_BODY_MAX_CHARS,
     Mapping,
     ParameterSource,

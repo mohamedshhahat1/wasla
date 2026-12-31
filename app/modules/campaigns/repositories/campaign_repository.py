@@ -23,7 +23,7 @@ from sqlalchemy import ColumnElement, Select, and_, delete, false, func, or_, se
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignCreateKey,
     CampaignRecipient,
@@ -460,7 +460,7 @@ class CampaignRecipientRepository(TenantScopedRepository[CampaignRecipient]):
         The campaign allowance's reservation (BILL-08): these sends are already
         promised, and are metered only as each one goes out.
         """
-        from app.db.models.campaign import Campaign, CampaignStatus
+        from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
 
         result = await self.session.execute(
             select(func.count())

@@ -72,10 +72,10 @@ NOT_PAYMOB_IDS: set[tuple[str, str]] = {
     ("app/modules/channels/rules/template_parameters.py", "132000"),
     ("app/modules/channels/rules/template_parameters.py", "132012"),
     ("app/modules/channels/rules/template_parameters.py", "131008"),
-    ("app/services/campaign_service.py", "131049"),
-    ("app/services/campaign_service.py", "131026"),
+    ("app/modules/campaigns/services/campaign_service.py", "131049"),
+    ("app/modules/campaigns/services/campaign_service.py", "131026"),
     # Meta's "Unable to upload the media used in the message" (HM-06).
-    ("app/services/campaign_service.py", "131053"),
+    ("app/modules/campaigns/services/campaign_service.py", "131053"),
     # Meta's held message dropped after portfolio review, and its per-user
     # marketing limit, on a later status (LIM-08, FREQ-01).
     ("app/services/provider_feedback.py", "135000"),

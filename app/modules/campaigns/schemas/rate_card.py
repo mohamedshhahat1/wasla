@@ -12,9 +12,9 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.db.models.rate_card import WhatsAppRateCard
-from app.services.cost_estimate import CostEstimate
-from app.services.rate_card_service import RateCardView
+from app.modules.campaigns.models.rate_card import WhatsAppRateCard
+from app.modules.campaigns.services.cost_estimate import CostEstimate
+from app.modules.campaigns.services.rate_card_service import RateCardView
 
 
 class RateCardRead(BaseModel):

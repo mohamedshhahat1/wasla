@@ -16,7 +16,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select, update
 
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignCreateKey,
     CampaignRecipient,

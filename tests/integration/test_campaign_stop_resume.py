@@ -20,7 +20,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select, update
 
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignRecipient,
     CampaignStatus,
@@ -28,12 +28,12 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
+from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.conversations.models.conversation import Conversation, MessageDeliveryState
 from app.modules.conversations.repositories.conversation_repository import MessageRepository
-from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database
-from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,

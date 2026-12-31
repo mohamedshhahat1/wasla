@@ -15,7 +15,7 @@ from typing import cast
 from sqlalchemy import Index, Table
 
 from app.db.models import Base
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_MESSAGES_PER_MINUTE,
     MAX_RECIPIENT_ATTEMPTS,

@@ -61,10 +61,10 @@ wasla/
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
 |   |                         workspaces, rag, knowledge, billing, channels, media, contacts,
-|   |                         conversations, agents, leads, follow_ups
+|   |                         conversations, agents, leads, follow_ups, campaigns
 |   |-- workflows/           work that several modules share: agent_turn
 |   |-- core/                the credential cipher, imported from here by a migration
-|   |-- db/                  the table registry, and the models of what has not moved yet
+|   |-- db/                  the table registry
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
 |   |                         moved yet
 |   |-- schemas/             Pydantic request/response contracts, of what has not moved yet

@@ -19,7 +19,6 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_campaign_service
 from app.db.models import (
     Membership,
     Tenant,
@@ -27,6 +26,7 @@ from app.db.models import (
     TenantStatus,
     User,
 )
+from app.modules.campaigns.dependencies import get_campaign_service
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact, ContactIdentity

@@ -5,20 +5,21 @@ from __future__ import annotations
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app.modules.campaigns.realtime_hints import _campaign_updated
 from app.modules.conversations.realtime_hints import (
     _conversation_updated,
     _message_created,
     _message_updated,
 )
 from app.modules.follow_ups.realtime_hints import _follow_up_changed, _follow_up_updated
-from app.shared.realtime import _after_commit, _after_rollback, _campaign_updated
+from app.shared.realtime import _after_commit, _after_rollback
 
 
 def install() -> None:
     """Register the collectors and the commit hooks once per process."""
     if getattr(install, "_done", False):
         return
-    from app.db.models.campaign import Campaign
+    from app.modules.campaigns.models.campaign import Campaign
     from app.modules.conversations.models.conversation import Conversation, Message
     from app.modules.follow_ups.models.follow_up import FollowUp
 

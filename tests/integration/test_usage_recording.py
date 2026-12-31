@@ -24,9 +24,10 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.turn_queue import AgentJob
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -50,7 +51,6 @@ from app.modules.usage.repository import UsageEventRepository
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.campaign_service import CampaignService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.openai.types import TokenUsage

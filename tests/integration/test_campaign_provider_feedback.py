@@ -29,20 +29,20 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.main import create_app
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
+from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutVia
 from app.modules.conversations.models.conversation import Conversation, Message
-from app.repositories.campaign_repository import AudienceFilter
-from app.services.campaign_service import CampaignService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.http.dependencies import get_settings_from_state
-from app.workers.campaign_worker import CampaignWorker
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (
     FakeMeta,

@@ -18,9 +18,9 @@ from typing import Annotated
 from fastapi import APIRouter, File, Query, UploadFile, status
 
 from app.modules.audit.dependencies import PlatformAccessAuditDep
+from app.modules.campaigns.schemas.rate_card import RateCardDetailRead, RateCardRead
+from app.modules.campaigns.services.rate_card_service import MAX_RATE_CARD_BYTES, RateCardService
 from app.modules.identity.dependencies import PlatformStaffDep
-from app.schemas.rate_card import RateCardDetailRead, RateCardRead
-from app.services.rate_card_service import MAX_RATE_CARD_BYTES, RateCardService
 from app.shared.http.dependencies import SessionDep
 from app.shared.http.route import CommittingRoute
 

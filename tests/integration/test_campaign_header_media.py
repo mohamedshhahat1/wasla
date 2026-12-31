@@ -33,16 +33,16 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 from app.db.models import Tenant, TenantStatus
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.modules.campaigns.schemas.campaign import CampaignRead
+from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.modules.contacts.models.contact import Contact
 from app.modules.media.models.header_files import CampaignHeaderMedia
-from app.schemas.campaign import CampaignRead
-from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage
-from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,
@@ -665,7 +665,7 @@ async def test_a_worker_held_before_its_upload_past_its_lease_uploads_once(
     row lock and without `hold()`, B takes over and A uploads a second copy:
     the combined mutant that proves `hold()` an independent guard.)
     """
-    from app.repositories.campaign_repository import CampaignRecipientRepository
+    from app.modules.campaigns.repositories.campaign_repository import CampaignRecipientRepository
 
     meta = FakeMeta(latency=0.005)
     a, db_a = worker(prepared_database, meta, name="a", lease_seconds=0.5, storage=storage)

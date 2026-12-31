@@ -23,12 +23,13 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import (
+from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignRecipient,
     CampaignStatus,
     RecipientStatus,
 )
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -47,7 +48,6 @@ from app.modules.conversations.models.conversation import (
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
-from app.workers.campaign_worker import CampaignWorker
 from tests.fakes import as_messaging
 from tests.workspace_timezone import TEST_TIMEZONE
 

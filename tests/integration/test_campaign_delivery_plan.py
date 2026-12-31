@@ -10,7 +10,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.modules.workspaces.models.enums import TenantRole
 from app.shared.database.session import Database
 from app.shared.text.timezones import zone
@@ -143,7 +143,7 @@ async def test_people_still_pending_at_the_deadline_are_skipped_and_the_campaign
         workspace = await seed(database, recipients=250)
         await read_limit(database, meta, workspace.account_id)
         campaign_id = await compose(database, workspace, schedule=False)
-        from app.services.campaign_service import CampaignService
+        from app.modules.campaigns.services.campaign_service import CampaignService
 
         async with database.session_factory() as session:
             await CampaignService(session=session, tenant_id=workspace.tenant_id).schedule(

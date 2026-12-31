@@ -29,7 +29,10 @@ import httpx
 import pytest
 from sqlalchemy import delete, func, select
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
+from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
@@ -48,11 +51,8 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.enums import TenantRole
-from app.repositories.campaign_repository import AudienceFilter
-from app.services.campaign_service import CampaignService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database
-from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     BODY_ONLY,
     FakeMeta,

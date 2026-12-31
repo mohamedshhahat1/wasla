@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,

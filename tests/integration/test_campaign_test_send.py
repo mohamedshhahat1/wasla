@@ -17,7 +17,12 @@ import pytest_asyncio
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignTestSend, RecipientStatus
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignTestSend,
+    RecipientStatus,
+)
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.whatsapp import WhatsAppAccount

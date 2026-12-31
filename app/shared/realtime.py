@@ -140,15 +140,6 @@ def _changed(target: Any, *names: str) -> list[str]:
     return [name for name in names if state.attrs[name].history.has_changes()]
 
 
-# ------------------------------------------------------------------ the collectors
-
-
-def _campaign_updated(_mapper: Any, _connection: Any, target: Any) -> None:
-    # Per transition, never per recipient (RT-03).
-    if _changed(target, "status", "waiting_reason"):
-        _stage_for(target, "campaign.changed", {"campaign_id": str(_loaded(target, "id"))})
-
-
 # ------------------------------------------------------------------ publishing
 
 

@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from app.db.models.campaign import Campaign
+from app.modules.campaigns.models.campaign import Campaign
 from app.services.metrics_service import MetricsService
 from tests.integration.campaign_harness import FakeMeta, compose, erase, quiesce, seed, worker
 

@@ -29,7 +29,8 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.whatsapp import WhatsAppAccount
@@ -44,7 +45,6 @@ from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.campaign_service import CampaignService
 from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 

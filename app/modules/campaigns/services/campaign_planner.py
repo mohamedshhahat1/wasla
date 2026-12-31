@@ -18,7 +18,20 @@ from typing import Final
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignStatus,
+    RecipientStatus,
+)
+from app.modules.campaigns.rules.delivery_plan import (
+    DeliveryPlan,
+    EtaBasis,
+    PlanInputs,
+    PlannedRecipient,
+    confidence,
+    plan,
+)
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.services import messaging_limit_service as portfolio_limits
@@ -31,14 +44,6 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
-from app.services.delivery_plan import (
-    DeliveryPlan,
-    EtaBasis,
-    PlanInputs,
-    PlannedRecipient,
-    confidence,
-    plan,
-)
 
 #: How far back the observed send rate is measured (PG-13).
 OBSERVED_WINDOW: Final = timedelta(minutes=10)

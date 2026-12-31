@@ -28,11 +28,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CredentialDecryptionError
+from app.modules.campaigns.reactions import release_limit_waits
 from app.modules.channels.models.messaging_limit import (
     LimitSource,
     PortfolioKeyKind,
@@ -176,30 +177,6 @@ async def portfolio_for_waba(session: AsyncSession, waba_id: str) -> WhatsAppBus
     )
     assert portfolio is not None  # noqa: S101 - inserted or already there
     return portfolio
-
-
-async def release_limit_waits(session: AsyncSession, portfolio_id: uuid.UUID) -> int:
-    """Make every campaign waiting on this portfolio's limit due now (LIM-01, LIM-04).
-
-    Across workspaces, because the limit is the portfolio's. The next sweep
-    asks the ledger again under the new figure: it sends, or waits anew.
-    """
-    from app.db.models.campaign import Campaign, CampaignStatus, CampaignWaitReason
-
-    accounts = select(WhatsAppAccount.id).where(WhatsAppAccount.portfolio_id == portfolio_id)
-    result = await session.execute(
-        update(Campaign)
-        .where(
-            Campaign.account_id.in_(accounts),
-            Campaign.status.in_([CampaignStatus.SCHEDULED, CampaignStatus.RUNNING]),
-            Campaign.waiting_reason.in_(
-                [CampaignWaitReason.DAILY_LIMIT.value, CampaignWaitReason.LIMIT_UNKNOWN.value]
-            ),
-        )
-        .values(next_send_at=func.now())
-        .execution_options(synchronize_session=False)
-    )
-    return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
 class MessagingLimitService:
@@ -396,5 +373,4 @@ __all__ = [
     "interpret",
     "limit_for_account",
     "portfolio_for_waba",
-    "release_limit_waits",
 ]

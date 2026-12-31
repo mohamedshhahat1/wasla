@@ -322,8 +322,8 @@ async def test_purging_erases_a_campaigns_page_and_keeps_the_portfolio_count(
     another workspace may share the portfolio, and the retention sweep removes
     it after 48 hours.
     """
-    from app.db.models.campaign import CampaignCreateKey, CampaignTestSend
-    from app.db.models.campaign_segment import CampaignSegment
+    from app.modules.campaigns.models.campaign import CampaignCreateKey, CampaignTestSend
+    from app.modules.campaigns.models.campaign_segment import CampaignSegment
     from app.modules.channels.models.business_initiated import BusinessInitiatedSend
     from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
     from tests.integration.test_campaign_invariants import _message, _world

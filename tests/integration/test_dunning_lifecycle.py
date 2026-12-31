@@ -40,7 +40,6 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.dependencies import get_entitlement_service
@@ -64,6 +63,7 @@ from app.modules.billing.providers.paymob import hmac_signature
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 from app.modules.billing.worker import BillingWorker
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,

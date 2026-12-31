@@ -29,20 +29,20 @@ from typing import Final
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, RecipientStatus
-from app.db.models.rate_card import PricingCategory, WhatsAppRateCard
-from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.consent_repository import refused
-from app.modules.conversations.models.conversation import Conversation
-from app.modules.leads.models import LeadStatus
-from app.repositories.campaign_repository import (
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, RecipientStatus
+from app.modules.campaigns.models.rate_card import PricingCategory, WhatsAppRateCard
+from app.modules.campaigns.repositories.campaign_repository import (
     AudienceFilter,
     AudienceRepository,
     CampaignRepository,
 )
-from app.services.campaign_service import MAX_AUDIENCE_SIZE
-from app.services.pricing_markets import market_for
-from app.services.rate_card_service import RateCardService
+from app.modules.campaigns.rules.pricing_markets import market_for
+from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
+from app.modules.campaigns.services.rate_card_service import RateCardService
+from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.repositories.consent_repository import refused
+from app.modules.conversations.models.conversation import Conversation
+from app.modules.leads.models import LeadStatus
 
 NO_RATE_CARD: Final = "no_rate_card"
 ASSUMPTIONS: Final = (

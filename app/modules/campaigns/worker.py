@@ -35,16 +35,20 @@ from time import perf_counter
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignStopReason
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.channels.providers.whatsapp.client import build_http_client
-from app.modules.conversations.services.messaging_service import MessagingService
-from app.repositories.campaign_repository import (
+from app.modules.campaigns.models.campaign import Campaign, CampaignStopReason
+from app.modules.campaigns.repositories.campaign_repository import (
     DEFAULT_CAMPAIGN_CLAIM_LIMIT,
     DueCampaignClaim,
 )
-from app.services.campaign_service import BatchOutcome, CampaignLease, CampaignService
+from app.modules.campaigns.services.campaign_service import (
+    BatchOutcome,
+    CampaignLease,
+    CampaignService,
+)
+from app.modules.channels.providers.whatsapp.client import build_http_client
+from app.modules.conversations.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

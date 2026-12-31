@@ -40,6 +40,7 @@ from app.modules.agents.repositories.agent_turn_repository import (
     OwedReleaseSweep,
 )
 from app.modules.billing.entitlements.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
+from app.modules.campaigns.repositories.campaign_repository import DueCampaignClaim
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import default_registry
 from app.modules.channels.repositories.capacity_census import ChannelCapacityCensus
@@ -57,7 +58,6 @@ from app.modules.media.repositories.media_repository import PlatformMediaReposit
 from app.modules.media.rules.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.modules.rag.repository import IndexingBacklog, IndexingSweep
 from app.modules.rag.workers.ingestion_recovery import unindexed_since
-from app.repositories.campaign_repository import DueCampaignClaim
 from app.services.backup_status import read_backup_status
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

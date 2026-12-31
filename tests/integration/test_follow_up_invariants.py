@@ -22,8 +22,8 @@ from redis.asyncio import Redis
 from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, RecipientStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.campaigns.models.campaign import Campaign, RecipientStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio

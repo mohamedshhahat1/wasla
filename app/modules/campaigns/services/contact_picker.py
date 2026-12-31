@@ -12,8 +12,11 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.campaigns.repositories.contact_picker_repository import (
+    ContactPickerRepository,
+    PickedContact,
+)
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
-from app.repositories.contact_picker_repository import ContactPickerRepository, PickedContact
 from app.shared.database.pagination import Cursor, Page
 from app.shared.exceptions import ValidationError
 

@@ -13,44 +13,14 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, exists, func, or_, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
+from app.modules.campaigns.repositories.header_references import _named_by_live_campaign
 from app.modules.follow_ups.header_references import _named_by_pending_follow_up
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import MediaStorageState
 from app.shared.database.repository import TenantScopedRepository
-
-# The campaigns whose header file retention must keep (HM-07): anything that
-# may still send. A completed, cancelled or failed campaign's file follows
-# ordinary retention - a failed campaign is resumable, but resuming one whose
-# file has been purged pauses it `header_media_unavailable`, which says why.
-LIVE_CAMPAIGN_STATUSES: frozenset[CampaignStatus] = frozenset(
-    {
-        CampaignStatus.DRAFT,
-        CampaignStatus.SCHEDULED,
-        CampaignStatus.RUNNING,
-        CampaignStatus.PAUSED,
-    }
-)
-
-
-def _named_by_live_campaign() -> ColumnElement[bool]:
-    # The campaign's own file, or one its rules froze on a recipient (HMR-03).
-    own = exists().where(
-        Campaign.tenant_id == CampaignHeaderMedia.tenant_id,
-        Campaign.header_media_id == CampaignHeaderMedia.id,
-        Campaign.status.in_(LIVE_CAMPAIGN_STATUSES),
-    )
-    recipients = exists().where(
-        CampaignRecipient.tenant_id == CampaignHeaderMedia.tenant_id,
-        CampaignRecipient.header_media_id == CampaignHeaderMedia.id,
-        Campaign.tenant_id == CampaignRecipient.tenant_id,
-        Campaign.id == CampaignRecipient.campaign_id,
-        Campaign.status.in_(LIVE_CAMPAIGN_STATUSES),
-    )
-    return or_(own, recipients)
 
 
 class CampaignHeaderMediaRepository(TenantScopedRepository[CampaignHeaderMedia]):
@@ -221,7 +191,6 @@ class PlatformCampaignMediaRepository:
 
 
 __all__ = [
-    "LIVE_CAMPAIGN_STATUSES",
     "CampaignHeaderMediaRepository",
     "PlatformCampaignMediaRepository",
 ]

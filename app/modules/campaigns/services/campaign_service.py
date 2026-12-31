@@ -41,7 +41,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.core.crypto import CredentialDecryptionError
-from app.db.models.campaign import (
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.repository import AuditLogRepository
+from app.modules.billing.entitlements.entitlement_service import (
+    CHANNEL_NOT_IN_PLAN_DETAIL,
+    EntitlementService,
+    hold_limit_lock,
+)
+from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
+from app.modules.campaigns.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_CAMPAIGN_NAME_LENGTH,
     MAX_ERROR_LENGTH,
@@ -57,15 +66,27 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
-from app.modules.audit.recorder import AuditTrail
-from app.modules.audit.repository import AuditLogRepository
-from app.modules.billing.entitlements.entitlement_service import (
-    CHANNEL_NOT_IN_PLAN_DETAIL,
-    EntitlementService,
-    hold_limit_lock,
+from app.modules.campaigns.repositories.campaign_repository import (
+    DEFAULT_RECIPIENT_BATCH,
+    AudienceFilter,
+    AudienceRepository,
+    CampaignRecipientRepository,
+    CampaignRepository,
+    CampaignStatistics,
+    ExportRow,
 )
-from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
+from app.modules.campaigns.rules.personalisation import (
+    Mapping,
+    ParameterSource,
+    PersonFacts,
+    Rendered,
+    fill,
+    normalise,
+    raw_value,
+    resolve,
+)
+from app.modules.campaigns.services.campaign_activity import ActivityEntry, activity_entry
+from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService, narrowed
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import (
     ProviderAuthError,
@@ -135,27 +156,6 @@ from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
-from app.repositories.campaign_repository import (
-    DEFAULT_RECIPIENT_BATCH,
-    AudienceFilter,
-    AudienceRepository,
-    CampaignRecipientRepository,
-    CampaignRepository,
-    CampaignStatistics,
-    ExportRow,
-)
-from app.services.campaign_activity import ActivityEntry, activity_entry
-from app.services.campaign_segment_service import CampaignSegmentService, narrowed
-from app.services.personalisation import (
-    Mapping,
-    ParameterSource,
-    PersonFacts,
-    Rendered,
-    fill,
-    normalise,
-    raw_value,
-    resolve,
-)
 from app.shared.channel import Channel
 from app.shared.database import advisory_locks
 from app.shared.database.pagination import Cursor, Page, paginate

@@ -60,6 +60,22 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     TopupValidity,
 )
+from app.modules.campaigns.models.campaign import (
+    MAX_RECIPIENT_ATTEMPTS,
+    TERMINAL_CAMPAIGN_STATUSES,
+    Campaign,
+    CampaignCreateKey,
+    CampaignRecipient,
+    CampaignStatus,
+    CampaignTestSend,
+    RecipientStatus,
+)
+from app.modules.campaigns.models.campaign_segment import CampaignSegment
+from app.modules.campaigns.models.rate_card import (
+    WhatsAppRateCard,
+    WhatsAppRateCardMarket,
+    WhatsAppRateCardRate,
+)
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -193,19 +209,6 @@ from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.database.base import Base
-
-from .campaign import (
-    MAX_RECIPIENT_ATTEMPTS,
-    TERMINAL_CAMPAIGN_STATUSES,
-    Campaign,
-    CampaignCreateKey,
-    CampaignRecipient,
-    CampaignStatus,
-    CampaignTestSend,
-    RecipientStatus,
-)
-from .campaign_segment import CampaignSegment
-from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
 
 __all__ = [
     "ACTIVE_TOPUP_STATUSES",

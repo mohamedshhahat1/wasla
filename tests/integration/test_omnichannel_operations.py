@@ -27,8 +27,15 @@ from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignStatus,
+    RecipientStatus,
+)
+from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -61,8 +68,6 @@ from app.modules.conversations.services import messaging_service as messaging_mo
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.campaign_repository import AudienceFilter
-from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.metrics_service import MetricsService
 from app.shared.channel import Channel

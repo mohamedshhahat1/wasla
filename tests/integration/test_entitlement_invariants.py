@@ -30,7 +30,6 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import CampaignRecipient, RecipientStatus
 from app.modules.agents.models.agent_turn import (
     AgentTurn,
     AgentTurnState,
@@ -52,6 +51,7 @@ from app.modules.billing.models.topup import (
     TopupSource,
     TopupStatus,
 )
+from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.models.channel import (

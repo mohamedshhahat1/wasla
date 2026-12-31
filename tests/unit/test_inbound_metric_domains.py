@@ -108,7 +108,7 @@ def test_the_census_stop_phrases_are_the_matchers() -> None:
 
 def test_the_campaign_metric_domains_are_the_vocabularies() -> None:
     """CMP-23: `wasla_campaign_stops_total{reason}` is `CampaignStopReason`, closed."""
-    from app.db.models.campaign import CampaignStopReason
+    from app.modules.campaigns.models.campaign import CampaignStopReason
     from app.shared.observability.telemetry import CAMPAIGN_STOP_REASONS
 
     assert frozenset(reason.value for reason in CampaignStopReason) == CAMPAIGN_STOP_REASONS
@@ -116,7 +116,7 @@ def test_the_campaign_metric_domains_are_the_vocabularies() -> None:
 
 def test_the_campaign_wait_domain_is_the_vocabulary() -> None:
     """TZ-03, LIM-04: `wasla_campaign_waits_total{reason}` is `CampaignWaitReason`, closed."""
-    from app.db.models.campaign import CampaignWaitReason
+    from app.modules.campaigns.models.campaign import CampaignWaitReason
     from app.shared.observability.telemetry import CAMPAIGN_WAIT_REASONS
 
     assert frozenset(reason.value for reason in CampaignWaitReason) == CAMPAIGN_WAIT_REASONS

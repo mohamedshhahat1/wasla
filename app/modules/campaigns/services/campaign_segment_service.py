@@ -18,12 +18,15 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign_segment import MAX_SEGMENTS_PER_WORKSPACE, CampaignSegment
+from app.modules.campaigns.models.campaign_segment import (
+    MAX_SEGMENTS_PER_WORKSPACE,
+    CampaignSegment,
+)
+from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
+from app.modules.campaigns.repositories.campaign_segment_repository import CampaignSegmentRepository
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.identity.models.user import User
 from app.modules.leads.models import LeadStatus
-from app.repositories.campaign_repository import AudienceFilter
-from app.repositories.campaign_segment_repository import CampaignSegmentRepository
 from app.shared.database import advisory_locks
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger

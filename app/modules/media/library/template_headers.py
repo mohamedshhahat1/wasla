@@ -27,7 +27,8 @@ from sqlalchemy import exists, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient
+from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient
+from app.modules.campaigns.repositories.header_references import LIVE_CAMPAIGN_STATUSES
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.rules.template_parameters import (
     FILE_HEADER_FORMATS,
@@ -42,10 +43,7 @@ from app.modules.media.models.header_files import (
     HeaderMediaKind,
     TemplateHeaderUpload,
 )
-from app.modules.media.repositories.header_files import (
-    LIVE_CAMPAIGN_STATUSES,
-    CampaignHeaderMediaRepository,
-)
+from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.telemetry import record_template_header_upload

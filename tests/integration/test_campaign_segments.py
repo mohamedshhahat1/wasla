@@ -12,8 +12,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select, update
 
-from app.db.models.campaign import Campaign
-from app.db.models.campaign_segment import CampaignSegment
+from app.modules.campaigns.models.campaign import Campaign
+from app.modules.campaigns.models.campaign_segment import CampaignSegment
 from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation

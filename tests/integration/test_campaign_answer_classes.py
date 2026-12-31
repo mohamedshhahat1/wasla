@@ -21,12 +21,12 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select
 
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.contacts.models.consent import ContactChannelConsent
 from app.shared.database.session import Database
-from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,
     accepted,

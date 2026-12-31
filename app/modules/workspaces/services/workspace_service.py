@@ -50,7 +50,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import CampaignStopReason
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.workspace_allowance import WorkspaceEntitlementService
@@ -61,6 +60,9 @@ from app.modules.billing.services.subscription_service import (
     SubscriptionService,
     bootstrap_default_subscription,
 )
+from app.modules.campaigns.models.campaign import CampaignStopReason
+from app.modules.campaigns.reactions import release_quiet_waits
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
@@ -74,8 +76,6 @@ from app.modules.workspaces.repositories.membership_repository import (
     UserMembershipRepository,
 )
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository, normalise_slug
-from app.modules.workspaces.services.quiet_hours_settings import release_quiet_waits
-from app.services.campaign_service import CampaignService
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database import advisory_locks
 from app.shared.exceptions import (

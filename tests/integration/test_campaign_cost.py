@@ -13,9 +13,9 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import delete, func, select, update
 
-from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.rate_card import WhatsAppRateCard
 from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientStatus
+from app.modules.campaigns.models.rate_card import WhatsAppRateCard
 from app.modules.identity.dependencies import CurrentUser, get_current_user
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User

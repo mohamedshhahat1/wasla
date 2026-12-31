@@ -26,15 +26,15 @@ from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.campaign import Campaign, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
+from app.modules.campaigns.schemas.campaign import CampaignRead
+from app.modules.campaigns.worker import CampaignWorker
 from app.modules.usage.models import UsageEvent, UsageEventType, unit_for
 from app.modules.usage.repository import UsageEventRepository
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
-from app.schemas.campaign import CampaignRead
 from app.shared.database.session import Database
 from app.shared.text.timezones import zone
-from app.workers.campaign_worker import CampaignWorker
 from tests.integration.campaign_harness import (
     FakeMeta,
     SimClock,

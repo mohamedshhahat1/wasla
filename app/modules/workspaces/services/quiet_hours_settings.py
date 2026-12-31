@@ -12,17 +12,15 @@ off, sends. Moving the workspace's zone does the same.
 
 from __future__ import annotations
 
-import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
+from datetime import time
 from typing import Final
 
-from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignStatus, CampaignWaitReason
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.campaigns.reactions import release_quiet_waits
 from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
@@ -51,29 +49,6 @@ def settings_of(tenant: Tenant) -> CampaignSettings:
         quiet_hours_end=tenant.campaign_quiet_hours_end,
         timezone=tenant.timezone,
     )
-
-
-async def release_quiet_waits(
-    session: AsyncSession, tenant_id: uuid.UUID, *, now: datetime | None = None
-) -> int:
-    """Make every campaign of this workspace waiting for quiet hours due now.
-
-    The next sweep asks the window again: it computes a new end, or sends. The
-    wait itself is left for that sweep to clear or renew, so nothing here
-    decides whether it is night.
-    """
-    moment = now or datetime.now(UTC)
-    result = await session.execute(
-        update(Campaign)
-        .where(
-            Campaign.tenant_id == tenant_id,
-            Campaign.status.in_([CampaignStatus.SCHEDULED, CampaignStatus.RUNNING]),
-            Campaign.waiting_reason == CampaignWaitReason.QUIET_HOURS.value,
-        )
-        .values(next_send_at=moment)
-        .execution_options(synchronize_session=False)
-    )
-    return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
 class CampaignSettingsService:
@@ -156,6 +131,5 @@ __all__ = [
     "EMPTY_WINDOW_CODE",
     "CampaignSettings",
     "CampaignSettingsService",
-    "release_quiet_waits",
     "settings_of",
 ]

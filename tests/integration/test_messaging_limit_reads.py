@@ -15,7 +15,8 @@ import httpx
 import pytest
 from sqlalchemy import select, update
 
-from app.db.models.campaign import Campaign, CampaignStatus
+from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.channels.providers.whatsapp.messaging_limit import MetaMessagingLimitReader
@@ -25,7 +26,6 @@ from app.modules.channels.services.messaging_limit_service import (
 )
 from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.campaign_service import CampaignService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

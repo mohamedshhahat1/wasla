@@ -16,8 +16,13 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignStatus,
+    RecipientStatus,
+)
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.modules.conversations.models.conversation import (
@@ -370,7 +375,7 @@ async def test_cr12_campaign_send_past_the_portfolio_budget(db_session: AsyncSes
 
 
 async def test_cr13_campaign_naming_another_workspaces_segment(db_session: AsyncSession) -> None:
-    from app.db.models.campaign_segment import CampaignSegment
+    from app.modules.campaigns.models.campaign_segment import CampaignSegment
 
     campaign, _, _ = await _world(db_session, "cr13")
     stranger = await _tenant(db_session, slug="cr13-other")

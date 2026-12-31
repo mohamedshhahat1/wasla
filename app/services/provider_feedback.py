@@ -37,9 +37,14 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, CampaignStopReason
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignStatus,
+    CampaignStopReason,
+)
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp_template import TemplateCategory
 from app.modules.channels.providers.whatsapp.client import MARKETING_OPTED_OUT_CODE

@@ -20,12 +20,17 @@ from typing import Any
 import pytest
 from sqlalchemy import select, update
 
-from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
+from app.modules.campaigns.models.campaign import (
+    Campaign,
+    CampaignRecipient,
+    CampaignStatus,
+    RecipientStatus,
+)
+from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.leads.models import Lead, LeadSource, LeadStatus
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.services.media_retention_service import MediaRetentionService
-from app.services.campaign_service import CampaignService
 from app.shared.database.session import Database
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from tests.integration.campaign_harness import (
