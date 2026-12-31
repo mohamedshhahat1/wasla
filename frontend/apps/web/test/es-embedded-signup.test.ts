@@ -8,9 +8,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
 
-import { EVENT_TYPES } from "@wasla/api-client";
+import { EVENT_TYPES, queryKey, type QueryScope } from "@wasla/api-client";
 import { buildCsp } from "@wasla/session/headers";
 
 import { availableAdapters, CONNECT_ADAPTERS } from "../lib/channels";
@@ -27,6 +28,7 @@ import {
   trustedOrigin,
   type SdkSource,
 } from "../lib/embedded-signup";
+import { handleFrame } from "../lib/stream-handlers";
 import { EMBEDDED_SIGNUP_ROUTE, embeddedSignupCsp } from "../proxy";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -332,5 +334,60 @@ describe("OS-05: the stream's two new frames", () => {
   it("are part of the vocabulary", () => {
     expect(EVENT_TYPES).toContain("message.revised");
     expect(EVENT_TYPES).toContain("whatsapp.onboarding.updated");
+  });
+
+  // A number's page opened, its first read still on the way: `answers[n]` settles the nth read.
+  function openPage() {
+    const scope: QueryScope = { workspaceId: "w1", sessionGeneration: 1 };
+    const id = "2f350c25-4ada-4cbf-8a6f-f0cfab8b9df9";
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const answers: ((value: string) => void)[] = [];
+    const observer = new QueryObserver<string>(queryClient, {
+      queryKey: queryKey(scope, "whatsapp-onboarding", { id }),
+      queryFn: () => new Promise<string>((resolve) => answers.push(resolve)),
+    });
+    const close = observer.subscribe(() => undefined);
+    const update = () =>
+      handleFrame(
+        { type: "whatsapp.onboarding.updated", id: "1-0", data: { connection_id: id } },
+        { queryClient, scope },
+      );
+    return { answers, observer, close, update };
+  }
+
+  it("an update during the page's first read is read again, not lost to the older answer", async () => {
+    const { answers, observer, close, update } = openPage();
+    expect(answers).toHaveLength(1);
+    update();
+    answers[0]?.("connected");
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]?.("disconnected");
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("disconnected"));
+    expect(observer.getCurrentResult().isError).toBe(false);
+    close();
+  });
+
+  it("two updates during the first read end on the last answer", async () => {
+    const { answers, observer, close, update } = openPage();
+    update();
+    update();
+    await vi.waitFor(() => expect(answers.length).toBeGreaterThan(1));
+    answers.forEach((answer, index) => answer(index === answers.length - 1 ? "last" : "older"));
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("last"));
+    expect(observer.getCurrentResult().isFetching).toBe(false);
+    close();
+  });
+
+  it("an update after the first read reads once more and keeps the page filled meanwhile", async () => {
+    const { answers, observer, close, update } = openPage();
+    answers[0]?.("connected");
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("connected"));
+    update();
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    expect(observer.getCurrentResult().data).toBe("connected");
+    answers[1]?.("disconnected");
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("disconnected"));
+    expect(answers).toHaveLength(2);
+    close();
   });
 });
