@@ -208,6 +208,25 @@ show the form alone.
 - The fake Paymob page numbers transactions from one counter per run (FEB-47): two checkouts in the same second no longer
   share an id.
 
+## Answers that land in any order
+
+Requests overlap: something changes while a page loads, a save is answered before a read sent earlier, a button is pressed
+twice. Most of it is handled for every screen; a new one keeps to this (paths under `apps/web/`):
+
+- **Reads** - the app's query client (`lib/query-client.ts`) reads once more when something changed during a screen's
+  first read. "Load more" is `loadMore(list)` (`lib/load-more.ts`), never a bare `fetchNextPage()`: that drops a refresh on
+  its way. What a live event writes into the cache goes through `applyChange` (`lib/apply-change.ts`).
+- **What is ready later** - no event says when a document or a customer's file is ready. A screen that shows one waiting
+  reads it again until it is, with the steps of `lib/knowledge/poll.ts`.
+- **Saves** - `showSaved` shows what a save answered, and the saves of one record wait for each other with
+  `scope: inTurn(key)`; what a save sends is decided at the press, `mutate(body)` (`lib/edits.ts`). A read outside TanStack
+  Query asks `NewestAnswer` (`lib/newest-answer.ts`) whether it still counts.
+- **Presses** - a mutation's `isPending` is on the screen before the next press (`lib/notify-at-once.ts`), and a closing
+  dialog, menu or panel takes none (`noPressWhileClosing` in `packages/ui`). A payment is opened with `pay` of
+  `useHostedPayment`.
+
+In a test, `test/held-api.tsx` is an API double whose answers land in the order the test chooses.
+
 ## Changing the look
 
 The design language is [packages/ui/DESIGN.md](packages/ui/DESIGN.md): one blue family and white in three
