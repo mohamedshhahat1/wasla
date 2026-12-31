@@ -62,7 +62,7 @@ from app.modules.follow_ups.services.follow_up_settings_service import (
     read_settings,
 )
 from app.modules.identity.models.user import User
-from app.modules.leads.models import ActorKind, Lead, LeadStatus
+from app.modules.leads.models import TERMINAL_STATUSES, ActorKind, Lead
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_step
@@ -73,9 +73,6 @@ logger = get_logger(__name__)
 #: platform's own clock for "24 hours" is not documented; half an hour of
 #: margin absorbs the difference and a sweep's lateness.
 DEFAULT_WINDOW_MARGIN: Final = timedelta(minutes=30)
-
-#: The lead statuses that end a run: the sale is won or lost (FUS-06).
-CLOSED_LEAD_STATUSES: Final = frozenset({LeadStatus.WON, LeadStatus.LOST})
 
 
 @dataclass(frozen=True, slots=True)
@@ -431,7 +428,7 @@ class SequenceService:
             .where(
                 Lead.tenant_id == self._tenant_id,
                 Lead.contact_id == conversation.contact_id,
-                Lead.status.in_(CLOSED_LEAD_STATUSES),
+                Lead.status.in_(TERMINAL_STATUSES),
             )
             .limit(1)
         )
@@ -560,7 +557,6 @@ def _close(run: FollowUpSequenceRun, reason: SequenceEndReason) -> None:
 
 
 __all__ = [
-    "CLOSED_LEAD_STATUSES",
     "DEFAULT_WINDOW_MARGIN",
     "FollowUpState",
     "SequenceService",

@@ -45,11 +45,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
-from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
-from app.modules.follow_ups.services.follow_up_sequences import (
-    CLOSED_LEAD_STATUSES,
-    SequenceService,
-)
+from app.modules.leads import ports
 from app.modules.leads.models import (
     AGENT_WRITABLE_FIELDS,
     MAX_SCORE,
@@ -452,11 +448,11 @@ class LeadService:
         lead.status = status
         now = datetime.now(UTC)
         lead.last_activity_at = now
-        if status in CLOSED_LEAD_STATUSES and lead.contact_id is not None:
+        if status in TERMINAL_STATUSES and lead.contact_id is not None:
             # Won or lost: asking "are you still interested?" is no longer
             # sensible (FUS-06, lead_closed).
-            await SequenceService(self._session, tenant_id=self._tenant_id).stop_contact(
-                lead.contact_id, SequenceEndReason.LEAD_CLOSED
+            await ports.lead_closed()(
+                self._session, tenant_id=self._tenant_id, contact_id=lead.contact_id
             )
 
         if status is LeadStatus.QUALIFIED and lead.qualified_at is None:

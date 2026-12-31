@@ -49,7 +49,7 @@ RULES: Final[Mapping[str, Callable[[Project], list[Violation]]]] = {
 #: The most violations each rule may ever have again. Lower it as they go.
 CEILINGS: Final[Mapping[str, int]] = {
     "R1": 0,
-    "R2": 26,
+    "R2": 23,
     "R3": 2,
     "R4": 136,
     "R5": 0,

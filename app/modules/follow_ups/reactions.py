@@ -105,12 +105,20 @@ async def conversation_replied(
     )
 
 
+async def lead_closed(session: AsyncSession, *, tenant_id: uuid.UUID, contact_id: uuid.UUID) -> int:
+    """End the sequences to a contact whose lead was won or lost, on every channel; how many."""
+    return await SequenceService(session, tenant_id=tenant_id).stop_contact(
+        contact_id, SequenceEndReason.LEAD_CLOSED
+    )
+
+
 __all__ = [
     "cancel_for_connection",
     "conversation_assigned",
     "conversation_closed",
     "conversation_replied",
     "conversation_taken_over",
+    "lead_closed",
     "release_follow_up_quiet_waits",
     "stop_for_opt_out",
 ]
