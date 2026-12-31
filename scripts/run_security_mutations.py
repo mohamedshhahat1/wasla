@@ -196,7 +196,7 @@ MUTANTS = (
     Mutant(
         "R22",
         "app/modules/billing/api/payment_webhooks.py",
-        ".where(Payment.provider_intent_reference == str(order_reference))",
+        ".where(Payment.provider_order_id == str(order))",
         '.where(Payment.provider == "paymob")',
         f"{PAYMOB}::test_card_token_hmac_or_order_mismatch_stores_nothing",
     ),
