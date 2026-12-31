@@ -18,7 +18,6 @@ Three things are pinned here, without a database:
 
 from __future__ import annotations
 
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -57,7 +56,6 @@ from app.modules.channels.providers.whatsapp.policy import (
     WHATSAPP_TEXT_MAX_CHARS,
     WhatsAppChannelPolicy,
 )
-from app.modules.conversations.models.conversation import Conversation
 from app.modules.usage.models import UsageEventType
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
@@ -76,10 +74,6 @@ LEGACY_AGENT_INSTRUCTIONS = (
     "one long message, and offer to go into detail rather than doing it "
     "unasked."
 )
-
-
-def _conversation(*, last_inbound_at: datetime | None, channel: Channel) -> Conversation:
-    return Conversation(id=uuid.uuid4(), last_inbound_at=last_inbound_at, channel=channel)
 
 
 # ------------------------------------------------------------ a byte channel
@@ -114,13 +108,13 @@ class ByteBoundedPolicy(WindowedPolicy):
 
     def follow_up(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         has_text: bool,
         has_template: bool,
         now: datetime,
     ) -> FollowUpDecision:
-        if self.standard_window_open(conversation, now=now) and has_text:
+        if self.standard_window_open(last_inbound_at, now=now) and has_text:
             return FollowUpDecision(FollowUpAction.FREE_TEXT)
         return FollowUpDecision(FollowUpAction.SKIP, "Nothing may be sent now.")
 
@@ -144,11 +138,9 @@ class SyntheticAdapter:
 
 def test_the_whatsapp_window_is_twenty_four_hours_inclusive() -> None:
     policy = WhatsAppChannelPolicy()
-    at_the_edge = _conversation(last_inbound_at=NOW - timedelta(hours=24), channel=Channel.WHATSAPP)
-    past_it = _conversation(
-        last_inbound_at=NOW - timedelta(hours=24, seconds=1), channel=Channel.WHATSAPP
-    )
-    never = _conversation(last_inbound_at=None, channel=Channel.WHATSAPP)
+    at_the_edge = NOW - timedelta(hours=24)
+    past_it = NOW - timedelta(hours=24, seconds=1)
+    never = None
 
     assert policy.standard_window_open(at_the_edge, now=NOW) is True
     assert policy.standard_window_open(past_it, now=NOW) is False
@@ -157,7 +149,7 @@ def test_the_whatsapp_window_is_twenty_four_hours_inclusive() -> None:
 
 def test_whatsapp_refuses_free_text_outside_the_window_with_the_same_sentence() -> None:
     policy = WhatsAppChannelPolicy()
-    closed = _conversation(last_inbound_at=NOW - timedelta(days=2), channel=Channel.WHATSAPP)
+    closed = NOW - timedelta(days=2)
 
     text = policy.may_send(closed, origin=MessageOrigin.HUMAN, kind=SendKind.TEXT, now=NOW)
     media = policy.may_send(closed, origin=MessageOrigin.AGENT, kind=SendKind.MEDIA, now=NOW)
@@ -177,11 +169,11 @@ def test_whatsapp_refuses_free_text_outside_the_window_with_the_same_sentence() 
 
 def test_whatsapp_follow_ups_decide_exactly_as_the_service_did() -> None:
     policy = WhatsAppChannelPolicy()
-    open_ = _conversation(last_inbound_at=NOW - timedelta(hours=1), channel=Channel.WHATSAPP)
-    closed = _conversation(last_inbound_at=NOW - timedelta(days=3), channel=Channel.WHATSAPP)
+    open_ = NOW - timedelta(hours=1)
+    closed = NOW - timedelta(days=3)
 
-    def decide(conversation: Conversation, *, text: bool, template: bool) -> FollowUpDecision:
-        return policy.follow_up(conversation, has_text=text, has_template=template, now=NOW)
+    def decide(last_inbound_at: datetime, *, text: bool, template: bool) -> FollowUpDecision:
+        return policy.follow_up(last_inbound_at, has_text=text, has_template=template, now=NOW)
 
     assert decide(open_, text=True, template=True).action is FollowUpAction.FREE_TEXT
     assert decide(open_, text=False, template=True).action is FollowUpAction.TEMPLATE
@@ -215,9 +207,7 @@ def test_whatsapp_bounds_text_in_characters_at_4096() -> None:
 
 def test_the_reply_policy_states_the_whatsapp_rule() -> None:
     last = NOW - timedelta(hours=3)
-    policy = WhatsAppChannelPolicy().reply_policy(
-        _conversation(last_inbound_at=last, channel=Channel.WHATSAPP), now=NOW
-    )
+    policy = WhatsAppChannelPolicy().reply_policy(last, now=NOW)
 
     assert policy.free_text_allowed is True
     assert policy.window_expires_at == last + timedelta(hours=24)
@@ -290,7 +280,7 @@ def test_an_agent_is_told_about_the_conversations_channel_not_whatsapp() -> None
 
 def test_a_channel_without_templates_refuses_a_template() -> None:
     policy = ByteBoundedPolicy()
-    open_ = _conversation(last_inbound_at=NOW, channel=Channel.INSTAGRAM)
+    open_ = NOW
 
     decision = policy.may_send(
         open_, origin=MessageOrigin.CAMPAIGN, kind=SendKind.TEMPLATE, now=NOW
@@ -394,13 +384,13 @@ class CharacterBoundedPolicy(WindowedPolicy):
 
     def follow_up(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         has_text: bool,
         has_template: bool,
         now: datetime,
     ) -> FollowUpDecision:
-        if self.standard_window_open(conversation, now=now) and has_text:
+        if self.standard_window_open(last_inbound_at, now=now) and has_text:
             return FollowUpDecision(FollowUpAction.FREE_TEXT)
         return FollowUpDecision(FollowUpAction.SKIP, "Nothing may be sent now.")
 
@@ -424,26 +414,22 @@ def test_policy_answers_depend_on_the_channel_and_the_time_not_on_whatsapps_cons
     template is WhatsApp's escape, refused where a channel has none."""
     now = datetime.now(UTC)
     three_days = now - timedelta(days=3)
-    on_pages = _conversation(last_inbound_at=three_days, channel=Channel.MESSENGER)
-    on_whatsapp = _conversation(last_inbound_at=three_days, channel=Channel.WHATSAPP)
 
     pages = CharacterBoundedPolicy()
     whatsapp = WhatsAppChannelPolicy()
     for origin in (MessageOrigin.HUMAN, MessageOrigin.AGENT):
-        assert pages.may_send(on_pages, origin=origin, kind=SendKind.TEXT, now=now).allowed
-        assert not whatsapp.may_send(
-            on_whatsapp, origin=origin, kind=SendKind.TEXT, now=now
-        ).allowed
+        assert pages.may_send(three_days, origin=origin, kind=SendKind.TEXT, now=now).allowed
+        assert not whatsapp.may_send(three_days, origin=origin, kind=SendKind.TEXT, now=now).allowed
     assert not pages.may_send(
-        on_pages, origin=MessageOrigin.CAMPAIGN, kind=SendKind.TEMPLATE, now=now
+        three_days, origin=MessageOrigin.CAMPAIGN, kind=SendKind.TEMPLATE, now=now
     ).allowed
     assert whatsapp.may_send(
-        on_whatsapp, origin=MessageOrigin.CAMPAIGN, kind=SendKind.TEMPLATE, now=now
+        three_days, origin=MessageOrigin.CAMPAIGN, kind=SendKind.TEMPLATE, now=now
     ).allowed
-    assert pages.follow_up(on_pages, has_text=True, has_template=True, now=now).action is (
+    assert pages.follow_up(three_days, has_text=True, has_template=True, now=now).action is (
         FollowUpAction.FREE_TEXT
     )
-    assert whatsapp.follow_up(on_whatsapp, has_text=True, has_template=True, now=now).action is (
+    assert whatsapp.follow_up(three_days, has_text=True, has_template=True, now=now).action is (
         FollowUpAction.TEMPLATE
     )
 
@@ -472,12 +458,12 @@ def test_every_adapter_fits_the_request_ceilings() -> None:
 def test_only_a_person_is_allowed_the_human_agent_tag(origin: MessageOrigin) -> None:
     policy = TaggedPolicy(Channel.MESSENGER)
     now = datetime(2026, 10, 2, 12, 0, tzinfo=UTC)
-    day_three = Conversation(last_inbound_at=now - timedelta(days=3))
+    day_three = now - timedelta(days=3)
 
     refused = policy.may_send(day_three, origin=origin, kind=SendKind.TEXT, now=now)
     person = policy.may_send(day_three, origin=MessageOrigin.HUMAN, kind=SendKind.TEXT, now=now)
     day_eight = policy.may_send(
-        Conversation(last_inbound_at=now - timedelta(days=8)),
+        now - timedelta(days=8),
         origin=MessageOrigin.HUMAN,
         kind=SendKind.TEXT,
         now=now,

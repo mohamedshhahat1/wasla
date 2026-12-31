@@ -1048,7 +1048,10 @@ class MessagingService:
                 policy=policy,
             )
         decision = policy.may_send(
-            conversation, origin=origin, kind=send_kind, now=datetime.now(UTC)
+            conversation.last_inbound_at,
+            origin=origin,
+            kind=send_kind,
+            now=datetime.now(UTC),
         )
         if not decision.allowed:
             raise PolicyRefusalError(
@@ -1511,7 +1514,7 @@ class MessagingService:
         if self._channels.state_for(conversation.channel) is not ChannelState.OPERATIONAL:
             return False
         policy = self._channels.policy_for(conversation.channel)
-        return policy.standard_window_open(conversation, now=datetime.now(UTC))
+        return policy.standard_window_open(conversation.last_inbound_at, now=datetime.now(UTC))
 
     def reply_policy(self, conversation: Conversation) -> ReplyPolicy:
         """What a person may send on this conversation now - the API's `reply_policy`.
@@ -1524,5 +1527,5 @@ class MessagingService:
         if state is not ChannelState.OPERATIONAL:
             return inoperable_reply_policy(state, self._channels.known_policy(conversation.channel))
         return self._channels.policy_for(conversation.channel).reply_policy(
-            conversation, now=datetime.now(UTC)
+            conversation.last_inbound_at, now=datetime.now(UTC)
         )

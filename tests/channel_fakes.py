@@ -82,7 +82,6 @@ from app.modules.channels.gateway.policy import (
     WindowedPolicy,
 )
 from app.modules.channels.models.channel import ChannelConnection
-from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import MediaUrlGrant
@@ -130,13 +129,13 @@ class SyntheticPolicy(WindowedPolicy):
 
     def follow_up(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         has_text: bool,
         has_template: bool,
         now: datetime,
     ) -> FollowUpDecision:
-        if self.standard_window_open(conversation, now=now) and has_text:
+        if self.standard_window_open(last_inbound_at, now=now) and has_text:
             return FollowUpDecision(FollowUpAction.FREE_TEXT)
         return FollowUpDecision(FollowUpAction.SKIP, "Nothing may be sent on this channel now.")
 

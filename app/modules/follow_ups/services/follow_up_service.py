@@ -737,7 +737,7 @@ class FollowUpService:
         if template is not None and not capabilities.templates:
             raise ValidationError(f"{policy.display_name} has no message templates.")
         if capabilities.out_of_window is not OutOfWindow.TEMPLATE and not (
-            policy.standard_window_open(conversation, now=when)
+            policy.standard_window_open(conversation.last_inbound_at, now=when)
         ):
             raise ValidationError(
                 f"This follow-up would fall due after the {policy.display_name} reply window "
@@ -916,7 +916,7 @@ class FollowUpService:
         except ChannelUnavailableError:
             return self._skip(follow_up, "Wasla cannot operate this conversation's channel.")
         decision = channel_policy.follow_up(
-            conversation,
+            conversation.last_inbound_at,
             has_text=bool(follow_up.body),
             has_template=follow_up.has_template,
             now=datetime.now(UTC),
@@ -953,7 +953,7 @@ class FollowUpService:
             if refusal is not None:
                 return self._skip(follow_up, refusal)
             now = datetime.now(UTC)
-            if not channel_policy.standard_window_open(conversation, now=now):
+            if not channel_policy.standard_window_open(conversation.last_inbound_at, now=now):
                 # The business writing first again, to somebody whose window
                 # closed: the workspace's quiet hours bind it as they bind a
                 # campaign (FQH-01), with the same minute of lead so a send

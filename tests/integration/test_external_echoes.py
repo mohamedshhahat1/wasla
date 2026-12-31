@@ -251,7 +251,9 @@ async def test_an_external_echo_never_opens_or_moves_the_window(db_session: Asyn
 
     await db_session.refresh(conversation)
     assert conversation.last_inbound_at == anchor
-    assert not adapter.policy.standard_window_open(conversation, now=datetime.now(UTC))
+    assert not adapter.policy.standard_window_open(
+        conversation.last_inbound_at, now=datetime.now(UTC)
+    )
 
 
 async def test_a_replayed_echo_is_projected_once(db_session: AsyncSession) -> None:

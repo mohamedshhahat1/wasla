@@ -27,7 +27,6 @@ from app.modules.channels.gateway.policy import (
     TextUnit,
     WindowedPolicy,
 )
-from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 
 # Meta's own cap on a text message body. One constant, imported by the request
@@ -135,7 +134,7 @@ class WhatsAppChannelPolicy(WindowedPolicy):
 
     def follow_up(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         has_text: bool,
         has_template: bool,
@@ -146,7 +145,7 @@ class WhatsAppChannelPolicy(WindowedPolicy):
         The template is valid in or out of the window; free text is preferred
         inside it because it is what the nudge was written as.
         """
-        window_open = self.standard_window_open(conversation, now=now)
+        window_open = self.standard_window_open(last_inbound_at, now=now)
         if window_open and has_text:
             return FollowUpDecision(FollowUpAction.FREE_TEXT)
         if has_template:

@@ -114,7 +114,7 @@ async def test_a_late_older_message_leaves_the_anchors_at_the_newer_one(
     assert conversation.last_inbound_at == newer
     assert conversation.last_message_at == newer
     # The window the provider holds open is open here too.
-    assert WhatsAppChannelPolicy().standard_window_open(conversation, now=_now())
+    assert WhatsAppChannelPolicy().standard_window_open(conversation.last_inbound_at, now=_now())
 
 
 async def test_a_newer_message_moves_the_anchors_forward(db_session: AsyncSession) -> None:

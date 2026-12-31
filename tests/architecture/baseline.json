@@ -5,8 +5,6 @@
   "app/modules/audit/platform_access.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/recorder.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/repository.py | audit -> identity | app.modules.identity.models.user:User": 1,
-  "app/modules/channels/gateway/policy.py | channels -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
-  "app/modules/channels/providers/whatsapp/policy.py | channels -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/contacts/services/contact_cap.py | contacts -> conversations | app.modules.conversations.models.conversation:Message": 1,
   "app/modules/contacts/services/contact_service.py | contacts -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/conversations/repositories/participants.py | conversations -> leads | app.modules.leads.models:Lead": 1,

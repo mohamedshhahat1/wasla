@@ -186,7 +186,7 @@ class StubMessaging:
         return True
 
     def reply_policy(self, conversation: Conversation) -> ReplyPolicy:
-        return WhatsAppChannelPolicy().reply_policy(conversation, now=MOMENT)
+        return WhatsAppChannelPolicy().reply_policy(conversation.last_inbound_at, now=MOMENT)
 
 
 @pytest.fixture

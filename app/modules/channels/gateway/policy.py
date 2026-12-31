@@ -22,7 +22,6 @@ from enum import StrEnum
 from typing import Final, Literal, Protocol
 
 from app.modules.channels.contracts import MessageOrigin
-from app.modules.conversations.models.conversation import Conversation
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
 from app.shared.text.media_types import MEDIA_TYPE_NOT_ALLOWED
@@ -301,7 +300,11 @@ def longest_prefix(text: str, budget: int, unit: TextUnit) -> int:
 
 
 class ChannelPolicy(Protocol):
-    """The questions shared code asks about sending on one channel."""
+    """The questions shared code asks about sending on one channel.
+
+    `last_inbound_at` is when the customer last wrote in the conversation, and
+    None if they never have: the one thing about it a window depends on.
+    """
 
     channel: Channel
     capabilities: ChannelCapabilities
@@ -310,7 +313,7 @@ class ChannelPolicy(Protocol):
 
     def may_send(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         origin: MessageOrigin,
         kind: SendKind,
@@ -319,13 +322,13 @@ class ChannelPolicy(Protocol):
         """Whether `origin` may send `kind` on this conversation at `now`."""
         ...
 
-    def standard_window_open(self, conversation: Conversation, *, now: datetime) -> bool:
+    def standard_window_open(self, last_inbound_at: datetime | None, *, now: datetime) -> bool:
         """Whether the channel's standard free-form window is open."""
         ...
 
     def follow_up(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         has_text: bool,
         has_template: bool,
@@ -334,7 +337,7 @@ class ChannelPolicy(Protocol):
         """What a due follow-up may do now."""
         ...
 
-    def reply_policy(self, conversation: Conversation, *, now: datetime) -> ReplyPolicy:
+    def reply_policy(self, last_inbound_at: datetime | None, *, now: datetime) -> ReplyPolicy:
         """What a person may send now, for a client to render."""
         ...
 
@@ -362,25 +365,25 @@ class WindowedPolicy:
     #: the channel has no such tag. An agent never may, whatever this says.
     human_tag_window: timedelta | None = None
 
-    def human_tag_open(self, conversation: Conversation, *, now: datetime) -> bool:
+    def human_tag_open(self, last_inbound_at: datetime | None, *, now: datetime) -> bool:
         """Whether a person's late reply may still go under the human-agent tag."""
-        if self.human_tag_window is None or conversation.last_inbound_at is None:
+        if self.human_tag_window is None or last_inbound_at is None:
             return False
-        return now - conversation.last_inbound_at <= self.human_tag_window
+        return now - last_inbound_at <= self.human_tag_window
 
-    def standard_window_open(self, conversation: Conversation, *, now: datetime) -> bool:
-        if conversation.last_inbound_at is None:
+    def standard_window_open(self, last_inbound_at: datetime | None, *, now: datetime) -> bool:
+        if last_inbound_at is None:
             return False
-        return now - conversation.last_inbound_at <= self.window
+        return now - last_inbound_at <= self.window
 
-    def window_expires_at(self, conversation: Conversation) -> datetime | None:
-        if conversation.last_inbound_at is None:
+    def window_expires_at(self, last_inbound_at: datetime | None) -> datetime | None:
+        if last_inbound_at is None:
             return None
-        return conversation.last_inbound_at + self.window
+        return last_inbound_at + self.window
 
     def may_send(
         self,
-        conversation: Conversation,
+        last_inbound_at: datetime | None,
         *,
         origin: MessageOrigin,
         kind: SendKind,
@@ -390,18 +393,18 @@ class WindowedPolicy:
             if not self.capabilities.templates:
                 return SendDecision.refuse("This channel has no message templates.")
             return SendDecision.allow(SendMechanism.TEMPLATE)
-        if self.standard_window_open(conversation, now=now):
+        if self.standard_window_open(last_inbound_at, now=now):
             return SendDecision.allow(SendMechanism.STANDARD_WINDOW)
         # After the window, only a person, only under the human-agent tag, and
         # only for as long as the tag allows. An agent, a follow-up or a
         # campaign never borrows a human agent's permission (OMNI-033).
-        if origin is MessageOrigin.HUMAN and self.human_tag_open(conversation, now=now):
+        if origin is MessageOrigin.HUMAN and self.human_tag_open(last_inbound_at, now=now):
             return SendDecision.allow(SendMechanism.HUMAN_AGENT_TAG)
         return SendDecision.refuse(self.closed_window_refusal, code=REPLY_WINDOW_CLOSED)
 
-    def reply_policy(self, conversation: Conversation, *, now: datetime) -> ReplyPolicy:
-        window_open = self.standard_window_open(conversation, now=now)
-        tagged = not window_open and self.human_tag_open(conversation, now=now)
+    def reply_policy(self, last_inbound_at: datetime | None, *, now: datetime) -> ReplyPolicy:
+        window_open = self.standard_window_open(last_inbound_at, now=now)
+        tagged = not window_open and self.human_tag_open(last_inbound_at, now=now)
         mechanism = (
             SendMechanism.STANDARD_WINDOW
             if window_open
@@ -409,7 +412,7 @@ class WindowedPolicy:
         )
         return ReplyPolicy(
             free_text_allowed=window_open or tagged,
-            window_expires_at=self.window_expires_at(conversation),
+            window_expires_at=self.window_expires_at(last_inbound_at),
             out_of_window=self.capabilities.out_of_window,
             templates=self.capabilities.templates,
             text_limit=self.capabilities.text_limit,
