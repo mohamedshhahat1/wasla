@@ -29,7 +29,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select
 
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.audit import AuditLog
 from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.conversation import (
     Contact,
@@ -48,6 +47,7 @@ from app.db.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.db.models.whatsapp import WhatsAppAccount
 from app.main import create_app
+from app.modules.audit.models import AuditLog
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

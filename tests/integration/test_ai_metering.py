@@ -21,7 +21,7 @@ from sqlalchemy import select, update
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
 from app.db.models.billing import LimitKey
 from app.db.models.conversation import Conversation, ConversationMode
-from app.db.models.usage import UsageEvent, UsageEventType
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
 from tests.integration.ai_harness import (
     FakeProviders,

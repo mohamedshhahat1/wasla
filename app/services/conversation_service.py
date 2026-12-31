@@ -41,7 +41,8 @@ from app.db.models.conversation import (
     MessageStatus,
 )
 from app.db.models.media import MediaLocatorKind
-from app.db.models.usage import UsageEventType
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
@@ -51,7 +52,6 @@ from app.repositories.media_repository import MediaRepository
 from app.services.campaign_results import attribute_reply
 from app.services.contact_identity_service import SenderResolution
 from app.services.provider_feedback import act_on_failed_status
-from app.services.usage_service import UsageRecorder
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

@@ -40,7 +40,6 @@ from app.api.dependencies import (
     get_active_workspace,
     get_current_user,
 )
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import Plan, PlanScope, PlanVersion
 from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
 from app.db.models.invoice import Invoice, Payment
@@ -50,6 +49,7 @@ from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS, TopupEntitlement
 from app.db.models.user import User
 from app.integrations.billing import paymob
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import TokenClaims, TokenType

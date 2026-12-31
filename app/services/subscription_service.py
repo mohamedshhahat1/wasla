@@ -45,7 +45,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
     BillingInterval,
     Plan,
@@ -57,10 +56,11 @@ from app.db.models.billing import (
 )
 from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.services import billing_calendar
-from app.services.audit_service import AuditTrail
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.commercial_policy import ChangeTiming, Terms, change_timing
 from app.services.email_service import EmailOutbox

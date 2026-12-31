@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.token_store import RefreshTokenStore
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.repositories.membership_repository import MembershipRepository
 from app.services.auth_service import AuthenticatedSession, AuthService
 from app.shared.config.settings import Settings

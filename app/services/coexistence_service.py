@@ -39,7 +39,6 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.inbound import Identifier
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import (
     ChannelConnection,
     ConnectionDisabledReason,
@@ -63,13 +62,14 @@ from app.integrations.whatsapp.payload import (
     CoexistenceDelivery,
     message_text,
 )
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.channel_event_repository import ChannelEventRepository
 from app.repositories.channel_repository import (
     ChannelConnectionRepository,
     ContactIdentityRepository,
 )
 from app.repositories.conversation_repository import ContactRepository
-from app.services.audit_service import AuditTrail
 from app.services.channel_connection_service import stop_automation
 from app.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import ConversationProjectionService, ProjectionOutcome

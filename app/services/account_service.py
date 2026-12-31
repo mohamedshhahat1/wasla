@@ -43,9 +43,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.db.models import MembershipStatus, Tenant, TenantStatus
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.platform.hierarchy import (
     require_platform_authority_over,
     require_surviving_platform_owner,
@@ -53,7 +54,6 @@ from app.platform.hierarchy import (
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.user_repository import UserRepository
-from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.services.member_departure import release_departing_member

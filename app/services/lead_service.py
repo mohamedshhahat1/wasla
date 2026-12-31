@@ -58,7 +58,8 @@ from app.db.models.lead import (
     LeadStatus,
     clamp_score,
 )
-from app.db.models.usage import UsageEventType
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.conversation_repository import ContactRepository, ConversationRepository
 from app.repositories.lead_repository import (
     LeadActivityRepository,
@@ -69,7 +70,6 @@ from app.repositories.lead_repository import (
 )
 from app.repositories.membership_repository import MembershipRepository
 from app.services.follow_up_sequences import CLOSED_LEAD_STATUSES, SequenceService
-from app.services.usage_service import UsageRecorder
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.shared.observability.logging import get_logger

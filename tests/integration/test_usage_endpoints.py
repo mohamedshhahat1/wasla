@@ -27,12 +27,14 @@ from app.api.dependencies import (
     get_active_workspace,
     get_analytics_service,
     get_inbox_service,
-    get_usage_service,
 )
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.db.models.conversation import Conversation
-from app.db.models.usage import UsageEventType, UsageUnit
+from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.usage.dependencies import get_usage_service
+from app.modules.usage.models import UsageEventType, UsageUnit
+from app.modules.usage.repository import UsagePoint, UsageTotal
+from app.modules.usage.service import UsageSummary, UsageWindow
 from app.repositories.analytics_repository import EventCount
 from app.repositories.metrics_repository import (
     CampaignMetrics,
@@ -41,9 +43,7 @@ from app.repositories.metrics_repository import (
     MessageMetrics,
     SentimentMetrics,
 )
-from app.repositories.usage_repository import UsagePoint, UsageTotal
 from app.services.analytics_service import TenantAnalytics
-from app.services.usage_service import UsageSummary, UsageWindow
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 

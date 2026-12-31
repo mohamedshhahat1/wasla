@@ -20,10 +20,10 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.knowledge import DocumentIndexGeneration, GenerationState
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.services.knowledge_service import KnowledgeService
 from app.services.workspace_purge_service import PURGED_TABLES
 from tests.fake_embeddings import FakeEmbeddings

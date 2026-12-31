@@ -49,7 +49,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.db.models import Base
-from app.db.models.audit import AuditAction
+from app.modules.audit.models import AuditAction
 from tests.integration.conftest import REQUIRED_EXTENSIONS, built_from_migrations
 
 pytestmark = [

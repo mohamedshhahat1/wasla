@@ -35,7 +35,6 @@ import httpx
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditLog
 from app.db.models.billing import Plan, Subscription
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
@@ -50,11 +49,12 @@ from app.db.models.conversation import (
 from app.db.models.media import MediaStorageState
 from app.db.models.messaging_limit import LimitSource
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEvent, UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
 from app.integrations.whatsapp.messaging_limit import MetaMessagingLimitReader
+from app.modules.audit.models import AuditLog
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
 from app.services.entitlement_service import EntitlementService

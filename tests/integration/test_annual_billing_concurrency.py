@@ -30,12 +30,12 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models.audit import AuditLog
 from app.db.models.billing import BillingInterval, Plan, PlanPrice, Subscription, SubscriptionStatus
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
+from app.modules.audit.models import AuditLog
 from app.services import billing_calendar
 from app.services.checkout_service import APPLIED, CheckoutService
 from app.services.plan_catalog import PlanCatalog

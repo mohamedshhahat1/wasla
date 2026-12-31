@@ -34,9 +34,9 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.user import User
-from app.services.audit_service import AuditTrail
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.recorder import AuditTrail
 
 # What was reached, as a bounded vocabulary rather than a table name. A reader
 # of the trail wants "they looked at billing" rather than "they selected from

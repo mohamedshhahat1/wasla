@@ -35,7 +35,6 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction
 from app.db.models.billing import DEFAULT_CURRENCY, LimitKey, Plan, Subscription
 from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.invoice import Payment, PaymentStatus
@@ -51,6 +50,7 @@ from app.db.models.topup import (
     TopupValidity,
 )
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.topup_repository import (
     PlatformTopupPurchaseRepository,

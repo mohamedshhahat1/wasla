@@ -23,7 +23,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, select, text, update
 
 import app.workers.ingestion_worker as ingestion_worker_module
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     EMBEDDING_DIMENSIONS,
@@ -33,6 +32,7 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
 )

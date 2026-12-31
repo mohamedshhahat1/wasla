@@ -15,7 +15,7 @@ import uuid
 import pytest
 from sqlalchemy.engine import make_url
 
-from app.db.models.audit import AUDIT_ACTION_DATABASE_ORDER
+from app.modules.audit.models import AUDIT_ACTION_DATABASE_ORDER
 from tests.integration.test_fe7_migration import _admin, _alembic, _run
 
 pytestmark = pytest.mark.integration

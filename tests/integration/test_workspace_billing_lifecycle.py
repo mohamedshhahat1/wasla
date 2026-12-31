@@ -40,7 +40,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, Tenant, TenantRole, User
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     Plan,
@@ -51,6 +50,7 @@ from app.db.models.enums import TenantStatus
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,

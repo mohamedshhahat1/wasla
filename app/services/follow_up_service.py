@@ -99,7 +99,8 @@ from app.db.models.follow_up_sequence import (
 )
 from app.db.models.lead import ActorKind
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import (
@@ -123,7 +124,6 @@ from app.services.messaging_service import MessagingService
 from app.services.quiet_hours import QuietHours
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
-from app.services.usage_service import UsageRecorder
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (

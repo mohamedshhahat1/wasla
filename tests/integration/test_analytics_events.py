@@ -16,7 +16,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.analytics import AnalyticsEventType, AnalyticsSource
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -33,7 +32,8 @@ from app.db.models.sentiment import SentimentLabel
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
-from app.repositories.analytics_repository import AnalyticsEventRepository
+from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
+from app.modules.analytics.repository import AnalyticsEventRepository
 from app.services.inbox_service import InboxService
 from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import SentimentService

@@ -26,8 +26,8 @@ import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import select, text
 
-from app.db.models.audit import AuditLog
 from app.db.models.knowledge import GenerationState
+from app.modules.audit.models import AuditLog
 from app.services.document_indexing import committed_units, run_indexing
 from app.services.knowledge_service import KnowledgeService, content_hash
 from app.services.metrics_service import MetricsService

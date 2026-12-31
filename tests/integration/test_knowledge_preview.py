@@ -14,7 +14,7 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 
-from app.db.models.usage import UsageEvent, UsageEventType
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.schemas.knowledge import SearchRequest
 from app.services.knowledge_preview_service import KnowledgePreviewService
 from app.services.knowledge_service import KnowledgeService
@@ -133,7 +133,7 @@ async def test_tiers_are_off_unless_enabled_and_calibrated(indexing: Indexing) -
 async def test_workspace_settings_override_the_defaults_and_are_audited(
     indexing: Indexing,
 ) -> None:
-    from app.db.models.audit import AuditAction
+    from app.modules.audit.models import AuditAction
 
     tenant_id = await indexing.workspace()
     settings = settings_for(indexing.url)

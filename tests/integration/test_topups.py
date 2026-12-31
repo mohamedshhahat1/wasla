@@ -30,7 +30,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
 from app.db.models.enums import PlatformRole
@@ -51,6 +50,7 @@ from app.db.models.topup import (
 )
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.audit.models import AuditAction, AuditLog
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.schemas.topup import TopupGrantCreate, TopupProductUpdate, TopupRefundReview

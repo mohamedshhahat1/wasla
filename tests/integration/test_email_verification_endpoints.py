@@ -30,11 +30,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.api.v1 import api_router
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.email import OutboundEmail
 from app.db.models.email_verification import EmailVerificationChallenge
 from app.db.models.user import User
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.services.email_service import open_email_context
 from app.services.email_templates import EmailTemplate
 from app.services.email_verification_service import (

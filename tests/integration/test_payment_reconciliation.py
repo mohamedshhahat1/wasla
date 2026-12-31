@@ -37,7 +37,6 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.audit import AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -56,6 +55,7 @@ from app.db.models.invoice import (
 from app.db.models.payment_event import PaymentEvent
 from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
+from app.modules.audit.models import AuditLog
 from app.services.payment_reconciliation_service import PaymentReconciler
 from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for

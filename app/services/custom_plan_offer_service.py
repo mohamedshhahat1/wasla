@@ -25,7 +25,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import RESOURCE_LIMITS, LimitKey, Plan, PlanPrice, PlanVersion
 from app.db.models.custom_plan_offer import (
     CustomPlanOffer,
@@ -33,6 +32,8 @@ from app.db.models.custom_plan_offer import (
     offer_may_move,
 )
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.custom_plan_offer_repository import CustomPlanOfferRepository
 from app.schemas.custom_plan import (
     CUSTOM_PLAN_KEYS,
@@ -41,7 +42,6 @@ from app.schemas.custom_plan import (
     OfferPeriodRead,
 )
 from app.services import billing_calendar
-from app.services.audit_service import AuditTrail
 from app.services.checkout_service import CheckoutService, StartedCheckout
 from app.services.entitlement_terms import ordered, term_channel_types, term_limit
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

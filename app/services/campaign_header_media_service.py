@@ -36,18 +36,18 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import PolicyRefusalError, require_sendable_media
-from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
 from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from app.db.models.media import MediaStorageState
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.integrations.whatsapp.policy import WhatsAppChannelPolicy
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository
-from app.services.audit_service import AuditTrail
 from app.services.entitlement_service import EntitlementService
 from app.services.media_service import content_hash
-from app.services.usage_service import UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import (
     DependencyUnavailableError,

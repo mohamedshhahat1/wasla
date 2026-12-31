@@ -22,11 +22,11 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.custom_plan_offer import CustomPlanOfferStatus, offer_may_move
 from app.db.models.invoice import Invoice
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.custom_plan_offer_repository import CustomPlanOfferRepository
-from app.services.audit_service import AuditTrail
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

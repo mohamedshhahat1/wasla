@@ -46,7 +46,6 @@ from app.channels.policy import (
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
 from app.db.models.conversation import Conversation, MessageOrigin
-from app.db.models.usage import UsageEventType
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.integrations.whatsapp.policy import (
     AGENT_INSTRUCTIONS,
@@ -55,6 +54,7 @@ from app.integrations.whatsapp.policy import (
     WHATSAPP_TEXT_MAX_CHARS,
     WhatsAppChannelPolicy,
 )
+from app.modules.usage.models import UsageEventType
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
 from tests.channel_fakes import TaggedPolicy

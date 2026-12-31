@@ -16,9 +16,10 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.db.models.lead import LeadStatus
 from app.db.models.sentiment import SentimentLabel
+from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.usage.schemas import WindowRead
 from app.repositories.analytics_repository import EventCount
 from app.repositories.metrics_repository import (
     CampaignMetrics,
@@ -28,7 +29,6 @@ from app.repositories.metrics_repository import (
     MessageMetrics,
     SentimentMetrics,
 )
-from app.schemas.usage import WindowRead
 from app.services.analytics_service import TenantAnalytics
 from app.shared.channel import Channel
 

@@ -25,12 +25,12 @@ import uuid
 import pytest
 from sqlalchemy import select, text
 
-from app.db.models.analytics import AnalyticsSource
-from app.db.models.audit import AuditAction
 from app.db.models.conversation import ConversationMode
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.lead import LeadActivityKind, LeadStatus
 from app.db.models.membership import Membership
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.audit.models import AuditAction
 from app.services.inbox_service import STALE_ASSIGNMENT, InboxService
 from app.services.lead_service import STALE_LEAD_STATUS, ExtractedLead, LeadService, LeadUpdate
 from app.services.membership_service import MembershipService

@@ -51,7 +51,6 @@ from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import Plan, PlanPrice, PlanVersion, Subscription
 from app.db.models.billing_incident import BillingIncidentKind
 from app.db.models.invoice import (
@@ -72,11 +71,12 @@ from app.integrations.billing.checkout import (
     CheckoutRequest,
     EventKind,
 )
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.repositories.topup_repository import TopupPurchaseRepository
 from app.services import billing_calendar
-from app.services.audit_service import AuditTrail
 from app.services.billing_incident_service import raise_incident
 from app.services.commercial_policy import ChangeTiming, Terms, change_timing
 from app.services.plan_catalog import NO_SUCH_PRICE, PlanCatalog

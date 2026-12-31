@@ -34,7 +34,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction
 from app.db.models.billing import (
     RESOURCE_LIMITS,
     BillingInterval,
@@ -46,6 +45,7 @@ from app.db.models.billing import (
 )
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
 from app.platform.billing_audit import record_platform_billing
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers

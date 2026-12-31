@@ -27,8 +27,8 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, MembershipStatus, TenantInvitation, TenantRole, User
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.identity import FederatedIdentity, IdentityProvider
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.services.invitation_service import InvitationService

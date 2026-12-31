@@ -28,12 +28,12 @@ from app.db.models.billing import (
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.services.entitlement_service import EntitlementService
-from app.services.usage_service import UsageRecorder
 from app.shared.exceptions import PlanLimitExceededError
 from tests.integration.conftest import built_from_migrations
 from tests.integration.plan_catalogue import own_plan

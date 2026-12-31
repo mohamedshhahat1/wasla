@@ -22,14 +22,14 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import User
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
     EmailVerificationChallenge,
 )
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.email_verification_repository import EmailVerificationRepository
-from app.services.audit_service import AuditTrail
 from app.services.email_service import EmailOutbox
 from app.services.email_templates import EmailTemplate
 from app.shared.config.settings import Settings

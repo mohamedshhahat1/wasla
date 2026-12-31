@@ -19,7 +19,7 @@ from sqlalchemy import event, func, select, text
 
 import app.services.document_indexing as indexing_module
 from app.db.models.knowledge import DocumentChunk, GenerationState
-from app.db.models.usage import UsageEvent
+from app.modules.usage.models import UsageEvent
 from app.services.contextual_embedding import embedding_input
 from app.services.retrieval_ranking import lexical_tokens
 from tests.fake_embeddings import embed_text

@@ -21,10 +21,10 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.platform.owner_service import PlatformRoleService
 from app.platform.roles import build_parser
 from app.shared.exceptions import ValidationError

@@ -23,7 +23,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.token_store import RefreshTokenStore
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     Plan,
@@ -34,6 +33,7 @@ from app.db.models.invoice import Invoice, InvoiceStatus
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.integrations.billing.paymob import PaymobProvider
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.billing_repository import (
     PlatformSubscriptionRepository,
     SubscriptionRepository,

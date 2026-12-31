@@ -17,8 +17,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import TenantRole
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.follow_up_settings import FollowUpSettings
+from app.modules.audit.models import AuditAction, AuditLog
 from app.services.follow_up_settings_service import default_settings_row
 from tests.integration.test_workspace_lifecycle import (  # noqa: F401 - fixtures
     API,

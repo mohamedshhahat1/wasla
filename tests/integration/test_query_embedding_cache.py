@@ -18,7 +18,7 @@ from redis.asyncio import Redis
 from sqlalchemy import func, select
 
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
-from app.db.models.usage import UsageEvent
+from app.modules.usage.models import UsageEvent
 from app.services.embedding_switch import EmbeddingSwitch
 from app.services.knowledge_service import KnowledgeService
 from app.services.query_embedding_cache import KEY_PREFIX, QueryEmbeddingCache, cache_key

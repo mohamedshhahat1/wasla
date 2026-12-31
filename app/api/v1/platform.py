@@ -51,18 +51,17 @@ from fastapi import APIRouter, Query
 
 from app.api.dependencies import (
     AccountServiceDep,
-    PlatformAccessAuditDep,
     PlatformAccountTargetDep,
     PlatformAnalyticsServiceDep,
-    PlatformAuditLogRepositoryDep,
     PlatformInvoiceServiceDep,
     PlatformStaffDep,
     WorkspaceServiceDep,
 )
-from app.db.models.audit import AuditAction
 from app.db.models.enums import TenantStatus
+from app.modules.audit.dependencies import PlatformAccessAuditDep, PlatformAuditLogRepositoryDep
+from app.modules.audit.models import AuditAction
+from app.modules.audit.schemas import AuditEntryRead
 from app.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
-from app.schemas.audit import AuditEntryRead
 from app.schemas.auth import AccountStateResponse
 from app.schemas.invoice import (
     InvoiceRead,

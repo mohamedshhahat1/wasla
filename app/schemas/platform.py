@@ -14,9 +14,9 @@ from pydantic import BaseModel
 
 from app.db.models.enums import TenantStatus
 from app.db.models.tenant import Tenant
+from app.modules.usage.schemas import UsageCounters, UsageSummaryRead, WindowRead
+from app.modules.usage.service import UsageSummary
 from app.platform.platform_analytics import PlatformOverview, WorkspacePage, WorkspaceRow
-from app.schemas.usage import UsageCounters, UsageSummaryRead, WindowRead
-from app.services.usage_service import UsageSummary
 from app.shared.channel import Channel
 
 

@@ -19,7 +19,6 @@ from typing import Any
 import pytest
 from sqlalchemy import delete, func, select
 
-from app.db.models.audit import AuditAction
 from app.db.models.knowledge import (
     Document,
     DocumentIndexGeneration,
@@ -27,6 +26,7 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.media_purge import MediaPurgeObject
+from app.modules.audit.models import AuditAction
 from app.services.document_indexing import MAX_INDEXING_ATTEMPTS
 from app.services.knowledge_service import (
     REPLACEMENT_OUTCOME_METADATA_ONLY,

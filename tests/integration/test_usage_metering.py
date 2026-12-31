@@ -16,9 +16,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
-from app.repositories.usage_repository import PlatformUsageRepository, UsageEventRepository
-from app.services.usage_service import UsageRecorder, UsageService
+from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
+from app.modules.usage.repository import PlatformUsageRepository, UsageEventRepository
+from app.modules.usage.service import UsageRecorder, UsageService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

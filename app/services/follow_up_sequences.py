@@ -36,7 +36,6 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.db.models.audit import AuditAction
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -53,8 +52,9 @@ from app.db.models.follow_up_sequence import (
 )
 from app.db.models.lead import ActorKind, Lead, LeadStatus
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.consent_repository import ContactConsentRepository
-from app.services.audit_service import AuditTrail
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger

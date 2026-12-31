@@ -15,9 +15,9 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.db.models.usage import UsageEventType, UsageUnit
-from app.repositories.usage_repository import UsagePoint, UsageTotal
-from app.services.usage_service import UsageSummary, UsageWindow
+from app.modules.usage.models import UsageEventType, UsageUnit
+from app.modules.usage.repository import UsagePoint, UsageTotal
+from app.modules.usage.service import UsageSummary, UsageWindow
 
 
 class WindowRead(BaseModel):

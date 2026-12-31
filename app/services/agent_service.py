@@ -24,12 +24,12 @@ from app.db.models.agent import (
     AgentStatus,
     AgentTool,
 )
-from app.db.models.audit import AuditAction
 from app.db.models.sentiment import SentimentLabel
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.repositories.knowledge_repository import KnowledgeBaseRepository, knowledge_unreachable
-from app.services.audit_service import AuditTrail
 from app.services.retrieval_policy import KNOWLEDGE_SCOPE_KEY
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

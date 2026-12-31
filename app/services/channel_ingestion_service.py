@@ -45,12 +45,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter, IdentityScopeRef
 from app.channels.inbound import Identifier, InboundEvent, InboundKind, ParsedDelivery
-from app.db.models.analytics import AnalyticsSource
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import ChannelConnection
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
 from app.db.models.conversation import Contact, Conversation, Message, MessageKind
 from app.db.models.follow_up_sequence import SequenceEndReason
+from app.modules.analytics.models import AnalyticsSource
 from app.repositories.channel_event_repository import ChannelEventRepository
 from app.repositories.channel_repository import (
     UNKNOWN_CONNECTION,

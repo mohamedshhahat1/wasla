@@ -43,7 +43,8 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.knowledge import DocumentChunk, KnowledgeSearchGap
-from app.db.models.usage import UsageEventType
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import AI_PURPOSE_RERANK, EMBEDDING_PURPOSE_QUERY, UsageRecorder
 from app.repositories.knowledge_repository import (
     DocumentChunkRepository,
     EmbeddingSpaceRepository,
@@ -73,11 +74,6 @@ from app.services.retrieval_ranking import (
     within_margin,
 )
 from app.services.text_normalisation import for_matching, for_storage
-from app.services.usage_service import (
-    AI_PURPOSE_RERANK,
-    EMBEDDING_PURPOSE_QUERY,
-    UsageRecorder,
-)
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger

@@ -28,7 +28,6 @@ from app.api.platform_guard import platform_guard
 from app.api.v1 import (
     agents,
     analytics,
-    audit,
     auth,
     billing,
     campaign_segments,
@@ -55,11 +54,12 @@ from app.api.v1 import (
     template_header_media,
     templates,
     timezones,
-    usage,
     webhooks,
     whatsapp,
     workspaces,
 )
+from app.modules.audit import api as audit
+from app.modules.usage import api as usage
 from app.shared.http.rate_limits import campaign_rate_limit, workspace_rate_limit
 from app.shared.http.route import CommittingRoute
 

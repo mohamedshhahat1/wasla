@@ -68,7 +68,6 @@ from app.channels.media import (
     MediaUnavailableError,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.media import (
     MAX_TRANSCRIPT_LENGTH,
@@ -77,12 +76,14 @@ from app.db.models.media import (
     MediaStorageState,
     MessageMedia,
 )
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.integrations.whatsapp.adapter import WhatsAppMediaFetcher
 from app.integrations.whatsapp.client import WhatsAppClient
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.media_repository import MediaRepository
-from app.services.audit_service import AuditTrail
 from app.services.credential_service import CredentialService
 from app.services.entitlement_service import EntitlementService
 from app.services.media_horizons import claim_lease
@@ -101,7 +102,6 @@ from app.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
-from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

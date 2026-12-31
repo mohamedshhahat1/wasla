@@ -21,11 +21,11 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.enums import TenantRole
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditLog
 from app.services.campaign_service import CampaignService
 from app.services.campaign_settings_service import CampaignSettingsService
 from app.services.quiet_hours import QuietHours

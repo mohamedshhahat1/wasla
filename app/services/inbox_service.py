@@ -42,8 +42,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.analytics import AnalyticsSource
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -54,6 +52,10 @@ from app.db.models.follow_up_sequence import SequenceEndReason
 from app.db.models.media import MessageMedia
 from app.db.models.sentiment import ConversationPriority
 from app.db.models.user import User
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.channel_repository import ContactIdentityRepository, Participant
 from app.repositories.conversation_repository import (
     UNASSIGNED,
@@ -65,8 +67,6 @@ from app.repositories.conversation_repository import (
 from app.repositories.media_repository import MediaRepository
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.read_state_repository import ReadState, ReadStateRepository
-from app.services.analytics_service import AnalyticsRecorder
-from app.services.audit_service import AuditTrail
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel

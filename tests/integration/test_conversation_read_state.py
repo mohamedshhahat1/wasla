@@ -29,7 +29,6 @@ from sqlalchemy import delete, select
 
 from app.api.dependencies import ActiveWorkspaceDep, ChannelRegistryDep, get_messaging_service
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.conversation import (
     Conversation,
     Message,
@@ -40,6 +39,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.enums import TenantRole
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.schemas.conversation import EXCERPT_LENGTH, excerpt
 from app.services.messaging_service import MessagingService
 from app.services.read_state_service import ReadStateService

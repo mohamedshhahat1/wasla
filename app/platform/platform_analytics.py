@@ -33,8 +33,8 @@ from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.enums import TenantStatus
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window
 from app.platform.platform_usage import PlatformUsageService
-from app.services.usage_service import UsageSummary, UsageWindow, resolve_window
 from app.shared.channel import Channel
 
 # A page of workspaces on a dashboard. Offset paging is used here rather than

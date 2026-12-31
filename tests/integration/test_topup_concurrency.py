@@ -26,7 +26,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -57,10 +56,11 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.usage import UsageEvent, UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus, WhatsAppTemplate
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin

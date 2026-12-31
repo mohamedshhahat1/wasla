@@ -43,7 +43,6 @@ from fastapi import FastAPI
 from sqlalchemy import delete, func, select, text
 
 from app.api.dependencies import ActiveWorkspaceDep, get_knowledge_service
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey
 from app.db.models.enums import TenantRole
 from app.db.models.knowledge import Document, DocumentIndexGeneration, KnowledgeBase
@@ -51,6 +50,7 @@ from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.knowledge_repository import DocumentRepository
 from app.services.entitlement_service import _lock_id
 from app.services.knowledge_service import KnowledgeService

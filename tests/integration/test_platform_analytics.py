@@ -25,8 +25,10 @@ from app.api.dependencies import (
     get_platform_analytics_service,
 )
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
-from app.db.models.usage import UsageEventType, UsageUnit
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.usage.models import UsageEventType, UsageUnit
+from app.modules.usage.repository import UsageTotal
+from app.modules.usage.service import UsageRecorder, resolve_window, summarise
 from app.platform.platform_analytics import (
     ConnectionCounts,
     PlatformAnalyticsService,
@@ -35,8 +37,6 @@ from app.platform.platform_analytics import (
     WorkspaceRow,
 )
 from app.platform.platform_usage import PlatformUsageService
-from app.repositories.usage_repository import UsageTotal
-from app.services.usage_service import UsageRecorder, resolve_window, summarise
 from app.shared.channel import Channel
 from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE

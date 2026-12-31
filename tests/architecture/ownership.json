@@ -16,7 +16,6 @@
   "app/api/v1/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/api/v1/agents.py": {"layer": "api", "target": "modules/agents/api"},
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
-  "app/api/v1/audit.py": {"layer": "api", "target": "modules/audit/api"},
   "app/api/v1/auth.py": {"layer": "api", "target": "modules/identity/api/auth"},
   "app/api/v1/billing.py": {"layer": "api", "target": "modules/billing/api/billing"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
@@ -43,7 +42,6 @@
   "app/api/v1/template_header_media.py": {"layer": "api", "target": "modules/media/api"},
   "app/api/v1/templates.py": {"layer": "api", "target": "modules/channels/api/templates"},
   "app/api/v1/timezones.py": {"layer": "api", "target": "modules/workspaces/api/timezones"},
-  "app/api/v1/usage.py": {"layer": "api", "target": "modules/usage/api"},
   "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
   "app/api/v1/whatsapp.py": {"layer": "api", "target": "modules/channels/api/whatsapp"},
   "app/api/v1/workspaces.py": {"layer": "api", "target": "modules/workspaces/api/workspaces"},
@@ -66,8 +64,6 @@
   "app/db/models/__init__.py": {"layer": "model", "target": "(stays)"},
   "app/db/models/agent.py": {"layer": "model", "target": "modules/agents/models/agent"},
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
-  "app/db/models/analytics.py": {"layer": "model", "target": "modules/analytics/models"},
-  "app/db/models/audit.py": {"layer": "model", "target": "modules/audit/models"},
   "app/db/models/billing.py": {"layer": "model", "target": "modules/billing/models/billing"},
   "app/db/models/billing_incident.py": {"layer": "model", "target": "modules/billing/models/billing_incident"},
   "app/db/models/business_initiated.py": {"layer": "model", "target": "modules/channels/models/business_initiated"},
@@ -103,7 +99,6 @@
   "app/db/models/tenant.py": {"layer": "model", "target": "modules/workspaces/models/tenant"},
   "app/db/models/tool_execution.py": {"layer": "model", "target": "modules/agents/models/tool_execution"},
   "app/db/models/topup.py": {"layer": "model", "target": "modules/billing/models/topup"},
-  "app/db/models/usage.py": {"layer": "model", "target": "modules/usage/models"},
   "app/db/models/user.py": {"layer": "model", "target": "modules/identity/models/user"},
   "app/db/models/whatsapp.py": {"layer": "model", "target": "modules/channels/models/whatsapp"},
   "app/db/models/whatsapp_template.py": {"layer": "model", "target": "modules/channels/models/whatsapp_template"},
@@ -135,7 +130,6 @@
   "app/integrations/whatsapp/signature.py": {"layer": "provider", "target": "modules/channels/providers/whatsapp/signature"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
   "app/platform/__init__.py": {"layer": "domain", "target": "modules/platform/__init__"},
-  "app/platform/access_audit.py": {"layer": "domain", "target": "modules/audit/platform_access"},
   "app/platform/billing_audit.py": {"layer": "admin", "target": "modules/billing/admin/billing_audit"},
   "app/platform/billing_operations.py": {"layer": "admin", "target": "modules/billing/admin/billing_operations"},
   "app/platform/capacity_reduction_queue.py": {"layer": "api", "target": "modules/channels/api/admin_capacity_view"},
@@ -154,7 +148,6 @@
   "app/repositories/agent_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_repository"},
   "app/repositories/agent_turn_repository.py": {"layer": "repository", "target": "modules/agents/repositories/agent_turn_repository"},
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
-  "app/repositories/audit_repository.py": {"layer": "repository", "target": "modules/audit/repository"},
   "app/repositories/billing_repository.py": {"layer": "repository", "target": "modules/billing/repositories/billing_repository"},
   "app/repositories/campaign_media_repository.py": {"layer": "repository", "target": "modules/media/repositories/header_files"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
@@ -187,13 +180,11 @@
   "app/repositories/tenant_repository.py": {"layer": "repository", "target": "modules/workspaces/repositories/tenant_repository"},
   "app/repositories/tool_execution_repository.py": {"layer": "repository", "target": "modules/agents/repositories/tool_execution_repository"},
   "app/repositories/topup_repository.py": {"layer": "repository", "target": "modules/billing/repositories/topup_repository"},
-  "app/repositories/usage_repository.py": {"layer": "repository", "target": "modules/usage/repository"},
   "app/repositories/user_repository.py": {"layer": "repository", "target": "modules/identity/repositories/user_repository"},
   "app/repositories/whatsapp_repository.py": {"layer": "repository", "target": "modules/channels/repositories/whatsapp_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/agent.py": {"layer": "schema", "target": "modules/agents/schemas"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
-  "app/schemas/audit.py": {"layer": "schema", "target": "modules/audit/schemas"},
   "app/schemas/auth.py": {"layer": "schema", "target": "modules/identity/schemas/auth"},
   "app/schemas/billing.py": {"layer": "schema", "target": "modules/billing/schemas/billing"},
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
@@ -220,7 +211,6 @@
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
   "app/schemas/timezone.py": {"layer": "schema", "target": "modules/workspaces/schemas/timezone"},
   "app/schemas/topup.py": {"layer": "schema", "target": "modules/billing/schemas/topup"},
-  "app/schemas/usage.py": {"layer": "schema", "target": "modules/usage/schemas"},
   "app/schemas/whatsapp.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp"},
   "app/schemas/whatsapp_template.py": {"layer": "schema", "target": "modules/channels/schemas/whatsapp_template"},
   "app/schemas/workspace.py": {"layer": "schema", "target": "modules/workspaces/schemas/workspace"},
@@ -231,7 +221,6 @@
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
-  "app/services/audit_service.py": {"layer": "domain", "target": "modules/audit/recorder"},
   "app/services/auth_service.py": {"layer": "service", "target": "modules/identity/services/auth_service"},
   "app/services/backup_status.py": {"layer": "operations", "target": "operations/backup_status"},
   "app/services/billing_calendar.py": {"layer": "rule", "target": "modules/billing/rules/billing_calendar"},
@@ -340,7 +329,6 @@
   "app/services/text_normalisation.py": {"layer": "domain", "target": "modules/rag/text_normalisation"},
   "app/services/topup_ledger.py": {"layer": "service", "target": "modules/billing/services/topup_ledger"},
   "app/services/topup_service.py": {"layer": "service", "target": "modules/billing/services/topup_service"},
-  "app/services/usage_service.py": {"layer": "service", "target": "modules/usage/service"},
   "app/services/whatsapp_account_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_account_service"},
   "app/services/whatsapp_onboarding_service.py": {"layer": "service", "target": "modules/channels/services/whatsapp_onboarding_service"},
   "app/services/whatsapp_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/whatsapp_ingestion"},
@@ -407,14 +395,6 @@
     "get_knowledge_preview",
     "KnowledgePreviewDep",
     "AgentSlotDep"
-   ],
-   "modules/audit/dependencies": [
-    "get_audit_log_repository",
-    "AuditLogRepositoryDep",
-    "get_platform_audit_log_repository",
-    "PlatformAuditLogRepositoryDep",
-    "get_platform_access_audit",
-    "PlatformAccessAuditDep"
    ],
    "modules/billing/dependencies": [
     "get_plan_repository",
@@ -516,10 +496,6 @@
     "AnalyticsServiceDep",
     "get_platform_analytics_service",
     "PlatformAnalyticsServiceDep"
-   ],
-   "modules/usage/dependencies": [
-    "get_usage_service",
-    "UsageServiceDep"
    ],
    "modules/workspaces/dependencies": [
     "get_workspace_service",
@@ -663,11 +639,6 @@
     "raised_priority"
    ]
   },
-  "app/repositories/analytics_repository.py": {
-   "modules/analytics/repository": [
-    "AnalyticsEventRepository"
-   ]
-  },
   "app/repositories/campaign_media_repository.py": {
    "modules/campaigns/repositories/header_references": [
     "LIVE_CAMPAIGN_STATUSES",
@@ -735,12 +706,6 @@
     "AccountService._sole_ownerships",
     "AccountService._withdraw_memberships",
     "AccountService._tombstone"
-   ]
-  },
-  "app/services/analytics_service.py": {
-   "modules/analytics/recorder": [
-    "MAX_REASON_LENGTH",
-    "AnalyticsRecorder"
    ]
   },
   "app/services/auth_service.py": {

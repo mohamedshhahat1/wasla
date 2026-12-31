@@ -18,7 +18,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import Plan, PlanPrice, PlanScope, PlanVersion
 from app.db.models.custom_plan_offer import (
     CustomPlanOffer,
@@ -27,10 +26,11 @@ from app.db.models.custom_plan_offer import (
 )
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.custom_plan_offer_repository import PlatformCustomPlanOfferRepository
 from app.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
-from app.services.audit_service import AuditTrail
 from app.services.plan_catalog import PlanCatalog
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger

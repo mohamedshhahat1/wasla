@@ -38,7 +38,6 @@ from httpx import AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, Subscription
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
@@ -50,8 +49,9 @@ from app.db.models.enums import MembershipStatus, PlatformRole, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantCreate, TopupGrantWithdraw
 from app.services.channel_capacity import ChannelCapacityExceededError

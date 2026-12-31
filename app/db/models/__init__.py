@@ -1,5 +1,8 @@
 """Declarative models. Importing this package registers every table on `Base`."""
 
+from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
 from app.shared.channel import Channel
 from app.shared.database.base import Base
 
@@ -9,8 +12,6 @@ from .agent_turn import (
     AgentTurn,
     AgentTurnState,
 )
-from .analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
-from .audit import AuditAction, AuditActorKind, AuditLog
 from .billing import (
     PERIOD_LIMITS,
     RESOURCE_LIMITS,
@@ -174,13 +175,6 @@ from .topup import (
     TopupSource,
     TopupStatus,
     TopupValidity,
-)
-from .usage import (
-    EVENT_UNITS,
-    UsageEvent,
-    UsageEventType,
-    UsageUnit,
-    unit_for,
 )
 from .user import User
 from .whatsapp import (

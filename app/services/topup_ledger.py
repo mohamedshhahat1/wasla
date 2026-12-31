@@ -31,7 +31,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey, Subscription
 from app.db.models.billing_incident import BillingIncidentKind
 from app.db.models.invoice import Invoice, Payment
@@ -42,9 +41,10 @@ from app.db.models.topup import (
     TopupStatus,
     topup_may_move,
 )
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.topup_repository import TopupPurchaseRepository
-from app.services.audit_service import AuditTrail
 from app.services.billing_calendar import current_usage_period
 from app.services.billing_incident_service import raise_incident
 from app.services.capacity_reduction import ChannelCapacityReductions

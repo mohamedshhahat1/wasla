@@ -35,7 +35,6 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, Plan, ScheduledChangeSource, SubscriptionStatus
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
 from app.db.models.channel_capacity import (
@@ -56,6 +55,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.platform.plan_admin import PlanCatalogAdmin
 from app.platform.topup_admin import TopupAdmin
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository

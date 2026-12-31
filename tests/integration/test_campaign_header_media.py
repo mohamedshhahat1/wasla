@@ -642,7 +642,7 @@ async def test_metas_id_is_in_no_response_and_no_log_line(
     assert read.header_media is not None and read.header_media.id == asset
     assert provider_id not in caplog.text
     async with database.session_factory() as session:
-        from app.db.models.audit import AuditLog
+        from app.modules.audit.models import AuditLog
 
         trail = (
             await session.execute(

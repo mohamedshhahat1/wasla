@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final
 
-from app.db.models.usage import UsageEventType
+from app.modules.usage.models import UsageEventType
 from app.shared.channel import Channel
 
 

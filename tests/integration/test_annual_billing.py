@@ -49,7 +49,6 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import CurrentUser, get_current_user
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -70,8 +69,10 @@ from app.db.models.membership import Membership
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditLog
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.platform.billing_operations import PlatformBillingOperations
 from app.platform.custom_plan_admin import CustomPlanAdmin
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
@@ -92,7 +93,6 @@ from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
-from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, PaymentRequiredError, ValidationError
 from app.shared.security.security import TokenClaims, TokenType

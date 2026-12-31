@@ -48,7 +48,6 @@ from app.channels.outcomes import (
 from app.channels.registry import PAUSED_RECHECK, ChannelPausedError
 from app.channels.throughput import ConnectionThrottledError
 from app.core.crypto import CredentialDecryptionError
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
@@ -85,7 +84,6 @@ from app.db.models.conversation import (
 from app.db.models.enums import TenantRole
 from app.db.models.lead import Lead, LeadStatus
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp_template import PLACEHOLDER, TemplateStatus
 from app.integrations.whatsapp.client import (
@@ -94,7 +92,11 @@ from app.integrations.whatsapp.client import (
     TEMPLATE_WITHDRAWN_CODES,
     MediaUploadRefusedError,
 )
-from app.repositories.audit_repository import AuditLogRepository
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.repository import AuditLogRepository
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.campaign_media_repository import CampaignHeaderMediaRepository
 from app.repositories.campaign_repository import (
     DEFAULT_RECIPIENT_BATCH,
@@ -120,7 +122,6 @@ from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services import contact_cap
 from app.services import messaging_limit_service as portfolio_limits
 from app.services import workspace_serving as serving
-from app.services.audit_service import AuditTrail
 from app.services.business_initiated_ledger import (
     MessagingLimitUnknownError,
     PortfolioLimitReachedError,
@@ -164,7 +165,6 @@ from app.services.template_parameters import (
 )
 from app.services.template_parameters import refusal as parameter_refusal
 from app.services.template_service import refusal_reason_for
-from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.database import advisory_locks
 from app.shared.database.pagination import Cursor, Page, paginate

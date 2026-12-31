@@ -36,13 +36,13 @@ from app.db.models.conversation import (
     MessageDirection,
     MessageOrigin,
 )
-from app.db.models.usage import UsageEvent
 from app.integrations.whatsapp.onboarding import (
     EmbeddedSignupCodeExpiredError,
     EmbeddedSignupCodeInvalidError,
 )
 from app.integrations.whatsapp.ownership import NumberOwnershipError
 from app.integrations.whatsapp.payload import account_update_events
+from app.modules.usage.models import UsageEvent
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.services.coexistence_service import (
     CoexistenceProjector,

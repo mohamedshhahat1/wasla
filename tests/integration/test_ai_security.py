@@ -45,7 +45,6 @@ from app.agents.registry import (
     build_default_registry,
     validate_arguments,
 )
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -68,8 +67,9 @@ from app.db.models.knowledge import (
 )
 from app.db.models.lead import Lead
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEvent, UsageEventType
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.repositories.billing_repository import SubscriptionRepository
 from app.services.agent_service import AgentService
 from app.services.entitlement_service import EntitlementService

@@ -102,6 +102,8 @@ class Owner:
 def owner_of_target(target: str, layer: str | None = None) -> Owner:
     """The owner a final location says, e.g. `modules/billing/rules/calendar`."""
     parts = target.split("/")
+    if parts in (["modules", "__init__"], ["workflows", "__init__"]):
+        return Owner(ENTRY, layer or ENTRY)  # the folder itself, which none of them owns
     if parts[0] == "modules" and len(parts) > 1:
         name, inside = parts[1], parts[2:]
     elif parts[0] == "workflows" and len(parts) > 1:

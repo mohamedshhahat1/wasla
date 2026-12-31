@@ -62,13 +62,13 @@ from app.db.models.media import (
     MessageMedia,
 )
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.billing_repository import SubscriptionRepository
 from app.services.entitlement_service import EntitlementService
 from app.services.media_service import content_hash
 from app.services.media_upload_service import MediaUploadReconciler
-from app.services.usage_service import UsageRecorder
 from app.shared.exceptions import PlanLimitExceededError
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage, build_key
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -37,7 +37,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import (
     Campaign,
     CampaignRecipient,
@@ -49,10 +48,11 @@ from app.db.models.campaign import (
 from app.db.models.conversation import Message, MessageOrigin
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
 from app.integrations.whatsapp.client import MARKETING_OPTED_OUT_CODE, TEMPLATE_WITHDRAWN_CODES
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
-from app.services.audit_service import AuditTrail
 from app.services.opt_out import record_opt_out
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger

@@ -39,10 +39,10 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.enums import TenantStatus
 from app.db.models.identity import FederatedIdentity, IdentityProvider
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import hash_password

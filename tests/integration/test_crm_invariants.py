@@ -20,10 +20,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.db.models.enums import TenantRole
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind, Lead, LeadStatus
+from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.lead_service import ExtractedLead, LeadService, LeadUpdate

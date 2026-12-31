@@ -35,7 +35,6 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
     LimitKey,
     PlanPrice,
@@ -49,6 +48,8 @@ from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.topup import TopupSource, TopupStatus
 from app.integrations.billing import build_checkout_provider
 from app.integrations.billing.checkout import RecurringProvider
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.platform.custom_plan_offers import PlatformCustomPlanOffers
 from app.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.repositories.billing_repository import (
@@ -59,7 +60,6 @@ from app.repositories.channel_capacity_repository import PlatformCapacityReducti
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.repositories.tenant_repository import TenantRepository
 from app.repositories.topup_repository import PlatformTopupPurchaseRepository
-from app.services.audit_service import AuditTrail
 from app.services.billing_calendar import current_usage_period
 from app.services.campaign_service import CampaignService
 from app.services.capacity_reduction import ChannelCapacityReductions, needs_reduction

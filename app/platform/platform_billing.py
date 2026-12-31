@@ -28,11 +28,11 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.invoice import Invoice, Payment
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.invoice_repository import PlatformInvoiceRepository, RevenueTotal
-from app.services.audit_service import AuditTrail
 from app.services.invoice_service import InvoiceService
 from app.shared.exceptions import NotFoundError
 

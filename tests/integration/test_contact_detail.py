@@ -26,11 +26,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import User
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
 from app.db.models.conversation import Contact, Conversation, ConversationStatus
 from app.db.models.lead import Lead, LeadStatus
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.contact_picker_repository import ContactPickerRepository
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.lead_repository import LeadRepository

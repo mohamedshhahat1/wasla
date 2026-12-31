@@ -10,9 +10,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import InvitationStatus, TenantRole
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.invitation import TenantInvitation
 from app.db.models.tenant import Tenant
+from app.modules.audit.models import AuditAction, AuditLog
 from tests.e2e_stack import team_states
 from tests.workspace_timezone import TEST_TIMEZONE
 

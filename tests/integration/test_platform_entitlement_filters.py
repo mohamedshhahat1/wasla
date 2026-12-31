@@ -18,8 +18,8 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS, TopupEntitlement
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.services.subscription_service import SubscriptionService
 from app.shared.channel import Channel
 from tests.integration.plan_catalogue import own_plan

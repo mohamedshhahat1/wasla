@@ -38,12 +38,12 @@ from typing import Any, Final, Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import ChannelPolicy, OutOfWindow, TextUnit
-from app.db.models.analytics import AnalyticsSource
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
 from app.db.models.lead import ActorKind
 from app.db.models.tool_execution import ToolExecutionReason
-from app.services.audit_service import AuditTrail
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
 from app.services.inbox_service import InboxService
 from app.services.knowledge_rerank import LlmReranker

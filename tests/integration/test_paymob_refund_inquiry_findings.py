@@ -32,7 +32,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import LimitKey, Plan, Subscription
 from app.db.models.billing_incident import (
     BillingIncident,
@@ -47,6 +46,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.db.models.user import User
 from app.integrations.billing.paymob import PaymobProvider, hmac_signature
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.services.checkout_service import (
     APPLIED,
     DUPLICATE,

@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.agents.registry import SEARCH_KNOWLEDGE_TOOL
 from app.db.models.agent import AgentStatus, AgentTool
-from app.db.models.audit import AuditAction
+from app.modules.audit.models import AuditAction
 from app.services.agent_service import AgentService
 from tests.integration.rag_harness import Indexing
 

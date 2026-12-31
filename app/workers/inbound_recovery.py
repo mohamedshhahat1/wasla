@@ -57,7 +57,6 @@ from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn, TurnOutcome
-from app.db.models.analytics import AnalyticsSource
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
 from app.db.models.conversation import (
     ConversationStatus,
@@ -66,6 +65,7 @@ from app.db.models.conversation import (
     MessageOrigin,
 )
 from app.db.models.media import MediaStatus
+from app.modules.analytics.models import AnalyticsSource
 from app.repositories.channel_event_repository import ChannelEventRepository, InboundEventSweep
 from app.repositories.channel_repository import ChannelConnectionRepository
 from app.repositories.conversation_repository import MessageRepository

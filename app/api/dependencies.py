@@ -25,14 +25,9 @@ from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.billing import build_checkout_provider
 from app.integrations.whatsapp.onboarding import MetaOnboardingClient
 from app.integrations.whatsapp.ownership import MetaOwnershipVerifier
-from app.platform.access_audit import PlatformAccessAudit
 from app.platform.hierarchy import require_platform_authority_over
 from app.platform.platform_analytics import PlatformAnalyticsService
 from app.platform.platform_billing import PlatformBillingService
-from app.repositories.audit_repository import (
-    AuditLogRepository,
-    PlatformAuditLogRepository,
-)
 from app.repositories.billing_repository import PlanRepository
 from app.repositories.membership_repository import MembershipRepository
 from app.repositories.tenant_repository import TenantRepository
@@ -70,7 +65,6 @@ from app.services.sentiment_service import SentimentService
 from app.services.subscription_service import SubscriptionService
 from app.services.template_service import TemplateService
 from app.services.topup_service import TopupService
-from app.services.usage_service import UsageService
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.services.whatsapp_onboarding_service import WhatsAppOnboardingService
 from app.services.workspace_service import WorkspaceService
@@ -724,19 +718,6 @@ def get_template_service(
 TemplateServiceDep = Annotated[TemplateService, Depends(get_template_service)]
 
 
-def get_usage_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> UsageService:
-    """Workspace-scoped, and read-only.
-
-    The recorder is deliberately absent: nothing a request does is metered by a
-    route. Meters belong to the services that consume something, which is what
-    keeps a meter in the same transaction as the work it measures (ADR-027).
-    """
-    return UsageService(session, tenant_id=workspace.tenant.id)
-
-
-UsageServiceDep = Annotated[UsageService, Depends(get_usage_service)]
-
-
 def get_analytics_service(
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
@@ -746,45 +727,6 @@ def get_analytics_service(
 
 
 AnalyticsServiceDep = Annotated[AnalyticsService, Depends(get_analytics_service)]
-
-
-def get_audit_log_repository(
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-) -> AuditLogRepository:
-    """Workspace-scoped, so no route can read another workspace's trail."""
-    return AuditLogRepository(session, tenant_id=workspace.tenant.id)
-
-
-AuditLogRepositoryDep = Annotated[AuditLogRepository, Depends(get_audit_log_repository)]
-
-
-def get_platform_audit_log_repository(session: SessionDep) -> PlatformAuditLogRepository:
-    """Every entry, including the platform's own. Behind the platform role.
-
-    The entries this exists to show are precisely the ones the people reading
-    it generate, which is the point: the platform owner is not exempt.
-    """
-    return PlatformAuditLogRepository(session)
-
-
-PlatformAuditLogRepositoryDep = Annotated[
-    PlatformAuditLogRepository,
-    Depends(get_platform_audit_log_repository),
-]
-
-
-def get_platform_access_audit(session: SessionDep) -> PlatformAccessAudit:
-    """The trail platform staff leave when they read across workspaces.
-
-    Staged in the request's own session, so `CommittingRoute` commits it before
-    the response is emitted and a failure to record the access is a failure to
-    serve it (ADR-095).
-    """
-    return PlatformAccessAudit(session)
-
-
-PlatformAccessAuditDep = Annotated[PlatformAccessAudit, Depends(get_platform_access_audit)]
 
 
 def get_plan_repository(session: SessionDep) -> PlanRepository:

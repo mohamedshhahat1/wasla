@@ -16,7 +16,6 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.conversation import (
@@ -29,10 +28,11 @@ from app.db.models.conversation import (
 from app.db.models.enums import TenantStatus
 from app.db.models.media import MediaStorageState
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
 from app.repositories.conversation_repository import MessageRepository
-from app.services.usage_service import UsageRecorder
 from scripts.omnichannel_invariants import campaign_violations
 from tests.consent import seed_opt_out
 from tests.integration.test_campaigns import _account, _campaign, _customer, _template, _tenant

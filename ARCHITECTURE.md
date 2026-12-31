@@ -58,19 +58,24 @@ wasla/
 |   |                         outbound addresses, rate limits); storage/ (where files are kept);
 |   |                         text/ (file names, languages, time zones)
 |   |-- bootstrap/           puts the parts together when a process starts
+|   |-- modules/             the business modules, each with its own routes, services, repositories
+|   |                         and tables: analytics, audit, usage
 |   |-- core/                middleware, redis, storage, DI, security
-|   |-- db/                  the table registry, and the models
-|   |-- repositories/        data access, tenant-scoped and isolation-enforcing
-|   |-- schemas/             Pydantic request/response contracts
-|   |-- services/            business logic / use cases
+|   |-- db/                  the table registry, and the models of what has not moved yet
+|   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
+|   |                         moved yet
+|   |-- schemas/             Pydantic request/response contracts, of what has not moved yet
+|   |-- services/            business logic / use cases, of what has not moved yet
 |   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
-|   |                         (the list of routers, and the routes)
-|   |-- integrations/        provider clients: billing, email, google, meta, whatsapp
+|   |                         (the list of routers, and the routes that have not moved yet)
+|   |-- integrations/        provider clients that have not moved yet: billing, email, google,
+|   |                         meta, whatsapp
 |   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
 |   |                         queues; follow-up, campaign, billing, email, retention and upload
-|   |                         recovery polling PostgreSQL; and the lease reaper
+|   |                         recovery polling PostgreSQL; and the lease reaper. A loop that belongs
+|   |                         to one module lives in it
 |   +-- platform/            SaaS owner administration layer: cross-workspace reporting, invoice
 |                             administration, the platform-role command and the access trail those
 |                             reads leave

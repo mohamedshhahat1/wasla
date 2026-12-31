@@ -38,10 +38,10 @@ from app.core.oauth_binding import hash_binding
 from app.core.oauth_flow import FlowKind, OAuthFlow
 from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.db.models import Tenant, User
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.identity import FederatedIdentity, IdentityProvider
 from app.integrations.google.oidc import GoogleIdentityClaims
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
 from app.shared.config.settings import Settings

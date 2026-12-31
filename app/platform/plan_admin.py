@@ -40,7 +40,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction
 from app.db.models.billing import (
     RESOURCE_LIMITS,
     SERVING_STATUSES,
@@ -57,6 +56,7 @@ from app.db.models.invoice import Invoice
 from app.db.models.tenant import Tenant
 from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.billing_repository import (
     PlanPriceRepository,

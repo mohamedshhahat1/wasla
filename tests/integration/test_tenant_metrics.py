@@ -15,7 +15,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.analytics import AnalyticsEventType, AnalyticsSource
 from app.db.models.campaign import (
     Campaign,
     CampaignRecipient,
@@ -40,7 +39,8 @@ from app.db.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
-from app.repositories.analytics_repository import AnalyticsEventRepository
+from app.modules.analytics.models import AnalyticsEventType, AnalyticsSource
+from app.modules.analytics.repository import AnalyticsEventRepository
 from app.repositories.metrics_repository import TenantMetricsRepository
 from app.services.analytics_service import AnalyticsService
 from tests.workspace_timezone import TEST_TIMEZONE

@@ -36,7 +36,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey, Subscription
 from app.db.models.channel import ChannelConnection, ConnectionDisabledReason
 from app.db.models.channel_capacity import (
@@ -45,9 +44,10 @@ from app.db.models.channel_capacity import (
     ChannelCapacityReduction,
 )
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.channel_capacity_repository import ChannelCapacityReductionRepository
-from app.services.audit_service import AuditTrail
 from app.services.channel_connection_service import ChannelConnectionService
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_service import EntitlementService, hold_limit_lock

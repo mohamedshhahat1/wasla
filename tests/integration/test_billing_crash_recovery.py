@@ -66,7 +66,6 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.audit import AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -88,6 +87,7 @@ from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.integrations.billing.checkout import SavedMethodCharge
+from app.modules.audit.models import AuditLog
 from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module

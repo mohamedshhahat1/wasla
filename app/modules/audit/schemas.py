@@ -12,7 +12,7 @@ from typing import Any, Self
 
 from pydantic import BaseModel
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 
 
 class AuditEntryRead(BaseModel):

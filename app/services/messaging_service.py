@@ -81,7 +81,6 @@ from app.channels.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.business_initiated import LedgerSource
 from app.db.models.campaign import OptOutSource, OptOutVia
@@ -101,6 +100,9 @@ from app.db.models.user import User
 from app.db.models.whatsapp_template import TemplateCategory
 from app.integrations.whatsapp.client import TemplateWithdrawnError, build_http_client
 from app.integrations.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.usage.service import UsageRecorder
 from app.repositories.channel_repository import (
     ChannelConnectionRepository,
     ContactIdentityRepository,
@@ -114,7 +116,6 @@ from app.repositories.conversation_repository import (
 from app.repositories.media_repository import MediaRepository
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
-from app.services.audit_service import AuditTrail
 from app.services.business_initiated_ledger import (
     PORTFOLIO_LIMIT_REACHED_CODE,
     BusinessInitiatedLedger,
@@ -129,7 +130,6 @@ from app.services.opt_out import record_opt_out
 from app.services.provider_feedback import SEND_WRITEBACK, withdraw_template
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
-from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

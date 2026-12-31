@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.db.models import Tenant, User
-from app.db.models.audit import AuditLog
+from app.modules.audit.models import AuditLog
 from tests.e2e_stack import inbox_states
 from tests.integration.test_inbox_contract import (
     LIST,

@@ -66,10 +66,11 @@ from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
-from app.db.models.analytics import AnalyticsSource
 from app.db.models.conversation import Message, MessageDeliveryState, MessageOrigin
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.db.models.tenant import Tenant
+from app.modules.analytics.models import AnalyticsSource
+from app.modules.usage.service import AI_PURPOSE_AGENT, UsageRecorder
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.agent_turn_repository import (
     AgentTurnRepository,
@@ -86,7 +87,6 @@ from app.services.messaging_service import MessagingService
 from app.services.query_embedding_cache import QueryEmbeddingCache
 from app.services.sentiment_reader import SentimentAnalyzer
 from app.services.sentiment_service import SentimentService
-from app.services.usage_service import AI_PURPOSE_AGENT, UsageRecorder
 from app.shared.config.settings import Settings
 from app.shared.database.errors import is_retryable, sqlstate
 from app.shared.database.session import Database

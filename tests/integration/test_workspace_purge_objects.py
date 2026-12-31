@@ -29,7 +29,6 @@ import pytest_asyncio
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.audit import AuditLog
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -45,6 +44,7 @@ from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
+from app.modules.audit.models import AuditLog
 from app.repositories.media_purge_repository import MediaPurgeLedger
 from app.services.media_service import MediaService
 from app.services.workspace_purge_service import WorkspacePurgeService

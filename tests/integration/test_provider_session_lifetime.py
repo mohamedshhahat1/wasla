@@ -62,9 +62,9 @@ from app.db.models.conversation import (
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
 from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.billing.checkout import SavedMethodCharge, SavedPaymentMethod
+from app.modules.usage.models import UsageEventType
 from app.repositories.billing_repository import SubscriptionRepository
 from app.services.entitlement_service import EntitlementService
 from app.services.metrics_service import API_ROLE, MetricsService

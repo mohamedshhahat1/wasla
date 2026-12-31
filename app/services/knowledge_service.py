@@ -42,7 +42,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
 from app.db.models.knowledge import (
     Document,
@@ -54,6 +53,8 @@ from app.db.models.knowledge import (
 )
 from app.db.models.media_purge import MediaPurgeObject
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.knowledge_repository import (
     TRIGGER_REINDEX,
     TRIGGER_REPLACED,
@@ -68,7 +69,6 @@ from app.repositories.knowledge_repository import (
     Snapshot,
 )
 from app.services import document_formats, pdf_structure
-from app.services.audit_service import AuditTrail
 from app.services.document_indexing import (
     ClaimRefusal,
     IndexingRun,

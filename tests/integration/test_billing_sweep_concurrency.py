@@ -36,7 +36,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.sql import Executable
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import (
     BillingInterval,
     LimitKey,
@@ -52,6 +51,7 @@ from app.db.models.payment_method import PaymentMethodStatus
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.integrations.billing.checkout import SavedMethodCharge
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.invoice_repository import PlatformInvoiceRepository
 from app.services.plan_catalog import PlanCatalog
 from app.services.recurring_service import MAX_COLLECTION_ATTEMPTS

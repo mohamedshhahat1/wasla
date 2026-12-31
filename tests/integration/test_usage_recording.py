@@ -41,7 +41,6 @@ from app.db.models.lead import LeadSource
 from app.db.models.media import MediaStatus, MessageMedia
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.db.models.whatsapp_template import (
@@ -50,7 +49,8 @@ from app.db.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.integrations.whatsapp.client import DownloadedMedia, MediaDescriptor
-from app.repositories.usage_repository import UsageEventRepository
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.repository import UsageEventRepository
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService
 from app.services.lead_service import ExtractedLead, LeadService

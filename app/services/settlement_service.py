@@ -67,7 +67,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
     PlanPrice,
     PlanVersion,
@@ -87,13 +86,14 @@ from app.db.models.invoice import (
 )
 from app.db.models.user import User
 from app.integrations.billing.checkout import CallbackEvent
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import (
     BillingAdjustmentRepository,
     PlanRepository,
     SubscriptionRepository,
 )
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
-from app.services.audit_service import AuditTrail
 from app.services.billing_incident_service import raise_incident
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.custom_plan_offer_ledger import CustomPlanOfferLedger

@@ -28,8 +28,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Tenant, TenantStatus, WhatsAppAccount, WhatsAppAccountStatus
-from app.db.models.audit import AuditAction, AuditLog
 from app.integrations.whatsapp.ownership import NumberOwnershipError
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.whatsapp_repository import WhatsAppAccountDirectory
 from app.services.whatsapp_account_service import WhatsAppAccountService
 from app.shared.exceptions import DependencyUnavailableError, TenantIsolationError

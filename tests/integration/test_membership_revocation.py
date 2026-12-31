@@ -44,8 +44,8 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.db.models.audit import AuditAction, AuditLog
 from app.main import create_app
+from app.modules.audit.models import AuditAction, AuditLog
 from app.repositories.membership_repository import MembershipRepository, UserMembershipRepository
 from app.services.membership_service import MembershipService
 from app.shared.config.settings import Settings

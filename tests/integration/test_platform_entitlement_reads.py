@@ -37,13 +37,13 @@ from app.api.dependencies import get_channel_registry
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.core.crypto import generate_key
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.audit.models import AuditAction, AuditLog
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantWithdraw
 from app.services.credential_service import CredentialService

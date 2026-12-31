@@ -72,10 +72,11 @@ from app.db.models.knowledge import Document
 from app.db.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
 from app.db.models.membership import Membership
 from app.db.models.topup import TopupSource
-from app.db.models.usage import UsageEvent, UsageEventType
+from app.modules.usage.models import UsageEvent, UsageEventType
+from app.modules.usage.repository import UsageEventRepository
+from app.modules.usage.service import UsageRecorder
 from app.repositories.billing_repository import PlanRepository, SubscriptionRepository
 from app.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
-from app.repositories.usage_repository import UsageEventRepository
 from app.services.billing_calendar import current_usage_period
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_terms import (
@@ -85,7 +86,6 @@ from app.services.entitlement_terms import (
     topup_slot_channel,
 )
 from app.services.plan_catalog import PlanCatalog
-from app.services.usage_service import UsageRecorder
 from app.shared.channel import Channel
 from app.shared.exceptions import PlanLimitExceededError
 from app.shared.observability.logging import get_logger

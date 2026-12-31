@@ -63,8 +63,8 @@ from app.db.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
 from app.db.models.whatsapp import WhatsAppAccount
+from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.repositories.entitlement_census import CapacityCensusRow, ChannelCapacityCensus
 from app.services import billing_calendar
 from app.services.entitlement_service import EntitlementService

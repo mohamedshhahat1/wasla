@@ -49,7 +49,6 @@ from app.core.oauth_flow import (
 )
 from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.db.models import FederatedIdentity, User
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.identity import IdentityProvider
 from app.integrations.google.client import GoogleExchangeError, GoogleOAuthClient
 from app.integrations.google.oidc import (
@@ -58,9 +57,10 @@ from app.integrations.google.oidc import (
     GoogleKeysUnavailableError,
     GoogleTokenInvalidError,
 )
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.identity_repository import FederatedIdentityRepository
 from app.repositories.user_repository import UserRepository, normalise_email
-from app.services.audit_service import AuditTrail
 from app.services.auth_service import AuthenticatedSession, AuthService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (

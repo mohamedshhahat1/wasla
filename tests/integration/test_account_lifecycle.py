@@ -34,9 +34,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_entitlement_service
 from app.db.models import Membership, PlatformRole, Tenant, TenantRole, User
-from app.db.models.audit import AuditAction
 from app.db.models.enums import TenantStatus
 from app.main import create_app
+from app.modules.audit.models import AuditAction
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token, hash_password
@@ -263,7 +263,7 @@ async def test_platform_deletion_is_atomic_irreversible_and_audited(
     assert target.token_version == before + 1
     assert enabled.status_code == 404
 
-    from app.db.models.audit import AuditActorKind, AuditLog
+    from app.modules.audit.models import AuditActorKind, AuditLog
 
     # `USER_DELETED`, not `USER_DISABLED` carrying a flag. The old spelling was
     # chosen to avoid a migration and cost more than it saved: an irreversible

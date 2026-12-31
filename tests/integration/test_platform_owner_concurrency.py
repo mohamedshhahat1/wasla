@@ -41,8 +41,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models import PlatformRole, User
-from app.db.models.audit import AuditLog
 from app.main import create_app
+from app.modules.audit.models import AuditLog
 from app.platform import hierarchy
 from app.platform.hierarchy import live_platform_role
 from app.platform.owner_service import PlatformRoleService

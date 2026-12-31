@@ -24,7 +24,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import SubscriptionStatus
 from app.db.models.invoice import InvoicePurpose, InvoiceStatus
 from app.db.models.topup import (
@@ -35,10 +34,11 @@ from app.db.models.topup import (
     TopupStatus,
 )
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.topup_repository import TopupProductRepository, TopupPurchaseRepository
-from app.services.audit_service import AuditTrail
 from app.services.checkout_service import CheckoutService
 from app.services.entitlement_service import EntitlementService
 from app.services.entitlement_terms import term_limit

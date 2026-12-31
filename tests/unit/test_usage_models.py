@@ -10,15 +10,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.db.models.usage import (
-    EVENT_UNITS,
-    UsageEvent,
-    UsageEventType,
-    UsageUnit,
-    unit_for,
-)
-from app.repositories.usage_repository import UsageTotal
-from app.services.usage_service import (
+from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
+from app.modules.usage.repository import UsageTotal
+from app.modules.usage.service import (
     DEFAULT_WINDOW,
     MAX_WINDOW,
     UsageWindow,

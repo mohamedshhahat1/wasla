@@ -48,12 +48,12 @@ from app.db.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.db.models.usage import UsageEventType
 from app.db.models.user import User
 from app.integrations.billing.base import PaymentProvider
 from app.integrations.billing.paymob import PAYMOB_PROVIDER
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.repository import UsageEventRepository
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
-from app.repositories.usage_repository import UsageEventRepository
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
 

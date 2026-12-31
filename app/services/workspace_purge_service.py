@@ -89,8 +89,8 @@ from sqlalchemy import CursorResult, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Tenant
-from app.db.models.audit import AuditAction, AuditActorKind
-from app.services.audit_service import AuditTrail
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import observe_lifecycle_event
 

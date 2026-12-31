@@ -50,8 +50,8 @@ from app.db.models.agent_turn import (
 from app.db.models.billing import LimitKey
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageStatus
-from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.repositories.agent_turn_repository import AgentTurnRepository, ExpiredHoldSweep
 from app.services.ai_turn_charge import AITurnCharge, SettleResult
 from app.services.channel_ingestion_service import ChannelIngestionService

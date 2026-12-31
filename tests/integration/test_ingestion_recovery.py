@@ -34,7 +34,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditLog
 from app.db.models.knowledge import (
     Document,
     DocumentChunk,
@@ -42,6 +41,7 @@ from app.db.models.knowledge import (
     KnowledgeBase,
 )
 from app.db.models.tenant import Tenant
+from app.modules.audit.models import AuditLog
 from app.services.knowledge_service import KnowledgeService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

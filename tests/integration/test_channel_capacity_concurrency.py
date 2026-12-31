@@ -34,7 +34,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
 from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_capacity import (
@@ -48,6 +47,7 @@ from app.db.models.tenant import Tenant
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, TopupStatus
 from app.db.models.user import User
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.modules.audit.models import AuditAction, AuditLog
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.channel_capacity import (
     ChannelCapacityExceededError,

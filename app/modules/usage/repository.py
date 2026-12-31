@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Select, func, select
 
-from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit, unit_for
+from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit, unit_for
 from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
@@ -94,7 +94,7 @@ class UsageEventRepository(TenantScopedRepository[UsageEvent]):
         put an `await` on every metered path for no reason.
 
         The unit is taken from the event type rather than accepted as an
-        argument - see `app.db.models.usage`.
+        argument - see `app.modules.usage.models`.
         """
         event = UsageEvent(
             tenant_id=self.tenant_id,

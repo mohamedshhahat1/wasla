@@ -43,12 +43,12 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.audit import AuditLog
 from app.db.models.billing import BillingInterval, LimitKey, Plan
 from app.db.models.email import OutboundEmail
 from app.db.models.enums import TenantStatus
 from app.db.models.password_reset import PasswordResetToken
 from app.main import create_app
+from app.modules.audit.models import AuditLog
 from app.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

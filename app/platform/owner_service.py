@@ -27,15 +27,15 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
 from app.platform.hierarchy import (
     live_platform_role,
     live_platform_staff,
     require_surviving_platform_owner,
 )
-from app.services.audit_service import AuditTrail
 from app.shared.exceptions import ValidationError
 from app.shared.observability.logging import get_logger
 

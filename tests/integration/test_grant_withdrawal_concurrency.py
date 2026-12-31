@@ -32,7 +32,6 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
@@ -42,6 +41,7 @@ from app.db.models.channel_capacity import (
 from app.db.models.enums import PlatformRole
 from app.db.models.topup import TopupPurchase, TopupStatus
 from app.db.models.user import User
+from app.modules.audit.models import AuditAction, AuditLog
 from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantWithdraw
 from app.services.capacity_reduction import ChannelCapacityReductions

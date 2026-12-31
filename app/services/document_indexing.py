@@ -70,7 +70,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
     Document,
@@ -79,6 +78,9 @@ from app.db.models.knowledge import (
     GenerationState,
 )
 from app.db.models.tenant import Tenant
+from app.modules.audit.models import AuditAction, AuditActorKind
+from app.modules.audit.recorder import AuditTrail
+from app.modules.usage.service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
 from app.repositories.knowledge_repository import (
     TRIGGER_REPLACED,
     TRIGGER_SHADOW,
@@ -91,7 +93,6 @@ from app.repositories.knowledge_repository import (
     target_space_of,
 )
 from app.services import chunking
-from app.services.audit_service import AuditTrail
 from app.services.chunking import Chunk
 from app.services.contextual_embedding import embedding_input
 from app.services.document_formats import MARKDOWN_HEADED_SOURCES, ROW_SOURCES
@@ -102,7 +103,6 @@ from app.services.knowledge_limits import (
 )
 from app.services.retrieval_ranking import lexical_tokens
 from app.services.text_normalisation import for_lexical
-from app.services.usage_service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
 from app.shared.database.session import Database
 from app.shared.exceptions import (
     DependencyUnavailableError,

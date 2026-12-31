@@ -99,9 +99,9 @@ async def past_due(session: AsyncSession, slug: str) -> None:
 async def ai_allowance_used(session: AsyncSession, slug: str) -> None:
     """This period's AI turns are all used: one usage event per remaining turn."""
     from app.db.models.billing import LimitKey
-    from app.db.models.usage import UsageEventType
+    from app.modules.usage.models import UsageEventType
+    from app.modules.usage.service import UsageRecorder
     from app.services.entitlement_service import EntitlementService
-    from app.services.usage_service import UsageRecorder
 
     tenant = await _tenant(session, slug)
     entitlement = await EntitlementService(session, tenant_id=tenant.id).check(

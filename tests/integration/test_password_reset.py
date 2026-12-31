@@ -536,7 +536,7 @@ async def test_the_notice_goes_to_the_account_not_the_request(
 async def test_no_reset_token_reaches_the_audit_trail(
     http: AsyncClient, db_session: AsyncSession, user: User
 ) -> None:
-    from app.db.models.audit import AuditLog
+    from app.modules.audit.models import AuditLog
 
     await _request_reset(http)
     token = await _queued_reset_token(db_session)

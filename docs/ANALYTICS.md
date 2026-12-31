@@ -27,7 +27,7 @@ Scope: analytics events, usage metering, and dashboard data contracts.
 | `campaign_message` | count | One campaign message sent |
 | `api_request` | count | Reserved for request metering |
 
-**The unit is a property of the meter, never of the caller.** `EVENT_UNITS` in `app/db/models/usage.py` is the single declaration, and the recorder applies it; a caller cannot pass one. A meter added to the enum without a unit fails at import rather than producing a total in mixed units.
+**The unit is a property of the meter, never of the caller.** `EVENT_UNITS` in `app/modules/usage/models.py` is the single declaration, and the recorder applies it; a caller cannot pass one. A meter added to the enum without a unit fails at import rather than producing a total in mixed units.
 
 **A row is staged in the transaction that consumed the thing.** `UsageRecorder` performs no I/O and never commits: it stages through the session its caller already holds, so a rolled-back turn is not billed and a committed message is always counted (ADR-027). Nothing deduplicates here — every metered path has an idempotency key upstream.
 

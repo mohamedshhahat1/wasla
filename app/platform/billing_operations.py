@@ -29,7 +29,6 @@ from typing import Any, Final
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.audit import AuditAction, AuditActorKind, AuditLog
 from app.db.models.billing import (
     BillingAdjustment,
     BillingAdjustmentKind,
@@ -56,6 +55,7 @@ from app.db.models.invoice import (
 )
 from app.db.models.user import User
 from app.integrations.billing import build_checkout_provider
+from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.platform.billing_audit import record_platform_billing
 from app.repositories.invoice_repository import InvoiceRepository
 from app.schemas.platform_billing import (
