@@ -45,7 +45,6 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import TenantStatus
 from app.db.models.knowledge import (
@@ -67,6 +66,7 @@ from app.repositories.knowledge_repository import (
 from app.services.audit_service import AuditTrail
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
+from app.shared.observability.logging import get_logger
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)

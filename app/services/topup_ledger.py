@@ -31,8 +31,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_topup_grant, record_topup_purchase
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey, Subscription
 from app.db.models.billing_incident import BillingIncidentKind
@@ -52,6 +50,8 @@ from app.services.billing_incident_service import raise_incident
 from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.shared.exceptions import ConflictError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_topup_grant, record_topup_purchase
 
 logger = get_logger(__name__)
 

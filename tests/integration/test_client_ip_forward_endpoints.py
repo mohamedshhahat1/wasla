@@ -36,10 +36,10 @@ from app.core.client_ip_forward import (
     sign_forward,
 )
 from app.core.dependencies import get_session
-from app.core.telemetry import CLIENT_IP_FORWARD
 from app.main import create_app
 from app.shared.config.settings import Settings
 from app.shared.exceptions import AuthenticationError
+from app.shared.observability.telemetry import CLIENT_IP_FORWARD
 from tests.conftest import AllowingEntitlements, FakeDependency
 
 pytestmark = pytest.mark.integration

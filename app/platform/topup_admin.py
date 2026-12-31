@@ -35,7 +35,6 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.telemetry import record_grant_withdrawal, record_topup_purchase
 from app.db.models.audit import AuditAction
 from app.db.models.billing import DEFAULT_CURRENCY, LimitKey, Plan, Subscription
 from app.db.models.channel import Channel
@@ -81,6 +80,7 @@ from app.shared.exceptions import (
     TopupNotAvailableError,
     ValidationError,
 )
+from app.shared.observability.telemetry import record_grant_withdrawal, record_topup_purchase
 
 
 @dataclass(frozen=True, slots=True)

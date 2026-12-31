@@ -45,7 +45,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
     BillingInterval,
@@ -74,6 +73,7 @@ from app.shared.exceptions import (
     PaymentRequiredError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -40,14 +40,14 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_entitlement_refusal
 from app.db.models.billing import LimitKey
 from app.db.models.channel import Channel
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import ordered
 from app.shared.exceptions import ConflictError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_entitlement_refusal
 
 logger = get_logger(__name__)
 

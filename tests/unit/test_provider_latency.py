@@ -27,8 +27,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.core.metrics import PROVIDER_LATENCY_BUCKETS, MetricsRegistry
-from app.core.telemetry import (
+from app.services.metrics_service import MetricsService
+from app.shared.observability.metrics import PROVIDER_LATENCY_BUCKETS, MetricsRegistry
+from app.shared.observability.telemetry import (
     HISTOGRAM_PREFIX,
     CallOutcome,
     Provider,
@@ -36,7 +37,6 @@ from app.core.telemetry import (
     record_provider_call,
     set_counter_sink,
 )
-from app.services.metrics_service import MetricsService
 from tests.fake_queue_redis import FailingRedis, FakeQueueRedis
 from tests.fakes import as_redis
 

@@ -30,8 +30,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.core.telemetry import CallOutcome, Provider, ProviderCall
-from app.core.tracing import (
+from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
+from app.shared.observability.tracing import (
     ALLOWED_ATTRIBUTES,
     SpanKind,
     span,

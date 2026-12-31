@@ -52,11 +52,11 @@ from jwt.exceptions import (
     PyJWKSetError,
 )
 
-from app.core.logging import get_logger
 from app.core.net import UnsafeUrlError, build_guarded_client
 from app.core.secure_compare import secrets_match
 from app.db.models.identity import MAX_PROVIDER_SUBJECT_LENGTH
 from app.db.models.user import MAX_AVATAR_URL_LENGTH, MAX_EMAIL_LENGTH, MAX_FULL_NAME_LENGTH
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

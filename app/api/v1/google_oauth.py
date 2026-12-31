@@ -50,7 +50,6 @@ from app.core.oauth_binding import attach, clear, ensure, presented
 from app.core.oauth_flow import OAuthFlowStore
 from app.core.rate_limit import RateLimiter
 from app.core.reauth import PROOF_TTL_SECONDS, ReauthProofStore
-from app.core.telemetry import observe_auth_event
 from app.core.token_store import RefreshTokenStore
 from app.integrations.google.client import GoogleOAuthClient
 from app.integrations.google.oidc import GoogleIdTokenVerifier, GoogleKeyRing
@@ -63,6 +62,7 @@ from app.schemas.google_oauth import (
 from app.services.auth_service import AuthService
 from app.services.google_auth_service import GoogleAuthService
 from app.shared.exceptions import NotFoundError
+from app.shared.observability.telemetry import observe_auth_event
 
 router = APIRouter(route_class=CommittingRoute, prefix="/auth", tags=["Authentication"])
 

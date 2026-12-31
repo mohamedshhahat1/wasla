@@ -31,7 +31,7 @@ from starlette.responses import Response
 from starlette.routing import Route
 from starlette.types import ASGIApp
 
-from app.core.telemetry import HTTP_IN_FLIGHT, observe_http
+from app.shared.observability.telemetry import HTTP_IN_FLIGHT, observe_http
 
 # What a request that matched no route is counted as. One series, whatever was
 # asked for.

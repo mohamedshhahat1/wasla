@@ -51,13 +51,6 @@ from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import (
-    record_billing_callback,
-    record_billing_checkout,
-    record_billing_payment,
-    record_topup_purchase,
-)
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import Plan, PlanPrice, PlanVersion, Subscription
 from app.db.models.billing_incident import BillingIncidentKind
@@ -106,6 +99,13 @@ from app.shared.exceptions import (
     NotFoundError,
     ValidationError,
     WaslaError,
+)
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_billing_callback,
+    record_billing_checkout,
+    record_billing_payment,
+    record_topup_purchase,
 )
 
 logger = get_logger(__name__)
@@ -1003,7 +1003,7 @@ class CheckoutService:
                     "held": True,
                 },
             )
-            from app.core.telemetry import record_billing_refund
+            from app.shared.observability.telemetry import record_billing_refund
 
             await record_billing_refund("confirmed")
             return APPLIED, f"Refunded {returned} of held money; the invoice is unaffected."
@@ -1070,7 +1070,7 @@ class CheckoutService:
                 "amount": str(returned),
             },
         )
-        from app.core.telemetry import record_billing_refund
+        from app.shared.observability.telemetry import record_billing_refund
 
         await record_billing_refund("confirmed")
         return APPLIED, f"Refunded {returned}."

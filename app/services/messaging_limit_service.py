@@ -33,8 +33,6 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import CredentialDecryptionError
-from app.core.logging import get_logger
-from app.core.telemetry import record_messaging_limit_alert, record_messaging_limit_unknown
 from app.db.models.messaging_limit import (
     LimitSource,
     PortfolioKeyKind,
@@ -49,6 +47,11 @@ from app.integrations.whatsapp.messaging_limit import (
 from app.integrations.whatsapp.payload import AccountAlertEvent, CapabilityEvent
 from app.services.credential_service import CredentialService
 from app.shared.config.settings import Settings
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_messaging_limit_alert,
+    record_messaging_limit_unknown,
+)
 
 logger = get_logger(__name__)
 

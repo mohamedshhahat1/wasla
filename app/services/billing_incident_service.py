@@ -17,7 +17,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.billing_incident import (
     MAX_INCIDENT_DETAIL_LENGTH,
     MAX_INCIDENT_KEY_LENGTH,
@@ -25,6 +24,7 @@ from app.db.models.billing_incident import (
     BillingIncidentKind,
     BillingIncidentStatus,
 )
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 
@@ -80,7 +80,7 @@ async def raise_incident(
         return existing
 
     # Imported here so `core.telemetry` stays importable without services.
-    from app.core.telemetry import record_billing_incident
+    from app.shared.observability.telemetry import record_billing_incident
 
     await record_billing_incident(kind.value)
     logger.warning(

@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from app.channels.policy import ChannelCapabilities, longest_prefix, text_length
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

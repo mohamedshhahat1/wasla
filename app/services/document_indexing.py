@@ -71,8 +71,6 @@ from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.logging import get_logger
-from app.core.telemetry import record_ingested, record_replacement
 from app.core.text_safety import has_visible_content
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import TenantStatus
@@ -121,6 +119,8 @@ from app.shared.exceptions import (
     ValidationError,
     WaslaError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_ingested, record_replacement
 
 logger = get_logger(__name__)
 

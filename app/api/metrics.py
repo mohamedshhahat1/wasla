@@ -11,7 +11,7 @@ on the internal network, which is the same access control the API's own
 A shared bearer token was considered and rejected. Every scraper in a
 deployment would hold the same one, it would need distributing to whatever
 collects metrics, and it would protect a document that by construction carries
-no customer data - `app.core.metrics` refuses an identifier as a label, and
+no customer data - `app.shared.observability.metrics` refuses an identifier as a label, and
 there is a test that proves it. A credential whose loss costs nothing is a
 credential that gets treated as if losing it costs nothing.
 

@@ -64,14 +64,7 @@ from app.agents.registry import ToolRegistry
 from app.agents.reply import fallback_reply, prepare_channel_reply
 from app.channels.policy import ChannelCapabilities
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.logging import get_logger
 from app.core.redis import RedisClient
-from app.core.telemetry import (
-    record_agent_turn_outcome,
-    record_ai_turn_charge,
-    record_entitlement_refusal,
-)
-from app.core.tracing import JOB_OUTCOME
 from app.db.models.agent import Agent
 from app.db.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.db.models.analytics import AnalyticsSource
@@ -105,6 +98,13 @@ from app.shared.exceptions import (
     ExternalServiceError,
     RateLimitedError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_agent_turn_outcome,
+    record_ai_turn_charge,
+    record_entitlement_refusal,
+)
+from app.shared.observability.tracing import JOB_OUTCOME
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

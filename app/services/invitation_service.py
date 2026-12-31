@@ -9,14 +9,12 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.core.security import (
     generate_invitation_token,
     hash_invitation_token,
     hash_password,
     validate_password_strength,
 )
-from app.core.telemetry import observe_auth_event
 from app.db.models import (
     Membership,
     MembershipStatus,
@@ -40,6 +38,8 @@ from app.shared.exceptions import (
     PermissionDeniedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_auth_event
 
 logger = get_logger(__name__)
 

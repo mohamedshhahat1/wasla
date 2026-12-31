@@ -17,7 +17,7 @@ from collections.abc import Iterator, Sequence
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 
-from app.core import tracing
+from app.shared.observability import tracing
 
 
 class Recorder(SpanExporter):

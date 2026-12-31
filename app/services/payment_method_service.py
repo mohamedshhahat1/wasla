@@ -23,7 +23,6 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.payment_method import PaymentMethod, PaymentMethodStatus
 from app.integrations.billing.checkout import SavedPaymentMethod
 from app.repositories.payment_method_repository import (
@@ -33,6 +32,7 @@ from app.repositories.payment_method_repository import (
 from app.services.payment_token_service import PaymentTokenProtector
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

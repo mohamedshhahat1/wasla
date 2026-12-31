@@ -23,12 +23,12 @@ import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import delete
 
-from app.core.metrics import MetricsRegistry
-from app.core.telemetry import read_redis_counters, set_counter_sink
 from app.db.models.agent_turn import AgentTurn, AgentTurnState
 from app.integrations.openai.client import RESPOND_AGENT, ResponsesClient
 from app.integrations.openai.types import Turn
 from app.services.metrics_service import MetricsService
+from app.shared.observability.metrics import MetricsRegistry
+from app.shared.observability.telemetry import read_redis_counters, set_counter_sink
 from tests.integration.ai_harness import REDIS_URL, FakeProviders, TurnRunner, text_response
 
 pytestmark = pytest.mark.integration

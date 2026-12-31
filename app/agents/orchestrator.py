@@ -40,15 +40,6 @@ from app.agents.registry import (
 )
 from app.channels.policy import ChannelPolicy
 from app.channels.registry import ChannelRegistry, default_registry
-from app.core.logging import get_logger
-from app.core.telemetry import (
-    UNKNOWN_TOOL,
-    record_ai_stage,
-    record_cached_input_tokens,
-    record_number_grounding,
-    record_preretrieval,
-    record_tool_execution,
-)
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageDirection
@@ -81,6 +72,15 @@ from app.services.sentiment_reader import SentimentReading
 from app.services.sentiment_service import PendingAssessment, SentimentService
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    UNKNOWN_TOOL,
+    record_ai_stage,
+    record_cached_input_tokens,
+    record_number_grounding,
+    record_preretrieval,
+    record_tool_execution,
+)
 
 logger = get_logger(__name__)
 

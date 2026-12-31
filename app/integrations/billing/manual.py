@@ -17,9 +17,9 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Final
 
-from app.core.logging import get_logger
 from app.db.models.invoice import PaymentStatus
 from app.integrations.billing.base import ChargeOutcome
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

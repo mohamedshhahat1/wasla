@@ -36,8 +36,6 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_capacity_disables, record_capacity_reduction
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey, Subscription
 from app.db.models.channel import Channel, ChannelConnection, ConnectionDisabledReason
@@ -56,6 +54,8 @@ from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import ordered
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_capacity_disables, record_capacity_reduction
 
 logger = get_logger(__name__)
 

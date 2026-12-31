@@ -19,7 +19,6 @@ from sqlalchemy import ColumnElement, and_, case, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.channels.throughput import SEND_WINDOW
-from app.core.logging import get_logger
 from app.db.models.channel import (
     MAX_HEALTH_REASON_LENGTH,
     Channel,
@@ -33,6 +32,7 @@ from app.db.models.channel import (
 from app.db.models.conversation import Contact, shown_name
 from app.db.models.lead import Lead, LeadStatus
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

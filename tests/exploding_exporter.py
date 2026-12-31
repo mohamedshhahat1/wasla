@@ -34,7 +34,7 @@ import pytest
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import SpanExportResult
 
-from app.core import tracing
+from app.shared.observability import tracing
 from tests.tracing_recorder import ExplodingExporter
 
 COUNTED = {"spans": 0}

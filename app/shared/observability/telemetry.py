@@ -4,7 +4,7 @@ Two mechanisms, and which one a signal uses follows from one question: does
 the process that produces it also serve HTTP?
 
 **In-process counters, for the API's own request path.** HTTP rate, latency
-and dependency health are recorded in `app.core.metrics.REGISTRY` and read
+and dependency health are recorded in `app.shared.observability.metrics.REGISTRY` and read
 straight off it. Each API replica is its own scrape target, which is the
 ordinary Prometheus model, and a request must not pay a Redis round trip to be
 counted.
@@ -21,7 +21,7 @@ request to somebody else; one `HINCRBY` beside it is not the expensive part.
 **Nothing here may fail a request.** Every public function in this module
 swallows. A metric is an observation of the work, never a participant in it, so
 a Redis outage, a label mistake or a full keyspace loses a sample and changes
-nothing else. `app.core.metrics` raises so the guards are testable; this module
+nothing else. `app.shared.observability.metrics` raises so the guards are testable; this module
 is where that raising stops.
 """
 
@@ -36,9 +36,14 @@ from typing import Any, Final, cast
 
 from redis.asyncio import Redis
 
-from app.core.logging import get_logger
-from app.core.metrics import PROVIDER_LATENCY_BUCKETS, REGISTRY, HistogramSample, bucket_for
-from app.core.tracing import (
+from app.shared.observability.logging import get_logger
+from app.shared.observability.metrics import (
+    PROVIDER_LATENCY_BUCKETS,
+    REGISTRY,
+    HistogramSample,
+    bucket_for,
+)
+from app.shared.observability.tracing import (
     PROVIDER,
     PROVIDER_OPERATION,
     PROVIDER_OUTCOME,

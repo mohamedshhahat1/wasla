@@ -82,11 +82,9 @@ from app.channels.throughput import (
     ProviderThrottledError,
 )
 from app.core.filenames import require_storable_filename
-from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES, MediaClass
 from app.core.media_types import resolve as resolve_media_type
 from app.core.storage import EXTENSIONS, MediaStorage, build_key, write_object
-from app.core.telemetry import record_opt_outs
 from app.core.timezones import local as local_time
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
@@ -146,6 +144,8 @@ from app.shared.exceptions import (
     RateLimitedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_opt_outs
 
 logger = get_logger(__name__)
 

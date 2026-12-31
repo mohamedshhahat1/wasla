@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from app.core.logging import (
+from app.shared.observability.logging import (
     REDACTED,
     ConsoleFormatter,
     JsonFormatter,

@@ -47,9 +47,7 @@ from typing import Any, Final
 import httpx
 
 from app.core.circuit import CircuitBreaker
-from app.core.logging import get_logger
 from app.core.net import build_guarded_client
-from app.core.telemetry import CallOutcome, Provider, ProviderCall
 from app.integrations.openai.types import (
     AgentReply,
     StructuredFormat,
@@ -65,6 +63,8 @@ from app.shared.exceptions import (
     RateLimitedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 
 logger = get_logger(__name__)
 

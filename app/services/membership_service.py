@@ -29,7 +29,6 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models import Membership, MembershipStatus, TenantRole, User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.repositories.membership_repository import MembershipRepository
@@ -38,6 +37,7 @@ from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditTrail
 from app.services.member_departure import release_departing_member
 from app.shared.exceptions import ConflictError, PermissionDeniedError, ValidationError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

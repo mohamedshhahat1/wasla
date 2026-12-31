@@ -39,7 +39,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.core.oauth_binding import hash_binding, matches
 from app.core.oauth_flow import (
     FLOW_TTL_SECONDS,
@@ -49,7 +48,6 @@ from app.core.oauth_flow import (
     code_challenge,
 )
 from app.core.reauth import ReauthProofStore, ReauthPurpose
-from app.core.telemetry import observe_auth_event, observe_lifecycle_event
 from app.db.models import FederatedIdentity, User
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.identity import IdentityProvider
@@ -72,6 +70,8 @@ from app.shared.exceptions import (
     NotFoundError,
     PermissionDeniedError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_auth_event, observe_lifecycle_event
 
 logger = get_logger(__name__)
 

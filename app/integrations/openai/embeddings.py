@@ -55,9 +55,7 @@ import httpx
 
 from app.core.circuit import CircuitBreaker
 from app.core.embedding_space import OPENAI_PROVIDER, EmbeddingSpace
-from app.core.logging import get_logger
 from app.core.net import build_guarded_client
-from app.core.telemetry import CallOutcome, Provider, ProviderCall
 
 # The Responses client's primitives, reused rather than copied: one parser for
 # `Retry-After` and one bounded reader means one place each can be wrong.
@@ -73,6 +71,8 @@ from app.shared.exceptions import (
     RateLimitedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 
 logger = get_logger(__name__)
 

@@ -32,7 +32,7 @@ or a body. Those are asserted separately below, and the difference is the point
 rather than an exception to it.
 
 A canary does not replace the allowlist in `test_trace_privacy.py` or the
-cardinality tests over `app/core/metrics.py`. Those say what *is* allowed out.
+cardinality tests over `app/shared/observability/metrics.py`. Those say what *is* allowed out.
 This drives what is not allowed out straight past the exporters, which is the
 only way to find out whether the allowlist is doing anything.
 """
@@ -49,8 +49,13 @@ import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.telemetry import CallOutcome, Provider, ProviderCall, record_provider_call
-from app.core.tracing import JOB_OUTCOME, SpanKind, span
+from app.shared.observability.telemetry import (
+    CallOutcome,
+    Provider,
+    ProviderCall,
+    record_provider_call,
+)
+from app.shared.observability.tracing import JOB_OUTCOME, SpanKind, span
 from app.workers.dispatch import SUCCEEDED, job_span
 from app.workers.queue import JobEnvelope
 from tests.tracing_recorder import Recording, recording_spans
@@ -278,7 +283,7 @@ def test_a_logged_traceback_carries_no_frame_locals(
 ) -> None:
     """`logger.exception` writes a whole traceback into the log's `error` field.
 
-    That is deliberate — `app/core/logging.py` funnels every `exc_info`
+    That is deliberate — `app/shared/observability/logging.py` funnels every `exc_info`
     through `formatException`, and a traceback is what makes an incident
     answerable. It is also the field most likely to carry something it should
     not, and the assumption worth pinning down is *which* something.

@@ -1015,8 +1015,8 @@ Four things closed, in the order they depend on each other.
       point is the guard: `_reject_unbounded` refuses a UUID, an email address,
       a phone-shaped run of digits or anything longer than 96 characters *as a
       label value*, at the moment a sample is recorded. Label names are fixed at
-      declaration. It raises; `app/core/telemetry.py` swallows, so the guard is
-      testable and can never fail a request
+      declaration. It raises; `app/shared/observability/telemetry.py` swallows,
+      so the guard is testable and can never fail a request
 - [x] **`GET /metrics`** in Prometheus text 0.0.4: HTTP rate, latency and
       in-flight by route template; dependency readiness; queue pending,
       in-flight, delayed, dead-lettered and oldest-job age; worker heartbeats;

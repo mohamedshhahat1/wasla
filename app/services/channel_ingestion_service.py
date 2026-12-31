@@ -45,13 +45,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter, IdentityScopeRef
 from app.channels.inbound import Identifier, InboundEvent, InboundKind, ParsedDelivery
-from app.core.logging import get_logger
-from app.core.telemetry import (
-    record_inbound_outcomes,
-    record_inbound_refusals,
-    record_opt_outs,
-    record_status_resolutions,
-)
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.channel import ChannelConnection
@@ -84,6 +77,13 @@ from app.services.media_outcomes import MediaReason, status_for, text_for
 from app.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.services.owed_turns import owe_turn
 from app.shared.database.errors import is_data_exception
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_inbound_outcomes,
+    record_inbound_refusals,
+    record_opt_outs,
+    record_status_resolutions,
+)
 from app.workers.media_queue import MediaJob, MediaQueue
 from app.workers.queue import AgentJob, AgentQueue
 

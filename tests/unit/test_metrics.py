@@ -13,7 +13,7 @@ import uuid
 
 import pytest
 
-from app.core.metrics import (
+from app.shared.observability.metrics import (
     DEFAULT_LATENCY_BUCKETS,
     MAX_LABEL_VALUE_LENGTH,
     Counter,

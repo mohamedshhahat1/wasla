@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

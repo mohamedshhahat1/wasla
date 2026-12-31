@@ -1,6 +1,6 @@
 """The inbound counters' labels are closed, and closed to the right sets (OMNI-021).
 
-`app.core.telemetry` imports nothing from `app.channels`, so it restates the
+`app.shared.observability.telemetry` imports nothing from `app.channels`, so it restates the
 refusal reasons and outcomes it accepts. These tests hold the restatement equal
 to the vocabulary it mirrors, so a new refusal reason is counted under its own
 name rather than silently as `other` - and so no caller, and nothing a provider
@@ -14,8 +14,10 @@ from typing import Any
 import pytest
 
 from app.channels.inbound import RefusalReason
-from app.core import telemetry
-from app.core.telemetry import (
+from app.db.models.campaign import OptOutVia
+from app.db.models.channel import Channel
+from app.shared.observability import telemetry
+from app.shared.observability.telemetry import (
     INBOUND_OUTCOMES,
     INBOUND_REFUSAL_REASONS,
     OPT_OUT_VIAS,
@@ -24,8 +26,6 @@ from app.core.telemetry import (
     record_inbound_refusals,
     record_opt_outs,
 )
-from app.db.models.campaign import OptOutVia
-from app.db.models.channel import Channel
 
 
 def test_the_refusal_domain_is_the_adapters_vocabulary() -> None:
@@ -107,15 +107,15 @@ def test_the_census_stop_phrases_are_the_matchers() -> None:
 
 def test_the_campaign_metric_domains_are_the_vocabularies() -> None:
     """CMP-23: `wasla_campaign_stops_total{reason}` is `CampaignStopReason`, closed."""
-    from app.core.telemetry import CAMPAIGN_STOP_REASONS
     from app.db.models.campaign import CampaignStopReason
+    from app.shared.observability.telemetry import CAMPAIGN_STOP_REASONS
 
     assert frozenset(reason.value for reason in CampaignStopReason) == CAMPAIGN_STOP_REASONS
 
 
 def test_the_campaign_wait_domain_is_the_vocabulary() -> None:
     """TZ-03, LIM-04: `wasla_campaign_waits_total{reason}` is `CampaignWaitReason`, closed."""
-    from app.core.telemetry import CAMPAIGN_WAIT_REASONS
     from app.db.models.campaign import CampaignWaitReason
+    from app.shared.observability.telemetry import CAMPAIGN_WAIT_REASONS
 
     assert frozenset(reason.value for reason in CampaignWaitReason) == CAMPAIGN_WAIT_REASONS

@@ -7,7 +7,6 @@ import uuid
 import pytest
 from pydantic import ValidationError
 
-from app.core import telemetry
 from app.db.models.billing import TOPUP_LIMITS, LimitKey, Plan, PlanScope
 from app.db.models.topup import (
     ACTIVE_TOPUP_STATUSES,
@@ -20,6 +19,7 @@ from app.db.models.topup import (
 from app.schemas.custom_plan import CUSTOM_PLAN_KEYS, CustomPlanCreate
 from app.schemas.topup import TopupGrantCreate, TopupProductCreate
 from app.services.entitlement_service import Entitlement
+from app.shared.observability import telemetry
 
 PRODUCT = {
     "code": "ai-10k",

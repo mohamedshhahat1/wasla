@@ -48,10 +48,8 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.logging import get_logger
 from app.core.net import UnsafeUrlError, build_guarded_client
 from app.core.secure_compare import secrets_match
-from app.core.telemetry import CallOutcome, Provider, ProviderCall
 from app.db.models.invoice import PaymentStatus
 from app.integrations.billing.base import ProviderError
 from app.integrations.billing.checkout import (
@@ -70,6 +68,8 @@ from app.integrations.billing.checkout import (
     SavedMethodCharge,
     SavedPaymentMethod,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 
 logger = get_logger(__name__)
 

@@ -23,8 +23,6 @@ from sqlalchemy import ColumnElement, Select, and_, delete, false, func, or_, se
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_campaign_event
 from app.db.models.campaign import (
     Campaign,
     CampaignCreateKey,
@@ -37,6 +35,8 @@ from app.db.models.lead import Lead, LeadStatus
 from app.repositories.consent_repository import refused
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, escape_like
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_campaign_event
 
 logger = get_logger(__name__)
 

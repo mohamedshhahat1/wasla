@@ -49,8 +49,9 @@ wasla/
 |   |-- main.py              application factory
 |   |-- shared/              config/ (settings, meta_versions); exceptions; database/ (engine and
 |   |                         sessions, declarative base, mixins, repository base, cursors,
-|   |                         locks); the rest of core/ follows in phase 1
-|   |-- core/                logging, middleware, redis, storage, DI, security
+|   |                         locks); observability/ (logging, metrics, telemetry, tracing);
+|   |                         the rest of core/ follows in phase 1
+|   |-- core/                middleware, redis, storage, DI, security
 |   |-- db/                  models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
 |   |-- schemas/             Pydantic request/response contracts
@@ -899,7 +900,7 @@ An agent turn logs one summary event carrying the rounds taken, the tools run, w
 
 ### Metrics
 
-`GET /metrics` serves Prometheus text exposition 0.0.4. The registry is written in `app/core/metrics.py` rather than pulled in, and the reason is the label guard (ADR-072): a metrics library will accept `tenant_id` as a label, and the resulting cardinality explosion is silent, delayed by weeks, and untraceable to the line that caused it. `_reject_unbounded` refuses an identifier-shaped value — a UUID in any spelling, anything containing `@`, a phone-shaped run of digits, anything longer than 96 characters — at the moment a sample is recorded, and label names are fixed at declaration. It raises; every call site reaches it through `app/core/telemetry.py`, which swallows, so the guard is testable and instrumentation can never fail a request.
+`GET /metrics` serves Prometheus text exposition 0.0.4. The registry is written in `app/shared/observability/metrics.py` rather than pulled in, and the reason is the label guard (ADR-072): a metrics library will accept `tenant_id` as a label, and the resulting cardinality explosion is silent, delayed by weeks, and untraceable to the line that caused it. `_reject_unbounded` refuses an identifier-shaped value — a UUID in any spelling, anything containing `@`, a phone-shaped run of digits, anything longer than 96 characters — at the moment a sample is recorded, and label names are fixed at declaration. It raises; every call site reaches it through `app/shared/observability/telemetry.py`, which swallows, so the guard is testable and instrumentation can never fail a request.
 
 Signals come from two places, and which one follows from whether the producing process serves HTTP (ADR-069). The API records its own request path in process, so each replica is an ordinary scrape target. The worker serves no HTTP — its health probe is a command for that reason — so it writes job outcomes and provider call results into Redis and the API renders them; queue depths, retry depths, dead-letter depths and heartbeat freshness are read live from Redis at scrape time, because they are gauges of what is true now. Giving the worker a listener would hand an attack surface to the container holding the Meta token, the OpenAI key and the Paymob secret.
 

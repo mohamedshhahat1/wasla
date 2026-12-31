@@ -41,7 +41,7 @@ keeps only what one process knows about itself: its connection pool, open
 streams, requests and errors. A new per-process metric joins the list in
 `prometheus.yml`; `tests/unit/test_scrape_config.py` fails until it does.
 
-**No metric carries an identifier as a label.** `app/core/metrics.py` refuses
+**No metric carries an identifier as a label.** `app/shared/observability/metrics.py` refuses
 one, and there is a test that proves it. No tenant id, no user id, no email
 address, no provider reference. The cardinality of every series here is bounded
 by the number of routes, operations and outcomes, not by the number of

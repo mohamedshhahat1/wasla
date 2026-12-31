@@ -19,14 +19,14 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.logging import get_logger
-from app.core.telemetry import CallOutcome, Provider, ProviderCall
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
     RateLimitedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import CallOutcome, Provider, ProviderCall
 
 logger = get_logger(__name__)
 

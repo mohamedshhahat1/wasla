@@ -64,7 +64,7 @@ dependencies = [
     # batching processor, and the OTLP/HTTP exporter, which is the protocol
     # every collector speaks and the one that needs no gRPC stack. The
     # `-instrumentation-*` packages are deliberately absent - see the argument
-    # in `app/core/tracing.py`: each of them exports request paths, full URLs
+    # in `app/shared/observability/tracing.py`: each of them exports request paths, full URLs
     # or SQL text by default, and the privacy control would then be a setting
     # in a package this repository does not own.
     "opentelemetry-api>=1.44,<2",

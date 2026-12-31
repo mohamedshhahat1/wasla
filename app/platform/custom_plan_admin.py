@@ -34,8 +34,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_custom_plan
 from app.db.models.audit import AuditAction
 from app.db.models.billing import (
     RESOURCE_LIMITS,
@@ -87,6 +85,8 @@ from app.services.entitlement_terms import ordered, term_channel_types, term_lim
 from app.services.plan_catalog import PlanCatalog
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError, WaslaError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_custom_plan
 
 logger = get_logger(__name__)
 

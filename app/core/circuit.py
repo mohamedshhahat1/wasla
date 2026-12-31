@@ -24,8 +24,8 @@ from typing import Any, Final, cast
 
 from redis.asyncio import Redis
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_circuit_opened
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_circuit_opened
 
 logger = get_logger(__name__)
 

@@ -20,12 +20,12 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.core.logging import get_logger
-from app.core.tracing import DB_SYSTEM, DB_SYSTEM_VALUE, span
 from app.shared.config.settings import Settings
 from app.shared.database.after_commit import run_committed
 from app.shared.database.pgvector_version import pgvector_problem
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.tracing import DB_SYSTEM, DB_SYSTEM_VALUE, span
 
 logger = get_logger(__name__)
 

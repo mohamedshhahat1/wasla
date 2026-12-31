@@ -32,10 +32,10 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, null, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from app.core.logging import get_logger
 from app.db.models.channel import Channel
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind, ChannelEventState
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

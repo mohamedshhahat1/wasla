@@ -64,12 +64,12 @@ def build_document() -> dict[str, Any]:
 def build_event_types() -> dict[str, Any]:
     """The stream's event types and close reasons, from the code that sends them."""
     from app.core.events import CLOSED, EVENT_TYPES, RESYNC
-    from app.core.telemetry import BILLING_OUTCOMES
+    from app.shared.observability.telemetry import BILLING_OUTCOMES
 
     return {
         "event_types": sorted(EVENT_TYPES),
         # The only closed list of close reasons is the label domain of the
-        # counter every close increments (`app/core/telemetry.py`).
+        # counter every close increments (`app/shared/observability/telemetry.py`).
         "close_reasons": sorted(BILLING_OUTCOMES["wasla_events_stream_closed_total"]),
         "stream_frames": sorted({CLOSED, RESYNC}),
     }

@@ -17,10 +17,10 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from app.core.metrics import REGISTRY
 from app.core.request_metrics import UNMATCHED
 from app.main import create_app
 from app.shared.config.settings import Settings
+from app.shared.observability.metrics import REGISTRY
 from tests.conftest import FakeDependency
 from tests.fake_queue_redis import FakeQueueRedis
 
@@ -233,8 +233,8 @@ async def test_instrumentation_never_fails_a_business_request(
     def explode(*args: object, **kwargs: object) -> None:
         raise RuntimeError("the metrics backend is on fire")
 
-    monkeypatch.setattr("app.core.telemetry.HTTP_REQUESTS.increment", explode)
-    monkeypatch.setattr("app.core.telemetry.HTTP_LATENCY.observe", explode)
+    monkeypatch.setattr("app.shared.observability.telemetry.HTTP_REQUESTS.increment", explode)
+    monkeypatch.setattr("app.shared.observability.telemetry.HTTP_LATENCY.observe", explode)
 
     response = await metrics_client.get("/health")
 

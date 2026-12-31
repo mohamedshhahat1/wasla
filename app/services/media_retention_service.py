@@ -51,12 +51,12 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.core.storage import MediaStorage, StorageError
 from app.db.models.campaign_media import CampaignHeaderMedia
 from app.db.models.media import MediaStorageState, MessageMedia
 from app.repositories.campaign_media_repository import PlatformCampaignMediaRepository
 from app.repositories.media_repository import PlatformMediaRepository
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

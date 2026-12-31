@@ -25,7 +25,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.core.logging import JsonFormatter
 from app.integrations.openai.client import (
     FALLBACK_MAX_OUTPUT_TOKENS,
     MAX_RETRY_AFTER_SECONDS,
@@ -47,6 +46,7 @@ from app.shared.exceptions import (
     RateLimitedError,
     ValidationError,
 )
+from app.shared.observability.logging import JsonFormatter
 
 SENTINEL_KEY = "sk-AUDIT-SENTINEL-0123456789"
 HELLO = [Turn(role="user", text="hello")]

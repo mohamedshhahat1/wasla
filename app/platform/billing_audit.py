@@ -19,10 +19,10 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import request_id_var
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.user import User
 from app.services.audit_service import AuditTrail
+from app.shared.observability.logging import request_id_var
 
 # Keys that must never reach an audit row, however a caller built its dict.
 _SECRET_MARKERS: Final = (

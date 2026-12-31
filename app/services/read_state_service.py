@@ -26,7 +26,6 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.conversation import Conversation, Message, MessageOrigin, MessageStatus
 from app.db.models.user import User
 from app.repositories.conversation_repository import ConversationRepository
@@ -37,6 +36,7 @@ from app.repositories.read_state_repository import (
 )
 from app.services.inbox_service import STALE_ASSIGNMENT, InboxService
 from app.shared.exceptions import ConflictError, NotFoundError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

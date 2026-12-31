@@ -37,12 +37,12 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.core.logging import get_logger
 from app.core.storage import MediaStorage, build_media_storage
-from app.core.telemetry import record_upload_reconciliation
 from app.services.media_upload_service import MediaUploadReconciler, ReconciliationOutcome
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_upload_reconciliation
 
 logger = get_logger(__name__)
 

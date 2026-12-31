@@ -17,15 +17,6 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.metrics import MetricsRegistry
-from app.core.telemetry import (
-    REDIS_COUNTERS,
-    read_redis_counters,
-    record_capacity_disables,
-    record_capacity_reduction,
-    record_entitlement_refusal,
-    set_counter_sink,
-)
 from app.db.models.agent_turn import AgentTurn, AITurnReleaseReason
 from app.db.models.billing import LimitKey, SubscriptionStatus
 from app.db.models.channel import Channel
@@ -38,6 +29,15 @@ from app.services.channel_capacity import (
     ChannelTypeNotAllowedError,
 )
 from app.services.metrics_service import MetricsService
+from app.shared.observability.metrics import MetricsRegistry
+from app.shared.observability.telemetry import (
+    REDIS_COUNTERS,
+    read_redis_counters,
+    record_capacity_disables,
+    record_capacity_reduction,
+    record_entitlement_refusal,
+    set_counter_sink,
+)
 from app.workers.billing_worker import BillingWorker
 from tests.integration.ai_harness import (
     DEFAULT_REPLY,

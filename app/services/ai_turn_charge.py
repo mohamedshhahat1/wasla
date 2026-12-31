@@ -33,11 +33,11 @@ from sqlalchemy import select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_ai_turn_charge
 from app.db.models.agent_turn import AgentTurn, AITurnChargeState, AITurnReleaseReason
 from app.db.models.conversation import Conversation
 from app.db.models.usage import UsageEvent, UsageEventType, unit_for
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_ai_turn_charge
 
 logger = get_logger(__name__)
 

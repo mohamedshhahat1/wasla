@@ -27,16 +27,16 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 from redis.asyncio import Redis
 
-from app.core import telemetry
-from app.core.metrics import MetricsRegistry
-from app.core.telemetry import (
+from app.services.metrics_service import MetricsService
+from app.shared.observability import telemetry
+from app.shared.observability.metrics import MetricsRegistry
+from app.shared.observability.telemetry import (
     COUNTER_PREFIX,
     REDIS_COUNTERS,
     REDIS_HISTOGRAMS,
     record_payment_reconciliation,
     set_counter_sink,
 )
-from app.services.metrics_service import MetricsService
 from tests.redis_url import redis_url_for
 
 pytestmark = pytest.mark.integration

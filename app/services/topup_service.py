@@ -24,8 +24,6 @@ from typing import Final
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_topup_checkout
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import SubscriptionStatus
 from app.db.models.channel import Channel
@@ -53,6 +51,8 @@ from app.shared.exceptions import (
     TopupNotAvailableError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_topup_checkout
 
 logger = get_logger(__name__)
 

@@ -52,10 +52,8 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.core.redis import RedisClient
 from app.core.storage import MediaStorage, build_media_storage
-from app.core.tracing import JOB_OUTCOME
 from app.db.models.media import MessageMedia
 from app.integrations.openai.client import ResponsesClient
 from app.integrations.openai.client import build_http_client as build_openai_client
@@ -68,6 +66,8 @@ from app.services.media_reader import MediaReader
 from app.services.media_service import MediaService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.tracing import JOB_OUTCOME
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

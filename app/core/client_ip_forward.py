@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final, Protocol
 
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 
@@ -198,7 +198,7 @@ def record_forward(verdict: ForwardVerdict) -> None:
     that was never attempted is not counted when the feature is off, so a
     deployment without a frontend does not count every request.
     """
-    from app.core.telemetry import observe_client_ip_forward
+    from app.shared.observability.telemetry import observe_client_ip_forward
 
     observe_client_ip_forward(verdict.result.value)
     if verdict.result in (ForwardResult.VALID, ForwardResult.ABSENT):

@@ -43,13 +43,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.embedding_space import EmbeddingSpace
-from app.core.logging import get_logger
 from app.core.storage import MediaStorage, StorageError, build_key, write_object
-from app.core.telemetry import (
-    record_extraction_warnings,
-    record_format_refusal,
-    record_replacement,
-)
 from app.core.text_safety import has_visible_content, storable_problem
 from app.db.models.audit import AuditAction
 from app.db.models.billing import LimitKey
@@ -92,6 +86,12 @@ from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ValidationError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_extraction_warnings,
+    record_format_refusal,
+    record_replacement,
+)
 from app.workers.ingestion_queue import IngestionJob, IngestionQueue
 
 logger = get_logger(__name__)

@@ -15,9 +15,9 @@ from typing import Any
 
 import yaml
 
-from app.core import telemetry
-from app.core.metrics import Counter, Gauge, Histogram
 from app.services.metrics_service import POOL_GAUGES
+from app.shared.observability import telemetry
+from app.shared.observability.metrics import Counter, Gauge, Histogram
 
 CONFIG = Path(__file__).parents[2] / "deploy" / "monitoring" / "prometheus.yml"
 

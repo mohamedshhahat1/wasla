@@ -28,8 +28,6 @@ import random
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.core.logging import get_logger
-from app.core.telemetry import CallOutcome, Provider, ProviderCall, record_provider_call
 from app.db.models.email import OutboundEmail
 from app.integrations.email import build_email_provider
 from app.integrations.email.base import (
@@ -46,6 +44,13 @@ from app.services.email_service import open_email_context, take_locale
 from app.services.email_templates import EmailTemplate, render
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    CallOutcome,
+    Provider,
+    ProviderCall,
+    record_provider_call,
+)
 
 logger = get_logger(__name__)
 

@@ -20,9 +20,9 @@ from dataclasses import dataclass
 from time import perf_counter
 from typing import Literal
 
-from app.core.logging import get_logger
-from app.core.telemetry import observe_dependency
 from app.shared.exceptions import WaslaError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_dependency
 
 logger = get_logger(__name__)
 

@@ -35,19 +35,6 @@ from sqlalchemy.pool import QueuePool
 from app.channels.policy import ChannelState
 from app.channels.registry import default_registry
 from app.core.embedding_space import EmbeddingSpace
-from app.core.logging import get_logger
-from app.core.metrics import (
-    REGISTRY,
-    MetricsRegistry,
-    render_gauge_lines,
-    render_histogram_lines,
-)
-from app.core.telemetry import (
-    REDIS_COUNTERS,
-    REDIS_HISTOGRAMS,
-    read_redis_counters,
-    read_redis_histograms,
-)
 from app.db.models.channel import Channel
 from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
@@ -71,6 +58,19 @@ from app.services.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
 from app.services.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.metrics import (
+    REGISTRY,
+    MetricsRegistry,
+    render_gauge_lines,
+    render_histogram_lines,
+)
+from app.shared.observability.telemetry import (
+    REDIS_COUNTERS,
+    REDIS_HISTOGRAMS,
+    read_redis_counters,
+    read_redis_histograms,
+)
 from app.workers.heartbeat import heartbeat_key
 from app.workers.inbound_recovery import unprocessed_since
 from app.workers.ingestion_recovery import unindexed_since

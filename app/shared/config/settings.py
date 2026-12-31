@@ -397,7 +397,7 @@ class Settings(BaseSettings):
     # Whether this process serves `/metrics`. On by default: an operator who
     # has to switch telemetry on is an operator who will not have it during
     # the first incident. The endpoint carries no customer data by
-    # construction - `app.core.metrics` refuses an identifier as a label - and
+    # construction - `app.shared.observability.metrics` refuses an identifier as a label - and
     # `nginx.conf` refuses the path on the public listener, so what it exposes
     # is reachable from the internal network and from nowhere else (ADR-070).
     metrics_enabled: bool = True

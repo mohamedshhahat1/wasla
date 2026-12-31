@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from app.core.tracing import (
+from app.shared.observability.tracing import (
     JOB_ATTEMPT,
     QUEUE,
     TRACEPARENT,

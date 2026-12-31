@@ -24,10 +24,8 @@ from typing import Any
 import httpx
 import pytest
 
-import app.core.telemetry as telemetry
+import app.shared.observability.telemetry as telemetry
 from app.core.embedding_space import EmbeddingSpace
-from app.core.logging import JsonFormatter
-from app.core.telemetry import CallOutcome
 from app.integrations.openai.embeddings import (
     EMBED_INGEST,
     EMBED_QUERY,
@@ -42,6 +40,8 @@ from app.integrations.openai.embeddings import (
     validate_vector,
 )
 from app.shared.exceptions import ExternalServiceError, RateLimitedError, ValidationError
+from app.shared.observability.logging import JsonFormatter
+from app.shared.observability.telemetry import CallOutcome
 
 MODEL = "text-embedding-3-small"
 WIDTH = 8

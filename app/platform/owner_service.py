@@ -27,7 +27,6 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import PlatformRole
 from app.db.models.user import User
@@ -38,6 +37,7 @@ from app.platform.hierarchy import (
 )
 from app.services.audit_service import AuditTrail
 from app.shared.exceptions import ValidationError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

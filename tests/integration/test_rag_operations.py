@@ -26,15 +26,15 @@ import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import select, text
 
-from app.core.logging import JsonFormatter
 from app.core.redis import RedisClient
-from app.core.telemetry import read_redis_counters, set_counter_sink
 from app.db.models.audit import AuditLog
 from app.db.models.knowledge import GenerationState
 from app.services.document_indexing import committed_units, run_indexing
 from app.services.knowledge_service import KnowledgeService, content_hash
 from app.services.metrics_service import MetricsService
 from app.services.retrieval_service import KnowledgeSearchUnavailableError, RetrievalService
+from app.shared.observability.logging import JsonFormatter
+from app.shared.observability.telemetry import read_redis_counters, set_counter_sink
 from app.workers.ingestion_queue import INGESTION_NAMESPACE
 from app.workers.queues import (
     failed_documents,
@@ -363,7 +363,7 @@ async def test_the_knowledge_tables_hold_every_invariant_after_real_indexing(
 async def test_a_search_records_its_best_distance_drops_and_context_without_text(
     indexing: Indexing, counters: Redis, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from app.core.telemetry import read_redis_histograms
+    from app.shared.observability.telemetry import read_redis_histograms
 
     tenant_id = await indexing.workspace()
     await indexing.submit(tenant_id)

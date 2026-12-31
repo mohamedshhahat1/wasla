@@ -37,7 +37,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.policy import PolicyRefusalError, require_sendable_media
 from app.core.filenames import require_storable_filename
-from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES
 from app.core.media_types import resolve as resolve_media_type
 from app.core.storage import MediaStorage, StorageError, build_key, write_object
@@ -60,6 +59,7 @@ from app.shared.exceptions import (
     PlanLimitExceededError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

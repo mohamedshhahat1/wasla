@@ -13,8 +13,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.core.metrics import MetricsRegistry
-from app.core.telemetry import (
+from app.services.metrics_service import MetricsService
+from app.shared.observability.metrics import MetricsRegistry
+from app.shared.observability.telemetry import (
     CallOutcome,
     JobOutcome,
     Provider,
@@ -22,7 +23,6 @@ from app.core.telemetry import (
     record_provider_call,
     set_counter_sink,
 )
-from app.services.metrics_service import MetricsService
 from app.workers.heartbeat import heartbeat_key
 from app.workers.queue import QUEUES, AgentJob, AgentQueue, JobEnvelope
 from app.workers.retry import FailureCategory

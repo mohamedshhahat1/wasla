@@ -17,9 +17,9 @@ import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
 
-from app.core.telemetry import read_redis_counters, set_counter_sink
 from app.db.models.conversation import ConversationMode
 from app.services.knowledge_service import KnowledgeService
+from app.shared.observability.telemetry import read_redis_counters, set_counter_sink
 from tests.fake_embeddings import FAKE_MODEL, FakeEmbeddings
 from tests.fakes import as_embeddings
 from tests.integration.ai_harness import (

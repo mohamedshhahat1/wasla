@@ -1422,7 +1422,7 @@ groups:
           runbook: docs/RUNBOOK.md
 
   # Commercial billing (BILL-14). Every figure here is a closed-label counter or
-  # the hosted-payment age histogram from app/core/telemetry.py; none carries a
+  # the hosted-payment age histogram from app/shared/observability/telemetry.py; none carries a
   # workspace, an invoice, a payment, an amount or a provider reference. The
   # durable record of each money incident is the billing_incidents table - the
   # alert says one exists, /api/v1/platform/billing/incidents says which.

@@ -20,8 +20,6 @@ from redis.asyncio import Redis
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.core.metrics import MetricsRegistry
-from app.core.telemetry import MEDIA_OUTCOMES, set_counter_sink
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -41,6 +39,8 @@ from app.services.media_outcomes import MediaReason
 from app.services.metrics_service import MetricsService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.metrics import MetricsRegistry
+from app.shared.observability.telemetry import MEDIA_OUTCOMES, set_counter_sink
 from tests import media_harness as h
 from tests.redis_url import redis_url_for
 from tests.workspace_timezone import TEST_TIMEZONE

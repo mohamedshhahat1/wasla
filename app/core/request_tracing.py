@@ -16,7 +16,7 @@ This middleware sits *outside* the metrics middleware, so that everything the
 metrics middleware measures happens inside the span, and a request that the
 body-size limit or the timeout rejects still produces one.
 
-No inbound trace context is honoured — see `app/core/tracing.py` for why every
+No inbound trace context is honoured — see `app/shared/observability/tracing.py` for why every
 API request starts a new trace.
 """
 
@@ -28,7 +28,7 @@ from starlette.responses import Response
 from starlette.types import ASGIApp
 
 from app.core.request_metrics import UNMATCHED, normalise_method, route_template
-from app.core.tracing import HTTP_METHOD, HTTP_ROUTE, HTTP_STATUS, SpanKind, span
+from app.shared.observability.tracing import HTTP_METHOD, HTTP_ROUTE, HTTP_STATUS, SpanKind, span
 
 
 class RequestTracingMiddleware(BaseHTTPMiddleware):

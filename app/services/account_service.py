@@ -41,14 +41,12 @@ from datetime import UTC, datetime
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.core.reauth import ReauthProofStore, ReauthPurpose
 from app.core.security import (
     hash_password,
     validate_password_strength,
     verify_password,
 )
-from app.core.telemetry import observe_lifecycle_event
 from app.db.models import MembershipStatus, Tenant, TenantStatus
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.enums import PlatformRole
@@ -72,6 +70,8 @@ from app.shared.exceptions import (
     NotFoundError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_lifecycle_event
 
 logger = get_logger(__name__)
 

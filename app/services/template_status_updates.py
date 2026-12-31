@@ -31,12 +31,12 @@ from collections.abc import Iterable
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_template_status_update
 from app.db.models.whatsapp import WhatsAppAccount
 from app.integrations.whatsapp.payload import TemplateStatusEvent
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.template_service import META_STATUSES
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_template_status_update
 
 logger = get_logger(__name__)
 

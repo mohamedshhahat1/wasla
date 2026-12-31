@@ -68,11 +68,9 @@ from app.channels.media import (
     MediaUnavailableError,
 )
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError, default_registry
-from app.core.logging import get_logger
 from app.core.media_types import SNIFF_BYTES, MediaTypeError
 from app.core.media_types import resolve as resolve_media_type
 from app.core.storage import MediaStorage, StorageError, build_key
-from app.core.telemetry import record_media_outcome
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.channel import Channel
@@ -117,6 +115,8 @@ from app.shared.exceptions import (
     PlanLimitExceededError,
     RateLimitedError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_media_outcome
 
 logger = get_logger(__name__)
 

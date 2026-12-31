@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Final, Literal, Self
 
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -50,8 +50,6 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import observe_lifecycle_event
 from app.core.timezones import validated as validated_timezone
 from app.db.models import Membership, MembershipStatus, Tenant, TenantRole, User
 from app.db.models.audit import AuditAction, AuditActorKind
@@ -81,6 +79,8 @@ from app.shared.exceptions import (
     PermissionDeniedError,
     ValidationError,
 )
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_lifecycle_event
 
 logger = get_logger(__name__)
 

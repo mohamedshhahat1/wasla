@@ -40,7 +40,6 @@ from sqlalchemy.pool import QueuePool
 
 from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
 from app.agents.registry import ToolRegistry
-from app.core.metrics import MetricsRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.billing import (
     BillingInterval,
@@ -73,6 +72,7 @@ from app.services.metrics_service import API_ROLE, MetricsService
 from app.services.recurring_service import RecurringService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.metrics import MetricsRegistry
 from tests.billing_fixtures import erase_ledger
 from tests.fakes import as_recurring, as_responses
 from tests.payment_tokens import PROTECTOR, saved_card

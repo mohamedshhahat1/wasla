@@ -24,10 +24,7 @@ from __future__ import annotations
 
 import asyncio
 
-from app.core.logging import get_logger
 from app.core.redis import RedisClient
-from app.core.telemetry import record_ingestion_outcome
-from app.core.tracing import JOB_OUTCOME
 from app.db.models.knowledge import EMBEDDING_DIMENSIONS
 from app.integrations.openai.embeddings import (
     EMBED_INGEST,
@@ -38,6 +35,9 @@ from app.services.document_indexing import IndexingOutcome, committed_units, run
 from app.services.embedding_spaces import next_space_client
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_ingestion_outcome
+from app.shared.observability.tracing import JOB_OUTCOME
 from app.workers.dispatch import (
     SUCCEEDED,
     JobIdentity,

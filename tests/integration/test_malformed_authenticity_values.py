@@ -30,8 +30,8 @@ from httpx import AsyncClient
 
 from app.api.v1.webhooks import get_ingestion_service
 from app.core.dependencies import get_settings_from_state
-from app.core.telemetry import AUTH_SECURITY_EVENTS, UNHANDLED_ERRORS
 from app.shared.config.settings import Settings
+from app.shared.observability.telemetry import AUTH_SECURITY_EVENTS, UNHANDLED_ERRORS
 
 pytestmark = pytest.mark.integration
 

@@ -31,7 +31,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.inbound import InboundEvent
 from app.channels.metering import message_meters
-from app.core.logging import get_logger
 from app.db.models.channel import ChannelConnection
 from app.db.models.conversation import (
     Conversation,
@@ -53,6 +52,7 @@ from app.services.campaign_results import attribute_reply
 from app.services.contact_identity_service import SenderResolution
 from app.services.provider_feedback import act_on_failed_status
 from app.services.usage_service import UsageRecorder
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -37,12 +37,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import (
-    record_campaign_stop,
-    record_opt_outs,
-    record_template_status_update,
-)
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.campaign import (
     Campaign,
@@ -61,6 +55,12 @@ from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
 from app.services.audit_service import AuditTrail
 from app.services.opt_out import record_opt_out
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_campaign_stop,
+    record_opt_outs,
+    record_template_status_update,
+)
 
 logger = get_logger(__name__)
 

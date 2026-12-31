@@ -11,9 +11,9 @@ from typing import Final
 
 from redis.asyncio import Redis
 
-from app.core.logging import get_logger
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

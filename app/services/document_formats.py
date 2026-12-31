@@ -36,7 +36,6 @@ import sys
 from pathlib import Path
 from typing import Final
 
-from app.core.logging import get_logger
 from app.db.models.knowledge import DocumentSource
 from app.services import extraction
 from app.services.extraction import DocumentTooLargeError, UnreadableDocumentError
@@ -55,6 +54,7 @@ from app.services.knowledge_limits import (
 )
 from app.services.office_extract_child import cell_text, render_row
 from app.shared.exceptions import ValidationError, WaslaError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

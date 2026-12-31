@@ -35,7 +35,7 @@ from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

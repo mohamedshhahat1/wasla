@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError
 
-from app.core.logging import get_logger
 from app.db.models.channel import Channel
 from app.db.models.whatsapp import (
     WhatsAppAccount,
@@ -28,6 +27,7 @@ from app.repositories.channel_event_repository import (
 )
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError
+from app.shared.observability.logging import get_logger
 
 if TYPE_CHECKING:
     from app.services.channel_capacity import ChannelSlot

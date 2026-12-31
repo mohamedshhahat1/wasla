@@ -40,9 +40,9 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.email import EmailStatus
 from app.repositories.email_repository import EmailOutboxRepository
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

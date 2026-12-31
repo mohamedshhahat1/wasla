@@ -12,8 +12,8 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
-from app.core.logging import bind_log_context, clear_log_context, get_logger
 from app.core.proxy import is_trusted_peer, parse_trusted_proxies
+from app.shared.observability.logging import bind_log_context, clear_log_context, get_logger
 
 logger = get_logger(__name__)
 

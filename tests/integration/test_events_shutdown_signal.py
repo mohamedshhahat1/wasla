@@ -36,12 +36,12 @@ import httpx
 import pytest
 from redis.asyncio import Redis
 
-from app.core.telemetry import COUNTER_PREFIX
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.user import User
 from app.services.realtime import issue_ticket
 from app.shared.database.session import Database
+from app.shared.observability.telemetry import COUNTER_PREFIX
 from tests.integration.campaign_harness import USER_DOMAIN, FakeMeta, erase, worker
 from tests.integration.sequence_harness import World, build
 from tests.redis_url import shared_redis_url

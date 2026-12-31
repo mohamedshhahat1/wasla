@@ -41,7 +41,7 @@ from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.base import NO_VALUE
 
-from app.core.logging import get_logger
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 
@@ -274,7 +274,10 @@ def _after_rollback(session: Session) -> None:
 
 
 async def _publish(redis: Redis, hints: list[RealtimeEvent]) -> None:
-    from app.core.telemetry import record_events_publish_failed, record_events_published
+    from app.shared.observability.telemetry import (
+        record_events_publish_failed,
+        record_events_published,
+    )
 
     for hint in hints:
         key = stream_key(hint.tenant_id)

@@ -48,10 +48,10 @@ from typing import Final
 
 from redis.exceptions import RedisError
 
-from app.core.logging import get_logger
 from app.core.redis import RedisClient
-from app.core.telemetry import observe_auth_event
 from app.shared.exceptions import RateLimitedError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import observe_auth_event
 
 logger = get_logger(__name__)
 

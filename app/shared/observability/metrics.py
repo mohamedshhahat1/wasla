@@ -15,7 +15,7 @@ silently, weeks after the line was written. `_reject_unbounded` therefore
 refuses anything that looks like an identifier - a UUID, an address, a long
 string, a phone-shaped run of digits - at the moment a sample is recorded. It
 raises, so a test can prove the guard works; every call site in the
-application goes through `app.core.telemetry`, which swallows, so a metric can
+application goes through `app.shared.observability.telemetry`, which swallows, so a metric can
 never take a request down with it.
 
 The exposition format is Prometheus text 0.0.4, which is what almost anything
@@ -98,7 +98,7 @@ class MetricLabelError(ValueError):
 
     Raised, not logged. The guard is only worth having if something fails when
     it trips, and the place that must not fail - the request path - reaches
-    metrics through `app.core.telemetry`, which contains this.
+    metrics through `app.shared.observability.telemetry`, which contains this.
     """
 
 

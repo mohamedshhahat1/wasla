@@ -21,11 +21,11 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.crypto import CONNECTION_BOUND, CredentialCipher, CredentialDecryptionError
-from app.core.logging import get_logger
 from app.db.models.channel import Channel
 from app.db.models.whatsapp import WhatsAppAccount
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

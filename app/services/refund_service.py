@@ -40,8 +40,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import record_billing_refund
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing_incident import BillingIncidentKind
 from app.db.models.invoice import Payment
@@ -52,6 +50,8 @@ from app.repositories.invoice_repository import InvoiceRepository, PaymentReposi
 from app.services.audit_service import AuditTrail
 from app.services.billing_incident_service import raise_incident
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import record_billing_refund
 
 logger = get_logger(__name__)
 

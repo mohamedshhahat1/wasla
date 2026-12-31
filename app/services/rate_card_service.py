@@ -31,7 +31,6 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.rate_card import (
     MAX_MARKET_LENGTH,
@@ -44,6 +43,7 @@ from app.db.models.user import User
 from app.services.audit_service import AuditTrail
 from app.services.pricing_markets import OTHER_MARKET, default_market_map
 from app.shared.exceptions import NotFoundError, ValidationError
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

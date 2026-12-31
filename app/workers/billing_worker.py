@@ -35,12 +35,6 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
-from app.core.telemetry import (
-    record_ai_turn_charge,
-    record_payment_reconciliation,
-    record_topup_purchase,
-)
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import (
     LimitKey,
@@ -82,6 +76,12 @@ from app.services.subscription_service import roll_over
 from app.services.topup_ledger import move as move_topup
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
+from app.shared.observability.logging import get_logger
+from app.shared.observability.telemetry import (
+    record_ai_turn_charge,
+    record_payment_reconciliation,
+    record_topup_purchase,
+)
 
 logger = get_logger(__name__)
 
@@ -1263,7 +1263,7 @@ class BillingWorker:
             )
             return
         if created:
-            from app.core.telemetry import record_billing_renewal
+            from app.shared.observability.telemetry import record_billing_renewal
 
             await record_billing_renewal("invoiced")
 

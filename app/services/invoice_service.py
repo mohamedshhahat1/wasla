@@ -40,7 +40,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.logging import get_logger
 from app.db.models.billing import Plan, PlanPrice, PlanVersion, Subscription
 from app.db.models.invoice import (
     Invoice,
@@ -56,6 +55,7 @@ from app.integrations.billing.paymob import PAYMOB_PROVIDER
 from app.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.repositories.usage_repository import UsageEventRepository
 from app.shared.exceptions import ConflictError, ValidationError
+from app.shared.observability.logging import get_logger
 
 if TYPE_CHECKING:
     from app.services.settlement_service import InvoiceSettlement

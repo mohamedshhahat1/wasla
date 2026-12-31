@@ -18,9 +18,9 @@ from typing import Any, Final
 
 import httpx
 
-from app.core.logging import get_logger
 from app.core.net import UnsafeUrlError, build_guarded_client
 from app.integrations.email.base import EmailMessage, EmailSendResult, EmailSendState
+from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
 

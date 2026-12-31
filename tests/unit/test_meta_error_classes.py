@@ -25,10 +25,10 @@ from app.channels.outcomes import (
     ProviderConnectionRefusedError,
     SendNotAttemptedError,
 )
-from app.core import telemetry
 from app.integrations.meta.errors import MetaErrorClass, classify_meta_error
 from app.integrations.whatsapp.client import WhatsAppClient
 from app.shared.exceptions import RateLimitedError
+from app.shared.observability import telemetry
 
 # ------------------------------------------------------------ the table
 
