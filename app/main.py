@@ -16,6 +16,7 @@ from app import __version__
 from app.api import health, metrics
 from app.api.v1 import api_router
 from app.bootstrap.realtime import install as install_events
+from app.bootstrap.wiring import install as install_ports
 from app.db import models as _registered_tables  # noqa: F401 - registers every table
 from app.modules.knowledge.api import NEXT_CURSOR_HEADER
 from app.modules.notifications.providers import (
@@ -119,6 +120,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Build a configured application instance."""
     resolved = settings or get_settings()
     configure_logging(resolved)
+    # Before anything is served: an empty port stops the process here.
+    install_ports()
     # The realtime collectors, once per process: they only stage hints on a
     # session, and publish nothing until a sink is set (ADR-155).
     install_events()

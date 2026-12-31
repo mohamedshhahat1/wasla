@@ -72,6 +72,7 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
+from app.bootstrap.wiring import install as install_ports
 from app.modules.channels.repositories.whatsapp_repository import InboundEventSweep
 from app.modules.conversations.repositories.conversation_repository import (
     UnresolvedOutboundDirectory,
@@ -876,6 +877,7 @@ async def run(argv: Sequence[str] | None = None) -> int:
     arguments = build_parser().parse_args(argv)
     settings = get_settings()
     configure_logging(settings)
+    install_ports()
 
     # The two database-backed commands build no Redis client and the three
     # queue commands build no database pool, so neither half of the deployment

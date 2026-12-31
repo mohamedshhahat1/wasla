@@ -8,6 +8,7 @@ the `__main__` guard, so a new script is classified by failing until it is.
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Final
 
@@ -83,3 +84,60 @@ def database_processes(root: Path = ROOT) -> dict[str, str]:
 
 def module_name(path: str) -> str:
     return path.removesuffix(".py").replace("/", ".")
+
+
+#: Reaches ports by its imports, and never asks one.
+ASKS_NO_PORT: Final = {
+    "app/workers/health.py": "reads the workers' heartbeats from Redis",
+}
+
+
+def _imported(tree: ast.Module) -> Iterator[str]:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            yield from (alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            yield node.module
+            yield from (f"{node.module}.{alias.name}" for alias in node.names)
+
+
+def reaches(path: str, root: Path = ROOT) -> set[str]:
+    """Every file of this repository `path` can import, wherever the import is written."""
+    seen: set[str] = set()
+    pending = [path]
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        for module in _imported(ast.parse((root / current).read_text(encoding="utf-8"))):
+            stem = module.replace(".", "/")
+            pending += [
+                candidate
+                for candidate in (f"{stem}.py", f"{stem}/__init__.py")
+                if module.split(".")[0] in ("app", "scripts", "tests")
+                and (root / candidate).is_file()
+            ]
+    return seen
+
+
+def reaches_a_port(path: str, root: Path = ROOT) -> bool:
+    return any(
+        file.startswith("app/modules/") and file.endswith("/ports.py")
+        for file in reaches(path, root)
+    )
+
+
+def installs_ports(tree: ast.Module) -> bool:
+    """Whether a file calls `install` of `app.bootstrap.wiring`, by whatever name."""
+    names = {
+        alias.asname or alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "app.bootstrap.wiring"
+        for alias in node.names
+        if alias.name == "install"
+    }
+    return any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in names
+        for node in ast.walk(tree)
+    )

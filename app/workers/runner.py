@@ -28,6 +28,7 @@ from typing import Final, Protocol
 
 import app.db.models  # noqa: F401 - registers every table
 from app.bootstrap.realtime import install as install_events
+from app.bootstrap.wiring import install as install_ports
 from app.modules.billing.worker import BillingWorker
 from app.modules.campaigns.worker import CampaignWorker
 from app.modules.follow_ups.worker import FollowUpWorker
@@ -351,6 +352,7 @@ async def main() -> None:
     """Entry point for the worker container."""
     settings = get_settings()
     configure_logging(settings)
+    install_ports()
     # Before the infrastructure, so a worker that was asked to trace and cannot
     # refuses to start rather than working untraced. One service name for the
     # whole process, not one per loop: every selected kind runs here, and which one a

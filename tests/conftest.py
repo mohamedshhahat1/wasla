@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 # Aliased: the fixture below is also called `app`, and one name for both
 # made the module unreachable from inside it.
 import app as app_package
+from app.bootstrap.wiring import install as install_ports
 from app.main import create_app
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.billing.entitlements.entitlement_service import Entitlement
@@ -60,6 +61,10 @@ if _REPO_ROOT not in _APP_ROOT.parents:  # pragma: no cover - an environment fau
         f"({_REPO_ROOT}). A stale editable install is shadowing the working tree; "
         f"reinstall with `pip install -e .` from {_REPO_ROOT}."
     )
+
+
+# Services are tested without an application or a worker, and ask the same ports.
+install_ports()
 
 
 class FakeRedisCommands:
