@@ -25,6 +25,7 @@ from app.modules.conversations import ports as conversations
 from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.follow_ups.header_references import named_by_pending_follow_up
 from app.modules.identity import lookups as identity_lookups
+from app.modules.identity import ports as identity
 from app.modules.leads import inbox_view
 from app.modules.leads import ports as leads
 from app.modules.media import limits as media_limits
@@ -32,6 +33,7 @@ from app.modules.media import ports as media
 from app.modules.notifications import ports as notifications
 from app.modules.rag import ports as rag
 from app.modules.workspaces import ports as workspaces
+from app.modules.workspaces.directory import MembershipDirectory
 from app.shared.ports import Port, PortNotFilledError
 from app.workflows.agent_turn.tools import build_default_registry
 from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
@@ -41,6 +43,7 @@ from app.workflows.workspace_lifecycle.member_departure import release_departing
 def install() -> None:
     """Give every declared port its implementation, and refuse to go on without one."""
     audit.full_name_of.fill(identity_lookups.full_name_of)
+    identity.workspace_directory.fill(MembershipDirectory)
     notifications.locale_of.fill(identity_lookups.locale_of)
 
     billing.agents_in_use.fill(agent_limits.agents_in_use)

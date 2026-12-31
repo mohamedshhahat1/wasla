@@ -147,6 +147,11 @@ class Tenant(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         """
         return self.status is TenantStatus.ACTIVE and self.deleted_at is None
 
+    @property
+    def is_suspended(self) -> bool:
+        """Suspended and still there: shown to its members, and closed to them."""
+        return self.status is TenantStatus.SUSPENDED and self.deleted_at is None
+
 
 #: The longest wording a workspace may set, so the reply keeps its room.
 MAX_DISCLOSURE_LENGTH: Final = 200

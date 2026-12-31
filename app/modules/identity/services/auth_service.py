@@ -13,6 +13,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity import ports
 from app.modules.identity.models.identity import IdentityProvider
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.identity_repository import FederatedIdentityRepository
@@ -20,13 +21,6 @@ from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.identity.sessions.token_store import RefreshTokenStore
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.membership import Membership
-from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.repositories.membership_repository import (
-    UserMembershipRepository,
-)
-from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,
@@ -64,8 +58,8 @@ INVALID_CREDENTIALS: Final = "The email address or password is incorrect."
 class WorkspaceContext:
     """A workspace and the caller's standing in it."""
 
-    membership: Membership
-    tenant: Tenant
+    membership: ports.Standing
+    tenant: ports.Workspace
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,8 +113,7 @@ class AuthService:
         # asserts that it does.
         self._limiter = limiter
         self._users = UserRepository(session)
-        self._tenants = TenantRepository(session)
-        self._memberships = UserMembershipRepository(session)
+        self._workspaces = ports.workspace_directory()(session)
 
     async def notify_existing_registration(self, email: str) -> None:
         """Notify the mailbox owner once per day, without changing the account."""
@@ -428,7 +421,7 @@ class AuthService:
             if (
                 workspace is None
                 and workspace_slug is None
-                and await self._memberships.list_for_user(user.id)
+                and await self._workspaces.standings(user.id)
             ):
                 raise PermissionDeniedError(
                     "This workspace is suspended.", error_code="workspace_suspended"
@@ -567,19 +560,17 @@ class AuthService:
         member sees a suspended workspace with its status instead of losing it
         from the list (FEB-07).
         """
-        memberships = await self._memberships.list_for_user(user.id)
-        tenants = await self._tenants.get_many([membership.tenant_id for membership in memberships])
+        memberships = await self._workspaces.standings(user.id)
+        tenants = await self._workspaces.workspaces(
+            [membership.tenant_id for membership in memberships]
+        )
         return [
             WorkspaceContext(membership=membership, tenant=tenants[membership.tenant_id])
             for membership in memberships
             if membership.tenant_id in tenants
             and (
                 tenants[membership.tenant_id].is_active
-                or (
-                    include_suspended
-                    and tenants[membership.tenant_id].status is TenantStatus.SUSPENDED
-                    and tenants[membership.tenant_id].deleted_at is None
-                )
+                or (include_suspended and tenants[membership.tenant_id].is_suspended)
             )
         ]
 
@@ -599,7 +590,7 @@ class AuthService:
         A user with no membership still gets a session: platform staff and
         newly invited people exist before they belong anywhere.
         """
-        memberships = await self._memberships.list_for_user(user.id)
+        memberships = await self._workspaces.standings(user.id)
 
         if workspace_slug is None:
             # The workspace this person last chose, while it is still active
@@ -613,19 +604,19 @@ class AuthService:
                     None,
                 )
                 if last is not None:
-                    tenant = await self._tenants.get_by_id(last.tenant_id)
+                    tenant = await self._workspaces.workspace(last.tenant_id)
                     if tenant is not None and tenant.is_active:
                         return WorkspaceContext(membership=last, tenant=tenant)
             # Oldest membership first: the workspace they started with. Only
             # active memberships are listed, so a withdrawn one is never the
             # workspace a refresh without a slug lands in (MR-03).
             for membership in memberships:
-                tenant = await self._tenants.get_by_id(membership.tenant_id)
+                tenant = await self._workspaces.workspace(membership.tenant_id)
                 if tenant is not None and tenant.is_active:
                     return WorkspaceContext(membership=membership, tenant=tenant)
             return None
 
-        tenant = await self._tenants.get_by_slug(workspace_slug)
+        tenant = await self._workspaces.workspace_at(workspace_slug)
         # Named apart from the loop variable above: reusing that name would fix
         # this one's type as non-optional and hide the None the search can give.
         requested = next(
@@ -643,7 +634,7 @@ class AuthService:
                 tell_withdrawn
                 and tenant is not None
                 and tenant.deleted_at is None
-                and await self._memberships.was_withdrawn(user.id, tenant.id)
+                and await self._workspaces.was_withdrawn(user.id, tenant.id)
             ):
                 raise PermissionDeniedError(
                     "You no longer have access to this workspace.",

@@ -40,6 +40,7 @@ from app.modules.identity.services.password_reset_service import (
     RESET_REQUESTED_MESSAGE,
     PasswordResetService,
 )
+from app.modules.workspaces.models.enums import TenantRole, TenantStatus
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.rate_limits import AuthRateLimit, RateLimiterDep
 from app.shared.http.route import CommittingRoute
@@ -54,8 +55,8 @@ def _summarise(workspace: WorkspaceContext) -> WorkspaceSummary:
         id=workspace.tenant.id,
         name=workspace.tenant.name,
         slug=workspace.tenant.slug,
-        role=workspace.membership.role,
-        status=workspace.tenant.status,
+        role=TenantRole(workspace.membership.role),
+        status=TenantStatus(workspace.tenant.status),
     )
 
 

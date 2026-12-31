@@ -1,12 +1,6 @@
 {
  "R1": {},
- "R2": {
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.enums:TenantStatus": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.membership:Membership": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.tenant:Tenant": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1
- },
+ "R2": {},
  "R3": {},
  "R4": {
   "app/modules/agents/services/knowledge_preview.py | agents -> knowledge | app.modules.knowledge.schemas:CandidateRead": 1,
@@ -188,8 +182,6 @@
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> conversations | app.modules.conversations.repositories.conversation_repository:MessageRepository": 1,
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> leads | app.modules.leads.repository:LeadRepository": 1,
   "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
-  "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/modules/knowledge/repair.py | knowledge -> rag | app.modules.rag.repository:TRIGGER_REINDEX": 1,
   "app/modules/knowledge/repository.py | knowledge -> rag | app.modules.rag.repository:Page": 1,
   "app/modules/knowledge/repository.py | knowledge -> rag | app.modules.rag.repository:_page": 1,
