@@ -119,8 +119,9 @@ class LimitKey(StrEnum):
     active connection on any channel takes one slot, a WhatsApp number among
     them. The retired key is not a member - a new plan version, custom plan or
     top-up naming it is refused as an unknown key - and the versions published
-    before the change are read through `app.services.entitlement_terms`, the
-    one place that still knows the old name.
+    before the change are read through
+    `app.modules.billing.entitlements.entitlement_terms`, the one place that
+    still knows the old name.
     """
 
     CHANNEL_CONNECTIONS = "channel_connections"

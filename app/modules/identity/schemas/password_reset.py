@@ -8,12 +8,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 class PasswordResetRequestPayload(BaseModel):
     """Who to send a reset link to.
 
-    Forbids extras for the same reason `app.schemas.auth._Payload` does, and
-    these two were the last request bodies in the package that did not. Nothing
-    here ever read an undeclared field - the account comes from the address and
-    the token, never from the body - so this changes no behaviour. It changes
-    what a misspelling does: a silently dropped field becomes a 422 that says
-    which one.
+    Forbids extras for the same reason
+    `app.modules.identity.schemas.auth._Payload` does, and these two were the
+    last request bodies in the package that did not. Nothing here ever read an
+    undeclared field - the account comes from the address and the token, never
+    from the body - so this changes no behaviour. It changes what a misspelling
+    does: a silently dropped field becomes a 422 that says which one.
     """
 
     model_config = ConfigDict(extra="forbid")
