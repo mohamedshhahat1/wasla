@@ -22,6 +22,7 @@ from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.media import limits as media_limits
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
+from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
 
 
 def install() -> None:
@@ -49,6 +50,7 @@ def install() -> None:
     conversations.closed.fill(follow_up_reactions.conversation_closed)
     conversations.replied.fill(follow_up_reactions.conversation_replied)
     conversations.customer_wrote.fill(attribute_reply)
+    conversations.delivery_failed.fill(act_on_failed_status)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)

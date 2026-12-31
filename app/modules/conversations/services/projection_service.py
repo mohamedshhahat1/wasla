@@ -50,7 +50,6 @@ from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.shared.observability.logging import get_logger
-from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
 
 logger = get_logger(__name__)
 
@@ -422,7 +421,7 @@ class ConversationProjectionService:
             if update.status is MessageStatus.FAILED:
                 # What the code means beyond this message: an opt-out
                 # (131050), a paused template (132015) (CMP-10).
-                await act_on_failed_status(
+                await ports.delivery_failed()(
                     self._session,
                     tenant_id=self._tenant_id,
                     message=message,

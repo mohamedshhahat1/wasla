@@ -32,7 +32,6 @@
  },
  "R3": {
   "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1,
-  "app/modules/conversations/services/projection_service.py | conversations -> workflows/inbound_messages | app.workflows.inbound_messages.delivery_feedback:act_on_failed_status": 1,
   "app/modules/workspaces/services/membership_service.py | workspaces -> workflows/workspace_lifecycle | app.workflows.workspace_lifecycle.member_departure:release_departing_member": 1
  },
  "R4": {
@@ -473,7 +472,6 @@
  },
  "R9": {
   "app/modules/agents/services/agent_service.py | agents -> workflows/agent_turn | app.workflows.agent_turn.tools:build_default_registry": 1,
-  "app/modules/conversations/services/projection_service.py | conversations -> workflows/inbound_messages | app.workflows.inbound_messages.delivery_feedback:act_on_failed_status": 1,
   "app/modules/workspaces/services/membership_service.py | workspaces -> workflows/workspace_lifecycle | app.workflows.workspace_lifecycle.member_departure:release_departing_member": 1,
   "app/workflows/inbound_messages/whatsapp_ingestion.py | workflows/inbound_messages -> workflows/whatsapp_coexistence | app.workflows.whatsapp_coexistence.coexistence:apply_account_updates": 1,
   "app/workflows/inbound_messages/whatsapp_ingestion.py | workflows/inbound_messages -> workflows/whatsapp_coexistence | app.workflows.whatsapp_coexistence.coexistence:store_coexistence_deliveries": 1

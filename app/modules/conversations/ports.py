@@ -14,7 +14,8 @@ from typing import Protocol
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.gateway.registry import ChannelRegistry
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.models.conversation import Conversation, Message
+from app.shared.channel import Channel
 from app.shared.ports import Port
 
 
@@ -69,3 +70,21 @@ class CustomerWrote(Protocol):
 
 
 customer_wrote: Port[CustomerWrote] = Port("conversations.customer_wrote")
+
+
+class DeliveryFailed(Protocol):
+    """A provider reported a message as failed: what its code means beyond the message (CMP-10)."""
+
+    async def __call__(
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: uuid.UUID,
+        message: Message,
+        channel: Channel,
+        code: int | None,
+        at: datetime | None = None,
+    ) -> None: ...
+
+
+delivery_failed: Port[DeliveryFailed] = Port("conversations.delivery_failed")
