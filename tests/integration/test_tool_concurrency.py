@@ -40,10 +40,10 @@ from sqlalchemy import Executable, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.agents.models.tool_execution import ToolExecutionState
 from app.modules.agents.tool_names import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.conversations.models.conversation import Conversation
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import Lead, LeadSource
 from tests.integration.ai_harness import (
     FakeProviders,

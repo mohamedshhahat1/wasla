@@ -124,6 +124,14 @@ from app.modules.conversations.models.mood import (
     is_at_least,
     raised_priority,
 )
+from app.modules.follow_ups.models.follow_up import (
+    MAX_ATTEMPTS,
+    TERMINAL_FOLLOW_UP_STATUSES,
+    FollowUp,
+    FollowUpStatus,
+)
+from app.modules.follow_ups.models.follow_up_sequence import FollowUpSequenceRun
+from app.modules.follow_ups.models.follow_up_settings import FollowUpSettings
 from app.modules.identity.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
@@ -197,14 +205,6 @@ from .campaign import (
     RecipientStatus,
 )
 from .campaign_segment import CampaignSegment
-from .follow_up import (
-    MAX_ATTEMPTS,
-    TERMINAL_FOLLOW_UP_STATUSES,
-    FollowUp,
-    FollowUpStatus,
-)
-from .follow_up_sequence import FollowUpSequenceRun
-from .follow_up_settings import FollowUpSettings
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
 
 __all__ = [

@@ -23,13 +23,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, User
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import ActorKind, Lead, LeadActivity, LeadSource, LeadStatus
 from app.modules.leads.service import LeadService
 from app.modules.workspaces.models.enums import MembershipStatus, TenantStatus
@@ -445,7 +445,7 @@ async def test_a_naive_scheduled_time_is_refused(http: AsyncClient, desk: Desk) 
 
 
 async def test_the_service_refuses_a_naive_time_too(db_session: AsyncSession, desk: Desk) -> None:
-    from app.services.follow_up_service import FollowUpService
+    from app.modules.follow_ups.services.follow_up_service import FollowUpService
     from app.shared.exceptions import ValidationError
 
     with pytest.raises(ValidationError):
@@ -719,7 +719,7 @@ def test_the_request_schema_refuses_a_naive_time_on_its_own() -> None:
     """
     from pydantic import ValidationError as SchemaError
 
-    from app.schemas.follow_up import FollowUpCreateRequest
+    from app.modules.follow_ups.schemas import FollowUpCreateRequest
 
     naive = (datetime.now(UTC) + timedelta(days=1)).replace(tzinfo=None)
     with pytest.raises(SchemaError) as refused:

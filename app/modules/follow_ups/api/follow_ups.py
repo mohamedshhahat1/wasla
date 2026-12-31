@@ -21,14 +21,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import FollowUpServiceDep
-from app.db.models.follow_up import FollowUpStatus
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.schemas.follow_up import (
+from app.modules.follow_ups.dependencies import FollowUpServiceDep
+from app.modules.follow_ups.models.follow_up import FollowUpStatus
+from app.modules.follow_ups.schemas import (
     FollowUpCancelRequest,
     FollowUpCreateRequest,
     FollowUpRead,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.http.pagination import CursorPage
 from app.shared.http.route import CommittingRoute

@@ -19,7 +19,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Header, Query, Request, Response, UploadFile, status
 
-from app.api.dependencies import FollowUpServiceDep
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import REQUEST_CAPTION_CEILING
@@ -52,11 +51,11 @@ from app.modules.conversations.schemas import (
 )
 from app.modules.conversations.services.inbox_service import InboxService, InboxStatus
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.schemas import FollowUpStateRead
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.dependencies import MediaServiceDep
 from app.modules.media.services.media_retention_service import purge_reason
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.schemas.follow_up import FollowUpHistoryRead, FollowUpStateRead
-from app.services.follow_up_sequences import SequenceService
 from app.services.realtime_streams import open_streams
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
@@ -385,60 +384,6 @@ async def get_conversation(
     state = await SequenceService(session, tenant_id=workspace.tenant.id).state(conversation.id)
     read.follow_up = FollowUpStateRead.from_state(state, timezone=workspace.tenant.timezone)
     return read
-
-
-@router.get(
-    "/{conversation_id}/follow-ups",
-    response_model=CursorPage[FollowUpHistoryRead],
-    summary="A conversation's follow-up history",
-)
-async def list_conversation_follow_ups(
-    conversation_id: uuid.UUID,
-    workspace: ActiveWorkspaceDep,
-    inbox: InboxServiceDep,
-    follow_ups: FollowUpServiceDep,
-    limit: LimitQuery = 50,
-    cursor: CursorQuery = None,
-) -> CursorPage[FollowUpHistoryRead]:
-    """Every follow-up of the conversation, latest due first: steps, one-offs, outcomes, reasons.
-
-    The text is shown for a sent one only; what the model wrote for a step it
-    skipped is never kept or shown (FUS-09).
-    """
-    await inbox.get_conversation(conversation_id)
-    page = await follow_ups.list_follow_ups(
-        conversation_id=conversation_id, limit=limit, cursor=cursor
-    )
-    return CursorPage[FollowUpHistoryRead](
-        items=[
-            FollowUpHistoryRead.from_model(row, timezone=workspace.tenant.timezone)
-            for row in page.items
-        ],
-        next_cursor=page.next_cursor,
-    )
-
-
-@router.delete(
-    "/{conversation_id}/follow-up",
-    response_model=FollowUpStateRead,
-    summary="Stop this conversation's automatic follow-ups",
-)
-async def stop_conversation_follow_ups(
-    conversation_id: uuid.UUID,
-    workspace: ActiveWorkspaceDep,
-    inbox: InboxServiceDep,
-    session: SessionDep,
-) -> FollowUpStateRead:
-    """Any member who may reply here: the run ends `stopped_by_person`, audited (FUS-09).
-
-    Nothing waiting is not an error: the current state is returned. A
-    reminder whose send has already been committed is not recalled.
-    """
-    await inbox.get_conversation(conversation_id)
-    sequences = SequenceService(session, tenant_id=workspace.tenant.id)
-    await sequences.stop_by_person(conversation_id, actor=workspace.user)
-    state = await sequences.state(conversation_id)
-    return FollowUpStateRead.from_state(state, timezone=workspace.tenant.timezone)
 
 
 @router.get("/{conversation_id}/messages", response_model=CursorPage[MessageRead])

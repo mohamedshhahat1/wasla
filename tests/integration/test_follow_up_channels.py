@@ -25,7 +25,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.agents.tool_names import SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
@@ -33,9 +32,10 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
-from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError

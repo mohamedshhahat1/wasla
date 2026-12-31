@@ -157,7 +157,7 @@ async def test_another_workspace_s_conversation_is_not_found(
     assert (await client.get(_url(theirs, "/follow-ups"), headers=member)).status_code == 404
     assert (await client.delete(_url(theirs, "/follow-up"), headers=member)).status_code == 404
     async with other.database.session_factory() as session:
-        from app.db.models.follow_up_sequence import FollowUpSequenceRun
+        from app.modules.follow_ups.models.follow_up_sequence import FollowUpSequenceRun
 
         run = await session.scalar(
             select(FollowUpSequenceRun).where(FollowUpSequenceRun.conversation_id == theirs.id)

@@ -35,13 +35,6 @@ from typing import Final, Literal
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.follow_up_sequence import (
-    FollowUpOrigin,
-    FollowUpSequenceRun,
-    SequenceEndReason,
-    SequenceRunState,
-)
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.gateway.registry import (
@@ -57,9 +50,19 @@ from app.modules.conversations.models.conversation import (
     Message,
     MessageDirection,
 )
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.models.follow_up_sequence import (
+    FollowUpOrigin,
+    FollowUpSequenceRun,
+    SequenceEndReason,
+    SequenceRunState,
+)
+from app.modules.follow_ups.services.follow_up_settings_service import (
+    SequenceSettings,
+    read_settings,
+)
 from app.modules.identity.models.user import User
 from app.modules.leads.models import ActorKind, Lead, LeadStatus
-from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_step

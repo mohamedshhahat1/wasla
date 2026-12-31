@@ -31,7 +31,6 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import MessageOrigin
@@ -47,6 +46,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import (

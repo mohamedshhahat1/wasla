@@ -55,8 +55,8 @@ from app.modules.channels.repositories.channel_repository import (
     ChannelConnectionRepository,
     ConnectionDirectory,
 )
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
-from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger

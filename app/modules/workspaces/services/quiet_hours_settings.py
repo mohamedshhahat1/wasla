@@ -23,10 +23,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignWaitReason
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.follow_up_service import release_follow_up_quiet_waits
 from app.shared.exceptions import PermissionDeniedError, ValidationError
 from app.shared.observability.logging import get_logger
 

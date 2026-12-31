@@ -10,13 +10,8 @@ from app.modules.conversations.realtime_hints import (
     _message_created,
     _message_updated,
 )
-from app.shared.realtime import (
-    _after_commit,
-    _after_rollback,
-    _campaign_updated,
-    _follow_up_changed,
-    _follow_up_updated,
-)
+from app.modules.follow_ups.realtime_hints import _follow_up_changed, _follow_up_updated
+from app.shared.realtime import _after_commit, _after_rollback, _campaign_updated
 
 
 def install() -> None:
@@ -24,8 +19,8 @@ def install() -> None:
     if getattr(install, "_done", False):
         return
     from app.db.models.campaign import Campaign
-    from app.db.models.follow_up import FollowUp
     from app.modules.conversations.models.conversation import Conversation, Message
+    from app.modules.follow_ups.models.follow_up import FollowUp
 
     event.listen(Message, "after_insert", _message_created)
     event.listen(Message, "after_update", _message_updated)

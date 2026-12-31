@@ -18,9 +18,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.follow_up import FollowUpStatus
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.follow_ups.models.follow_up import FollowUpStatus
 from app.modules.identity.models.user import User
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
@@ -104,7 +104,7 @@ async def test_guidance_reaches_the_model(prepared_database: str) -> None:
     try:
         from sqlalchemy import update
 
-        from app.db.models.follow_up_settings import FollowUpSettings
+        from app.modules.follow_ups.models.follow_up_settings import FollowUpSettings
 
         async with world.database.session_factory() as session:
             await session.execute(

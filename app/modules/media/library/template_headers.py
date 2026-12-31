@@ -28,7 +28,6 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.rules.template_parameters import (
     FILE_HEADER_FORMATS,
@@ -36,6 +35,7 @@ from app.modules.channels.rules.template_parameters import (
     header_file_component,
     parameter_spec,
 )
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.media.library.header_files import CampaignHeaderMediaService
 from app.modules.media.models.header_files import (
     CampaignHeaderMedia,

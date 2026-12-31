@@ -29,7 +29,6 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up_sequence import SequenceEndReason
 from app.modules.contacts.models.consent import (
     ConsentAction,
     ContactConsentEvent,
@@ -37,6 +36,7 @@ from app.modules.contacts.models.consent import (
     OptOutVia,
 )
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.services.campaign_results import attribute_opt_out
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
@@ -184,7 +184,7 @@ async def record_opt_out(
     )
     # The automatic reminders on that channel stop with it (FUS-06), in this
     # transaction. Imported here: the sequence service reads consent.
-    from app.services.follow_up_sequences import SequenceService
+    from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 
     await SequenceService(session, tenant_id=tenant_id).stop_contact(
         contact_id, SequenceEndReason.OPTED_OUT, channel=channel.value

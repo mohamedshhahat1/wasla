@@ -61,6 +61,9 @@ from app.modules.billing.services.subscription_service import (
     SubscriptionService,
     bootstrap_default_subscription,
 )
+from app.modules.follow_ups.reactions import release_follow_up_quiet_waits
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
@@ -73,8 +76,6 @@ from app.modules.workspaces.repositories.membership_repository import (
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository, normalise_slug
 from app.modules.workspaces.services.quiet_hours_settings import release_quiet_waits
 from app.services.campaign_service import CampaignService
-from app.services.follow_up_service import FollowUpService, release_follow_up_quiet_waits
-from app.services.follow_up_settings_service import default_settings_row
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database import advisory_locks
 from app.shared.exceptions import (

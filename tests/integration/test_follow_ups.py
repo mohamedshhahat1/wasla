@@ -20,7 +20,6 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -32,11 +31,12 @@ from app.modules.conversations.models.conversation import (
     MessageDeliveryState,
     MessageDirection,
 )
+from app.modules.follow_ups.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
+from app.modules.follow_ups.repository import DueFollowUpClaim, FollowUpRepository
+from app.modules.follow_ups.schemas import FollowUpRead
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
-from app.schemas.follow_up import FollowUpRead
-from app.services.follow_up_service import FollowUpService
 from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -29,7 +29,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.main import create_app
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.models.agent_turn import TurnOutcome
@@ -78,6 +77,7 @@ from app.modules.channels.services.channel_connection_service import ChannelConn
 from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.leads.models import ActorKind

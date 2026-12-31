@@ -30,22 +30,22 @@ import httpx
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.follow_up_sequence import FollowUpSequenceRun
-from app.db.models.follow_up_settings import FollowUpSettings
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.models.follow_up_sequence import FollowUpSequenceRun
+from app.modules.follow_ups.models.follow_up_settings import FollowUpSettings
+from app.modules.follow_ups.services.follow_up_writer import ModelStepWriter, StepWriter
+from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.follow_up_writer import ModelStepWriter, StepWriter
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database
 from app.shared.openai.client import ResponsesClient
 from app.shared.text.timezones import zone
-from app.workers.follow_up_worker import FollowUpWorker
 from tests.integration.ai_harness import text_response
 from tests.integration.campaign_harness import FakeMeta, Workspace, harness_settings, seed
 

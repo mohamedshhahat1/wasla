@@ -15,7 +15,6 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -26,10 +25,11 @@ from app.modules.conversations.models.conversation import (
     Message,
     MessageDirection,
 )
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.services.follow_up_service import DispatchOutcome, FollowUpService
+from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.follow_up_service import DispatchOutcome, FollowUpService
 from app.shared.config.settings import Settings
-from app.workers.follow_up_worker import FollowUpWorker
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
@@ -197,7 +197,7 @@ async def test_one_broken_follow_up_does_not_strand_the_others(
     await _due_follow_up(db_session, slug="acme", wa_id="201000000005")
     await _due_follow_up(db_session, slug="rival", wa_id="201000000006")
 
-    import app.workers.follow_up_worker as module
+    import app.modules.follow_ups.worker as module
 
     calls = {"count": 0}
 

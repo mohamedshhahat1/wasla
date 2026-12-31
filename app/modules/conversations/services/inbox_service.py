@@ -42,7 +42,6 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up_sequence import SequenceEndReason
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
@@ -67,12 +66,13 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadState,
     ReadStateRepository,
 )
+from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.services.follow_up_sequences import SequenceService
-from app.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, ValidationError

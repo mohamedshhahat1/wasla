@@ -143,23 +143,6 @@ def _changed(target: Any, *names: str) -> list[str]:
 # ------------------------------------------------------------------ the collectors
 
 
-def _follow_up_changed(_mapper: Any, _connection: Any, target: Any) -> None:
-    status = _loaded(target, "status")
-    _stage_for(
-        target,
-        "follow_up.updated",
-        {
-            "conversation_id": str(_loaded(target, "conversation_id")),
-            "state": getattr(status, "value", status),
-        },
-    )
-
-
-def _follow_up_updated(mapper: Any, connection: Any, target: Any) -> None:
-    if _changed(target, "status", "scheduled_at"):
-        _follow_up_changed(mapper, connection, target)
-
-
 def _campaign_updated(_mapper: Any, _connection: Any, target: Any) -> None:
     # Per transition, never per recipient (RT-03).
     if _changed(target, "status", "waiting_reason"):

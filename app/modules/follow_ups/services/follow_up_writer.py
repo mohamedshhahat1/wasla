@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Final, Literal, Protocol
 
-from app.db.models.follow_up_sequence import AI_SKIP_REASONS, SequenceSkipReason
+from app.modules.follow_ups.models.follow_up_sequence import AI_SKIP_REASONS, SequenceSkipReason
 from app.shared.openai.client import RESPOND_FOLLOW_UP, ResponsesClient
 from app.shared.openai.types import StructuredFormat, Turn
 

@@ -20,7 +20,6 @@ from app.services.analytics_service import AnalyticsService
 from app.services.campaign_planner import CampaignPlanner
 from app.services.campaign_segment_service import CampaignSegmentService
 from app.services.campaign_service import CampaignService
-from app.services.follow_up_service import FollowUpService
 from app.shared.http.dependencies import SessionDep, SettingsDep
 
 
@@ -81,26 +80,6 @@ def get_campaign_planner(
 
 
 CampaignPlannerDep = Annotated[CampaignPlanner, Depends(get_campaign_planner)]
-
-
-def get_follow_up_service(
-    settings: SettingsDep,
-    session: SessionDep,
-    workspace: ActiveWorkspaceDep,
-) -> FollowUpService:
-    """Workspace-scoped, so no route can pass a tenant id of its own choosing.
-
-    Settings are supplied even though no route dispatches a follow-up, so the
-    service a request holds is the same one the worker holds.
-    """
-    return FollowUpService(
-        session=session,
-        tenant_id=workspace.tenant.id,
-        settings=settings,
-    )
-
-
-FollowUpServiceDep = Annotated[FollowUpService, Depends(get_follow_up_service)]
 
 
 def get_analytics_service(

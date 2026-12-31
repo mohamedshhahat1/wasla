@@ -65,13 +65,13 @@ from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
 from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
 from app.modules.rag.retrieval.rerank import LlmReranker
 from app.modules.rag.retrieval.retrieval_service import MAX_QUERY_CHARACTERS
-from app.services.follow_up_sequences import SequenceService
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger

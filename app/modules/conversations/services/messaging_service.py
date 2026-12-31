@@ -124,6 +124,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.identity.models.user import User
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
@@ -132,7 +133,6 @@ from app.modules.media.services.media_service import content_hash as media_conte
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.follow_up_sequences import SequenceService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

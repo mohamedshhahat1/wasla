@@ -42,7 +42,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -54,14 +53,15 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.identity.models.user import User
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.follow_up_service import FollowUpService
 from app.shared.config.settings import Settings
-from app.workers.follow_up_worker import FollowUpWorker
 from tests.consent import seed_opt_out
 from tests.workspace_timezone import TEST_TIMEZONE
 

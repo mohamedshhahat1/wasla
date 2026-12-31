@@ -30,7 +30,6 @@ from app.api.v1 import (
     campaign_segments,
     campaigns,
     events,
-    follow_ups,
     platform,
     platform_rate_cards,
     webhooks,
@@ -50,6 +49,8 @@ from app.modules.channels.api import (
 )
 from app.modules.contacts import api as contacts
 from app.modules.conversations import api as conversations
+from app.modules.follow_ups.api import conversation_follow_ups, follow_ups
+from app.modules.follow_ups.api import settings as follow_up_settings
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
 from app.modules.leads import api as leads
@@ -76,6 +77,7 @@ WORKSPACE_ROUTERS = (
     channel_connections.router,
     contacts.router,
     conversations.router,
+    conversation_follow_ups.router,
     follow_ups.router,
     invoices.router,
     knowledge.router,
@@ -105,8 +107,14 @@ WORKSPACE_ROUTERS = (
 # resolves `ActiveWorkspaceDep` made the first request of Google-first
 # onboarding answer "No workspace is selected for this session", which is the
 # dead end the route exists to fix. Its other three routes are workspace-scoped
-# and carry the workspace limit individually. `gates` was one of them.
-MIXED_ROUTERS = (invitations.router, workspaces.router, gates.router)
+# and carry the workspace limit individually. `gates` and `follow_up_settings`
+# were two of them.
+MIXED_ROUTERS = (
+    invitations.router,
+    workspaces.router,
+    gates.router,
+    follow_up_settings.router,
+)
 
 # Expensive and rare: a broadcast, a template sync against Meta.
 CAMPAIGN_ROUTERS = (

@@ -45,13 +45,13 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
+from app.modules.follow_ups.schemas import FollowUpStateRead
 from app.modules.media.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,
     MediaStorageState,
     MessageMedia,
 )
-from app.schemas.follow_up import FollowUpStateRead
 from app.shared.channel import Channel
 from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json
 from app.shared.text.media_types import CANONICAL_TYPES

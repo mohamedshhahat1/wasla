@@ -17,7 +17,10 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up_settings import (
+from app.modules.audit.models import AuditAction
+from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
+from app.modules.follow_ups.models.follow_up_settings import (
     DEFAULT_CHANNEL_TYPES,
     DEFAULT_ENABLED,
     DEFAULT_STEPS,
@@ -27,9 +30,6 @@ from app.db.models.follow_up_settings import (
     MIN_STEP_DELAY_MINUTES,
     FollowUpSettings,
 )
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
-from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.identity.models.user import User
 from app.services.personalisation import normalise
 from app.shared.channel import Channel
@@ -199,7 +199,7 @@ class FollowUpSettingsService:
 
         # What the change does to steps already waiting (FUS-06), in this
         # transaction. Imported here: the sequence service reads these settings.
-        from app.services.follow_up_sequences import SequenceService
+        from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 
         await SequenceService(self._session, tenant_id=self._tenant_id).apply_settings(after)
         AuditTrail(self._session, tenant_id=self._tenant_id).record(

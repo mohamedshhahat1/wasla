@@ -6,14 +6,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.db.models.follow_up import (
+from app.modules.follow_ups.models.follow_up import (
     MAX_ATTEMPTS,
     TERMINAL_FOLLOW_UP_STATUSES,
     FollowUp,
     FollowUpStatus,
 )
-from app.schemas.follow_up import FollowUpCreateRequest
-from app.services.follow_up_service import (
+from app.modules.follow_ups.schemas import FollowUpCreateRequest
+from app.modules.follow_ups.services.follow_up_service import (
     MAX_DELAY,
     MIN_DELAY,
     _backoff,

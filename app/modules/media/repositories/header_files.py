@@ -17,7 +17,7 @@ from sqlalchemy import ColumnElement, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.follow_up import FollowUp, FollowUpStatus
+from app.modules.follow_ups.header_references import _named_by_pending_follow_up
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import MediaStorageState
 from app.shared.database.repository import TenantScopedRepository
@@ -51,15 +51,6 @@ def _named_by_live_campaign() -> ColumnElement[bool]:
         Campaign.status.in_(LIVE_CAMPAIGN_STATUSES),
     )
     return or_(own, recipients)
-
-
-def _named_by_pending_follow_up() -> ColumnElement[bool]:
-    # A follow-up template waiting to be sent with the file (HMT-03).
-    return exists().where(
-        FollowUp.tenant_id == CampaignHeaderMedia.tenant_id,
-        FollowUp.header_media_id == CampaignHeaderMedia.id,
-        FollowUp.status == FollowUpStatus.PENDING,
-    )
 
 
 class CampaignHeaderMediaRepository(TenantScopedRepository[CampaignHeaderMedia]):

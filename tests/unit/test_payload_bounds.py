@@ -20,9 +20,9 @@ from pydantic import ValidationError
 
 from app.modules.agents.schemas import ToolGrantRequest
 from app.modules.conversations.schemas import SendTemplateRequest
+from app.modules.follow_ups.schemas import FollowUpCreateRequest
 from app.modules.leads.schemas import LeadCreateRequest, LeadUpdateRequest
 from app.schemas.campaign import MAX_CAMPAIGN_DESCRIPTION_LENGTH, CampaignCreateRequest
-from app.schemas.follow_up import FollowUpCreateRequest
 from app.shared.text.bounds import (
     LEAD_CUSTOM_FIELDS,
     TEMPLATE_COMPONENTS,

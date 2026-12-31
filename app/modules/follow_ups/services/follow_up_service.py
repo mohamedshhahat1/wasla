@@ -54,24 +54,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.follow_up import (
-    MAX_ATTEMPTS,
-    MAX_BODY_LENGTH,
-    MAX_DEFERRALS,
-    MAX_REASON_LENGTH,
-    FollowUp,
-    FollowUpDeferReason,
-    FollowUpStatus,
-)
-from app.db.models.follow_up_sequence import (
-    SequenceEndReason,
-    SequenceSkipReason,
-    end_reason_for,
-)
 from app.modules.agents.repositories.agent_repository import AgentRepository
 from app.modules.agents.rules.memory import build_window
 from app.modules.billing.entitlements.entitlement_service import (
@@ -111,6 +97,27 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.models.follow_up import (
+    MAX_ATTEMPTS,
+    MAX_BODY_LENGTH,
+    MAX_DEFERRALS,
+    MAX_REASON_LENGTH,
+    FollowUp,
+    FollowUpDeferReason,
+    FollowUpStatus,
+)
+from app.modules.follow_ups.models.follow_up_sequence import (
+    SequenceEndReason,
+    SequenceSkipReason,
+    end_reason_for,
+)
+from app.modules.follow_ups.repository import FollowUpRepository
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
+from app.modules.follow_ups.services.follow_up_writer import (
+    StepAnswer,
+    StepRequest,
+    step_instructions,
+)
 from app.modules.leads.models import ActorKind
 from app.modules.leads.repository import LeadRepository
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
@@ -120,9 +127,6 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
-from app.repositories.follow_up_repository import FollowUpRepository
-from app.services.follow_up_sequences import SequenceService
-from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (
@@ -1557,34 +1561,6 @@ class FollowUpService:
         return DispatchOutcome(follow_up, FollowUpStatus.PENDING, detail)
 
 
-async def release_follow_up_quiet_waits(
-    session: AsyncSession, tenant_id: uuid.UUID, *, now: datetime | None = None
-) -> int:
-    """Make every follow-up of this workspace waiting for quiet hours due now (FQH-03).
-
-    Called when the window is edited or switched off and when the workspace's
-    zone changes, in that transaction. The next sweep asks the window again -
-    it waits to the new end, or sends - so nothing here decides whether it is
-    night. A claimed row is left to its worker. The campaign equivalent is
-    `release_quiet_waits`, which touches campaigns only.
-    """
-    moment = now or datetime.now(UTC)
-    result = await session.execute(
-        update(FollowUp)
-        .where(
-            FollowUp.tenant_id == tenant_id,
-            FollowUp.status == FollowUpStatus.PENDING,
-            FollowUp.deferred_reason == FollowUpDeferReason.QUIET_HOURS.value,
-            FollowUp.claim_token.is_(None),
-            FollowUp.message_id.is_(None),
-            FollowUp.scheduled_at > moment,
-        )
-        .values(scheduled_at=moment)
-        .execution_options(synchronize_session=False)
-    )
-    return int(result.rowcount or 0)  # type: ignore[attr-defined]
-
-
 #: Something that looks like a credential: never in a message to a customer.
 _SECRET = re.compile(r"(sk-[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9._-]{8,}|EAA[A-Za-z0-9]{20,})")
 #: A run of digits long enough to be somebody's phone number.
@@ -1669,5 +1645,4 @@ __all__ = [
     "MIN_DELAY",
     "DispatchOutcome",
     "FollowUpService",
-    "release_follow_up_quiet_waits",
 ]

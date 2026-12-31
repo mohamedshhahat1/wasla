@@ -27,7 +27,6 @@ from typing import Any
 
 import pytest
 
-from app.db.models.follow_up import FollowUp
 from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.modules.agents.tool_catalogue import (
     ToolContext,
@@ -36,6 +35,7 @@ from app.modules.agents.tool_catalogue import (
     ToolRegistry,
 )
 from app.modules.agents.tool_names import RECORD_LEAD_TOOL
+from app.modules.follow_ups.models.follow_up import FollowUp
 from app.shared.exceptions import ValidationError
 from app.workflows.agent_turn.tools import build_default_registry
 from tests.integration.ai_harness import (

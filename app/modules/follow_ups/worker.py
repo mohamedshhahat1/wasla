@@ -37,9 +37,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.providers.whatsapp.client import build_http_client
 from app.modules.conversations.services.messaging_service import MessagingService
-from app.repositories.follow_up_repository import DEFAULT_CLAIM_LIMIT, DueFollowUpClaim
-from app.services.follow_up_service import FollowUpService
-from app.services.follow_up_writer import ModelStepWriter, StepAnswer, StepRequest, StepWriter
+from app.modules.follow_ups.repository import DEFAULT_CLAIM_LIMIT, DueFollowUpClaim
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.modules.follow_ups.services.follow_up_writer import (
+    ModelStepWriter,
+    StepAnswer,
+    StepRequest,
+    StepWriter,
+)
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

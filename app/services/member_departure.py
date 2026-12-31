@@ -37,9 +37,9 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
 from app.modules.leads.service import LeadService
-from app.services.follow_up_service import FollowUpService
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

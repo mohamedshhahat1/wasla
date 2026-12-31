@@ -21,6 +21,7 @@ import app.modules.workspaces.services.workspace_serving as serving_module
 from app.db.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import Subscription, SubscriptionStatus
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
@@ -29,7 +30,6 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.modules.workspaces.services.workspace_serving import WorkspaceServing
 from app.services.campaign_service import CampaignService
-from app.services.follow_up_service import FollowUpService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from tests.integration.campaign_harness import (

@@ -27,13 +27,13 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.models.mood import ConversationPriority
 from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService
 from app.services.campaign_planner import quiet_hours_of
-from app.services.follow_up_service import FollowUpService
 from app.shared import realtime as events
 from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
