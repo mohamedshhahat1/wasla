@@ -13,7 +13,7 @@ from app.db.models.campaign_segment import (
     MAX_SEGMENT_NAME_LENGTH,
     CampaignSegment,
 )
-from app.db.models.lead import LeadStatus
+from app.modules.leads.models import LeadStatus
 from app.repositories.campaign_repository import AudienceFilter
 from app.schemas.campaign import MAX_RECENCY_DAYS
 from app.shared.text.text import StorableText

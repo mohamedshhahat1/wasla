@@ -85,7 +85,7 @@ async def second_identity(session: AsyncSession, contact_id: uuid.UUID) -> dict[
 
 async def agent_lead(session: AsyncSession, lead_id: uuid.UUID) -> dict[str, object]:
     """An agent-filled interest, an AI note, and an agent's and the system's activity."""
-    from app.db.models.lead import ActorKind, Lead, LeadActivity, LeadActivityKind, LeadNote
+    from app.modules.leads.models import ActorKind, Lead, LeadActivity, LeadActivityKind, LeadNote
 
     lead = await session.scalar(select(Lead).where(Lead.id == lead_id))
     if lead is None:

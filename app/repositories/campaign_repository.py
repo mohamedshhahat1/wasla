@@ -30,11 +30,11 @@ from app.db.models.campaign import (
     CampaignStatus,
     RecipientStatus,
 )
-from app.db.models.lead import Lead, LeadStatus
 from app.modules.channels.contracts import MessageStatus
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.repositories.consent_repository import refused
 from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.leads.models import Lead, LeadStatus
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, escape_like
 from app.shared.observability.logging import get_logger

@@ -42,7 +42,6 @@ from app.db.models.follow_up_sequence import (
     SequenceEndReason,
     SequenceRunState,
 )
-from app.db.models.lead import ActorKind, Lead, LeadStatus
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.gateway.registry import (
@@ -59,6 +58,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.identity.models.user import User
+from app.modules.leads.models import ActorKind, Lead, LeadStatus
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger

@@ -19,9 +19,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_lead_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.db.models.lead import (
+from app.modules.leads.dependencies import get_lead_service
+from app.modules.leads.models import (
     ActorKind,
     Lead,
     LeadActivity,
@@ -30,9 +30,9 @@ from app.db.models.lead import (
     LeadSource,
     LeadStatus,
 )
+from app.modules.leads.repository import LeadFilters, LeadStatistics
+from app.modules.leads.service import LeadUpdate
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.repositories.lead_repository import LeadFilters, LeadStatistics
-from app.services.lead_service import LeadUpdate
 from app.shared.database.pagination import Page
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

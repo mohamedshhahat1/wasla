@@ -17,8 +17,8 @@ from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.modules.conversations.models.conversation import Conversation
+from app.modules.leads.models import ActorKind
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 

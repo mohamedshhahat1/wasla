@@ -7,8 +7,8 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.db.models.lead import Lead, LeadStatus
 from app.modules.contacts.models.consent import ContactConsentEvent
+from app.modules.leads.models import Lead, LeadStatus
 from tests.e2e_stack import customer_states
 from tests.integration.test_e2e_inbox_states import no_people_left
 from tests.integration.test_inbox_contract import Inbox, customer, inbox

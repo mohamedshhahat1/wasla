@@ -27,7 +27,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.modules.agents.models.agent_turn import AgentTurn
 from app.modules.agents.turn_queue import AgentQueue
 from app.modules.billing.entitlements.entitlement_service import CHANNEL_NOT_IN_PLAN_DETAIL
@@ -39,6 +38,7 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionSta
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService

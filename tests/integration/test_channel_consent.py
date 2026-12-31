@@ -28,7 +28,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import RecipientStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.modules.agents.turn_queue import AgentQueue
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
 from app.modules.channels.gateway.adapter import ChannelAdapter
@@ -40,6 +39,7 @@ from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import (
     AudienceFilter,

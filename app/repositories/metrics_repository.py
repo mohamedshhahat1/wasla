@@ -35,12 +35,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.lead import Lead, LeadStatus
 from app.modules.agents.models.sentiment import MessageSentiment
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.channels.contracts import MessageStatus
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.leads.models import Lead, LeadStatus
 from app.shared.channel import Channel
 
 # Statuses that mean a customer's opportunity has been qualified or better.

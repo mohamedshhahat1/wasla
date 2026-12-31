@@ -30,7 +30,6 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.main import create_app
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.models.agent_turn import TurnOutcome
@@ -81,6 +80,7 @@ from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
+from app.modules.leads.models import ActorKind
 from app.modules.notifications.models import OutboundEmail
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole

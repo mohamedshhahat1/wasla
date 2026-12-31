@@ -91,7 +91,7 @@ export function checkCurrency(raw: string): { ok: true; value: string | null } |
   return { ok: true, value: text.toLocaleUpperCase("en") };
 }
 
-/** What the API's own patterns accept (lead_service.py), so a refusal shows before a request. */
+/** What the API's own patterns accept (app/modules/leads/service.py), so a refusal shows before a request. */
 export function looksLikeEmail(text: string): boolean {
   return /^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(text);
 }

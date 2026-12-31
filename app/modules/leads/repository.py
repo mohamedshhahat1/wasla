@@ -13,7 +13,7 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 
-from app.db.models.lead import (
+from app.modules.leads.models import (
     TERMINAL_STATUSES,
     ActorKind,
     Lead,

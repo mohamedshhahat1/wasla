@@ -25,7 +25,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.lead import LeadSource
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.turn_queue import AgentJob
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
@@ -41,6 +40,8 @@ from app.modules.conversations.models.conversation import Conversation, Message,
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.models.user import User
+from app.modules.leads.models import LeadSource
+from app.modules.leads.service import ExtractedLead, LeadService
 from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.modules.media.services.media_reader import TRANSCRIPTION_METHOD, VISION_METHOD, ReadResult
 from app.modules.media.services.media_service import MediaService
@@ -50,7 +51,6 @@ from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.campaign_service import CampaignService
-from app.services.lead_service import ExtractedLead, LeadService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings
 from app.shared.openai.types import TokenUsage

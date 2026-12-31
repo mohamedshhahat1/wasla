@@ -12,7 +12,6 @@
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
-  "app/api/v1/leads.py": {"layer": "api", "target": "modules/leads/api"},
   "app/api/v1/platform.py": {"layer": "api", "target": "modules/platform/api/platform"},
   "app/api/v1/platform_rate_cards.py": {"layer": "api", "target": "modules/campaigns/api/admin_rate_cards"},
   "app/api/v1/webhooks.py": {"layer": "api", "target": "workflows/inbound_messages/api"},
@@ -25,7 +24,6 @@
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
   "app/db/models/follow_up_settings.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_settings"},
-  "app/db/models/lead.py": {"layer": "model", "target": "modules/leads/models"},
   "app/db/models/rate_card.py": {"layer": "model", "target": "modules/campaigns/models/rate_card"},
   "app/integrations/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/main.py": {"layer": "entry", "target": "(stays)"},
@@ -40,7 +38,6 @@
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
-  "app/repositories/lead_repository.py": {"layer": "repository", "target": "modules/leads/repository"},
   "app/repositories/metrics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/metrics_repository"},
   "app/schemas/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/schemas/analytics.py": {"layer": "schema", "target": "modules/reporting/schemas"},
@@ -50,7 +47,6 @@
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
   "app/schemas/health.py": {"layer": "schema", "target": "operations/schemas"},
-  "app/schemas/lead.py": {"layer": "schema", "target": "modules/leads/schemas"},
   "app/schemas/platform.py": {"layer": "schema", "target": "modules/platform/schemas/platform"},
   "app/schemas/rate_card.py": {"layer": "schema", "target": "modules/campaigns/schemas/rate_card"},
   "app/serve.py": {"layer": "entry", "target": "(stays)"},
@@ -73,7 +69,6 @@
   "app/services/follow_up_settings_service.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_settings_service"},
   "app/services/follow_up_writer.py": {"layer": "service", "target": "modules/follow_ups/services/follow_up_writer"},
   "app/services/health_service.py": {"layer": "operations", "target": "operations/health_service"},
-  "app/services/lead_service.py": {"layer": "service", "target": "modules/leads/service"},
   "app/services/media_recovery_service.py": {"layer": "workflow", "target": "workflows/inbound_media/recovery"},
   "app/services/member_departure.py": {"layer": "workflow", "target": "workflows/workspace_lifecycle/member_departure"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
@@ -114,10 +109,6 @@
    "modules/follow_ups/dependencies": [
     "get_follow_up_service",
     "FollowUpServiceDep"
-   ],
-   "modules/leads/dependencies": [
-    "get_lead_service",
-    "LeadServiceDep"
    ],
    "modules/reporting/dependencies": [
     "get_analytics_service",

@@ -21,11 +21,11 @@ from typing import Final
 from sqlalchemy import ColumnElement, Select, SQLColumnExpression, and_, or_, select, text
 from sqlalchemy.orm import aliased
 
-from app.db.models.lead import Lead, LeadStatus
 from app.modules.contacts.models.consent import ContactChannelConsent
 from app.modules.contacts.models.contact import Contact, shown_name
 from app.modules.contacts.repositories.consent_repository import refused
 from app.modules.conversations.models.conversation import Conversation
+from app.modules.leads.models import Lead, LeadStatus
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import TenantScopedRepository, contains_folded, escape_like

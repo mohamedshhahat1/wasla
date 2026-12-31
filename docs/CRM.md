@@ -49,7 +49,7 @@ Budgets are `NUMERIC(14,2)`, not floats: money compared or summed as binary floa
 
 ### Lifecycle
 
-Statuses are `NEW`, `CONTACTED`, `QUALIFIED`, `PROPOSAL`, `WON`, `LOST`. The permitted moves are declared as a graph in `app/db/models/lead.py` rather than scattered through the service:
+Statuses are `NEW`, `CONTACTED`, `QUALIFIED`, `PROPOSAL`, `WON`, `LOST`. The permitted moves are declared as a graph in `app/modules/leads/models.py` rather than scattered through the service:
 
 ```
 NEW ──→ CONTACTED ──→ QUALIFIED ──→ PROPOSAL ──→ WON

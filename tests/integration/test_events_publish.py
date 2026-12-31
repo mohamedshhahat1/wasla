@@ -19,7 +19,6 @@ import pytest_asyncio
 from redis.asyncio import Redis
 
 from app.bootstrap import realtime as realtime_wiring
-from app.db.models.lead import ActorKind
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.conversations.models.conversation import (
     Conversation,
@@ -29,6 +28,7 @@ from app.modules.conversations.models.conversation import (
 from app.modules.conversations.models.mood import ConversationPriority
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.identity.models.user import User
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService

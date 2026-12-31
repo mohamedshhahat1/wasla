@@ -21,7 +21,7 @@ import pytest
 from sqlalchemy import select, update
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.lead import Lead, LeadSource, LeadStatus
+from app.modules.leads.models import Lead, LeadSource, LeadStatus
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.services.media_retention_service import MediaRetentionService

@@ -585,8 +585,8 @@ process, so it drifted again the moment a phase added a route.
 
 **Fixed** by `tests/integration/test_route_authorization.py`, which resolves
 every route's `dependant` tree and fails when the code and the documented open
-set disagree in either direction. Adding an unguarded route to `leads.py` fails
-it by name; closing a documented-open route fails it too, so the list cannot
+set disagree in either direction. Adding an unguarded route to
+`app/modules/leads/api.py` fails it by name; closing a documented-open route fails it too, so the list cannot
 rot in the other direction either. It also asserts that every authenticated
 route resolves an active workspace unless it is an account or platform route,
 which is the structural form of the mistake this document exists to prevent.

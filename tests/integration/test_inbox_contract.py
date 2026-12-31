@@ -29,7 +29,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select
 
 from app.db.models import Membership, MembershipStatus, User
-from app.db.models.lead import Lead, LeadStatus
 from app.main import create_app
 from app.modules.audit.models import AuditLog
 from app.modules.channels.contracts import (
@@ -55,6 +54,7 @@ from app.modules.conversations.schemas import (
     TranscriptStatus,
     media_availability,
 )
+from app.modules.leads.models import Lead, LeadStatus
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.workspaces.models.enums import TenantRole
 from app.shared.channel import Channel

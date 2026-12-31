@@ -18,7 +18,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.db.models.lead import (
+from app.modules.leads.models import (
     MAX_SCORE,
     MIN_SCORE,
     ActorKind,
@@ -30,8 +30,8 @@ from app.db.models.lead import (
     LeadStatus,
     next_statuses,
 )
-from app.repositories.lead_repository import LeadStatistics
-from app.services.lead_service import (
+from app.modules.leads.repository import LeadStatistics
+from app.modules.leads.service import (
     MAX_INTEREST_LENGTH,
     MAX_NOTE_LENGTH,
     MAX_TAG_LENGTH,

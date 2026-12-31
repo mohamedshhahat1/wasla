@@ -34,7 +34,6 @@ from datetime import timedelta
 from typing import Any, Final
 
 from app.db.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
-from app.db.models.lead import ActorKind
 from app.modules.agents.tool_catalogue import (
     ToolContext,
     ToolDefinition,
@@ -52,15 +51,8 @@ from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
 from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.rag.retrieval.retrieval_service import (
-    DEFAULT_TOP_K,
-    MAX_QUERY_CHARACTERS,
-    MAX_TOP_K,
-    RetrievalService,
-    effective_top_k,
-)
-from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
-from app.services.lead_service import (
+from app.modules.leads.models import ActorKind
+from app.modules.leads.service import (
     MAX_BUDGET,
     MAX_EMAIL_LENGTH,
     MAX_INTEREST_LENGTH,
@@ -69,6 +61,14 @@ from app.services.lead_service import (
     ExtractedLead,
     LeadService,
 )
+from app.modules.rag.retrieval.retrieval_service import (
+    DEFAULT_TOP_K,
+    MAX_QUERY_CHARACTERS,
+    MAX_TOP_K,
+    RetrievalService,
+    effective_top_k,
+)
+from app.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
 

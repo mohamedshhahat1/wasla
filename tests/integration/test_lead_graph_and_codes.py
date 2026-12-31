@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.db.models.lead import Lead, LeadStatus
+from app.modules.leads.models import Lead, LeadStatus
 from tests.integration.test_inbox_contract import Inbox, inbox
 
 pytestmark = pytest.mark.integration
@@ -41,7 +41,7 @@ async def _lead(desk: Inbox, status: LeadStatus = LeadStatus.NEW) -> uuid.UUID:
 
 async def test_next_statuses_is_the_graphs_moves_in_pipeline_order(inbox: Inbox) -> None:
     """LG-T1 .. LG-T3: read from the graph itself, on every answer that returns a lead."""
-    from app.db.models.lead import ALLOWED_TRANSITIONS
+    from app.modules.leads.models import ALLOWED_TRANSITIONS
 
     headers = inbox.mine.owner.headers
     order = [status.value for status in LeadStatus]

@@ -33,7 +33,7 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.lead import LeadStatus
+from app.modules.leads.models import LeadStatus
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.schemas import HeaderMediaRead
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics

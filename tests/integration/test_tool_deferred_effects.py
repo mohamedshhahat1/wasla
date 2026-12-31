@@ -29,7 +29,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import (
@@ -37,6 +36,7 @@ from app.modules.conversations.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService

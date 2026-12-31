@@ -21,7 +21,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up import MAX_ATTEMPTS, FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.contacts.models.contact import Contact
@@ -33,6 +32,7 @@ from app.modules.conversations.models.conversation import (
     MessageDeliveryState,
     MessageDirection,
 )
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.follow_up_repository import DueFollowUpClaim, FollowUpRepository
 from app.schemas.follow_up import FollowUpRead

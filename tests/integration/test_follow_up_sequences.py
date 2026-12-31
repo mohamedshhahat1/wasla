@@ -18,15 +18,15 @@ from sqlalchemy import delete, update
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.follow_up_settings import FollowUpSettings
-from app.db.models.lead import ActorKind, Lead, LeadSource, LeadStatus
 from app.modules.conversations.models.conversation import ConversationMode, ConversationStatus
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.identity.models.user import User
+from app.modules.leads.models import ActorKind, Lead, LeadSource, LeadStatus
+from app.modules.leads.service import LeadService
 from app.modules.workspaces.models.enums import TenantRole, TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import SEQUENCES_AUTOMATIC, FollowUpService
 from app.services.follow_up_settings_service import FollowUpSettingsService, Step
-from app.services.lead_service import LeadService
 from app.shared.exceptions import ValidationError
 from tests.integration.campaign_harness import USER_DOMAIN, FakeMeta, erase, worker
 from tests.integration.sequence_harness import (

@@ -57,7 +57,6 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.lead import Lead, LeadStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
 from app.modules.audit.repository import AuditLogRepository
@@ -119,6 +118,7 @@ from app.modules.conversations.services.messaging_service import (
     safe_upload_filename,
 )
 from app.modules.identity.models.user import User
+from app.modules.leads.models import Lead, LeadStatus
 from app.modules.media.library.header_files import (
     CampaignHeaderMediaService,
     HeaderMediaUnavailableError,

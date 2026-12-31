@@ -21,11 +21,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.dependencies import LeadServiceDep
-from app.db.models.lead import LeadSource, LeadStatus
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
-from app.repositories.lead_repository import LeadFilters
-from app.schemas.lead import (
+from app.modules.leads.dependencies import LeadServiceDep
+from app.modules.leads.models import LeadSource, LeadStatus
+from app.modules.leads.repository import LeadFilters
+from app.modules.leads.schemas import (
     MAX_TAG_LENGTH,
     LeadActivityRead,
     LeadAssignmentRequest,
@@ -38,6 +37,7 @@ from app.schemas.lead import (
     LeadStatusRequest,
     LeadUpdateRequest,
 )
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.http.pagination import CursorPage
 from app.shared.http.route import CommittingRoute

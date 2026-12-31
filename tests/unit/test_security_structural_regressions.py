@@ -8,12 +8,12 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from app.api.dependencies import get_lead_service
-from app.api.v1.leads import router as leads_router
 from app.modules.channels.providers.whatsapp.ownership import (
     MetaOwnershipVerifier,
     NumberOwnershipError,
 )
+from app.modules.leads.api import router as leads_router
+from app.modules.leads.dependencies import get_lead_service
 from app.shared.database.pagination import Page
 
 

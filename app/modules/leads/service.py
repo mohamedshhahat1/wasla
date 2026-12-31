@@ -43,7 +43,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.follow_up_sequence import SequenceEndReason
-from app.db.models.lead import (
+from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.conversations.models.conversation import Conversation, ConversationMode
+from app.modules.conversations.repositories.conversation_repository import ConversationRepository
+from app.modules.leads.models import (
     AGENT_WRITABLE_FIELDS,
     MAX_SCORE,
     MIN_SCORE,
@@ -57,19 +60,16 @@ from app.db.models.lead import (
     LeadStatus,
     clamp_score,
 )
-from app.modules.contacts.repositories.contact_repository import ContactRepository
-from app.modules.conversations.models.conversation import Conversation, ConversationMode
-from app.modules.conversations.repositories.conversation_repository import ConversationRepository
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.repositories.lead_repository import (
+from app.modules.leads.repository import (
     LeadActivityRepository,
     LeadFilters,
     LeadNoteRepository,
     LeadRepository,
     LeadStatistics,
 )
+from app.modules.usage.models import UsageEventType
+from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.services.follow_up_sequences import CLOSED_LEAD_STATUSES, SequenceService
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError

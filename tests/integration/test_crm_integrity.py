@@ -24,15 +24,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, User
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind, Lead, LeadActivity, LeadSource, LeadStatus
 from app.main import create_app
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
+from app.modules.leads.models import ActorKind, Lead, LeadActivity, LeadSource, LeadStatus
+from app.modules.leads.service import LeadService
 from app.modules.workspaces.models.enums import MembershipStatus, TenantStatus
-from app.services.lead_service import LeadService
 from app.shared.config.settings import Settings
 from app.shared.http.dependencies import get_session
 from app.shared.security.security import create_access_token

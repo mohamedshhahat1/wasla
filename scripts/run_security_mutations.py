@@ -106,7 +106,7 @@ MUTANTS = (
     ),
     Mutant(
         "R10",
-        "app/api/v1/leads.py",
+        "app/modules/leads/api.py",
         "SearchQuery = Annotated[StorableText | None, Query(min_length=1, max_length=200)]",
         "SearchQuery = Annotated[str | None, Query(min_length=1, max_length=200)]",
         TEXT,
@@ -165,7 +165,7 @@ MUTANTS = (
     ),
     Mutant(
         "R18",
-        "app/api/v1/leads.py",
+        "app/modules/leads/api.py",
         "LimitQuery = Annotated[int, Query(ge=1, le=100)]",
         "LimitQuery = Annotated[int, Query(ge=1, le=1000000000)]",
         "tests/unit/test_security_structural_regressions.py::test_lead_page_limit_is_enforced_at_the_http_boundary",
@@ -233,7 +233,7 @@ MUTANTS = (
     ),
     Mutant(
         "S19",
-        "app/api/v1/leads.py",
+        "app/modules/leads/api.py",
         "LimitQuery = Annotated[int, Query(ge=1, le=100)]",
         "LimitQuery = Annotated[int, Query(ge=1, le=1000000000)]",
         "tests/unit/test_security_structural_regressions.py::"

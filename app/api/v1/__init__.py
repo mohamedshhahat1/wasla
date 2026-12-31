@@ -31,7 +31,6 @@ from app.api.v1 import (
     campaigns,
     events,
     follow_ups,
-    leads,
     platform,
     platform_rate_cards,
     webhooks,
@@ -53,6 +52,7 @@ from app.modules.contacts import api as contacts
 from app.modules.conversations import api as conversations
 from app.modules.identity.api import auth, email_verification, google_oauth
 from app.modules.knowledge import api as knowledge
+from app.modules.leads import api as leads
 from app.modules.media import api as template_header_media
 from app.modules.notifications import api as email_webhooks
 from app.modules.usage import api as usage

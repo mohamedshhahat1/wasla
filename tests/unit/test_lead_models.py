@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.db.models.lead import (
+from app.modules.leads.models import (
     AGENT_WRITABLE_FIELDS,
     ALLOWED_TRANSITIONS,
     MAX_SCORE,

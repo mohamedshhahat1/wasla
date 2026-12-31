@@ -37,7 +37,6 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from app.api.dependencies import CampaignServiceDep
-from app.db.models.lead import LeadStatus
 from app.modules.contacts.dependencies import ContactServiceDep
 from app.modules.contacts.schemas import (
     CONTACT_NAME_INVALID,
@@ -47,6 +46,7 @@ from app.modules.contacts.schemas import (
     ContactUpdateRequest,
     OptOutRequest,
 )
+from app.modules.leads.models import LeadStatus
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.repositories.contact_picker_repository import PickedContact
 from app.services.contact_picker import ContactPicker

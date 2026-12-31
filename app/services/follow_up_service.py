@@ -72,7 +72,6 @@ from app.db.models.follow_up_sequence import (
     SequenceSkipReason,
     end_reason_for,
 )
-from app.db.models.lead import ActorKind
 from app.modules.agents.repositories.agent_repository import AgentRepository
 from app.modules.agents.rules.memory import build_window
 from app.modules.billing.entitlements.entitlement_service import (
@@ -112,6 +111,8 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.leads.models import ActorKind
+from app.modules.leads.repository import LeadRepository
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -120,7 +121,6 @@ from app.modules.workspaces.repositories.membership_repository import Membership
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
 from app.repositories.follow_up_repository import FollowUpRepository
-from app.repositories.lead_repository import LeadRepository
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_writer import StepAnswer, StepRequest, step_instructions
 from app.shared.config.settings import Settings, get_settings

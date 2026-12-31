@@ -138,6 +138,21 @@ from app.modules.identity.models.identity import (
 from app.modules.identity.models.password_reset import PasswordResetToken
 from app.modules.identity.models.user import User
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.leads.models import (
+    AGENT_WRITABLE_FIELDS,
+    ALLOWED_TRANSITIONS,
+    MAX_SCORE,
+    MIN_SCORE,
+    TERMINAL_STATUSES,
+    ActorKind,
+    Lead,
+    LeadActivity,
+    LeadActivityKind,
+    LeadNote,
+    LeadSource,
+    LeadStatus,
+    clamp_score,
+)
 from app.modules.media.models.header_files import CampaignHeaderMedia, HeaderMediaKind
 from app.modules.media.models.media import UNRESOLVED_MEDIA_STATUSES, MediaStatus, MessageMedia
 from app.modules.media.models.media_purge import MediaPurgeObject
@@ -190,21 +205,6 @@ from .follow_up import (
 )
 from .follow_up_sequence import FollowUpSequenceRun
 from .follow_up_settings import FollowUpSettings
-from .lead import (
-    AGENT_WRITABLE_FIELDS,
-    ALLOWED_TRANSITIONS,
-    MAX_SCORE,
-    MIN_SCORE,
-    TERMINAL_STATUSES,
-    ActorKind,
-    Lead,
-    LeadActivity,
-    LeadActivityKind,
-    LeadNote,
-    LeadSource,
-    LeadStatus,
-    clamp_score,
-)
 from .rate_card import WhatsAppRateCard, WhatsAppRateCardMarket, WhatsAppRateCardRate
 
 __all__ = [

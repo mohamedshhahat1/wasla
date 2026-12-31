@@ -22,11 +22,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.main import create_app
 from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantRole
 from app.services.follow_up_service import FollowUpService
 from app.shared.config.settings import Settings

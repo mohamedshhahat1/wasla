@@ -43,9 +43,9 @@ from app.modules.conversations.models.conversation import (
     ConversationStatus,
 )
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
+from app.modules.leads.service import ExtractedLead, LeadService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.lead_service import ExtractedLead, LeadService
 from app.shared.exceptions import ConflictError
 from app.workflows.agent_turn.tools import build_default_registry
 from tests.integration.ai_harness import (

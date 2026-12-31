@@ -33,7 +33,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, update
 
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import ActorKind
 from app.main import create_app
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
@@ -41,6 +40,7 @@ from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.identity.models.user import User
+from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.services.quiet_hours_settings import CampaignSettingsService

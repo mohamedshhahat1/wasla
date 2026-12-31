@@ -28,7 +28,7 @@ from app.db.models.follow_up import (
     FollowUpDeferReason,
     FollowUpStatus,
 )
-from app.db.models.lead import ActorKind
+from app.modules.leads.models import ActorKind
 from app.services.follow_up_sequences import FollowUpState
 from app.services.follow_up_service import MAX_DELAY, MIN_DELAY
 from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json

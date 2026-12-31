@@ -55,7 +55,6 @@ from app.db.models import (
 )
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
-from app.db.models.lead import Lead, LeadNote, LeadSource, LeadStatus
 from app.main import create_app
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.billing.dependencies import get_entitlement_service
@@ -70,6 +69,7 @@ from app.modules.channels.models.whatsapp_template import (
 from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.leads.models import Lead, LeadNote, LeadSource, LeadStatus
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.workspaces.models.enums import InvitationStatus, TenantStatus

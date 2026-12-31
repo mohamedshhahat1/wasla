@@ -36,7 +36,6 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.models.lead import Lead
 from app.modules.agents.services.agent_service import AgentService
 from app.modules.agents.tool_catalogue import ToolArgumentError, ToolContext, validate_arguments
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
@@ -57,6 +56,7 @@ from app.modules.conversations.models.conversation import (
     ConversationStatus,
 )
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.leads.models import Lead
 from app.modules.rag.models import Document, DocumentChunk, DocumentSource, DocumentStatus
 from app.modules.rag.retrieval.retrieval_service import DEFAULT_TOP_K, MAX_TOP_K, RetrievalService
 from app.modules.usage.models import UsageEvent, UsageEventType

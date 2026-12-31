@@ -21,10 +21,10 @@ import logging
 
 import pytest
 
-from app.db.models.lead import ActorKind
 from app.modules.agents.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.modules.agents.tool_names import RECORD_LEAD_TOOL, SCHEDULE_FOLLOW_UP_TOOL
 from app.modules.conversations.models.conversation import ConversationMode
+from app.modules.leads.models import ActorKind
 from tests.integration.ai_harness import (
     FakeProviders,
     TurnRunner,

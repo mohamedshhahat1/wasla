@@ -15,8 +15,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.schemas.lead import LeadUpdateRequest
-from app.services.lead_service import (
+from app.modules.leads.schemas import LeadUpdateRequest
+from app.modules.leads.service import (
     MAX_TAGS,
     UNSET,
     ExtractedLead,
