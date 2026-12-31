@@ -12,11 +12,12 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import func, select, update
 
-from app.db.models.campaign import Campaign, OptOutSource
+from app.db.models.campaign import Campaign
 from app.db.models.campaign_segment import CampaignSegment
-from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.conversation import Conversation
 from app.db.models.lead import Lead, LeadStatus
+from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantRole
 from app.shared.channel import Channel
 from app.shared.database.session import Database

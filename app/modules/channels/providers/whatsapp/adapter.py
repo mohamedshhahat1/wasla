@@ -69,7 +69,7 @@ from app.modules.channels.gateway.inbound import (
 from app.modules.channels.gateway.media import MalformedMediaDescriptorError, locator_expired
 from app.modules.channels.gateway.outcomes import SendNotAttemptedError
 from app.modules.channels.gateway.policy import ChannelPolicy, SendMechanism
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient, build_http_client
 from app.modules.channels.providers.whatsapp.payload import (
@@ -88,6 +88,7 @@ from app.modules.channels.providers.whatsapp.policy import (
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.channels.services.credential_service import CredentialService, ResolvedCredential
+from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError

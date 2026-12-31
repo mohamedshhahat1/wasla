@@ -28,15 +28,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-)
+from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService

@@ -32,8 +32,8 @@ from app.modules.channels.contracts import (
 )
 from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityNotAddressableError
 from app.modules.channels.gateway.inbound import InboundEvent, InboundKind, RefusalReason
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 

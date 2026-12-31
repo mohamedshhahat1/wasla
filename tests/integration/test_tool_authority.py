@@ -37,16 +37,12 @@ from app.agents.registry import (
 )
 from app.db.models.agent import Agent, AgentStatus, AgentTool
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-)
+from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.tool_execution import ToolExecutionReason, ToolExecutionState
 from app.modules.analytics.models import AnalyticsEventType
 from app.modules.audit.models import AuditLog
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.conversation_repository import ConversationRepository

@@ -13,7 +13,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.attributes import set_committed_value
 
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -25,7 +24,8 @@ from app.db.models.sentiment import ConversationPriority
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.gateway.inbound import ReplyAction
 from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.repositories.read_state_repository import has_unread
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
@@ -35,10 +35,6 @@ from app.shared.database.repository import BaseRepository, TenantScopedRepositor
 # can recognise it: any *other* integrity failure on that insert is a bug.
 IDEMPOTENCY_CONSTRAINT = "uq_messages_tenant_id_idempotency_key"
 
-# The two identity constraints inbound projection races on. Named so each
-# conflict handler recognises its own: any other integrity failure on those
-# inserts is a bug rather than a burst of traffic.
-CONTACT_IDENTITY_CONSTRAINT = "uq_contacts_tenant_id_wa_id"
 CONVERSATION_IDENTITY_CONSTRAINT = "uq_conversations_tenant_id_contact_id_account_id"
 
 
@@ -195,21 +191,6 @@ class UnresolvedOutboundDirectory(BaseRepository[Message]):
             .order_by(Message.created_at, Message.id)
             .limit(limit)
         )
-
-
-class ContactRepository(TenantScopedRepository[Contact]):
-    """Customers of one workspace."""
-
-    model = Contact
-
-    def _tenant_filter(self) -> ColumnElement[bool]:
-        return Contact.tenant_id == self.tenant_id
-
-    async def get_by_id(self, contact_id: uuid.UUID) -> Contact | None:
-        return await self._first(self._select().where(Contact.id == contact_id))
-
-    async def require_by_id(self, contact_id: uuid.UUID) -> Contact:
-        return await self._require(self._select().where(Contact.id == contact_id))
 
 
 class ConversationRepository(TenantScopedRepository[Conversation]):

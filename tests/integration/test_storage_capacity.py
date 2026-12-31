@@ -38,7 +38,7 @@ import pytest_asyncio
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import (
     RESOURCE_LIMITS,
@@ -51,6 +51,7 @@ from app.modules.billing.models.billing import (
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.media.models.media import (
     OCCUPYING_STORAGE_STATES,
     MediaStatus,

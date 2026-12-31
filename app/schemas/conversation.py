@@ -44,7 +44,7 @@ from app.modules.channels.gateway.policy import (
     SendMechanism,
     TextUnit,
 )
-from app.modules.channels.models.channel import ContactIdentity
+from app.modules.contacts.models.contact import ContactIdentity
 from app.modules.media.models.media import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,

@@ -6,7 +6,7 @@ what the channel reports, and its identities are still never typed or edited
 calls the customer by, kept apart from the channel's own profile name and shown
 before it wherever a customer is named.
 
-The consent history is read here and written elsewhere: `app.services.opt_out`
+The consent history is read here and written elsewhere: `app.modules.contacts.services.opt_out`
 is the one writer of an opt-out and of its lifting, and it stages the history
 row in the transaction that changes the state.
 """
@@ -20,16 +20,21 @@ from datetime import datetime
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import User
-from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.conversation import Conversation
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
-from app.modules.channels.models.channel import ContactIdentity
-from app.modules.channels.repositories.channel_repository import ContactIdentityRepository
-from app.repositories.consent_repository import ContactConsentRepository
-from app.repositories.conversation_repository import ContactRepository
+from app.modules.contacts.models.consent import (
+    ConsentAction,
+    ContactChannelConsent,
+    ContactConsentEvent,
+    OptOutSource,
+    OptOutVia,
+)
+from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.identity.models.user import User
 from app.shared import realtime as events
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page

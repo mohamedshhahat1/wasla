@@ -60,7 +60,7 @@ wasla/
 |   |-- bootstrap/           puts the parts together when a process starts
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
-|   |                         workspaces, rag, knowledge, billing, channels, media
+|   |                         workspaces, rag, knowledge, billing, channels, media, contacts
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry, and the models of what has not moved yet
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not

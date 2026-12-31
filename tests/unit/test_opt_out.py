@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.opt_out import MAX_STOP_LENGTH, is_stop_request, normalised
+from app.modules.contacts.services.opt_out import MAX_STOP_LENGTH, is_stop_request, normalised
 
 # Arabic written out whole rather than assembled character by character: the
 # three alefs are hard to tell apart in a diff, and a word is easier to check

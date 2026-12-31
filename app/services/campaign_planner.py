@@ -19,9 +19,8 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.conversation import Conversation
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.services import messaging_limit_service as portfolio_limits
 from app.modules.channels.services.business_initiated_ledger import (
@@ -29,6 +28,7 @@ from app.modules.channels.services.business_initiated_ledger import (
     campaign_budget,
     window_open,
 )
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.services.delivery_plan import (

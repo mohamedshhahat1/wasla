@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.pool import NullPool
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.conversation import Conversation
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.whatsapp import WhatsAppAccount
@@ -40,6 +40,7 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.campaign_service import CampaignService

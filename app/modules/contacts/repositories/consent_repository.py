@@ -14,7 +14,7 @@ from sqlalchemy import ColumnElement, SQLColumnExpression, and_, exists, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.consent import ContactChannelConsent
+from app.modules.contacts.models.consent import ContactChannelConsent
 from app.shared.channel import Channel
 from app.shared.database.repository import TenantScopedRepository
 

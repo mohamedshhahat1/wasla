@@ -34,7 +34,7 @@ from app.db.models import (
     TenantRole,
     User,
 )
-from app.db.models.conversation import Contact, Conversation, MessageDeliveryState
+from app.db.models.conversation import Conversation, MessageDeliveryState
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -50,6 +50,7 @@ from app.modules.billing.models.invoice import (
     PaymentStatus,
 )
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantStatus
 from app.services.workspace_purge_service import (
     PURGED_TABLES,

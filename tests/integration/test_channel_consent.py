@@ -26,16 +26,18 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource, OptOutVia, RecipientStatus
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.campaign import RecipientStatus
+from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
 from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.contacts.models.consent import OptOutSource, OptOutVia
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import (
     AudienceFilter,

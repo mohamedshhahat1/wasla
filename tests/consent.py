@@ -1,7 +1,7 @@
 """Reading and seeding per-channel marketing consent in tests (ENT-19).
 
 `opted_out` seeds a refusal directly, as a fixture; anything a test is *about*
-goes through `app.services.opt_out`, the one writer. `consent_of` reads the row
+goes through `app.modules.contacts.services.opt_out`, the one writer. `consent_of` reads the row
 back as committed, never from the identity map.
 """
 
@@ -13,8 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.consent import ContactChannelConsent
+from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
 from app.shared.channel import Channel
 
 

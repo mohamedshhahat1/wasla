@@ -28,7 +28,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -42,7 +42,6 @@ from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionHealth,
     ConnectionStatus,
-    ContactIdentity,
 )
 from app.modules.channels.models.channel_event import (
     ChannelEvent,
@@ -56,6 +55,7 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.channels.repositories.channel_event_repository import WebhookPayloadRetention
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import AudienceFilter

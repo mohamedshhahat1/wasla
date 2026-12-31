@@ -24,14 +24,14 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.conversation import Conversation
 from app.main import create_app
 from app.modules.channels.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
+from app.modules.contacts.models.consent import OptOutSource, OptOutVia
+from app.modules.contacts.services.opt_out import record_opt_out
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
-from app.services.opt_out import record_opt_out
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

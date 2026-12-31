@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from app.db.models.campaign import OptOutVia
 from app.modules.channels.gateway.inbound import RefusalReason
+from app.modules.contacts.models.consent import OptOutVia
 from app.shared.channel import Channel
 from app.shared.observability import telemetry
 from app.shared.observability.telemetry import (
@@ -97,7 +97,7 @@ async def test_opt_outs_are_counted_by_route_and_close_an_unknown_one(
 
 def test_the_census_stop_phrases_are_the_matchers() -> None:
     """Q6 counts in SQL what `is_stop_request` matches in English (OMNI-030)."""
-    from app.services.opt_out import STOP_WORDS
+    from app.modules.contacts.services.opt_out import STOP_WORDS
     from scripts.omnichannel_invariants import CENSUS, STOP_PHRASES_SQL
 
     expected = ", ".join(f"'{phrase}'" for phrase in sorted(STOP_WORDS) if phrase.isascii())

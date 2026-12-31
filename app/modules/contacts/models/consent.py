@@ -7,7 +7,7 @@ opt-out belongs to the pair (contact, channel), never to the contact alone and
 never to one connection.
 
 One row per contact and channel, created the first time either an opt-out or a
-resume is recorded for that pair, and only ever through `app.services.opt_out`:
+resume is recorded for that pair, and only ever through `app.modules.contacts.services.opt_out`:
 
 - ``marketing_opt_out_at`` - when this person asked to stop on this channel; a
   timestamp, because "since when" is what a dispute turns on. Never moved
@@ -48,15 +48,56 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.campaign import (
-    OPT_OUT_SOURCE_TYPE,
-    OPT_OUT_VIA_TYPE,
-    OptOutSource,
-    OptOutVia,
-)
 from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
+
+
+class OptOutSource(StrEnum):
+    """Who decided this person should stop receiving campaigns.
+
+    Recorded because the two are not equivalent. A customer's own "stop" is
+    theirs to reverse and a workspace should think hard before overriding it; a
+    colleague's is an operational note about someone they spoke to.
+    """
+
+    CUSTOMER = "customer"
+    TEAM = "team"
+
+
+class OptOutVia(StrEnum):
+    """By which evidence an opt-out reached Wasla (OMNI-030, OMNI-046).
+
+    Beside `OptOutSource`, which says who decided: a customer's tapped button,
+    their stop word and the provider's own preference record are all the
+    customer's decision, arriving by different routes - and which route is what
+    an operator counts, and what tells a replay apart from a live request.
+    """
+
+    #: The whole message was a stop word.
+    MESSAGE = "message"
+    #: A tapped button: its words were a stop phrase, or its payload one the
+    #: workspace marked as the marketing opt-out.
+    REPLY_ACTION = "reply_action"
+    #: The provider's own record of the person's preference (WhatsApp
+    #: `user_preferences`, `marketing_messages: stop`).
+    PROVIDER_PREFERENCE = "provider_preference"
+    #: The provider refused a send because the person stopped marketing
+    #: messages (WhatsApp error 131050).
+    PROVIDER_REFUSAL = "provider_refusal"
+    #: Recovered from retained evidence by the operator command, after the
+    #: live path had missed it.
+    REPLAY = "replay"
+    #: Recorded by a colleague through the API.
+    TEAM = "team"
+    #: The provider accepted a send and later reported it failed because the
+    #: person stopped marketing messages (131050 on a `failed` status, CMP-10).
+    #: Last, because 0105 appends the label (`ALTER TYPE ... ADD VALUE`).
+    PROVIDER_STATUS = "provider_status"
+
+
+OPT_OUT_SOURCE_TYPE = _enum_type(OptOutSource, name="opt_out_source")
+OPT_OUT_VIA_TYPE = _enum_type(OptOutVia, name="opt_out_via")
 
 
 class ContactChannelConsent(Base, TenantScopedMixin, TimestampMixin):
@@ -121,7 +162,7 @@ class ContactConsentEvent(Base, UUIDPrimaryKeyMixin, TenantScopedMixin):
 
     `contact_channel_consents` holds the state and overwrites it: a clear
     forgets when the stop was recorded and by which evidence. This is the
-    history - append-only, written by `app.services.opt_out` in the transaction
+    history - append-only, written by `app.modules.contacts.services.opt_out` in the transaction
     that changes the state and by nothing else, and never updated or deleted
     by a route.
 
@@ -168,4 +209,13 @@ class ContactConsentEvent(Base, UUIDPrimaryKeyMixin, TenantScopedMixin):
     )
 
 
-__all__ = ["CONSENT_ACTION_TYPE", "ConsentAction", "ContactChannelConsent", "ContactConsentEvent"]
+__all__ = [
+    "CONSENT_ACTION_TYPE",
+    "OPT_OUT_SOURCE_TYPE",
+    "OPT_OUT_VIA_TYPE",
+    "ConsentAction",
+    "ContactChannelConsent",
+    "ContactConsentEvent",
+    "OptOutSource",
+    "OptOutVia",
+]

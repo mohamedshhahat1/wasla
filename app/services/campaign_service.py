@@ -54,13 +54,10 @@ from app.db.models.campaign import (
     CampaignTestSend,
     CampaignWaitReason,
     HeaderMediaMode,
-    OptOutSource,
-    OptOutVia,
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import Contact, Message, MessageDeliveryState
+from app.db.models.conversation import Message, MessageDeliveryState
 from app.db.models.lead import Lead, LeadStatus
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
@@ -79,7 +76,6 @@ from app.modules.channels.gateway.outcomes import (
 )
 from app.modules.channels.gateway.registry import PAUSED_RECHECK, ChannelPausedError
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.models.whatsapp_template import PLACEHOLDER, TemplateStatus
 from app.modules.channels.providers.whatsapp.client import (
     MARKETING_OPTED_OUT_CODE,
@@ -87,10 +83,7 @@ from app.modules.channels.providers.whatsapp.client import (
     TEMPLATE_WITHDRAWN_CODES,
     MediaUploadRefusedError,
 )
-from app.modules.channels.repositories.channel_repository import (
-    ChannelConnectionRepository,
-    ContactIdentityRepository,
-)
+from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.channels.rules.template_parameters import (
@@ -108,6 +101,14 @@ from app.modules.channels.services.business_initiated_ledger import (
     PortfolioLimitReachedError,
 )
 from app.modules.channels.services.template_service import refusal_reason_for
+from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource, OptOutVia
+from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.contacts.services import contact_cap
+from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
+from app.modules.contacts.services.opt_out import record_opt_out, record_resume
 from app.modules.identity.models.user import User
 from app.modules.media.library.header_files import (
     CampaignHeaderMediaService,
@@ -134,22 +135,14 @@ from app.repositories.campaign_repository import (
     CampaignStatistics,
     ExportRow,
 )
-from app.repositories.consent_repository import ContactConsentRepository
-from app.repositories.conversation_repository import (
-    ContactRepository,
-    ConversationRepository,
-    MessageRepository,
-)
-from app.services import contact_cap
+from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.campaign_activity import ActivityEntry, activity_entry
 from app.services.campaign_segment_service import CampaignSegmentService, narrowed
-from app.services.contact_cap import ContactFrequencyCapError
 from app.services.messaging_service import (
     MessagingService,
     TemplateRefusedError,
     safe_upload_filename,
 )
-from app.services.opt_out import record_opt_out, record_resume
 from app.services.personalisation import (
     Mapping,
     ParameterSource,

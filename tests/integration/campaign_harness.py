@@ -36,13 +36,7 @@ from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-    Message,
-)
+from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus, Message
 from app.modules.audit.models import AuditLog
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import Plan, Subscription
@@ -56,6 +50,7 @@ from app.modules.channels.models.whatsapp_template import (
 )
 from app.modules.channels.providers.whatsapp.messaging_limit import MetaMessagingLimitReader
 from app.modules.channels.services.messaging_limit_service import MessagingLimitService
+from app.modules.contacts.models.contact import Contact
 from app.modules.identity.models.user import User
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import MediaStorageState

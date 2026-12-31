@@ -23,7 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -32,13 +32,14 @@ from app.modules.channels.contracts import (
     MessageStatus,
 )
 from app.modules.channels.gateway.policy import PolicyRefusalError
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.analytics_service import AnalyticsService

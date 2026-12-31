@@ -22,14 +22,8 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import (
-    MAX_RECIPIENT_ATTEMPTS,
-    Campaign,
-    CampaignStatus,
-    OptOutSource,
-)
+from app.db.models.campaign import MAX_RECIPIENT_ATTEMPTS, Campaign, CampaignStatus
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -45,6 +39,8 @@ from app.modules.channels.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.contacts.models.consent import OptOutSource
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.campaign_repository import (
     AudienceFilter,

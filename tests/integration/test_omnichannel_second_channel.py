@@ -29,7 +29,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.contracts import (
@@ -42,9 +42,10 @@ from app.modules.channels.contracts import (
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.metering import RECEIVED, SENT
 from app.modules.channels.gateway.registry import ChannelRegistry, ChannelUnavailableError
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.modules.usage.models import UsageEvent, UsageEventType

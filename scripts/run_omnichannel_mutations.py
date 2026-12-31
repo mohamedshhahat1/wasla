@@ -64,11 +64,11 @@ PARSING = "tests/unit/test_whatsapp_identity_parsing.py"
 OUTBOUND = "tests/unit/test_channel_outbound_contract.py"
 LIVE = "tests/integration/test_live_turn_identity.py"
 
-CHANNEL_REPOSITORY = "app/modules/channels/repositories/channel_repository.py"
+IDENTITY_REPOSITORY = "app/modules/contacts/repositories/identity_repository.py"
 CONVERSATION_REPOSITORY = "app/repositories/conversation_repository.py"
 MESSAGING = "app/services/messaging_service.py"
 INGESTION = "app/services/channel_ingestion_service.py"
-IDENTITIES = "app/services/contact_identity_service.py"
+IDENTITIES = "app/modules/contacts/services/contact_identity_service.py"
 PROJECTION = "app/services/conversation_service.py"
 
 MUTANTS: tuple[Mutant, ...] = (
@@ -77,7 +77,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "ignore the connection (the provider scope) in identity lookup",
         (
             Edit(
-                CHANNEL_REPOSITORY,
+                IDENTITY_REPOSITORY,
                 "                ContactIdentity.scope == scope,\n"
                 "                ContactIdentity.scope_ref == scope_ref,\n"
                 "                ContactIdentity.value == value,\n"
@@ -138,7 +138,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "accept an external identity from another workspace",
         (
             Edit(
-                CHANNEL_REPOSITORY,
+                IDENTITY_REPOSITORY,
                 '        """The identity with exactly this scoped value, in this workspace, '
                 'if one exists."""\n'
                 "        return await self._first(\n"
@@ -316,8 +316,8 @@ MUTANTS: tuple[Mutant, ...] = (
                 "\n\n__all__ = [\n",
                 "\n\nasync def _by_customer(session, event):\n"
                 "    from sqlalchemy import select as _select\n"
-                "    from app.modules.channels.models.channel import ChannelConnection as _C, "
-                "ContactIdentity as _I\n"
+                "    from app.modules.channels.models.channel import ChannelConnection as _C\n"
+                "    from app.modules.contacts.models.contact import ContactIdentity as _I\n"
                 "    if not event.sender:\n"
                 "        return None\n"
                 "    tenant = await session.scalar(_select(_I.tenant_id)"

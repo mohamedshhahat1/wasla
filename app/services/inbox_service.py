@@ -54,10 +54,8 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.channels.repositories.channel_repository import (
-    ContactIdentityRepository,
-    Participant,
-)
+from app.modules.channels.repositories.channel_repository import Participant
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.identity.models.user import User
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.repositories.media_repository import MediaRepository

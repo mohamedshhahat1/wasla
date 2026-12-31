@@ -41,9 +41,9 @@ from app.modules.channels.contracts import (
     MessageStatus,
 )
 from app.modules.channels.gateway.policy import ReplyPolicy
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
 from app.modules.channels.repositories.channel_repository import Participant
+from app.modules.contacts.models.contact import ContactIdentity
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page

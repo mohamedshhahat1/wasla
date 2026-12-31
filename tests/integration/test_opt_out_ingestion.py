@@ -17,9 +17,9 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource
-from app.db.models.conversation import Contact
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.consent import OptOutSource
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.whatsapp_service import WhatsAppIngestionService
 from tests.consent import consent_of, opted_out_at

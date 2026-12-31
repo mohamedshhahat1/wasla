@@ -38,7 +38,6 @@ from app.db.models.agent_turn import (
     TurnOutcome,
 )
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Conversation, Message, MessageDeliveryState, MessageDirection
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
@@ -66,6 +65,7 @@ from app.modules.channels.models.channel_capacity import (
     CapacityReductionStatus,
     ChannelCapacityReduction,
 )
+from app.modules.contacts.models.consent import ContactChannelConsent
 from app.modules.usage.models import UsageEvent, UsageEventType, UsageUnit
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService

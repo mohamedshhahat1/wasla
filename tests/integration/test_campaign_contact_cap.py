@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -28,10 +28,11 @@ from app.modules.channels.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
 from app.modules.workspaces.models.enums import TenantRole
 from app.repositories.campaign_repository import AudienceFilter
 from app.services.campaign_service import CampaignService
-from app.services.contact_cap import ContactFrequencyCapError
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database

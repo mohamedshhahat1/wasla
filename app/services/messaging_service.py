@@ -44,7 +44,6 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource, OptOutVia
 from app.db.models.conversation import Conversation, Message, MessageDeliveryState
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
@@ -97,10 +96,7 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionHea
 from app.modules.channels.models.whatsapp_template import TemplateCategory
 from app.modules.channels.providers.whatsapp.client import TemplateWithdrawnError, build_http_client
 from app.modules.channels.providers.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
-from app.modules.channels.repositories.channel_repository import (
-    ChannelConnectionRepository,
-    ContactIdentityRepository,
-)
+from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.business_initiated_ledger import (
     PORTFOLIO_LIMIT_REACHED_CODE,
@@ -114,6 +110,12 @@ from app.modules.channels.services.template_service import (
     refusal_reason_for,
     withdraw_template,
 )
+from app.modules.contacts.models.consent import OptOutSource, OptOutVia
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.contacts.services import contact_cap
+from app.modules.contacts.services.opt_out import record_opt_out
 from app.modules.identity.models.user import User
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
@@ -122,15 +124,8 @@ from app.modules.media.services.media_service import content_hash as media_conte
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.consent_repository import ContactConsentRepository
-from app.repositories.conversation_repository import (
-    ContactRepository,
-    ConversationRepository,
-    MessageRepository,
-)
-from app.services import contact_cap
+from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.services.follow_up_sequences import SequenceService
-from app.services.opt_out import record_opt_out
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released

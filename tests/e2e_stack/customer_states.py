@@ -59,9 +59,8 @@ def parse(argv: list[str]) -> tuple[str, uuid.UUID]:
 
 async def second_identity(session: AsyncSession, contact_id: uuid.UUID) -> dict[str, object]:
     """A WhatsApp business-scoped id beside whatever the contact already has."""
-    from app.db.models.conversation import Contact
     from app.modules.channels.contracts import IdentityKind, IdentityScope, IdentitySource
-    from app.modules.channels.models.channel import ContactIdentity
+    from app.modules.contacts.models.contact import Contact, ContactIdentity
     from app.shared.channel import Channel
 
     contact = await session.scalar(select(Contact).where(Contact.id == contact_id))
@@ -139,9 +138,13 @@ async def agent_lead(session: AsyncSession, lead_id: uuid.UUID) -> dict[str, obj
 
 async def old_opt_out(session: AsyncSession, contact_id: uuid.UUID) -> dict[str, object]:
     """A standing WhatsApp opt-out, thirty days old, that the consent history never saw."""
-    from app.db.models.campaign import OptOutSource, OptOutVia
-    from app.db.models.consent import ContactChannelConsent, ContactConsentEvent
-    from app.db.models.conversation import Contact
+    from app.modules.contacts.models.consent import (
+        ContactChannelConsent,
+        ContactConsentEvent,
+        OptOutSource,
+        OptOutVia,
+    )
+    from app.modules.contacts.models.contact import Contact
     from app.shared.channel import Channel
 
     contact = await session.scalar(select(Contact).where(Contact.id == contact_id))

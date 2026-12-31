@@ -43,8 +43,7 @@ from redis.exceptions import RedisError
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.conversation import Conversation, Message
 from app.db.models.follow_up_sequence import SequenceEndReason
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.channels.contracts import MessageKind
@@ -62,8 +61,12 @@ from app.modules.channels.repositories.channel_repository import (
     UNKNOWN_CONNECTION,
     ConnectionDirectory,
     ConnectionResolution,
-    ContactIdentityRepository,
 )
+from app.modules.contacts.models.consent import OptOutSource, OptOutVia
+from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.contacts.services.contact_identity_service import ContactIdentityService
+from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.rules.media_outcomes import MediaReason, status_for, text_for
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
@@ -71,7 +74,6 @@ from app.repositories.conversation_repository import (
     ConversationRepository,
     OutboundMessageDirectory,
 )
-from app.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import (
     DEFAULT_WATERMARK_TOLERANCE,
     ConversationProjectionService,
@@ -81,7 +83,6 @@ from app.services.conversation_service import (
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
 from app.services.inbox_service import InboxService
-from app.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.services.owed_turns import owe_turn
 from app.shared.database.errors import is_data_exception
 from app.shared.jobs.queue import AgentJob, AgentQueue

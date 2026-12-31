@@ -81,7 +81,8 @@ from app.modules.channels.gateway.policy import (
     TextUnit,
     WindowedPolicy,
 )
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.storage.storage import MediaUrlGrant

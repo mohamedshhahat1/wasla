@@ -16,7 +16,6 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -26,6 +25,7 @@ from app.db.models.conversation import (
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import DispatchOutcome, FollowUpService
 from app.shared.config.settings import Settings

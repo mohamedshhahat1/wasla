@@ -17,8 +17,8 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.conversation import Contact
 from app.db.models.lead import Lead, LeadStatus
+from app.modules.contacts.models.contact import Contact
 from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (

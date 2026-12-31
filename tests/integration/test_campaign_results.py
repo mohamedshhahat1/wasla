@@ -18,9 +18,9 @@ import pytest_asyncio
 from sqlalchemy import select, update
 
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.conversation import Contact
 from app.modules.audit.models import AuditAction, AuditLog
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.enums import TenantRole
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.database.session import Database

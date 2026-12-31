@@ -44,7 +44,6 @@ from sqlalchemy import (
     Connection,
     DateTime,
     ForeignKey,
-    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -54,18 +53,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.modules.channels.contracts import (
-    IDENTITY_KIND_TYPE,
-    IDENTITY_SCOPE_TYPE,
-    IDENTITY_SOURCE_TYPE,
-    MAX_IDENTITY_VALUE_LENGTH,
-    MAX_SCOPE_REF_LENGTH,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
-)
 from app.shared.channel import CHANNEL_TYPE, Channel
-from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin
 from app.shared.database.enum_types import _enum_type
 
 # A provider's name for a connection: a WhatsApp phone number id, a Page id, an
@@ -267,93 +256,6 @@ class ChannelConnection(Base, TenantScopedMixin, TimestampMixin):
         return self.released_at is None or instant < self.released_at
 
 
-class ContactIdentity(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin):
-    """One address a provider uses for one of a workspace's contacts.
-
-    Unique on `(tenant, channel, kind, scope, scope_ref, value)`, which is the
-    whole of the identity rule: the same value in two workspaces is two people,
-    and so is the same value on two channels or in two provider scopes. A value
-    is never unique on its own and never unique per workspace alone (OMNI-001).
-
-    A WhatsApp contact holds at most one phone identity, and it is always the
-    contact's `wa_id` - a trigger on `contacts` keeps the two equal for every
-    writer during the compatibility window (`CONTACT_PHONE_IDENTITY`).
-    """
-
-    __tablename__ = "contact_identities"
-    __table_args__ = (
-        Index("ix_contact_identities_tenant_id_contact_id", "tenant_id", "contact_id"),
-        Index("ix_contact_identities_connection_id", "connection_id"),
-        UniqueConstraint(
-            "tenant_id",
-            "channel",
-            "kind",
-            "scope",
-            "scope_ref",
-            "value",
-            name="uq_contact_identities_scoped_value",
-        ),
-        UniqueConstraint("tenant_id", "id", name="uq_contact_identities_tenant_id_id"),
-        # The target of a campaign recipient's pinned identity: one of that
-        # recipient's own contact's identities, in its workspace.
-        UniqueConstraint(
-            "tenant_id", "contact_id", "id", name="uq_contact_identities_tenant_id_contact_id_id"
-        ),
-        # The target of the conversation's participant key: the identity a
-        # conversation addresses belongs to that conversation's contact, in its
-        # workspace, on its channel - three agreements the database checks.
-        UniqueConstraint(
-            "tenant_id",
-            "contact_id",
-            "id",
-            "channel",
-            name="uq_contact_identities_tenant_id_contact_id_id_channel",
-        ),
-        # At most one WhatsApp phone per contact, so `contacts.wa_id` and the
-        # phone identity can never disagree about which number a person has.
-        Index(
-            "uq_contact_identities_one_whatsapp_phone",
-            "tenant_id",
-            "contact_id",
-            unique=True,
-            postgresql_where=text("channel = 'whatsapp' AND kind = 'phone'"),
-        ),
-        ForeignKeyConstraint(
-            ["tenant_id", "contact_id"],
-            ["contacts.tenant_id", "contacts.id"],
-            name="fk_contact_identities_tenant_contact",
-            ondelete="CASCADE",
-        ),
-        ForeignKeyConstraint(
-            ["tenant_id", "connection_id"],
-            ["channel_connections.tenant_id", "channel_connections.id"],
-            name="fk_contact_identities_tenant_connection",
-            ondelete="CASCADE",
-        ),
-        CheckConstraint("value <> ''", name="value_present"),
-        # The scope and its reference agree, so a lookup can never be asked a
-        # question the row cannot answer: a workspace identity names no scope,
-        # a provider-account identity names one, and a connection identity
-        # names its connection - as a key, and as the reference.
-        CheckConstraint(
-            "(scope = 'workspace' AND scope_ref = '' AND connection_id IS NULL)"
-            " OR (scope = 'provider_account' AND scope_ref <> '' AND connection_id IS NULL)"
-            " OR (scope = 'connection' AND connection_id IS NOT NULL"
-            " AND scope_ref = connection_id::text)",
-            name="scope_shape",
-        ),
-    )
-
-    contact_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    channel: Mapped[Channel] = mapped_column(CHANNEL_TYPE, nullable=False)
-    kind: Mapped[IdentityKind] = mapped_column(IDENTITY_KIND_TYPE, nullable=False)
-    scope: Mapped[IdentityScope] = mapped_column(IDENTITY_SCOPE_TYPE, nullable=False)
-    scope_ref: Mapped[str] = mapped_column(String(MAX_SCOPE_REF_LENGTH), nullable=False)
-    connection_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
-    value: Mapped[str] = mapped_column(String(MAX_IDENTITY_VALUE_LENGTH), nullable=False)
-    source: Mapped[IdentitySource] = mapped_column(IDENTITY_SOURCE_TYPE, nullable=False)
-
-
 # ---------------------------------------------------------------- triggers
 #
 # Each function below exists in a migration as a frozen copy (0082); a change
@@ -402,46 +304,6 @@ AFTER INSERT OR UPDATE OR DELETE ON whatsapp_accounts
 FOR EACH ROW EXECUTE FUNCTION wasla_mirror_whatsapp_connection()
 """
 
-#: Keeps a contact's WhatsApp phone identity equal to its `wa_id`, for every
-#: writer. A phone already belonging to a different contact is refused rather
-#: than skipped: two contacts claiming one number is the merge this model
-#: exists to make impossible, and silence would hide it.
-CONTACT_PHONE_IDENTITY_FUNCTION: Final = """
-CREATE OR REPLACE FUNCTION wasla_contact_phone_identity() RETURNS trigger
-LANGUAGE plpgsql
-SET search_path = public, pg_catalog
-AS $$
-DECLARE
-    owner uuid;
-BEGIN
-    IF NEW.wa_id IS NULL THEN
-        RETURN NEW;
-    END IF;
-    INSERT INTO contact_identities (
-        id, tenant_id, contact_id, channel, kind, scope, scope_ref, connection_id, value, source
-    ) VALUES (
-        gen_random_uuid(), NEW.tenant_id, NEW.id, 'whatsapp', 'phone', 'workspace', '', NULL,
-        NEW.wa_id, 'provider'
-    )
-    ON CONFLICT ON CONSTRAINT uq_contact_identities_scoped_value DO NOTHING;
-    SELECT contact_id INTO owner
-      FROM contact_identities
-     WHERE tenant_id = NEW.tenant_id AND channel = 'whatsapp' AND kind = 'phone'
-       AND scope = 'workspace' AND scope_ref = '' AND value = NEW.wa_id;
-    IF owner IS DISTINCT FROM NEW.id THEN
-        RAISE EXCEPTION 'uq_contact_identities_scoped_value: phone of % held by %', NEW.id, owner
-            USING ERRCODE = 'unique_violation', CONSTRAINT = 'uq_contact_identities_scoped_value';
-    END IF;
-    RETURN NEW;
-END;
-$$
-"""
-
-CONTACT_PHONE_IDENTITY_TRIGGER: Final = """
-CREATE TRIGGER trg_contacts_phone_identity
-AFTER INSERT OR UPDATE OF wa_id ON contacts
-FOR EACH ROW EXECUTE FUNCTION wasla_contact_phone_identity()
-"""
 
 #: A conversation whose writer named no participant is pinned to its contact's
 #: only identity on the conversation's channel - and only when there is exactly
@@ -490,12 +352,6 @@ def install_whatsapp_connection_mirror(
     connection.exec_driver_sql(WHATSAPP_CONNECTION_MIRROR_TRIGGER)
 
 
-def install_contact_phone_identity(_target: object, connection: Connection, **_kwargs: Any) -> None:
-    """Create the phone-identity trigger beside `contacts` in a model-built schema."""
-    connection.exec_driver_sql(CONTACT_PHONE_IDENTITY_FUNCTION)
-    connection.exec_driver_sql(CONTACT_PHONE_IDENTITY_TRIGGER)
-
-
 def install_conversation_participant(
     _target: object, connection: Connection, **_kwargs: Any
 ) -> None:
@@ -510,5 +366,4 @@ __all__ = [
     "ConnectionDisabledReason",
     "ConnectionHealth",
     "ConnectionStatus",
-    "ContactIdentity",
 ]

@@ -11,9 +11,9 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Contact
 from app.modules.channels.contracts import IdentityKind, IdentityScope
-from app.modules.channels.repositories.channel_repository import ContactIdentityRepository
+from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.shared.channel import Channel
 
 

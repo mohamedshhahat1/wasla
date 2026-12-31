@@ -29,10 +29,14 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.consent import ConsentAction, ContactConsentEvent
 from app.db.models.follow_up_sequence import SequenceEndReason
-from app.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.models.consent import (
+    ConsentAction,
+    ContactConsentEvent,
+    OptOutSource,
+    OptOutVia,
+)
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.services.campaign_results import attribute_opt_out
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger

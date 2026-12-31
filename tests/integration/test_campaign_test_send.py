@@ -18,18 +18,13 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_messaging_service
-from app.db.models.campaign import (
-    Campaign,
-    CampaignRecipient,
-    CampaignTestSend,
-    OptOutSource,
-    RecipientStatus,
-)
-from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.campaign import Campaign, CampaignRecipient, CampaignTestSend, RecipientStatus
+from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.business_initiated import BusinessInitiatedSend
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.consent import ContactChannelConsent, OptOutSource
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant

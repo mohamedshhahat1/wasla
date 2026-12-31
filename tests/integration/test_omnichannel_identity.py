@@ -32,10 +32,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Contact, Conversation, Message, MessageDirection
+from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import IdentityKind, IdentityScope, MessageOrigin, MessageStatus
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.workspaces.models.tenant import Tenant
 from app.services import messaging_service as messaging_module
 from app.services.channel_ingestion_service import IngestionOutcome

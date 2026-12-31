@@ -30,7 +30,6 @@ from app.db.models.campaign import (
     RecipientStatus,
 )
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -44,6 +43,7 @@ from app.modules.channels.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings

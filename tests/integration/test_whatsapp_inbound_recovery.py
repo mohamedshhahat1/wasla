@@ -38,7 +38,7 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Contact, Conversation, Message
+from app.db.models.conversation import Conversation, Message
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.models.whatsapp import (
     WhatsAppAccount,
@@ -47,6 +47,7 @@ from app.modules.channels.models.whatsapp import (
     WhatsAppEventState,
 )
 from app.modules.channels.repositories.whatsapp_repository import InboundEventSweep
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.whatsapp_service import WhatsAppIngestionService
 from app.shared.config.settings import Settings

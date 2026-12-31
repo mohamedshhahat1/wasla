@@ -43,13 +43,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.pool import QueuePool
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    Message,
-    MessageDeliveryState,
-    MessageDirection,
-)
+from app.db.models.conversation import Conversation, Message, MessageDeliveryState, MessageDirection
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import ChannelAdapter, ChannelSender
@@ -63,6 +57,7 @@ from app.modules.channels.providers.whatsapp.client import (
     UncertainDeliveryError,
     WhatsAppClient,
 )
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService

@@ -259,7 +259,7 @@ async def test_a_worker_between_its_checks_and_its_send_is_not_overtaken(
     send it, and B sent it again. With it, A holds recipient 3's row from its
     check to its send intent, so B never claims it.
     """
-    from app.repositories.consent_repository import ContactConsentRepository
+    from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 
     meta = FakeMeta(latency=0.01)
     a, db_a = worker(prepared_database, meta, name="a", lease_seconds=0.5)

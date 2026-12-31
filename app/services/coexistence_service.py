@@ -72,15 +72,13 @@ from app.modules.channels.providers.whatsapp.payload import (
     message_text,
 )
 from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
-from app.modules.channels.repositories.channel_repository import (
-    ChannelConnectionRepository,
-    ContactIdentityRepository,
-)
+from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
 from app.modules.channels.services.channel_connection_service import stop_automation
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.channels.services.whatsapp_onboarding_service import announce_onboarding
-from app.repositories.conversation_repository import ContactRepository
-from app.services.contact_identity_service import ContactIdentityService
+from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.contacts.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import ConversationProjectionService, ProjectionOutcome
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger

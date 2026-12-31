@@ -41,7 +41,7 @@ from app.db.models.conversation import Conversation, Message, MessageDirection
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
     TemplateCategory,
@@ -49,6 +49,7 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
 )
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
+from app.modules.contacts.models.contact import ContactIdentity
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
 from app.repositories.agent_turn_repository import AgentTurnRepository

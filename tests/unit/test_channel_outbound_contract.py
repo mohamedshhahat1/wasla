@@ -36,10 +36,10 @@ from app.modules.channels.gateway.adapter import (
     TextContent,
 )
 from app.modules.channels.gateway.policy import SendMechanism
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.providers.whatsapp import client as whatsapp_client
 from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
+from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.exceptions import RateLimitedError
 

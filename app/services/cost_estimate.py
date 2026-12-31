@@ -30,15 +30,16 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, RecipientStatus
-from app.db.models.conversation import Contact, Conversation
+from app.db.models.conversation import Conversation
 from app.db.models.lead import LeadStatus
 from app.db.models.rate_card import PricingCategory, WhatsAppRateCard
+from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.repositories.consent_repository import refused
 from app.repositories.campaign_repository import (
     AudienceFilter,
     AudienceRepository,
     CampaignRepository,
 )
-from app.repositories.consent_repository import refused
 from app.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.services.pricing_markets import market_for
 from app.services.rate_card_service import RateCardService

@@ -18,7 +18,6 @@
   "app/api/v1/analytics.py": {"layer": "api", "target": "modules/reporting/api"},
   "app/api/v1/campaign_segments.py": {"layer": "api", "target": "modules/campaigns/api/campaign_segments"},
   "app/api/v1/campaigns.py": {"layer": "api", "target": "modules/campaigns/api/campaigns"},
-  "app/api/v1/contacts.py": {"layer": "api", "target": "modules/contacts/api"},
   "app/api/v1/conversations.py": {"layer": "api", "target": "modules/conversations/api"},
   "app/api/v1/events.py": {"layer": "api", "target": "modules/realtime/api"},
   "app/api/v1/follow_ups.py": {"layer": "api", "target": "modules/follow_ups/api/follow_ups"},
@@ -34,7 +33,6 @@
   "app/db/models/agent_turn.py": {"layer": "model", "target": "modules/agents/models/agent_turn"},
   "app/db/models/campaign.py": {"layer": "model", "target": "modules/campaigns/models/campaign"},
   "app/db/models/campaign_segment.py": {"layer": "model", "target": "modules/campaigns/models/campaign_segment"},
-  "app/db/models/consent.py": {"layer": "model", "target": "modules/contacts/models/consent"},
   "app/db/models/conversation.py": {"layer": "model", "target": "modules/conversations/models/conversation"},
   "app/db/models/follow_up.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up"},
   "app/db/models/follow_up_sequence.py": {"layer": "model", "target": "modules/follow_ups/models/follow_up_sequence"},
@@ -56,7 +54,6 @@
   "app/repositories/analytics_repository.py": {"layer": "repository", "target": "modules/reporting/repositories/analytics_repository"},
   "app/repositories/campaign_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_repository"},
   "app/repositories/campaign_segment_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/campaign_segment_repository"},
-  "app/repositories/consent_repository.py": {"layer": "repository", "target": "modules/contacts/repositories/consent_repository"},
   "app/repositories/contact_picker_repository.py": {"layer": "repository", "target": "modules/campaigns/repositories/contact_picker_repository"},
   "app/repositories/conversation_repository.py": {"layer": "repository", "target": "modules/conversations/repositories/conversation_repository"},
   "app/repositories/follow_up_repository.py": {"layer": "repository", "target": "modules/follow_ups/repository"},
@@ -71,7 +68,6 @@
   "app/schemas/billing_summary.py": {"layer": "schema", "target": "modules/platform/schemas/billing_summary"},
   "app/schemas/campaign.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign"},
   "app/schemas/campaign_segment.py": {"layer": "schema", "target": "modules/campaigns/schemas/campaign_segment"},
-  "app/schemas/contact.py": {"layer": "schema", "target": "modules/contacts/schemas"},
   "app/schemas/conversation.py": {"layer": "schema", "target": "modules/conversations/schemas"},
   "app/schemas/events.py": {"layer": "schema", "target": "modules/realtime/schemas"},
   "app/schemas/follow_up.py": {"layer": "schema", "target": "modules/follow_ups/schemas"},
@@ -93,10 +89,7 @@
   "app/services/campaign_service.py": {"layer": "service", "target": "modules/campaigns/services/campaign_service"},
   "app/services/channel_ingestion_service.py": {"layer": "workflow", "target": "workflows/inbound_messages/channel_ingestion"},
   "app/services/coexistence_service.py": {"layer": "workflow", "target": "workflows/whatsapp_coexistence/coexistence"},
-  "app/services/contact_cap.py": {"layer": "service", "target": "modules/contacts/services/contact_cap"},
-  "app/services/contact_identity_service.py": {"layer": "service", "target": "modules/contacts/services/contact_identity_service"},
   "app/services/contact_picker.py": {"layer": "service", "target": "modules/campaigns/services/contact_picker"},
-  "app/services/contact_service.py": {"layer": "service", "target": "modules/contacts/services/contact_service"},
   "app/services/conversation_service.py": {"layer": "service", "target": "modules/conversations/services/projection_service"},
   "app/services/cost_estimate.py": {"layer": "service", "target": "modules/campaigns/services/cost_estimate"},
   "app/services/delivery_plan.py": {"layer": "rule", "target": "modules/campaigns/rules/delivery_plan"},
@@ -113,7 +106,6 @@
   "app/services/messaging_service.py": {"layer": "service", "target": "modules/conversations/services/messaging_service"},
   "app/services/metrics_service.py": {"layer": "operations", "target": "operations/metrics_service"},
   "app/services/number_grounding.py": {"layer": "rule", "target": "modules/agents/rules/number_grounding"},
-  "app/services/opt_out.py": {"layer": "service", "target": "modules/contacts/services/opt_out"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
   "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/payment_token_service.py": {"layer": "service", "target": "modules/billing/services/payment_token_service"},
@@ -182,10 +174,6 @@
     "get_campaign_planner",
     "CampaignPlannerDep"
    ],
-   "modules/contacts/dependencies": [
-    "get_contact_service",
-    "ContactServiceDep"
-   ],
    "modules/conversations/dependencies": [
     "get_inbox_service",
     "InboxServiceDep",
@@ -213,32 +201,10 @@
     "SentimentServiceDep"
    ]
   },
-  "app/api/v1/contacts.py": {
-   "modules/campaigns/api/contact_picker": [
-    "PickedContactLead",
-    "PickedContactRead",
-    "list_contacts"
-   ]
-  },
   "app/api/v1/conversations.py": {
    "modules/follow_ups/api/conversation_follow_ups": [
     "list_conversation_follow_ups",
     "stop_conversation_follow_ups"
-   ]
-  },
-  "app/db/models/campaign.py": {
-   "modules/contacts/models/consent": [
-    "OptOutSource",
-    "OptOutVia",
-    "OPT_OUT_SOURCE_TYPE",
-    "OPT_OUT_VIA_TYPE"
-   ]
-  },
-  "app/db/models/conversation.py": {
-   "modules/contacts/models/contact": [
-    "MAX_CONTACT_NAME_LENGTH",
-    "shown_name",
-    "Contact"
    ]
   },
   "app/db/models/sentiment.py": {
@@ -256,12 +222,6 @@
    ]
   },
   "app/modules/channels/models/channel.py": {
-   "modules/contacts/models/contact": [
-    "ContactIdentity",
-    "CONTACT_PHONE_IDENTITY_FUNCTION",
-    "CONTACT_PHONE_IDENTITY_TRIGGER",
-    "install_contact_phone_identity"
-   ],
    "modules/conversations/models/conversation": [
     "CONVERSATION_PARTICIPANT_FUNCTION",
     "CONVERSATION_PARTICIPANT_TRIGGER",
@@ -269,18 +229,25 @@
    ]
   },
   "app/modules/channels/repositories/channel_repository.py": {
-   "modules/contacts/repositories/identity_repository": [
-    "IDENTITY_CONSTRAINT",
-    "ContactIdentityRepository"
-   ],
    "modules/conversations/repositories/participants": [
-    "Participant",
-    "ContactIdentityRepository.participants"
+    "Participant"
    ]
   },
   "app/modules/channels/services/messaging_limit_service.py": {
    "modules/campaigns/reactions": [
     "release_limit_waits"
+   ]
+  },
+  "app/modules/contacts/api.py": {
+   "modules/campaigns/api/contact_picker": [
+    "PickedContactLead",
+    "PickedContactRead",
+    "list_contacts"
+   ]
+  },
+  "app/modules/contacts/repositories/identity_repository.py": {
+   "modules/conversations/repositories/participants": [
+    "ContactIdentityRepository.participants"
    ]
   },
   "app/modules/identity/services/account_service.py": {
@@ -354,21 +321,6 @@
     "WorkspaceService.suspend",
     "WorkspaceService._stop_automated_messages",
     "WorkspaceService.restore"
-   ]
-  },
-  "app/repositories/conversation_repository.py": {
-   "modules/contacts/repositories/contact_repository": [
-    "CONTACT_IDENTITY_CONSTRAINT",
-    "ContactRepository"
-   ]
-  },
-  "app/schemas/campaign.py": {
-   "modules/contacts/schemas": [
-    "OptOutRequest",
-    "ContactIdentityRead",
-    "ChannelConsentRead",
-    "consent_channels",
-    "ContactOptOutRead"
    ]
   },
   "app/services/campaign_service.py": {

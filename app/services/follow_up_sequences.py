@@ -57,8 +57,8 @@ from app.modules.channels.gateway.registry import (
     ChannelUnavailableError,
     default_registry,
 )
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.identity.models.user import User
-from app.repositories.consent_repository import ContactConsentRepository
 from app.services.follow_up_settings_service import SequenceSettings, read_settings
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger

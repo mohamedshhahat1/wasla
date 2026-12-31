@@ -183,7 +183,7 @@ async def test_a_slow_send_decided_just_before_the_window_never_reaches_meta_ins
     reaches Meta after 22:00. Stopping `SEND_LEAD` before the window, it
     decides none.
     """
-    import app.services.contact_cap as contact_cap
+    import app.modules.contacts.services.contact_cap as contact_cap
 
     original = contact_cap.claim
 

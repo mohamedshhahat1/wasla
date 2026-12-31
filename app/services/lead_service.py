@@ -58,10 +58,11 @@ from app.db.models.lead import (
     LeadStatus,
     clamp_score,
 )
+from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
-from app.repositories.conversation_repository import ContactRepository, ConversationRepository
+from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.lead_repository import (
     LeadActivityRepository,
     LeadFilters,

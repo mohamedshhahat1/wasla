@@ -32,7 +32,8 @@ from app.modules.channels.gateway.inbound import (
     ReplyAction,
 )
 from app.modules.channels.gateway.policy import ChannelPolicy, SendMechanism
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.contacts.models.contact import ContactIdentity
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError

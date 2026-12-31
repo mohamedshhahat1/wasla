@@ -59,7 +59,6 @@ from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionHealth,
     ConnectionStatus,
-    ContactIdentity,
 )
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
@@ -90,6 +89,12 @@ from app.modules.channels.models.whatsapp_template import (
     WhatsAppTemplate,
     count_placeholders,
 )
+from app.modules.contacts.models.consent import (
+    ContactChannelConsent,
+    ContactConsentEvent,
+    OptOutSource,
+)
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.identity.models.email_verification import (
     DEFAULT_MAX_VERIFICATION_ATTEMPTS,
     DEFAULT_VERIFICATION_TTL_SECONDS,
@@ -151,13 +156,10 @@ from .campaign import (
     CampaignRecipient,
     CampaignStatus,
     CampaignTestSend,
-    OptOutSource,
     RecipientStatus,
 )
 from .campaign_segment import CampaignSegment
-from .consent import ContactChannelConsent, ContactConsentEvent
 from .conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,

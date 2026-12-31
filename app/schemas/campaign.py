@@ -14,7 +14,6 @@ reach are the ones who chose to write to this business.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Annotated, Any, Self
 
@@ -31,17 +30,10 @@ from app.db.models.campaign import (
     CampaignStopReason,
     CampaignWaitReason,
     HeaderMediaMode,
-    OptOutSource,
-    OptOutVia,
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.consent import ContactChannelConsent
-from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
-from app.modules.billing.entitlements.entitlement_terms import ordered
-from app.modules.channels.contracts import IdentityKind
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.schemas import HeaderMediaRead
 from app.repositories.campaign_repository import AudienceFilter, CampaignStatistics
@@ -54,7 +46,6 @@ from app.services.personalisation import (
     Mapping,
     ParameterSource,
 )
-from app.shared.channel import Channel
 from app.shared.http.payload import _Payload
 from app.shared.text.text import StorableText
 from app.shared.text.timezones import local
@@ -429,13 +420,6 @@ class EtaRead(BaseModel):
         )
 
 
-class OptOutRequest(_Payload):
-    """Who decided, and on which channel (ENT-19): an opt-out is never person-wide."""
-
-    channel: Channel
-    source: OptOutSource = OptOutSource.TEAM
-
-
 # The campaign's own times that get a `_local` twin from `CampaignRead.from_model`.
 _LOCAL_TWINS: tuple[str, ...] = (
     "scheduled_at",
@@ -676,111 +660,6 @@ class CampaignProgressRead(BaseModel):
     poll_after_seconds: int
 
 
-class ContactIdentityRead(BaseModel):
-    """One way a channel addresses this person: a phone number, a business-scoped id."""
-
-    id: uuid.UUID
-    channel: Channel
-    kind: IdentityKind
-    value: str
-
-    @classmethod
-    def from_model(cls, identity: ContactIdentity) -> Self:
-        return cls(
-            id=identity.id, channel=identity.channel, kind=identity.kind, value=identity.value
-        )
-
-
-class ChannelConsentRead(BaseModel):
-    """A person's marketing consent on one channel, and the identities it covers (ENT-19).
-
-    A STOP on WhatsApp covers every WhatsApp number of the workspace and each
-    way WhatsApp addresses the person - phone and business-scoped id alike -
-    and nothing on another channel.
-    """
-
-    channel: Channel
-    opted_out: bool
-    marketing_opt_out_at: datetime | None
-    opt_out_source: OptOutSource | None
-    opt_out_via: OptOutVia | None
-    resumed_at: datetime | None
-    identities: list[ContactIdentityRead]
-
-
-def consent_channels(
-    identities: Sequence[ContactIdentity], consents: Sequence[ContactChannelConsent]
-) -> list[ChannelConsentRead]:
-    """A person's consent channel by channel, with the identities each covers (ENT-19).
-
-    One entry for every channel the person has an identity or a recorded
-    consent on, in vocabulary order. Shared by the opt-out answer and the
-    contact read (FEB-19), so the two describe consent the same way.
-    """
-    by_channel = {consent.channel: consent for consent in consents}
-    present = {identity.channel for identity in identities} | set(by_channel)
-    channels = []
-    for channel in ordered(present):
-        consent = by_channel.get(channel)
-        channels.append(
-            ChannelConsentRead(
-                channel=channel,
-                opted_out=consent is not None and not consent.accepts_marketing,
-                marketing_opt_out_at=consent.marketing_opt_out_at if consent else None,
-                opt_out_source=consent.opt_out_source if consent else None,
-                opt_out_via=consent.opt_out_via if consent else None,
-                resumed_at=consent.resumed_at if consent else None,
-                identities=[
-                    ContactIdentityRead.from_model(identity)
-                    for identity in identities
-                    if identity.channel is channel
-                ],
-            )
-        )
-    return channels
-
-
-class ContactOptOutRead(BaseModel):
-    """A person's marketing consent, channel by channel (ENT-19).
-
-    `channels` has one entry for every channel the person has an identity or a
-    recorded consent on, in vocabulary order; a channel with no entry has
-    never been written on and never opted out. `identities` lists every
-    identity, whatever its channel. `wa_id` is the WhatsApp phone number when
-    there is one, and null for a customer WhatsApp knows only by username
-    (OMNI-002).
-    """
-
-    id: uuid.UUID
-    wa_id: str | None = Field(
-        deprecated=(
-            "Read the whatsapp `phone` entry of identities instead; null for a "
-            "customer known only by a business-scoped id. Kept until clients have "
-            "moved (docs/API.md)."
-        ),
-    )
-    display_name: str | None
-    channels: list[ChannelConsentRead]
-    identities: list[ContactIdentityRead]
-
-    @classmethod
-    def from_model(
-        cls,
-        contact: Contact,
-        *,
-        identities: Sequence[ContactIdentity],
-        consents: Sequence[ContactChannelConsent],
-    ) -> Self:
-        channels = consent_channels(identities, consents)
-        return cls(
-            id=contact.id,
-            wa_id=contact.wa_id,
-            display_name=contact.display_name,
-            channels=channels,
-            identities=[ContactIdentityRead.from_model(identity) for identity in identities],
-        )
-
-
 __all__ = [
     "MAX_RECENCY_DAYS",
     "MAX_TEMPLATE_VARIABLES",
@@ -798,20 +677,15 @@ __all__ = [
     "CampaignStatisticsRead",
     "CampaignSummaryRead",
     "CampaignUpdateRequest",
-    "ChannelConsentRead",
-    "ContactIdentityRead",
-    "ContactOptOutRead",
     "DeliveryPlanRead",
     "EtaRead",
     "MessagePreviewRead",
     "MessagePreviewRequest",
     "MessagePreviewResponse",
-    "OptOutRequest",
     "ParameterSourceRequest",
     "PlanDayRead",
     "ReasonCountRead",
     "RecipientListResponse",
     "RecipientRead",
     "TestSendRequest",
-    "consent_channels",
 ]

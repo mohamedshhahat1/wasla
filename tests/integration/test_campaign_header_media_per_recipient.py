@@ -102,7 +102,7 @@ async def _drain(replicas: list[Any], rounds: int = 30) -> None:
 
 
 async def _numbers(database: Database, workspace: Workspace) -> dict[uuid.UUID, str]:
-    from app.db.models.conversation import Contact
+    from app.modules.contacts.models.contact import Contact
 
     async with database.session_factory() as session:
         rows = await session.execute(

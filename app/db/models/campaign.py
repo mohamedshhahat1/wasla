@@ -220,49 +220,6 @@ class RecipientStatus(StrEnum):
     SKIPPED = "skipped"
 
 
-class OptOutSource(StrEnum):
-    """Who decided this person should stop receiving campaigns.
-
-    Recorded because the two are not equivalent. A customer's own "stop" is
-    theirs to reverse and a workspace should think hard before overriding it; a
-    colleague's is an operational note about someone they spoke to.
-    """
-
-    CUSTOMER = "customer"
-    TEAM = "team"
-
-
-class OptOutVia(StrEnum):
-    """By which evidence an opt-out reached Wasla (OMNI-030, OMNI-046).
-
-    Beside `OptOutSource`, which says who decided: a customer's tapped button,
-    their stop word and the provider's own preference record are all the
-    customer's decision, arriving by different routes - and which route is what
-    an operator counts, and what tells a replay apart from a live request.
-    """
-
-    #: The whole message was a stop word.
-    MESSAGE = "message"
-    #: A tapped button: its words were a stop phrase, or its payload one the
-    #: workspace marked as the marketing opt-out.
-    REPLY_ACTION = "reply_action"
-    #: The provider's own record of the person's preference (WhatsApp
-    #: `user_preferences`, `marketing_messages: stop`).
-    PROVIDER_PREFERENCE = "provider_preference"
-    #: The provider refused a send because the person stopped marketing
-    #: messages (WhatsApp error 131050).
-    PROVIDER_REFUSAL = "provider_refusal"
-    #: Recovered from retained evidence by the operator command, after the
-    #: live path had missed it.
-    REPLAY = "replay"
-    #: Recorded by a colleague through the API.
-    TEAM = "team"
-    #: The provider accepted a send and later reported it failed because the
-    #: person stopped marketing messages (131050 on a `failed` status, CMP-10).
-    #: Last, because 0105 appends the label (`ALTER TYPE ... ADD VALUE`).
-    PROVIDER_STATUS = "provider_status"
-
-
 # Statuses in which a campaign is finished and will never send again.
 TERMINAL_CAMPAIGN_STATUSES: Final[frozenset[CampaignStatus]] = frozenset(
     {
@@ -274,8 +231,6 @@ TERMINAL_CAMPAIGN_STATUSES: Final[frozenset[CampaignStatus]] = frozenset(
 
 CAMPAIGN_STATUS_TYPE = _enum_type(CampaignStatus, name="campaign_status")
 RECIPIENT_STATUS_TYPE = _enum_type(RecipientStatus, name="recipient_status")
-OPT_OUT_SOURCE_TYPE = _enum_type(OptOutSource, name="opt_out_source")
-OPT_OUT_VIA_TYPE = _enum_type(OptOutVia, name="opt_out_via")
 
 
 class Campaign(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin):
@@ -798,7 +753,6 @@ __all__ = [
     "MAX_MESSAGES_PER_MINUTE",
     "MAX_RECIPIENT_ATTEMPTS",
     "MIN_MESSAGES_PER_MINUTE",
-    "OPT_OUT_SOURCE_TYPE",
     "RECIPIENT_STATUS_TYPE",
     "TERMINAL_CAMPAIGN_STATUSES",
     "Campaign",
@@ -808,7 +762,6 @@ __all__ = [
     "CampaignStopReason",
     "CampaignTestSend",
     "CampaignWaitReason",
-    "OptOutSource",
     "RecipientReason",
     "RecipientStatus",
 ]

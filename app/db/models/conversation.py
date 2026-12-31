@@ -57,10 +57,7 @@ from app.modules.channels.contracts import (
     MessageStatus,
     ReplyActionSource,
 )
-from app.modules.channels.models.channel import (
-    install_contact_phone_identity,
-    install_conversation_participant,
-)
+from app.modules.channels.models.channel import install_conversation_participant
 from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
@@ -127,78 +124,9 @@ RESOLVED_DELIVERY_STATES: Final[frozenset[MessageDeliveryState]] = frozenset(
 )
 
 
-#: The longest name a member may give a contact: a lead's name bound (CD-02).
-MAX_CONTACT_NAME_LENGTH: Final = 200
-
-
-def shown_name(name: str | None, profile_name: str | None) -> str | None:
-    """The name a customer is shown under: the member-given one, else the channel's (CD-05).
-
-    The one rule behind `ContactRead.display_name` and a conversation's
-    `participant.display_name`, so the two cannot disagree.
-    """
-    return name if name else profile_name
-
-
-class Contact(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin):
-    """A customer: the person the CRM knows, in one workspace.
-
-    Who the customer *is to a provider* is not here any more. That is
-    `ContactIdentity` - a WhatsApp phone number, a WhatsApp business-scoped user
-    id, and on later channels whatever those providers call a person - and a
-    contact may hold several (OMNI-001, ADR-118).
-
-    `wa_id` stays for the compatibility window as the contact's WhatsApp phone
-    number, kept equal to its phone identity by a trigger. It is nullable
-    because a WhatsApp user with a username can write without Meta telling the
-    business their number at all (OMNI-002): that customer is a contact with a
-    business-scoped identity and no phone.
-
-    Unique per workspace rather than globally: the same person may be a customer
-    of two businesses on the platform, and those must be separate records.
-    """
-
-    __tablename__ = "contacts"
-    # Restated, not inherited: see TenantScopedMixin.
-    __table_args__ = (
-        UniqueConstraint("tenant_id", "wa_id", name="uq_contacts_tenant_id_wa_id"),
-        # Redundant as a uniqueness claim - `id` is the primary key, so
-        # `(tenant_id, id)` cannot repeat - and required as a *target*: a
-        # composite foreign key can only reference a uniquely constrained set of
-        # columns. `conversations` points here through one (ADR-100).
-        UniqueConstraint("tenant_id", "id", name="uq_contacts_tenant_id_id"),
-        Index("ix_contacts_tenant_id", "tenant_id"),
-        # The contact picker without a number, most recently seen first
-        # (PG-07). 0116.
-        Index(
-            "ix_contacts_tenant_id_last_seen_at",
-            "tenant_id",
-            text("last_seen_at DESC NULLS LAST"),
-            "id",
-        ),
-    )
-
-    # Deprecated: read a contact's identities instead (docs/API.md).
-    wa_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    # The name the channel gave: what the customer typed on their profile. The
-    # webhook keeps it current, and nothing else writes it.
-    display_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    # The name a member gave (FEB-19, CD-02). NULL is "no name given". Never
-    # written by the webhook, the agent or anything automatic, and shown before
-    # the channel's name wherever a customer is named (`shown_name`). 0140.
-    name: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    # When this workspace last sent the person a marketing template - from any
-    # campaign, or by hand (FREQ-01). Claimed by one conditional UPDATE in the
-    # send intent's transaction; at most one marketing message per 24 hours.
-    # Null for somebody never sent one. 0113.
-    last_marketing_sent_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-
-    # Marketing consent is not here: it is per channel, in
-    # `contact_channel_consents` (ENT-19). A STOP on WhatsApp is not a STOP on
-    # Instagram, so there is no person-level opt-out to read.
+# Marketing consent is not here: it is per channel, in
+# `contact_channel_consents` (ENT-19). A STOP on WhatsApp is not a STOP on
+# Instagram, so there is no person-level opt-out to read.
 
 
 class Conversation(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin):
@@ -760,7 +688,4 @@ def _install_message_sequence(_target: object, connection: Connection, **_kwargs
 
 
 event.listen(Message.__table__, "after_create", _install_message_sequence)
-# The compatibility triggers of ADR-117/118, for a model-built schema. A
-# migrated one gets them from 0082.
-event.listen(Contact.__table__, "after_create", install_contact_phone_identity)
 event.listen(Conversation.__table__, "after_create", install_conversation_participant)

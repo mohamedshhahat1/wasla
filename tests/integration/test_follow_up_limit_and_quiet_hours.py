@@ -201,7 +201,7 @@ def sends_to(meta: FakeMeta, conversation: Conversation, wa_id: str) -> int:
 
 
 async def wa_id_of(database: Database, conversation: Conversation) -> str:
-    from app.db.models.conversation import Contact
+    from app.modules.contacts.models.contact import Contact
 
     async with database.session_factory() as session:
         contact = await session.get(Contact, conversation.contact_id)

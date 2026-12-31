@@ -42,7 +42,6 @@ from app.agents.orchestrator import AgentOrchestrator, AgentOutcome
 from app.agents.registry import ToolRegistry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -64,6 +63,7 @@ from app.modules.billing.repositories.billing_repository import SubscriptionRepo
 from app.modules.billing.services.recurring_service import RecurringService
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact
 from app.modules.usage.models import UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.metrics_service import API_ROLE, MetricsService

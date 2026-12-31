@@ -99,6 +99,8 @@ from app.modules.channels.gateway.throughput import ConnectionThrottledError
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.modules.channels.services.template_service import refusal_reason_for
+from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -107,12 +109,7 @@ from app.modules.workspaces.repositories.membership_repository import Membership
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
 from app.repositories.agent_repository import AgentRepository
-from app.repositories.consent_repository import ContactConsentRepository
-from app.repositories.conversation_repository import (
-    ContactRepository,
-    ConversationRepository,
-    MessageRepository,
-)
+from app.repositories.conversation_repository import ConversationRepository, MessageRepository
 from app.repositories.follow_up_repository import FollowUpRepository
 from app.repositories.lead_repository import LeadRepository
 from app.services.follow_up_sequences import SequenceService

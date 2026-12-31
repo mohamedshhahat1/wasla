@@ -18,17 +18,13 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import (
-    Contact,
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-)
+from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.follow_up import FollowUpStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import TemplateCategory, TemplateStatus
 from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.template_service import WITHDRAWN_REASON, TemplateService
+from app.modules.contacts.models.contact import Contact
 from app.modules.workspaces.models.tenant import Tenant
 from app.services.follow_up_service import FollowUpService
 from app.shared.config.settings import Settings

@@ -38,18 +38,18 @@ from datetime import datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.conversation import Contact
 from app.modules.channels.contracts import IdentityKind, IdentitySource
 from app.modules.channels.gateway.adapter import IdentityScopeRef
 from app.modules.channels.gateway.inbound import Identifier
-from app.modules.channels.models.channel import ChannelConnection, ContactIdentity
-from app.modules.channels.repositories.channel_repository import (
-    IDENTITY_CONSTRAINT,
-    ContactIdentityRepository,
-)
-from app.repositories.conversation_repository import (
+from app.modules.channels.models.channel import ChannelConnection
+from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.repositories.contact_repository import (
     CONTACT_IDENTITY_CONSTRAINT,
     ContactRepository,
+)
+from app.modules.contacts.repositories.identity_repository import (
+    IDENTITY_CONSTRAINT,
+    ContactIdentityRepository,
 )
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError

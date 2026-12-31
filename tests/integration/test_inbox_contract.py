@@ -30,7 +30,6 @@ from sqlalchemy import delete, event, select
 
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.conversation import (
-    Contact,
     Conversation,
     ConversationMode,
     ConversationStatus,
@@ -49,8 +48,8 @@ from app.modules.channels.contracts import (
     MessageOrigin,
     MessageStatus,
 )
-from app.modules.channels.models.channel import ContactIdentity
 from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.media.models.media import MediaStatus, MediaStorageState, MessageMedia
 from app.modules.workspaces.models.enums import TenantRole
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
