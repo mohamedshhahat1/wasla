@@ -27,6 +27,7 @@ from app.modules.leads import inbox_view
 from app.modules.leads import ports as leads
 from app.modules.media import limits as media_limits
 from app.modules.media import ports as media
+from app.modules.notifications import ports as notifications
 from app.modules.workspaces import ports as workspaces
 from app.shared.ports import Port, PortNotFilledError
 from app.workflows.inbound_messages.delivery_feedback import act_on_failed_status
@@ -35,6 +36,7 @@ from app.workflows.inbound_messages.delivery_feedback import act_on_failed_statu
 def install() -> None:
     """Give every declared port its implementation, and refuse to go on without one."""
     audit.full_name_of.fill(identity_lookups.full_name_of)
+    notifications.locale_of.fill(identity_lookups.locale_of)
 
     billing.agents_in_use.fill(agent_limits.agents_in_use)
     billing.ai_turns_held.fill(agent_limits.ai_turns_held)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 from sqlalchemy import ScalarSelect, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.identity.models.user import User
@@ -119,3 +120,9 @@ class UserRepository(BaseRepository[User]):
 def full_name_of(user_id: InstrumentedAttribute[uuid.UUID | None]) -> ScalarSelect[str | None]:
     """The name of the person a column names, for the query that has the column."""
     return select(User.full_name).where(User.id == user_id).scalar_subquery()
+
+
+async def locale_of(session: AsyncSession, user_id: uuid.UUID) -> str | None:
+    """The language this person chose, as this session holds it."""
+    user = await session.get(User, user_id)
+    return user.locale if user is not None else None

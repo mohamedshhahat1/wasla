@@ -22,7 +22,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.identity.models.user import User
+from app.modules.notifications import ports
 from app.modules.notifications.models import OutboundEmail
 from app.modules.notifications.providers.base import validate_address
 from app.modules.notifications.repository import EmailOutboxRepository
@@ -74,8 +74,7 @@ async def locale_for_recipient(
     elif user_id is None:
         locale = DEFAULT_LOCALE
     else:
-        user = await session.get(User, user_id)
-        locale = (user.locale if user is not None else None) or DEFAULT_LOCALE
+        locale = await ports.locale_of()(session, user_id) or DEFAULT_LOCALE
     if locale not in SUPPORTED_LOCALES:
         raise ValueError(f"unsupported email locale: {locale!r}")
     return locale

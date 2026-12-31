@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from app.modules.identity.repositories.user_repository import full_name_of
+from app.modules.identity.repositories.user_repository import full_name_of, locale_of
 
-__all__ = ["full_name_of"]
+__all__ = ["full_name_of", "locale_of"]
