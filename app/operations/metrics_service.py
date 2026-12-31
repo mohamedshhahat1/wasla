@@ -54,7 +54,6 @@ from app.modules.conversations.repositories.conversation_repository import (
     UnresolvedOutboundDirectory,
 )
 from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
-from app.modules.media.repositories.media_repository import PlatformMediaRepository
 from app.modules.media.rules.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.modules.rag.repository import IndexingBacklog, IndexingSweep
 from app.modules.rag.workers.ingestion_recovery import unindexed_since
@@ -79,6 +78,7 @@ from app.shared.observability.telemetry import (
 )
 from app.shared.openai.embedding_space import EmbeddingSpace
 from app.workers.runner import ALL_KINDS
+from app.workflows.inbound_media.repository import StrandedMediaSweep
 from app.workflows.inbound_messages.recovery_worker import unprocessed_since
 
 logger = get_logger(__name__)
@@ -351,7 +351,7 @@ class MetricsService:
                 stranded: tuple[int, float] | None = None
                 releases: tuple[int, float] | None = None
                 if self._settings is not None:
-                    stranded = await PlatformMediaRepository(session).stranded_backlog(
+                    stranded = await StrandedMediaSweep(session).backlog(
                         claimed_before=moment - claim_lease(self._settings),
                         created_before=moment - unclaimed_horizon(self._settings),
                         now=moment,

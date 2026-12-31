@@ -36,14 +36,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
 from app.modules.agents.turn_queue import AgentJob
 from app.modules.media.models.media import MediaStatus, MessageMedia
-from app.modules.media.repositories.media_repository import MediaRepository, PlatformMediaRepository
+from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.rules.media_horizons import claim_lease, unclaimed_horizon
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import MediaJob
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 from app.shared.storage.storage import MediaStorage
-from app.workflows.inbound_media.repository import ConversationMediaGate
+from app.workflows.inbound_media.repository import ConversationMediaGate, StrandedMediaSweep
 
 logger = get_logger(__name__)
 
@@ -72,7 +72,7 @@ class MediaRecoveryService:
 
     async def sweep(self, *, now: datetime, limit: int = RECOVERY_BATCH_SIZE) -> MediaRecoveryPass:
         """One pass. Staged in the caller's transaction."""
-        rows = await PlatformMediaRepository(self._session).claim_stranded(
+        rows = await StrandedMediaSweep(self._session).claim(
             claimed_before=now - claim_lease(self._settings),
             created_before=now - unclaimed_horizon(self._settings),
             limit=limit,

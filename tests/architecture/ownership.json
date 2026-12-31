@@ -44,13 +44,6 @@
     "AuthService._start_subscription"
    ]
   },
-  "app/modules/media/repositories/media_repository.py": {
-   "workflows/inbound_media/repository": [
-    "PlatformMediaRepository._stranded",
-    "PlatformMediaRepository.claim_stranded",
-    "PlatformMediaRepository.stranded_backlog"
-   ]
-  },
   "app/modules/notifications/services/email_outbox.py": {
    "modules/workspaces/services/owner_notices": [
     "EmailOutbox.enqueue_for_tenant_owners"
