@@ -14,7 +14,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from app.channels.inbound import ReplyAction
 from app.channels.policy import CHANNEL_DISPLAY_NAMES
-from app.db.models.channel import Channel, ChannelConnection, ContactIdentity, IdentityKind
+from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -29,6 +29,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.sentiment import ConversationPriority
 from app.repositories.read_state_repository import has_unread
+from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, contains_folded
 

@@ -35,7 +35,6 @@ from sqlalchemy.pool import QueuePool
 from app.channels.policy import ChannelState
 from app.channels.registry import default_registry
 from app.core.embedding_space import EmbeddingSpace
-from app.db.models.channel import Channel
 from app.repositories.agent_turn_repository import (
     STRANDED_TURN_AFTER,
     EngagedTurnSweep,
@@ -56,6 +55,7 @@ from app.services.backup_status import read_backup_status
 from app.services.business_initiated_ledger import utilisation_census
 from app.services.entitlement_service import DEFAULT_AI_TURN_HOLD_TTL
 from app.services.media_horizons import claim_lease, release_horizon, unclaimed_horizon
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

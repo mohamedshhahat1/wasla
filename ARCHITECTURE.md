@@ -47,27 +47,26 @@ Persistence + Usage + Analytics
 wasla/
 |-- app/
 |   |-- main.py              application factory
-|   |-- shared/              config/ (settings, meta_versions); exceptions; database/ (engine and
-|   |                         sessions, declarative base, mixins, repository base, cursors,
-|   |                         locks); observability/ (logging, metrics, telemetry, tracing);
-|   |                         the rest of core/ follows in phase 1
+|   |-- shared/              what every module may use and that knows none of them: channel;
+|   |                         exceptions; config/ (settings, meta_versions); database/ (engine and
+|   |                         sessions, declarative base, mixins, repository base, cursors, locks);
+|   |                         observability/ (logging, metrics, telemetry, tracing)
 |   |-- core/                middleware, redis, storage, DI, security
-|   |-- db/                  models
+|   |-- db/                  the table registry, and the models
 |   |-- repositories/        data access, tenant-scoped and isolation-enforcing
 |   |-- schemas/             Pydantic request/response contracts
 |   |-- services/            business logic / use cases
-|   |-- api/                 health router, auth dependencies
-|   |   +-- v1/              agents, auth, conversations, follow-ups, invitations, knowledge,
-|   |                         leads, webhooks, whatsapp
-|   |-- integrations/        whatsapp/ (signature, payload, client); openai/ (types, client,
-|   |                         embeddings, transcription)
+|   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
+|   |                         (the list of routers, and the routes)
+|   |-- integrations/        provider clients: billing, email, google, meta, openai, whatsapp
+|   |-- channels/            the contract every channel's adapter speaks
 |   |-- agents/              memory, tool registry, orchestrator
-|   |-- workers/             runner process and thirteen loops: agent, ingestion and media on
-|   |                         Redis queues; follow-up, campaign, billing, email, retention
-|   |                         and upload recovery polling PostgreSQL; and the lease reaper
-|   +-- platform/            SaaS owner administration layer: cross-workspace reporting,
-|                            invoice administration, the platform-role command and the
-|                            access trail those reads leave
+|   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
+|   |                         queues; follow-up, campaign, billing, email, retention and upload
+|   |                         recovery polling PostgreSQL; and the lease reaper
+|   +-- platform/            SaaS owner administration layer: cross-workspace reporting, invoice
+|                             administration, the platform-role command and the access trail those
+|                             reads leave
 |-- alembic/                 migrations
 |-- tests/                   unit, integration, e2e
 |-- nginx/                   reverse proxy example

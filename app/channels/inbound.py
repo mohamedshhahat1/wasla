@@ -29,7 +29,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Any
 
-from app.db.models.channel import Channel, IdentityKind
+from app.db.models.channel import IdentityKind
 from app.db.models.conversation import (
     MAX_ACTION_PAYLOAD_LENGTH,
     MAX_ACTION_TITLE_LENGTH,
@@ -38,6 +38,7 @@ from app.db.models.conversation import (
     ReplyActionSource,
 )
 from app.db.models.media import MediaLocatorKind
+from app.shared.channel import Channel
 
 
 class InboundKind(StrEnum):

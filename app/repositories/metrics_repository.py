@@ -36,7 +36,6 @@ from sqlalchemy.orm import aliased
 
 from app.db.models.analytics import AnalyticsEvent, AnalyticsEventType
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Conversation,
     Message,
@@ -45,6 +44,7 @@ from app.db.models.conversation import (
 )
 from app.db.models.lead import Lead, LeadStatus
 from app.db.models.sentiment import MessageSentiment, SentimentLabel
+from app.shared.channel import Channel
 
 # Statuses that mean a customer's opportunity has been qualified or better.
 # Written out rather than derived from declaration order, for the reason

@@ -12,12 +12,12 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.db.models.channel import Channel
 from app.db.models.enums import TenantStatus
 from app.db.models.tenant import Tenant
 from app.platform.platform_analytics import PlatformOverview, WorkspacePage, WorkspaceRow
 from app.schemas.usage import UsageCounters, UsageSummaryRead, WindowRead
 from app.services.usage_service import UsageSummary
+from app.shared.channel import Channel
 
 
 def _counters(summary: UsageSummary) -> UsageCounters:

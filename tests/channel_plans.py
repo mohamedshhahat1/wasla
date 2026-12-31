@@ -22,9 +22,9 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import Channel
 from app.services.entitlement_terms import ordered
 from app.services.plan_catalog import PlanCatalog
+from app.shared.channel import Channel
 
 EVERY_CHANNEL: tuple[Channel, ...] = tuple(Channel)
 

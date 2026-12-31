@@ -32,15 +32,10 @@ from app.db.models import (
     User,
 )
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import (
-    Channel,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
-)
+from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
+from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

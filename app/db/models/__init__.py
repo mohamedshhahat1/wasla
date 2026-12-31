@@ -1,5 +1,6 @@
 """Declarative models. Importing this package registers every table on `Base`."""
 
+from app.shared.channel import Channel
 from app.shared.database.base import Base
 
 from .agent import Agent, AgentStatus, AgentTool
@@ -45,7 +46,6 @@ from .campaign import (
 from .campaign_media import CampaignHeaderMedia, HeaderMediaKind
 from .campaign_segment import CampaignSegment
 from .channel import (
-    Channel,
     ChannelConnection,
     ConnectionHealth,
     ConnectionStatus,

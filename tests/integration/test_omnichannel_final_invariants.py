@@ -19,12 +19,13 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.channel import Channel
 from scripts.omnichannel_invariants import census, violations
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE

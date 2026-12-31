@@ -22,8 +22,8 @@ from enum import StrEnum
 from typing import Final, Literal, Protocol
 
 from app.core.media_types import MEDIA_TYPE_NOT_ALLOWED
-from app.db.models.channel import Channel
 from app.db.models.conversation import Conversation, MessageOrigin
+from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
 
 #: A free-form send after the channel's window closed: the composer switches to

@@ -25,8 +25,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final
 
-from app.db.models.channel import Channel
 from app.db.models.usage import UsageEventType
+from app.shared.channel import Channel
 
 
 @dataclass(frozen=True, slots=True)

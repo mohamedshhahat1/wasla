@@ -41,7 +41,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.inbound import Identifier
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionDisabledReason,
     ConnectionHealth,
@@ -76,6 +75,7 @@ from app.services.contact_identity_service import ContactIdentityService
 from app.services.conversation_service import ConversationProjectionService, ProjectionOutcome
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_onboarding_service import announce_onboarding
+from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

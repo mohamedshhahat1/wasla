@@ -17,7 +17,6 @@ from datetime import datetime
 from sqlalchemy import ColumnElement, and_, delete, func, or_, select
 
 from app.db.models.billing import Plan
-from app.db.models.channel import Channel
 from app.db.models.topup import (
     ACTIVE_TOPUP_STATUSES,
     CHANNEL_SLOT_ENTITLEMENTS,
@@ -29,6 +28,7 @@ from app.db.models.topup import (
     TopupSource,
     TopupStatus,
 )
+from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

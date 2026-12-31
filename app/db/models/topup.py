@@ -71,8 +71,8 @@ from app.db.models.billing import (
     TOPUP_LIMITS,
     LimitKey,
 )
-from app.db.models.channel import CHANNEL_TYPE, Channel
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
+from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, RevisionedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 

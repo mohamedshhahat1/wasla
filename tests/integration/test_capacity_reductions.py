@@ -38,12 +38,7 @@ from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, Plan, ScheduledChangeSource, SubscriptionStatus
-from app.db.models.channel import (
-    Channel,
-    ChannelConnection,
-    ConnectionDisabledReason,
-    ConnectionStatus,
-)
+from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -78,6 +73,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.workers.billing_worker import BillingWorker

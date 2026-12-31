@@ -29,7 +29,6 @@ from app.core import events
 from app.db.models import User
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
 from app.db.models.conversation import Contact, Conversation, ConversationStatus
 from app.db.models.lead import Lead, LeadStatus
@@ -39,6 +38,7 @@ from app.repositories.lead_repository import LeadRepository
 from app.services import opt_out
 from app.services.contact_service import ContactService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.channel import Channel
 from app.shared.database import repository as repository_base
 from tests.app_modules import app_modules
 from tests.integration.test_inbox_contract import (

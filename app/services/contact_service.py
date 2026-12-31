@@ -24,13 +24,14 @@ from app.core import events
 from app.db.models import User
 from app.db.models.audit import AuditAction
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel, ContactIdentity
+from app.db.models.channel import ContactIdentity
 from app.db.models.consent import ConsentAction, ContactChannelConsent, ContactConsentEvent
 from app.db.models.conversation import Contact, Conversation
 from app.repositories.channel_repository import ContactIdentityRepository
 from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import ContactRepository
 from app.services.audit_service import AuditTrail
+from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page
 
 #: The stream's name for "who this conversation is with changed" (CD-09).

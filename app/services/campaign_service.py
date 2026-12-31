@@ -74,7 +74,7 @@ from app.db.models.campaign_media import (
     HeaderMediaKind,
     TemplateHeaderUpload,
 )
-from app.db.models.channel import Channel, ContactIdentity
+from app.db.models.channel import ContactIdentity
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import (
     Contact,
@@ -166,6 +166,7 @@ from app.services.template_parameters import (
 from app.services.template_parameters import refusal as parameter_refusal
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.channel import Channel
 from app.shared.database import advisory_locks
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.database.session import released

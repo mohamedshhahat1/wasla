@@ -45,12 +45,13 @@ from app.channels.policy import ChannelState
 from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.agent import Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, ConversationStatus
 from app.db.models.enums import TenantStatus
 from app.db.models.tenant import Tenant
 from app.db.models.tool_execution import ToolExecutionReason
 from app.services.entitlement_service import EntitlementService
+from app.shared.channel import Channel
 
 
 @dataclass(frozen=True, slots=True)

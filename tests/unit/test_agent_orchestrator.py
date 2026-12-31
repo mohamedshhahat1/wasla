@@ -30,7 +30,6 @@ from app.agents.registry import (
 )
 from app.db.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent, AgentStatus
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -46,6 +45,7 @@ from app.db.models.tool_execution import ToolExecution as ToolExecutionRecord
 from app.integrations.openai.types import AgentReply, TokenUsage, ToolCall
 from app.services.messaging_service import WHATSAPP_TEXT_MAX_CHARS
 from app.services.sentiment_service import SentimentOutcome
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from tests.fakes import as_embeddings, as_http_client, as_responses, as_sentiment, as_session
 

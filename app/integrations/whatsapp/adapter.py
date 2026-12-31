@@ -63,13 +63,7 @@ from app.channels.outcomes import SendNotAttemptedError
 from app.channels.policy import ChannelPolicy, SendMechanism
 from app.core.crypto import CredentialDecryptionError
 from app.core.storage import MediaUrlGrant
-from app.db.models.channel import (
-    Channel,
-    ChannelConnection,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-)
+from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentityScope
 from app.db.models.conversation import MessageKind, MessageStatus
 from app.db.models.media import MediaLocatorKind
 from app.db.models.whatsapp import WhatsAppAccount
@@ -90,6 +84,7 @@ from app.integrations.whatsapp.policy import (
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.services.credential_service import CredentialService, ResolvedCredential
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.shared.observability.logging import get_logger

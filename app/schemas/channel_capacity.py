@@ -15,7 +15,6 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -24,6 +23,7 @@ from app.db.models.channel_capacity import (
 from app.schemas.billing import ChannelCapacityBreakdown, TypedSlotRead
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_terms import ordered
+from app.shared.channel import Channel
 
 #: The most connections one selection may name. A request bound, not a product rule.
 MAX_SELECTION = 500

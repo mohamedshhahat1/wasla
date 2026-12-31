@@ -24,13 +24,13 @@ from app.core.crypto import (
     generate_key,
     key_id,
 )
-from app.db.models.channel import Channel
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.credential_service import (
     CredentialService,
     build_cipher,
     connection_context,
 )
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError, ValidationError
 

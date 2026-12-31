@@ -27,8 +27,8 @@ from app.channels.policy import (
     TextUnit,
     WindowedPolicy,
 )
-from app.db.models.channel import Channel
 from app.db.models.conversation import Conversation
+from app.shared.channel import Channel
 
 # Meta's own cap on a text message body. One constant, imported by the request
 # schema rather than restated there, because two copies of a provider's limit

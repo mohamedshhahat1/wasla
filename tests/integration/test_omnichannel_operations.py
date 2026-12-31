@@ -32,7 +32,6 @@ from app.channels.outcomes import ProviderAuthError
 from app.core.redis import RedisClient
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionHealth,
     ConnectionStatus,
@@ -59,6 +58,7 @@ from app.services.campaign_service import CampaignService
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.messaging_service import MessagingService
 from app.services.metrics_service import MetricsService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.observability.metrics import MetricsRegistry
 from app.workers.inbound_recovery import InboundRecoveryWorker

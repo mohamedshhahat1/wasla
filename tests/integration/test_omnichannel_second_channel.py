@@ -34,7 +34,6 @@ from app.channels.metering import RECEIVED, SENT
 from app.channels.registry import ChannelRegistry, ChannelUnavailableError
 from app.db.models.billing import LimitKey
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionStatus,
     ContactIdentity,
@@ -60,6 +59,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService, Inge
 from app.services.entitlement_service import EntitlementService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from app.workers.media_queue import MediaJob, MediaQueue

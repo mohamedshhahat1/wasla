@@ -16,9 +16,9 @@ from fastapi import APIRouter, Query
 from app.api.dependencies import ActiveWorkspaceDep
 from app.api.route import CommittingRoute
 from app.core.dependencies import SessionDep, SettingsDep
-from app.db.models.channel import Channel
 from app.schemas.channel_connection import ChannelConnectionRead
 from app.services import channel_capacity_view
+from app.shared.channel import Channel
 
 router = APIRouter(
     route_class=CommittingRoute, prefix="/channel-connections", tags=["channel-connections"]

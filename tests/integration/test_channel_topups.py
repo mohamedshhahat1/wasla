@@ -46,7 +46,6 @@ from app.channels.registry import ChannelRegistry
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, LimitKey, Plan, Subscription
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, Payment
 from app.db.models.tenant import Tenant
@@ -78,6 +77,7 @@ from app.services.checkout_service import APPLIED, DECLINED, DUPLICATE, Checkout
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     ConflictError,

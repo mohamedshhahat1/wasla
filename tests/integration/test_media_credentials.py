@@ -26,10 +26,10 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.storage import LocalMediaStorage
-from app.db.models.channel import Channel
 from app.db.models.media import MediaStatus
 from app.services.credential_service import CredentialService
 from app.services.media_outcomes import MediaReason, text_for
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import JsonFormatter
 from app.workers import media_worker as media_worker_module

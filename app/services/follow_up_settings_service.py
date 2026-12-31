@@ -19,7 +19,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.registry import ChannelRegistry, default_registry
 from app.db.models.audit import AuditAction
-from app.db.models.channel import Channel
 from app.db.models.follow_up_settings import (
     DEFAULT_CHANNEL_TYPES,
     DEFAULT_ENABLED,
@@ -33,6 +32,7 @@ from app.db.models.follow_up_settings import (
 from app.db.models.user import User
 from app.services.audit_service import AuditTrail
 from app.services.personalisation import normalise
+from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, ValidationError
 

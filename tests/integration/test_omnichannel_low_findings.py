@@ -25,7 +25,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.policy import PolicyRefusalError
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ContactIdentity,
     IdentityKind,
@@ -46,6 +45,7 @@ from app.services import messaging_service as messaging_module
 from app.services.analytics_service import AnalyticsService
 from app.services.campaign_service import CampaignService
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE
 

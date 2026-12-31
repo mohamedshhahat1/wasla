@@ -41,12 +41,7 @@ from app.db.models.agent_turn import (
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import BillingInterval, Plan, PlanVersion, SubscriptionStatus
 from app.db.models.campaign import CampaignRecipient, RecipientStatus
-from app.db.models.channel import (
-    Channel,
-    ChannelConnection,
-    ConnectionDisabledReason,
-    ConnectionStatus,
-)
+from app.db.models.channel import ChannelConnection, ConnectionDisabledReason, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -67,6 +62,7 @@ from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupSource, To
 from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
 from app.services.audit_service import AuditTrail
 from app.services.channel_ingestion_service import ChannelIngestionService
+from app.shared.channel import Channel
 from scripts.omnichannel_invariants import (
     DEFAULT_HOLD_TTL_SECONDS,
     SWEEP_SECONDS,

@@ -11,8 +11,8 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel import Channel
 from app.services.channel_capacity import ChannelCapacityGuard, ChannelSlot
+from app.shared.channel import Channel
 
 
 async def whatsapp_slot(session: AsyncSession, tenant_id: uuid.UUID) -> ChannelSlot:

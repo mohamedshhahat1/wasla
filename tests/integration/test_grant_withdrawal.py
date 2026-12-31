@@ -40,7 +40,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey, Subscription
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -58,6 +57,7 @@ from app.schemas.topup import TopupGrantCreate, TopupGrantWithdraw
 from app.services.channel_capacity import ChannelCapacityExceededError
 from app.services.entitlement_service import EntitlementService
 from app.services.subscription_service import SubscriptionService
+from app.shared.channel import Channel
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
 from scripts.omnichannel_invariants import entitlement_violations
 from tests.integration.ai_harness import FakeProviders, TurnRunner

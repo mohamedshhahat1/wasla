@@ -31,7 +31,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.channel import Channel
 from app.db.models.enums import TenantStatus
 from app.db.models.invoice import (
     CollectionState,
@@ -62,6 +61,7 @@ from app.services.recurring_service import (
     RecurringService,
 )
 from app.services.subscription_service import SubscriptionService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.workers import billing_worker as worker_module
 from app.workers.billing_worker import BillingWorker

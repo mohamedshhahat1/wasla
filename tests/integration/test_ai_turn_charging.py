@@ -48,7 +48,7 @@ from app.db.models.agent_turn import (
     TurnOutcome,
 )
 from app.db.models.billing import LimitKey
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageStatus
 from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
@@ -56,6 +56,7 @@ from app.repositories.agent_turn_repository import AgentTurnRepository, ExpiredH
 from app.services.ai_turn_charge import AITurnCharge, SettleResult
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.entitlement_service import Entitlement, EntitlementService
+from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.workers.ai_worker import QUOTA_HANDOFF_REASON
 from app.workers.billing_worker import BillingWorker

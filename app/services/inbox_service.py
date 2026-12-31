@@ -44,7 +44,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.analytics import AnalyticsSource
 from app.db.models.audit import AuditAction, AuditActorKind
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -70,6 +69,7 @@ from app.services.analytics_service import AnalyticsRecorder
 from app.services.audit_service import AuditTrail
 from app.services.follow_up_sequences import SequenceService
 from app.services.follow_up_service import FollowUpService
+from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger

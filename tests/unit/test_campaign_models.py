@@ -26,8 +26,8 @@ from app.db.models.campaign import (
     OptOutSource,
     RecipientStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
+from app.shared.channel import Channel
 
 CAMPAIGNS = Base.metadata.tables["campaigns"]
 RECIPIENTS = Base.metadata.tables["campaign_recipients"]

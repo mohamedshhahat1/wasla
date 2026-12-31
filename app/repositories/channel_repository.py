@@ -21,7 +21,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from app.channels.throughput import SEND_WINDOW
 from app.db.models.channel import (
     MAX_HEALTH_REASON_LENGTH,
-    Channel,
     ChannelConnection,
     ConnectionHealth,
     ContactIdentity,
@@ -31,6 +30,7 @@ from app.db.models.channel import (
 )
 from app.db.models.conversation import Contact, shown_name
 from app.db.models.lead import Lead, LeadStatus
+from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.observability.logging import get_logger
 

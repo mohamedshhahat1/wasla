@@ -14,12 +14,12 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.consent import ConsentAction
 from app.db.models.conversation import MAX_CONTACT_NAME_LENGTH, shown_name
 from app.schemas.campaign import ChannelConsentRead, ContactIdentityRead, consent_channels
 from app.schemas.text import StorableText
 from app.services.contact_service import ConsentEventView, ContactView
+from app.shared.channel import Channel
 
 #: The `error_code` of a name that is empty once trimmed (send null to clear it).
 CONTACT_NAME_INVALID = "contact_name_invalid"

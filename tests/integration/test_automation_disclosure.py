@@ -30,7 +30,7 @@ from app.channels.adapter import ChannelAdapter, TextContent
 from app.channels.policy import TextUnit, text_length
 from app.channels.registry import ChannelRegistry
 from app.db.models.agent import Agent, AgentStatus
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, ConversationMode, Message, MessageOrigin
 from app.db.models.tenant import Tenant
 from app.db.models.user import User
@@ -38,6 +38,7 @@ from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.inbox_service import InboxService
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.workers.queue import AgentQueue
 from tests.channel_fakes import BYTE_LIMIT, SyntheticAdapter, synthetic_payload
 from tests.channel_plans import plan_with_channels, subscribe

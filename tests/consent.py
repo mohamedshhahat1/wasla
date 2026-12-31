@@ -14,8 +14,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
+from app.shared.channel import Channel
 
 
 async def consent_of(

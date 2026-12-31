@@ -35,7 +35,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.tenant import Tenant
@@ -49,6 +48,7 @@ from app.schemas.platform_billing import PlanCreate
 from app.services.checkout_service import CheckoutService
 from app.services.custom_plan_offer_service import CustomPlanOfferService
 from app.services.plan_catalog import PlanCatalog
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_from_request

@@ -54,7 +54,7 @@ from app.db.models.campaign import (
     OptOutSource,
     OptOutVia,
 )
-from app.db.models.channel import CHANNEL_TYPE, Channel
+from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 

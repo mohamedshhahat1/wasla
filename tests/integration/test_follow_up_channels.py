@@ -28,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.registry import SCHEDULE_FOLLOW_UP_TOOL, build_default_registry
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.tenant import Tenant
@@ -37,6 +37,7 @@ from app.integrations.whatsapp.adapter import WhatsAppAdapter
 from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload

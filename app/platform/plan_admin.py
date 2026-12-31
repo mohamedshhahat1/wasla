@@ -53,7 +53,6 @@ from app.db.models.billing import (
     PlanVersionMigration,
     Subscription,
 )
-from app.db.models.channel import Channel
 from app.db.models.invoice import Invoice
 from app.db.models.tenant import Tenant
 from app.db.models.topup import SELLABLE_TOPUP_ENTITLEMENTS
@@ -84,6 +83,7 @@ from app.schemas.platform_billing import (
 )
 from app.services.entitlement_terms import ordered, term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 
 # The entitlement keys Wasla actually enforces, and how (spec: feature catalog).

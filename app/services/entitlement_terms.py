@@ -25,8 +25,8 @@ from collections.abc import Iterable
 from typing import Final, Protocol
 
 from app.db.models.billing import RETIRED_LIMIT_KEY, LimitKey, validated_limit
-from app.db.models.channel import Channel
 from app.db.models.topup import TopupEntitlement
+from app.shared.channel import Channel
 
 #: What a version that never stated its channel types allows (ENT-09).
 LEGACY_CHANNEL_TYPES: Final[frozenset[Channel]] = frozenset({Channel.WHATSAPP})

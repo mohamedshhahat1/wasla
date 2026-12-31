@@ -14,7 +14,6 @@ from types import SimpleNamespace
 import pytest
 
 from app.db.models.billing import LimitKey
-from app.db.models.channel import Channel
 from app.db.models.topup import TopupEntitlement
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_terms import (
@@ -23,6 +22,7 @@ from app.services.entitlement_terms import (
     term_limit,
     topup_slot_channel,
 )
+from app.shared.channel import Channel
 
 WA, IG, MS, TG, TT = (
     Channel.WHATSAPP,

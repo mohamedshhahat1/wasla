@@ -40,7 +40,6 @@ from app.db.models.audit import AuditLog
 from app.db.models.billing import Plan, Subscription
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus, RecipientStatus
 from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -62,6 +61,7 @@ from app.services.campaign_service import CampaignService
 from app.services.entitlement_service import EntitlementService
 from app.services.messaging_limit_service import MessagingLimitService
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.workers.campaign_worker import CampaignWorker

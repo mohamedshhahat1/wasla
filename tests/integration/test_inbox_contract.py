@@ -33,13 +33,7 @@ from app.core.dependencies import get_settings_from_state
 from app.core.security import create_access_token
 from app.db.models import Membership, MembershipStatus, User
 from app.db.models.audit import AuditLog
-from app.db.models.channel import (
-    Channel,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
-)
+from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -58,6 +52,7 @@ from app.db.models.sentiment import ConversationPriority
 from app.db.models.whatsapp import WhatsAppAccount
 from app.main import create_app
 from app.schemas.conversation import MediaAvailability, TranscriptStatus, media_availability
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from tests.conftest import FakeDependency

@@ -26,7 +26,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import SubscriptionStatus
-from app.db.models.channel import Channel
 from app.db.models.invoice import InvoicePurpose, InvoiceStatus
 from app.db.models.topup import (
     TopupEntitlement,
@@ -45,6 +44,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.entitlement_terms import term_limit
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import validity_window
+from app.shared.channel import Channel
 from app.shared.exceptions import (
     ConflictError,
     NotFoundError,

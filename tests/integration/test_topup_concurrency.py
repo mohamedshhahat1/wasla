@@ -38,7 +38,6 @@ from app.db.models.billing import (
 )
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
 from app.db.models.campaign import Campaign, CampaignStatus
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -80,6 +79,7 @@ from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import TopupLedger
 from app.services.topup_service import TopupService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger

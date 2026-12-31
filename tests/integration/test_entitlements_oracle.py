@@ -45,7 +45,7 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -69,6 +69,7 @@ from app.repositories.entitlement_census import CapacityCensusRow, ChannelCapaci
 from app.services import billing_calendar
 from app.services.entitlement_service import EntitlementService
 from app.services.plan_catalog import ORIGINAL_TERMS_EFFECTIVE_AT, PlanCatalog
+from app.shared.channel import Channel
 from tests.integration.entitlements_oracle import (
     OracleCapacity,
     oracle_ai_turns,

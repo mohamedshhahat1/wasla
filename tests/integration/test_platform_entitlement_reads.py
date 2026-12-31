@@ -38,7 +38,6 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.core.crypto import generate_key
 from app.db.models.audit import AuditAction, AuditLog
-from app.db.models.channel import Channel
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
 from app.db.models.tenant import Tenant
@@ -49,6 +48,7 @@ from app.platform.topup_admin import TopupAdmin
 from app.schemas.topup import TopupGrantWithdraw
 from app.services.credential_service import CredentialService
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.channel_fakes import SyntheticAdapter
 from tests.fake_ownership import FakeOwnershipVerifier

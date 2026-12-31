@@ -54,6 +54,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 
@@ -76,27 +77,6 @@ MAX_SCOPE_REF_LENGTH: Final = 128
 # Why a connection is unhealthy, in a word an operator can act on. Bounded, and
 # never a provider's own error text.
 MAX_HEALTH_REASON_LENGTH: Final = 64
-
-
-class Channel(StrEnum):
-    """The customer messaging channels Wasla's model can represent.
-
-    A label here is vocabulary, not support. WhatsApp is the only channel with
-    an adapter, a webhook route, a connect flow, a policy and a credential
-    resolver; a connection on any other channel has none of those, and every
-    path that would act on one refuses rather than guessing (ADR-117). Adding
-    Instagram or Messenger is adapter work - the model does not change.
-
-    Telegram and TikTok are labels a plan can name in its allowed channel types
-    and a top-up can be typed for (ENT-21, ADR-131); like Instagram and
-    Messenger they have no adapter, so nothing can connect or send on them yet.
-    """
-
-    WHATSAPP = "whatsapp"
-    INSTAGRAM = "instagram"
-    MESSENGER = "messenger"
-    TELEGRAM = "telegram"
-    TIKTOK = "tiktok"
 
 
 class ConnectionStatus(StrEnum):
@@ -206,7 +186,6 @@ class IdentitySource(StrEnum):
     PROVIDER_PAIRING = "provider_pairing"
 
 
-CHANNEL_TYPE = _enum_type(Channel, name="channel_kind")
 CONNECTION_STATUS_TYPE = _enum_type(ConnectionStatus, name="connection_status")
 CONNECTION_DISABLED_REASON_TYPE = _enum_type(
     ConnectionDisabledReason, name="connection_disabled_reason"
@@ -581,11 +560,9 @@ def install_conversation_participant(
 
 
 __all__ = [
-    "CHANNEL_TYPE",
     "MAX_EXTERNAL_ACCOUNT_ID_LENGTH",
     "MAX_IDENTITY_VALUE_LENGTH",
     "MAX_SCOPE_REF_LENGTH",
-    "Channel",
     "ChannelConnection",
     "ConnectionDisabledReason",
     "ConnectionHealth",

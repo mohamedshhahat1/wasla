@@ -23,7 +23,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import Campaign, CampaignRecipient, CampaignStatus
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionStatus,
     ContactIdentity,
@@ -48,6 +47,7 @@ from app.db.models.whatsapp_template import (
     TemplateStatus,
     WhatsAppTemplate,
 )
+from app.shared.channel import Channel
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

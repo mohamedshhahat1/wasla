@@ -59,7 +59,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.db.models.tenant import Tenant
@@ -79,6 +78,7 @@ from app.services.payment_reconciliation_service import PaymentReconciler
 from app.services.plan_catalog import PlanCatalog
 from app.services.settlement_service import InvoiceSettlement
 from app.services.topup_service import TopupService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.errors import sqlstate
 from app.shared.exceptions import WaslaError

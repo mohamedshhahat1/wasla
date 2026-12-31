@@ -34,7 +34,7 @@ from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.channel import CHANNEL_TYPE, Channel
+from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 

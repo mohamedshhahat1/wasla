@@ -73,13 +73,7 @@ from app.channels.policy import (
     WindowedPolicy,
 )
 from app.core.storage import MediaUrlGrant
-from app.db.models.channel import (
-    Channel,
-    ChannelConnection,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-)
+from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentityScope
 from app.db.models.conversation import (
     Conversation,
     MessageKind,
@@ -87,6 +81,7 @@ from app.db.models.conversation import (
     ReplyActionSource,
 )
 from app.db.models.media import MediaLocatorKind
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 
 PAYLOAD_OBJECT: Final = "synthetic"

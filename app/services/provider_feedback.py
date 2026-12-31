@@ -46,7 +46,6 @@ from app.db.models.campaign import (
     OptOutSource,
     OptOutVia,
 )
-from app.db.models.channel import Channel
 from app.db.models.conversation import Message, MessageOrigin
 from app.db.models.whatsapp_template import TemplateCategory, TemplateStatus
 from app.integrations.whatsapp.client import MARKETING_OPTED_OUT_CODE, TEMPLATE_WITHDRAWN_CODES
@@ -55,6 +54,7 @@ from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services import contact_cap
 from app.services.audit_service import AuditTrail
 from app.services.opt_out import record_opt_out
+from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
     record_campaign_stop,

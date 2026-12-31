@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey, Subscription
-from app.db.models.channel import Channel, ChannelConnection, ConnectionDisabledReason
+from app.db.models.channel import ChannelConnection, ConnectionDisabledReason
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -52,6 +52,7 @@ from app.services.channel_connection_service import ChannelConnectionService
 from app.services.channel_fit import ChannelCapacity
 from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import ordered
+from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger

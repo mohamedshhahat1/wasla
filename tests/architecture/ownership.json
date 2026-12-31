@@ -264,7 +264,6 @@
   "app/services/__init__.py": {"layer": "entry", "target": "(stays)"},
   "app/services/account_service.py": {"layer": "service", "target": "modules/identity/services/account_service"},
   "app/services/agent_service.py": {"layer": "service", "target": "modules/agents/services/agent_service"},
-  "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/ai_turn_charge.py": {"layer": "service", "target": "modules/agents/services/ai_turn_charge"},
   "app/services/analytics_service.py": {"layer": "service", "target": "modules/reporting/service"},
   "app/services/audit_service.py": {"layer": "domain", "target": "modules/audit/recorder"},
@@ -345,6 +344,7 @@
   "app/services/office_extract_child.py": {"layer": "ingestion", "target": "modules/rag/ingestion/office_extract_child"},
   "app/services/opt_out.py": {"layer": "service", "target": "modules/contacts/services/opt_out"},
   "app/services/opt_out_recovery.py": {"layer": "workflow", "target": "workflows/inbound_messages/opt_out_recovery"},
+  "app/services/owed_turns.py": {"layer": "service", "target": "modules/agents/services/owed_turns"},
   "app/services/password_reset_service.py": {"layer": "service", "target": "modules/identity/services/password_reset_service"},
   "app/services/payment_method_service.py": {"layer": "service", "target": "modules/billing/services/payment_method_service"},
   "app/services/payment_reconciliation_service.py": {"layer": "service", "target": "modules/billing/services/payment_reconciliation_service"},
@@ -699,10 +699,6 @@
     "CONVERSATION_PARTICIPANT_FUNCTION",
     "CONVERSATION_PARTICIPANT_TRIGGER",
     "install_conversation_participant"
-   ],
-   "shared/channel": [
-    "Channel",
-    "CHANNEL_TYPE"
    ]
   },
   "app/db/models/conversation.py": {

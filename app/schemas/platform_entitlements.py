@@ -14,9 +14,9 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.channels.policy import ChannelState
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import CapacityReductionCause, CapacityReductionStatus
 from app.schemas.channel_capacity import FallbackPreviewRead
+from app.shared.channel import Channel
 
 
 class PlatformCapacityReductionRead(BaseModel):

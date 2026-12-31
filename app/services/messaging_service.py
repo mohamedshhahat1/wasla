@@ -90,7 +90,7 @@ from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
 from app.db.models.business_initiated import LedgerSource
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel, ChannelConnection, ConnectionHealth, IdentityKind
+from app.db.models.channel import ChannelConnection, ConnectionHealth, IdentityKind
 from app.db.models.conversation import (
     Conversation,
     Message,
@@ -135,6 +135,7 @@ from app.services.provider_feedback import SEND_WRITEBACK, withdraw_template
 from app.services.template_header_media import TemplateHeaderMediaService
 from app.services.template_service import refusal_reason_for
 from app.services.usage_service import UsageRecorder
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released
 from app.shared.exceptions import (

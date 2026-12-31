@@ -11,9 +11,10 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.channel import Channel, IdentityKind, IdentityScope
+from app.db.models.channel import IdentityKind, IdentityScope
 from app.db.models.conversation import Contact
 from app.repositories.channel_repository import ContactIdentityRepository
+from app.shared.channel import Channel
 
 
 async def contact_by_phone(

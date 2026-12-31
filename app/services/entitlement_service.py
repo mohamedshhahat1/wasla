@@ -65,7 +65,7 @@ from app.db.models.billing import (
     Subscription,
 )
 from app.db.models.campaign_media import CampaignHeaderMedia
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.enums import InvitationStatus, MembershipStatus
 from app.db.models.invitation import TenantInvitation
 from app.db.models.knowledge import Document
@@ -86,6 +86,7 @@ from app.services.entitlement_terms import (
 )
 from app.services.plan_catalog import PlanCatalog
 from app.services.usage_service import UsageRecorder
+from app.shared.channel import Channel
 from app.shared.exceptions import PlanLimitExceededError
 from app.shared.observability.logging import get_logger
 

@@ -37,12 +37,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.db.models.channel import (
-    CHANNEL_TYPE,
-    Channel,
-    install_contact_phone_identity,
-    install_conversation_participant,
-)
+from app.db.models.channel import install_contact_phone_identity, install_conversation_participant
 from app.db.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.db.models.sentiment import (
     CONVERSATION_PRIORITY_TYPE,
@@ -51,6 +46,7 @@ from app.db.models.sentiment import (
     ConversationPriority,
     SentimentLabel,
 )
+from app.shared.channel import CHANNEL_TYPE, Channel
 from app.shared.database.base import Base, TenantScopedMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.shared.database.enum_types import _enum_type
 

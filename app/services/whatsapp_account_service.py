@@ -37,7 +37,7 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import AuditAction, AuditActorKind
-from app.db.models.channel import Channel, ConnectionDisabledReason
+from app.db.models.channel import ConnectionDisabledReason
 from app.db.models.messaging_limit import LimitSource
 from app.db.models.user import User
 from app.db.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
@@ -49,6 +49,7 @@ from app.services.channel_capacity import ChannelCapacityGuard
 from app.services.channel_connection_service import stop_automation
 from app.services.credential_service import CredentialService
 from app.services.messaging_limit_service import MessagingLimitService
+from app.shared.channel import Channel
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.observability.logging import get_logger
 

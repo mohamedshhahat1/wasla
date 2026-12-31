@@ -18,7 +18,6 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import TOPUP_LIMITS, BillingInterval, LimitKey, PlanScope
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole
 from app.db.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
 from app.db.models.user import User
@@ -30,6 +29,7 @@ from app.schemas.custom_plan import CustomPlanOfferCreate
 from app.schemas.platform_billing import ChangeMode, PlanCreate, SubscriptionChangePlan
 from app.schemas.topup import TopupGrantCreate
 from app.services.entitlement_service import EntitlementService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.integration.topup_harness import (
     Paymob,

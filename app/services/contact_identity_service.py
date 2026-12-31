@@ -40,19 +40,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import IdentityScopeRef
 from app.channels.inbound import Identifier
-from app.db.models.channel import (
-    Channel,
-    ChannelConnection,
-    ContactIdentity,
-    IdentityKind,
-    IdentitySource,
-)
+from app.db.models.channel import ChannelConnection, ContactIdentity, IdentityKind, IdentitySource
 from app.db.models.conversation import Contact
 from app.repositories.channel_repository import IDENTITY_CONSTRAINT, ContactIdentityRepository
 from app.repositories.conversation_repository import (
     CONTACT_IDENTITY_CONSTRAINT,
     ContactRepository,
 )
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger
 

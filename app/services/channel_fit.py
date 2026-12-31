@@ -28,7 +28,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
-from app.db.models.channel import Channel
+from app.shared.channel import Channel
 
 
 def _frozen(values: Mapping[Channel, int] | None) -> Mapping[Channel, int]:

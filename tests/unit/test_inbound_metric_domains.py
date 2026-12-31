@@ -15,7 +15,7 @@ import pytest
 
 from app.channels.inbound import RefusalReason
 from app.db.models.campaign import OptOutVia
-from app.db.models.channel import Channel
+from app.shared.channel import Channel
 from app.shared.observability import telemetry
 from app.shared.observability.telemetry import (
     INBOUND_OUTCOMES,

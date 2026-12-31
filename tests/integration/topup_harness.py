@@ -21,7 +21,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import LimitKey, Plan, Subscription
-from app.db.models.channel import Channel
 from app.db.models.invoice import Payment
 from app.db.models.tenant import Tenant
 from app.db.models.topup import (
@@ -38,6 +37,7 @@ from app.services.entitlement_service import Entitlement, EntitlementService
 from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import StartedTopupCheckout, TopupService
+from app.shared.channel import Channel
 from tests.billing_fixtures import add_owner
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import CARD_INTEGRATION_ID, MOTO_INTEGRATION_ID, order_from_request

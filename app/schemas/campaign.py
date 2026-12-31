@@ -38,7 +38,7 @@ from app.db.models.campaign import (
     RecipientStatus,
 )
 from app.db.models.campaign_media import CampaignHeaderMedia, HeaderMediaKind
-from app.db.models.channel import Channel, ContactIdentity, IdentityKind
+from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact
 from app.db.models.lead import LeadStatus
@@ -54,6 +54,7 @@ from app.services.personalisation import (
     Mapping,
     ParameterSource,
 )
+from app.shared.channel import Channel
 
 # How many variables a template can plausibly want. Meta's own limit is higher;
 # this is a bound on a request body, not a statement about templates.

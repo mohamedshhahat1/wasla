@@ -34,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.agent_turn import TurnOutcome
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -53,6 +53,7 @@ from app.services.channel_ingestion_service import (
     IngestionOutcome,
 )
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload

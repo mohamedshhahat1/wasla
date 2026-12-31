@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models.channel import Channel
 from app.db.models.whatsapp import (
     WhatsAppAccount,
     WhatsAppAccountStatus,
@@ -25,6 +24,7 @@ from app.repositories.channel_event_repository import (
     InboundEventSweep,
     WebhookPayloadRetention,
 )
+from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger

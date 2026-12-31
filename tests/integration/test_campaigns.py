@@ -28,7 +28,6 @@ from app.db.models.campaign import (
     CampaignStatus,
     OptOutSource,
 )
-from app.db.models.channel import Channel
 from app.db.models.conversation import (
     Contact,
     Conversation,
@@ -55,6 +54,7 @@ from app.repositories.campaign_repository import (
 )
 from app.schemas.campaign import CampaignRead
 from app.services.campaign_service import CampaignService
+from app.shared.channel import Channel
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,

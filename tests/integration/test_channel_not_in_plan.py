@@ -30,7 +30,7 @@ from app.channels.registry import ChannelRegistry
 from app.db.models.agent_turn import AgentTurn
 from app.db.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.db.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Conversation, Message, MessageDirection, MessageOrigin
 from app.db.models.follow_up import FollowUp, FollowUpStatus
 from app.db.models.lead import ActorKind
@@ -40,6 +40,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.entitlement_service import CHANNEL_NOT_IN_PLAN_DETAIL
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.workers.campaign_worker import CampaignWorker
 from app.workers.queue import AgentQueue

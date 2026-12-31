@@ -30,7 +30,7 @@ from app.channels.policy import (
     TextUnit,
 )
 from app.core.media_types import CANONICAL_TYPES
-from app.db.models.channel import Channel, ContactIdentity, IdentityKind
+from app.db.models.channel import ContactIdentity, IdentityKind
 from app.db.models.conversation import (
     Conversation,
     ConversationMode,
@@ -52,6 +52,7 @@ from app.db.models.sentiment import ConversationPriority, SentimentLabel
 from app.schemas.bounds import TEMPLATE_COMPONENTS, check_json
 from app.schemas.follow_up import FollowUpStateRead
 from app.schemas.text import StorableText
+from app.shared.channel import Channel
 
 # The largest text any supported channel accepts, before the conversation's
 # channel is known (OMNI-044). The schema rejects early and politely;

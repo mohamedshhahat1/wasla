@@ -28,7 +28,6 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.billing import BillingInterval, Plan, PlanScope, Subscription, SubscriptionStatus
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole
 from app.db.models.invoice import (
     CollectionState,
@@ -47,6 +46,7 @@ from app.platform.plan_admin import PlanCatalogAdmin
 from app.schemas.custom_plan import CustomPlanOfferCreate
 from app.schemas.platform_billing import PlanCreate
 from app.services.plan_catalog import PlanCatalog
+from app.shared.channel import Channel
 from app.shared.database.errors import sqlstate
 from tests.billing_fixtures import price_terms
 from tests.integration.topup_harness import product

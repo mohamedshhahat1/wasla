@@ -19,7 +19,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.agent_turn import AgentTurn, AITurnReleaseReason
 from app.db.models.billing import LimitKey, SubscriptionStatus
-from app.db.models.channel import Channel
 from app.repositories.billing_repository import SubscriptionRepository
 from app.repositories.entitlement_census import ChannelCapacityCensus
 from app.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
@@ -29,6 +28,7 @@ from app.services.channel_capacity import (
     ChannelTypeNotAllowedError,
 )
 from app.services.metrics_service import MetricsService
+from app.shared.channel import Channel
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import (
     REDIS_COUNTERS,

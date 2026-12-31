@@ -25,15 +25,10 @@ import pytest
 
 from app.channels.adapter import ChannelAdapter, IdentityNotAddressableError
 from app.channels.inbound import InboundEvent, InboundKind, RefusalReason
-from app.db.models.channel import (
-    Channel,
-    ContactIdentity,
-    IdentityKind,
-    IdentityScope,
-    IdentitySource,
-)
+from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope, IdentitySource
 from app.db.models.conversation import MessageStatus, ReplyActionSource
 from app.integrations.whatsapp.adapter import WhatsAppAdapter
+from app.shared.channel import Channel
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 
 # Synthetic identifiers only: nobody's phone number, nobody's account.

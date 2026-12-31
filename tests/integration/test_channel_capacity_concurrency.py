@@ -36,7 +36,7 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import BillingInterval, Plan, Subscription, SubscriptionStatus
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -57,6 +57,7 @@ from app.services.channel_capacity import (
 from app.services.channel_connection_service import ChannelConnectionService
 from app.services.plan_catalog import PlanCatalog
 from app.services.whatsapp_account_service import WhatsAppAccountService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError

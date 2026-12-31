@@ -28,13 +28,13 @@ from app.db.models.campaign import (
     OptOutSource,
     RecipientStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Conversation, Message, MessageOrigin
 from app.db.models.enums import TenantRole
 from app.db.models.tenant import Tenant
 from app.db.models.whatsapp import WhatsAppAccount
 from app.services.messaging_service import MessagingService
+from app.shared.channel import Channel
 from app.shared.database.session import Database
 from tests.integration.campaign_api import API, client_for
 from tests.integration.campaign_harness import (

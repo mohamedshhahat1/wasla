@@ -38,7 +38,6 @@ from app.core.dependencies import get_session
 from app.core.security import create_access_token
 from app.db.models import Membership, TenantRole, User
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.consent import ContactChannelConsent
 from app.db.models.conversation import Contact, Message, ReplyActionSource
@@ -48,6 +47,7 @@ from app.db.models.whatsapp_template import TemplateStatus, WhatsAppTemplate
 from app.main import create_app
 from app.schemas.conversation import MessageRead
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.workers.queue import AgentJob, AgentQueue
 from tests.conftest import AllowingEntitlements, FakeDependency

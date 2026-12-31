@@ -27,11 +27,11 @@ from app.db.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.user import User
 from app.repositories.campaign_repository import AudienceFilter, CampaignRecipientRepository
 from app.services.campaign_service import NAIVE_SCHEDULE_CODE, CampaignService
 from app.services.opt_out import record_resume
+from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from tests.consent import consent_of

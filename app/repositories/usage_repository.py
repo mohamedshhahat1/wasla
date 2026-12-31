@@ -20,8 +20,8 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Select, func, select
 
-from app.db.models.channel import Channel
 from app.db.models.usage import UsageEvent, UsageEventType, UsageUnit, unit_for
+from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

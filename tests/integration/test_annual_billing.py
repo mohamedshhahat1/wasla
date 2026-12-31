@@ -60,7 +60,6 @@ from app.db.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.enums import PlatformRole, TenantRole
 from app.db.models.invoice import (
     Invoice,
@@ -95,6 +94,7 @@ from app.services.plan_catalog import PlanCatalog
 from app.services.subscription_service import SubscriptionService
 from app.services.topup_service import TopupService
 from app.services.usage_service import UsageRecorder
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, PaymentRequiredError, ValidationError
 from tests.billing_fixtures import add_owner
 from tests.integration.annual_billing_oracle import ledger_violations, oracle_entitlement

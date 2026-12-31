@@ -60,7 +60,6 @@ from app.db.models.billing_incident import (
     BillingIncidentKind,
     BillingIncidentStatus,
 )
-from app.db.models.channel import Channel
 from app.db.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment, PaymentStatus
 from app.schemas.text import StorableText
 from app.services.entitlement_terms import (
@@ -69,6 +68,7 @@ from app.services.entitlement_terms import (
     term_channel_types,
     term_limit,
 )
+from app.shared.channel import Channel
 
 MAX_PAGE = 100
 PlanCode = Field(min_length=2, max_length=50, pattern=r"^[a-z0-9][a-z0-9_-]*$")

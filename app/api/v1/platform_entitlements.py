@@ -28,7 +28,6 @@ from app.api.dependencies import ChannelRegistryDep, PlatformAccessAuditDep, Pla
 from app.api.route import CommittingRoute
 from app.channels.policy import ChannelState
 from app.core.dependencies import SessionDep, SettingsDep
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import CapacityReductionCause, CapacityReductionStatus
 from app.db.models.tenant import Tenant
 from app.platform.capacity_reduction_queue import CapacityReductionQueue
@@ -41,6 +40,7 @@ from app.schemas.platform_entitlements import (
     PlatformCapacityReductionRead,
 )
 from app.services import channel_capacity_view
+from app.shared.channel import Channel
 from app.shared.exceptions import NotFoundError
 
 router = APIRouter(route_class=CommittingRoute, prefix="/platform/billing", tags=["platform"])

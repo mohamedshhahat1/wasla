@@ -35,11 +35,12 @@ from app.channels.adapter import (
     TextContent,
 )
 from app.channels.policy import SendMechanism
-from app.db.models.channel import Channel, ContactIdentity, IdentityKind, IdentityScope
+from app.db.models.channel import ContactIdentity, IdentityKind, IdentityScope
 from app.db.models.conversation import MessageOrigin
 from app.integrations.whatsapp import client as whatsapp_client
 from app.integrations.whatsapp.adapter import WhatsAppAdapter, WhatsAppSender
 from app.integrations.whatsapp.client import WhatsAppClient
+from app.shared.channel import Channel
 from app.shared.exceptions import RateLimitedError
 
 PHONE = "201000000801"

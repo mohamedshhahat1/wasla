@@ -19,10 +19,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.memory import build_window
 from app.channels.adapter import ChannelAdapter
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.conversation import Message, MessageKind, ReplyActionSource
 from app.db.models.tenant import Tenant
 from app.services.channel_ingestion_service import ChannelIngestionService
+from app.shared.channel import Channel
 from app.workers.queue import AgentQueue
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE

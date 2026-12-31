@@ -27,7 +27,6 @@ from sqlalchemy import select
 from app.core.dependencies import get_settings_from_state
 from app.core.security import create_access_token
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.conversation import Conversation
 from app.db.models.enums import MembershipStatus, TenantRole
 from app.db.models.membership import Membership
@@ -35,6 +34,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp_template import TemplateCategory, WhatsAppTemplate
 from app.main import create_app
 from app.services.opt_out import record_opt_out
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from tests.conftest import FakeDependency

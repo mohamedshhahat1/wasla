@@ -47,7 +47,6 @@ from app.db.models.billing import (
     SubscriptionStatus,
 )
 from app.db.models.billing_incident import BillingIncident, BillingIncidentKind
-from app.db.models.channel import Channel
 from app.db.models.custom_plan_offer import CustomPlanOffer, CustomPlanOfferStatus
 from app.db.models.enums import PlatformRole
 from app.db.models.invoice import (
@@ -84,6 +83,7 @@ from app.services.checkout_service import (
 )
 from app.services.custom_plan_offer_service import CustomPlanOfferService
 from app.services.topup_service import TopupService
+from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.test_billing_remediation_journeys import (
     HMAC_SECRET,

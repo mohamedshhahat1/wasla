@@ -30,7 +30,6 @@ from app.channels.adapter import ChannelAdapter
 from app.channels.registry import ChannelRegistry
 from app.db.models.campaign import OptOutSource, OptOutVia, RecipientStatus
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionStatus,
     ContactIdentity,
@@ -53,6 +52,7 @@ from app.services.channel_ingestion_service import ChannelIngestionService
 from app.services.follow_up_service import FollowUpService
 from app.services.messaging_service import MessagingService
 from app.services.whatsapp_service import WhatsAppIngestionService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 from app.workers.queue import AgentQueue

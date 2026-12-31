@@ -34,7 +34,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models.audit import AuditAction, AuditLog
 from app.db.models.billing import LimitKey
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -49,6 +48,7 @@ from app.services.capacity_reduction import ChannelCapacityReductions
 from app.services.channel_capacity import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.services.channel_connection_service import ChannelConnectionService
 from app.services.entitlement_service import EntitlementService
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError
 from tests.integration.test_channel_capacity_concurrency import (  # noqa: F401 - fixtures

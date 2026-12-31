@@ -36,7 +36,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.campaign import OptOutSource, OptOutVia
-from app.db.models.channel import Channel
 from app.db.models.channel_event import ChannelEvent, ChannelEventKind
 from app.db.models.conversation import Contact, Conversation, MessageDirection, MessageOrigin
 from app.integrations.whatsapp.payload import reply_action
@@ -44,6 +43,7 @@ from app.repositories.consent_repository import ContactConsentRepository
 from app.repositories.conversation_repository import MessageRepository
 from app.repositories.template_repository import WhatsAppTemplateRepository
 from app.services.opt_out import is_stop_request, record_opt_out
+from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)

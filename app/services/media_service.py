@@ -73,7 +73,6 @@ from app.core.media_types import resolve as resolve_media_type
 from app.core.storage import MediaStorage, StorageError, build_key
 from app.db.models.audit import AuditAction, AuditActorKind
 from app.db.models.billing import LimitKey
-from app.db.models.channel import Channel
 from app.db.models.media import (
     MAX_TRANSCRIPT_LENGTH,
     MediaLocatorKind,
@@ -107,6 +106,7 @@ from app.services.media_reader import (
     SilentRecordingError,
 )
 from app.services.usage_service import UsageRecorder
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released
 from app.shared.exceptions import (

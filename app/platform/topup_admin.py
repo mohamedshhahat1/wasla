@@ -37,7 +37,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.audit import AuditAction
 from app.db.models.billing import DEFAULT_CURRENCY, LimitKey, Plan, Subscription
-from app.db.models.channel import Channel
 from app.db.models.channel_capacity import CapacityReductionCause
 from app.db.models.invoice import Payment, PaymentStatus
 from app.db.models.tenant import Tenant
@@ -73,6 +72,7 @@ from app.services.entitlement_service import EntitlementService, hold_limit_lock
 from app.services.entitlement_terms import term_channel_types, term_limit
 from app.services.plan_catalog import PlanCatalog
 from app.services.topup_ledger import TopupLedger, move, purchase_state, validity_window
+from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     ConflictError,

@@ -30,7 +30,6 @@ from app.db.models.billing import (
     LimitKey,
     PlanScope,
 )
-from app.db.models.channel import Channel
 from app.db.models.enums import TenantStatus
 from app.schemas.platform_billing import (
     FinancialBasis,
@@ -43,6 +42,7 @@ from app.schemas.platform_billing import (
     validate_channel_types,
 )
 from app.schemas.text import StorableText
+from app.shared.channel import Channel
 
 #: The seven keys a custom plan is written in, in the order the form shows them.
 CUSTOM_PLAN_KEYS: tuple[LimitKey, ...] = (

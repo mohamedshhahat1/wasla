@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.channels.adapter import ChannelAdapter
-from app.db.models.channel import Channel, ChannelConnection, ConnectionStatus
+from app.db.models.channel import ChannelConnection, ConnectionStatus
 from app.db.models.channel_event import ChannelEvent, ChannelEventState
 from app.db.models.conversation import Conversation, Message
 from app.db.models.tenant import Tenant
@@ -33,6 +33,7 @@ from app.repositories.channel_event_repository import (
     collision_evidence_key,
 )
 from app.services.channel_ingestion_service import ChannelIngestionService, IngestionOutcome
+from app.shared.channel import Channel
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.workspace_timezone import TEST_TIMEZONE
 

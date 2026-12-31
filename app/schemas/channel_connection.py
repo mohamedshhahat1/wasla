@@ -15,12 +15,12 @@ from typing import Self
 from pydantic import BaseModel
 
 from app.db.models.channel import (
-    Channel,
     ChannelConnection,
     ConnectionDisabledReason,
     ConnectionHealth,
     ConnectionStatus,
 )
+from app.shared.channel import Channel
 
 
 class ChannelConnectionRead(BaseModel):
