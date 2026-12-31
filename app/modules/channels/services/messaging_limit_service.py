@@ -32,7 +32,7 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.reactions import release_limit_waits
+from app.modules.channels import ports
 from app.modules.channels.models.messaging_limit import (
     LimitSource,
     PortfolioKeyKind,
@@ -304,7 +304,7 @@ class MessagingLimitService:
             # A new limit takes effect at the next batch (LIM-01): a campaign
             # waiting for the old one's window, or for any limit at all, asks
             # again now rather than at the moment the old figure gave it.
-            await release_limit_waits(self._session, portfolio.id)
+            await ports.release_limit_waits()(self._session, portfolio.id)
         if not reading.recognised:
             logger.error(
                 "whatsapp.messaging_limit_unrecognised",

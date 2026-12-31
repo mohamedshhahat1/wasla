@@ -12,7 +12,6 @@
   "app/modules/channels/providers/whatsapp/adapter.py | channels -> contacts | app.modules.contacts.models.contact:ContactIdentity": 1,
   "app/modules/channels/providers/whatsapp/policy.py | channels -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/channels/services/channel_connection_service.py | channels -> follow_ups | app.modules.follow_ups.services.follow_up_service:FollowUpService": 1,
-  "app/modules/channels/services/messaging_limit_service.py | channels -> campaigns | app.modules.campaigns.reactions:release_limit_waits": 1,
   "app/modules/contacts/services/contact_cap.py | contacts -> conversations | app.modules.conversations.models.conversation:Message": 1,
   "app/modules/contacts/services/contact_service.py | contacts -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/contacts/services/opt_out.py | contacts -> campaigns | app.modules.campaigns.services.campaign_results:attribute_opt_out": 1,

@@ -34,6 +34,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 
 import app.db.models  # noqa: F401 - registers every table
+from app.bootstrap.wiring import install as install_ports
 from app.modules.channels.models.messaging_limit import LimitSource
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.providers.whatsapp.messaging_limit import MessagingLimitReader
@@ -124,6 +125,7 @@ def main(argv: list[str]) -> int:
     if argv not in ([], ["--stale"]):
         sys.stdout.write(__doc__ or "")
         return 2
+    install_ports()
     return asyncio.run(_run(stale_only=argv == ["--stale"]))
 
 

@@ -11,6 +11,7 @@ from app.modules.agents import limits as agent_limits
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
 from app.modules.channels import limits as channel_limits
+from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.follow_ups import reactions as follow_up_reactions
@@ -29,6 +30,8 @@ def install() -> None:
     billing.capacity_reductions.fill(ChannelCapacityReductions)
     billing.due_reductions.fill(capacity_sweep.due_reductions)
     billing.claim_reduction_notices.fill(capacity_sweep.claim_reduction_notices)
+
+    channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)
