@@ -371,6 +371,11 @@ class ConversationProjectionService:
             status=status,
         )
         await self._conversations.touch_outbound(conversation, at=sent_at)
+        # Written now, not at the commit: sessions here do not autoflush, and
+        # one pass imports many deliveries in one transaction. Left staged, the
+        # line is invisible to the look above when the same id comes again, and
+        # is staged a second time.
+        await self._session.flush()
         return ProjectedMessage(
             ProjectionOutcome.STORED, message=message, conversation=conversation
         )
