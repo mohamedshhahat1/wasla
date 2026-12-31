@@ -33,6 +33,7 @@ def install() -> None:
     billing.pause_campaigns.fill(campaign_reactions.pause_for_suspended_subscription)
 
     channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
+    channels.cancel_waiting_follow_ups.fill(follow_up_reactions.cancel_for_connection)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)

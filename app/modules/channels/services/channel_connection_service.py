@@ -38,6 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels import ports
 from app.modules.channels.capacity.guard import ChannelCapacityGuard, ChannelSlot
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import (
@@ -55,7 +56,6 @@ from app.modules.channels.repositories.channel_repository import (
     ChannelConnectionRepository,
     ConnectionDirectory,
 )
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
@@ -76,8 +76,8 @@ async def stop_automation(
     transaction - whether a person disabled it or a capacity reduction did. One
     function, so the two paths cannot drift apart. Returns how many.
     """
-    return await FollowUpService(session=session, tenant_id=tenant_id).cancel_for_connection(
-        connection_id=connection_id
+    return await ports.cancel_waiting_follow_ups()(
+        session, tenant_id=tenant_id, connection_id=connection_id
     )
 
 

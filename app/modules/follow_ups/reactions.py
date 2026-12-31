@@ -1,4 +1,4 @@
-"""What follow-ups do when the workspace changes its quiet hours."""
+"""What follow-ups do when something below them changes: the answers to other modules' ports."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpDeferReason, FollowUpStatus
+from app.modules.follow_ups.services.follow_up_service import FollowUpService
 
 
 async def release_follow_up_quiet_waits(
@@ -39,4 +40,13 @@ async def release_follow_up_quiet_waits(
     return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
 
-__all__ = ["release_follow_up_quiet_waits"]
+async def cancel_for_connection(
+    session: AsyncSession, *, tenant_id: uuid.UUID, connection_id: uuid.UUID
+) -> int:
+    """Cancel the nudges waiting on a connection being disabled (ENT-14); how many."""
+    return await FollowUpService(session=session, tenant_id=tenant_id).cancel_for_connection(
+        connection_id=connection_id
+    )
+
+
+__all__ = ["cancel_for_connection", "release_follow_up_quiet_waits"]
