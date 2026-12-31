@@ -30,6 +30,7 @@ def install() -> None:
     billing.capacity_reductions.fill(ChannelCapacityReductions)
     billing.due_reductions.fill(capacity_sweep.due_reductions)
     billing.claim_reduction_notices.fill(capacity_sweep.claim_reduction_notices)
+    billing.pause_campaigns.fill(campaign_reactions.pause_for_suspended_subscription)
 
     channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
 

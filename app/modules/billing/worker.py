@@ -68,8 +68,6 @@ from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMP
 from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
-from app.modules.campaigns.models.campaign import CampaignStopReason
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.modules.workspaces.services.owner_notices import OwnerNotices
@@ -1021,13 +1019,7 @@ class BillingWorker:
                 # its live campaigns are paused in this transaction, with the
                 # reason. Settling the invoice does not resume them - an admin
                 # reschedules. `past_due`, the grace, leaves them sending.
-                await CampaignService(
-                    session=session, tenant_id=subscription.tenant_id
-                ).pause_unserved_campaigns(
-                    reason=CampaignStopReason.SUBSCRIPTION_SUSPENDED,
-                    actor=None,
-                    actor_kind=AuditActorKind.SYSTEM,
-                )
+                await ports.pause_campaigns()(session, subscription.tenant_id)
                 context = {
                     "workspace_name": tenant.name if tenant is not None else "your workspace",
                     "amount_due": f"{invoice.outstanding:.2f}",

@@ -5,8 +5,6 @@
   "app/modules/audit/platform_access.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/recorder.py | audit -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/audit/repository.py | audit -> identity | app.modules.identity.models.user:User": 1,
-  "app/modules/billing/worker.py | billing -> campaigns | app.modules.campaigns.models.campaign:CampaignStopReason": 1,
-  "app/modules/billing/worker.py | billing -> campaigns | app.modules.campaigns.services.campaign_service:CampaignService": 1,
   "app/modules/channels/gateway/adapter.py | channels -> contacts | app.modules.contacts.models.contact:ContactIdentity": 1,
   "app/modules/channels/gateway/policy.py | channels -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/channels/providers/whatsapp/adapter.py | channels -> contacts | app.modules.contacts.models.contact:ContactIdentity": 1,

@@ -6,6 +6,7 @@
 * **What follows when a workspace's channel capacity moves** (ENT-14, ENT-15).
   Billing knows that it moved and why; which connections that touches, the
   grace and the choice are the channels module's.
+* **What stops when service is withheld** for an unpaid invoice (CMQ-11).
 """
 
 from __future__ import annotations
@@ -157,3 +158,12 @@ class ClaimReductionNotices(Protocol):
 capacity_reductions: Port[CapacityReductionsOf] = Port("billing.capacity_reductions")
 due_reductions: Port[DueReductions] = Port("billing.due_reductions")
 claim_reduction_notices: Port[ClaimReductionNotices] = Port("billing.claim_reduction_notices")
+
+
+# ------------------------------------------------ when service is withheld
+
+
+#: Pause a workspace's live campaigns because its subscription is suspended; how many.
+PauseCampaigns = Callable[[AsyncSession, uuid.UUID], Awaitable[int]]
+
+pause_campaigns: Port[PauseCampaigns] = Port("billing.pause_campaigns")
