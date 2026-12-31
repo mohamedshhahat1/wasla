@@ -25,7 +25,7 @@ import { IconButton } from "../primitives/icon-button";
 import { Input, Textarea } from "../primitives/input";
 import { DropdownMenu } from "../primitives/menu";
 import { focusRing } from "../primitives/styles";
-import { InertLink } from "./inbox";
+import { Avatar, InertLink } from "./inbox";
 
 export type RenderLink = (props: {
   href: string;
@@ -60,6 +60,24 @@ export const rowClass = cn(
   focusRing,
 );
 
+/** The lists' table columns from a desktop width (styles.css); a stack below it. */
+const columnsOf = {
+  contacts: "wasla-cols-contacts",
+  leads: "wasla-cols-leads",
+} as const;
+
+const tableRow = cn(
+  "grid min-h-target w-full items-center gap-x-4 gap-y-2 rounded-lg px-4 py-4 text-start text-text no-underline",
+  "hover:bg-surface-sunken",
+  focusRing,
+);
+
+/** A cell under the name on a phone (kept in line with it), in its column on a wide screen. */
+const cell = "flex min-w-0 flex-wrap items-center gap-2 text-sm text-text-muted max-lg:ps-10";
+
+/** A lead's other cells: on a phone they follow the status on its line. */
+const leadCell = "flex min-w-0 items-center gap-2 text-sm text-text-muted";
+
 /* ------------------------------------------------------------------ lists */
 
 /** A named list of records with what follows it ("Load more", a status line). */
@@ -68,22 +86,42 @@ export function RecordList({
   children,
   footer,
   busy = false,
+  columns,
+  layout,
 }: {
   label: string;
+  /** The column titles over the rows from a desktop width; each cell says its own to a reader. */
+  columns?: string[];
+  layout?: "contacts" | "leads";
   children: ReactNode;
   footer?: ReactNode;
   busy?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3" data-record-list="">
+    <div className="flex flex-col" data-record-list="">
+      {columns && layout ? (
+        <div
+          aria-hidden="true"
+          className={cn("hidden gap-4 border-b border-border px-4 pb-4 lg:grid", columnsOf[layout])}
+        >
+          {columns.map((column) => (
+            <span key={column} className="wasla-label truncate text-text-muted">
+              {column}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <ul
         aria-label={label}
         aria-busy={busy || undefined}
-        className="m-0 flex list-none flex-col gap-1 p-0"
+        className={cn(
+          "m-0 flex list-none flex-col p-0",
+          layout ? "divide-y divide-border" : "gap-1",
+        )}
       >
         {children}
       </ul>
-      {footer ? <div className="flex justify-center">{footer}</div> : null}
+      {footer ? <div className="flex justify-center pt-5">{footer}</div> : null}
     </div>
   );
 }
@@ -124,41 +162,45 @@ export function ContactRow({
     <li data-contact-row="">
       <RowLink
         href={href}
-        className={rowClass}
+        className={cn(tableRow, columnsOf.contacts)}
         renderLink={renderLink}
         marker={{ "data-row-link": href }}
       >
-        <span className="flex items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-md font-semibold">
-            <bdi>{who}</bdi>
+        <span className="flex min-w-0 items-center gap-4">
+          <Avatar name={who} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-md font-bold">
+              <bdi>{who}</bdi>
+            </span>
+            {handle ? (
+              <span className="truncate text-xs text-text-muted">
+                <bdi dir="ltr">{handle}</bdi>
+              </span>
+            ) : null}
           </span>
+        </span>
+        <span className={cn(cell, !leadName && !leadStatus && "max-lg:hidden")}>
+          {leadStatus}
+          {leadName ? (
+            <span className="min-w-0 truncate">
+              <bdi>{leadName}</bdi>
+            </span>
+          ) : null}
+          {leadName || leadStatus ? null : <span aria-hidden="true">—</span>}
+        </span>
+        <span className={cn(cell, !consent && "max-lg:hidden")}>
+          {consent ?? <span aria-hidden="true">—</span>}
+        </span>
+        <span className={cell}>
           {time ? (
             <>
-              <time className="shrink-0 text-xs text-text-muted" aria-describedby={descriptionId}>
-                {time}
-              </time>
+              <time aria-describedby={descriptionId}>{time}</time>
               <span id={descriptionId} className="sr-only">
                 {timeFull}
               </span>
             </>
           ) : null}
         </span>
-        {handle ? (
-          <span className="truncate text-sm text-text-muted">
-            <bdi dir="ltr">{handle}</bdi>
-          </span>
-        ) : null}
-        {leadName || leadStatus || consent ? (
-          <span className="flex flex-wrap items-center gap-2">
-            {leadName ? (
-              <span className="min-w-0 truncate text-sm text-text-muted">
-                <bdi>{leadName}</bdi>
-              </span>
-            ) : null}
-            {leadStatus}
-            {consent}
-          </span>
-        ) : null}
         {stateLabel ? <span className="sr-only">{stateLabel}</span> : null}
       </RowLink>
     </li>
@@ -181,6 +223,9 @@ export interface LeadRowProps {
   renderLink?: RenderLink;
 }
 
+/** The facts' columns after the status, in the order of the titles. */
+const LEAD_CELLS = ["score", "owner", "budget", "source"] as const;
+
 /** One lead in a list: who, where it stands, what it is about, and its facts. */
 export function LeadRow({
   href,
@@ -198,54 +243,75 @@ export function LeadRow({
     <li data-lead-row="">
       <RowLink
         href={href}
-        className={rowClass}
+        className={cn(
+          tableRow,
+          columnsOf.leads,
+          "max-lg:flex max-lg:flex-wrap max-lg:justify-start",
+        )}
         renderLink={renderLink}
         marker={{ "data-row-link": href }}
       >
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-md font-semibold">
-            <bdi>{who}</bdi>
+        <span className="flex min-w-0 items-center gap-4 max-lg:basis-full">
+          <Avatar name={who} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-md font-bold">
+              <bdi>{who}</bdi>
+            </span>
+            {interest ? (
+              <span className="truncate text-xs text-text-muted">
+                <bdi dir="auto">{interest}</bdi>
+              </span>
+            ) : null}
           </span>
-          {status}
+        </span>
+        <span className={cell}>{status}</span>
+        {LEAD_CELLS.map((key) => {
+          const fact = facts?.find((one) => one.key === key);
+          return (
+            <span
+              key={key}
+              data-fact={fact ? key : undefined}
+              className={cn(
+                leadCell,
+                (!fact || key === "score" || key === "source") && "max-lg:hidden",
+                key === "owner" && "max-sm:hidden",
+              )}
+            >
+              {fact ? (
+                <>
+                  <span className="sr-only">{fact.label} </span>
+                  <span className="min-w-0 truncate font-medium text-text">{fact.value}</span>
+                </>
+              ) : (
+                <span aria-hidden="true">—</span>
+              )}
+            </span>
+          );
+        })}
+        <span className={leadCell}>
           {time ? (
             <>
-              <time className="shrink-0 text-xs text-text-muted" aria-describedby={descriptionId}>
-                {time}
-              </time>
+              <time aria-describedby={descriptionId}>{time}</time>
               <span id={descriptionId} className="sr-only">
                 {timeFull}
               </span>
             </>
           ) : null}
         </span>
-        {interest ? (
-          <span className="truncate text-sm text-text-muted">
-            <bdi dir="auto">{interest}</bdi>
-          </span>
-        ) : null}
-        {facts?.length ? (
-          <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
-            {facts.map((fact) => (
-              <span key={fact.key} data-fact={fact.key}>
-                {fact.label} <span className="font-medium text-text">{fact.value}</span>
-              </span>
-            ))}
-          </span>
-        ) : null}
         {stateLabel ? <span className="sr-only">{stateLabel}</span> : null}
       </RowLink>
     </li>
   );
 }
 
-/** The band above a list holding its search and filters (the secondary role). */
+/** The row of a list's search and filters, on the canvas over the list's card. */
 export function FilterBar({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
       role="group"
       aria-label={label}
       data-filter-bar=""
-      className="flex flex-col gap-4 rounded-xl bg-secondary-subtle p-4 sm:p-5"
+      className="flex flex-wrap items-center gap-3"
     >
       {children}
     </div>
@@ -275,7 +341,7 @@ export function RecordHeader({
 }) {
   return (
     <header
-      className="flex flex-col gap-4 rounded-xl bg-secondary-subtle p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6"
       data-record-header=""
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -311,7 +377,11 @@ export function RecordPanel({
   children: ReactNode;
 } & Record<`data-${string}` | `aria-${string}`, string | undefined>) {
   return (
-    <section className="rounded-xl bg-secondary-subtle p-6 sm:p-8" data-record-panel="" {...rest}>
+    <section
+      className="rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6"
+      data-record-panel=""
+      {...rest}
+    >
       {children}
     </section>
   );

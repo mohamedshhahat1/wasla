@@ -73,6 +73,24 @@ const PARTS: Array<{ name: string; open: (page: Page) => Promise<Locator> }> = [
     },
   },
   {
+    // ADR-206: the page's blocks fade up on load (read before they finish).
+    name: "Page rise",
+    open: async (page) => {
+      await page.goto("/iframe.html?id=composites-app--shell&viewMode=story&globals=locale:en");
+      const block = page.locator("main .wasla-rise > *").first();
+      await block.waitFor();
+      return block;
+    },
+  },
+  {
+    // ADR-206: the current navigation entry's pill slides between entries.
+    name: "Navigation pill",
+    open: async (page) => {
+      await openStory(page, "composites-app--shell", "en");
+      return page.locator("[data-side-nav] [data-nav-pill]");
+    },
+  },
+  {
     name: "Button",
     open: async (page) => {
       await openStory(page, "primitives-button--default", "en");

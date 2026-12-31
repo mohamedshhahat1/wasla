@@ -84,6 +84,7 @@ vi.mock("../components/session-provider", () => ({
 
 vi.mock("../components/app/workspace-context", () => ({
   useWorkspace: () => ({
+    decision: { fullState: null },
     workspaceId: "ws",
     workspaceName: "Test workspace",
     scope: SCOPE,

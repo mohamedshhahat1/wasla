@@ -108,7 +108,7 @@ function Section({ title, id, children }: { title: string; id: string; children:
   return (
     <Card as="section" aria-labelledby={id} data-agent-section={id}>
       <div className="flex flex-col gap-5">
-        <h2 id={id} className="m-0 text-xl font-semibold text-text">
+        <h2 id={id} className="m-0 text-xl font-bold text-text">
           {title}
         </h2>
         {children}
@@ -754,7 +754,7 @@ export function AgentDetail({ id }: { id: string }) {
       </Section>
       <RecordPanel aria-labelledby="agent-status-title" data-section="status">
         <div className="flex flex-col gap-4">
-          <h2 id="agent-status-title" className="m-0 text-xl font-semibold text-text">
+          <h2 id="agent-status-title" className="m-0 text-xl font-bold text-text">
             {t("sections.status")}
           </h2>
           {admin ? (

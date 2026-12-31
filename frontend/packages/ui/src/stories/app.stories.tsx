@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { House, RadioTower } from "lucide-react";
 
-import { AppShell, NavList } from "../composites/app";
-import { Card, PageHeader, Wordmark } from "../composites/layout";
+import { AppShell, NavDock, NavList, ThemeToggle } from "../composites/app";
+import { Card, CardHeader, PageHeader, Wordmark } from "../composites/layout";
 import {
   Badge,
   Banner,
@@ -34,6 +34,7 @@ const text = (locale: string) =>
         home: "الرئيسية",
         channels: "القنوات",
         workspace: "مساحة العمل",
+        dark: "المظهر الداكن",
         acme: "شركة النيل للتشطيبات",
         other: "مكتب الدلتا العقاري",
         owner: "مالك",
@@ -77,6 +78,7 @@ const text = (locale: string) =>
         home: "Home",
         channels: "Channels",
         workspace: "Workspace",
+        dark: "Dark theme",
         acme: "Nile Finishing Co.",
         other: "Delta Real Estate Office",
         owner: "Owner",
@@ -118,7 +120,25 @@ export const Shell: Story = {
     return (
       <AppShell
         skipLabel={t.skip}
-        brand={<Wordmark name={t.app} tone="inverse" />}
+        brand={<Wordmark name={t.app} detail={t.acme} tone="inverse" />}
+        phoneBrand={<Wordmark name={t.app} />}
+        dock={
+          <NavDock
+            items={[
+              {
+                key: "home",
+                href: "#home",
+                label: t.home,
+                icon: House,
+                iconName: "House",
+                current: true,
+              },
+            ]}
+          />
+        }
+        more={null}
+        navSection={t.workspace}
+        sidebarFooter={<LiveIndicator state="live" label={t.live} variant="card" />}
         barEnd={
           <>
             <SwitcherMenu
@@ -127,7 +147,7 @@ export const Shell: Story = {
               workspaces={[{ value: "acme", name: t.acme }]}
               onSelect={() => undefined}
             />
-            <LiveIndicator state="live" label={t.live} />
+            <ThemeToggle dark={false} label={t.dark} onToggle={() => undefined} />
           </>
         }
         navLabel={t.nav}
@@ -153,7 +173,6 @@ export const Shell: Story = {
           />
         }
         menuLabel={t.menu}
-        closeLabel={t.close}
         banners={
           <BannerStack
             label={t.region}
@@ -163,8 +182,13 @@ export const Shell: Story = {
           />
         }
       >
-        <PageHeader title={t.title} description={t.line} />
+        <PageHeader eyebrow={t.acme} title={t.title} description={t.line} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard label={t.number} value="81" sub={t.active} icon={House} iconName="House" />
+          <StatCard label={t.status} value="5" icon={RadioTower} iconName="RadioTower" />
+        </div>
         <Card>
+          <CardHeader title={t.channels} icon={RadioTower} iconName="RadioTower" />
           <p className="m-0 text-md text-text">{t.line}</p>
         </Card>
       </AppShell>

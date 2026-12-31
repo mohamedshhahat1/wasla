@@ -109,7 +109,7 @@ export function ConnectionOnboarding({ id }: { id: string }) {
     <Card as="div" data-testid="onboarding">
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="m-0 text-lg font-semibold text-text">{t("onboarding.title")}</h2>
+          <h2 className="m-0 text-lg font-bold text-text">{t("onboarding.title")}</h2>
           <span data-testid="onboarding-method" className="inline-flex">
             <Badge tone="info">{t("onboarding.withMeta")}</Badge>
           </span>

@@ -28,6 +28,8 @@ export interface SwitcherMenuProps {
   disabled?: boolean;
   /** Stories and the keyboard suite open it at once. */
   defaultOpen?: boolean;
+  /** `line`: the quiet workspace line under the wordmark on the dark sidebar. */
+  variant?: "pill" | "line";
 }
 
 /**
@@ -43,6 +45,7 @@ export function SwitcherMenu({
   actions = [],
   disabled = false,
   defaultOpen,
+  variant = "pill",
 }: SwitcherMenuProps) {
   return (
     <MenuPrimitive.Root modal={false} {...(defaultOpen === undefined ? {} : { defaultOpen })}>
@@ -51,16 +54,17 @@ export function SwitcherMenu({
           type="button"
           data-switcher-trigger=""
           className={cn(
-            "wasla-press inline-flex min-h-target max-w-full cursor-pointer items-center gap-2 rounded-md",
-            "border border-on-brand-muted bg-transparent px-3 text-md font-medium text-on-brand",
-            "hover:bg-primary active:bg-primary-pressed disabled:cursor-not-allowed",
+            "wasla-press inline-flex max-w-full min-w-0 cursor-pointer items-center disabled:cursor-not-allowed",
+            variant === "line"
+              ? "min-h-7 gap-1 rounded-sm text-xs font-medium text-on-brand-muted hover:text-on-brand"
+              : "min-h-target gap-2 rounded-full border border-border bg-surface-raised px-4 text-md font-semibold text-text shadow-sm hover:bg-secondary-subtle active:bg-secondary-subtle",
             focusRing,
           )}
         >
           <span className="sr-only">{label}: </span>
           <bdi className="truncate">{current?.name ?? ""}</bdi>
           {current?.badge ? <span className="hidden sm:inline-flex">{current.badge}</span> : null}
-          <Icon icon={ChevronsUpDown} name="ChevronsUpDown" size={16} />
+          <Icon icon={ChevronsUpDown} name="ChevronsUpDown" size={variant === "line" ? 14 : 16} />
         </button>
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>

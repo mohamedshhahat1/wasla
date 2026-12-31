@@ -34,7 +34,7 @@ function leaveBackwards(event: KeyboardEvent<HTMLDivElement>): void {
 export function RadioGroup({ options, className, onKeyDownCapture, ...props }: RadioGroupProps) {
   return (
     <RadioPrimitive.Root
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-1", className)}
       onKeyDownCapture={(event) => {
         leaveBackwards(event);
         onKeyDownCapture?.(event);
@@ -55,11 +55,11 @@ export function RadioGroup({ options, className, onKeyDownCapture, ...props }: R
                 focusRing,
               )}
             >
-              <span className="inline-flex size-6 items-center justify-center rounded-full border-2 border-border-strong bg-surface transition-colors group-hover:border-primary group-data-[state=checked]:border-primary group-disabled:border-border group-disabled:bg-surface-sunken">
+              <span className="inline-flex size-5 items-center justify-center rounded-full border-2 border-border-strong bg-surface-raised transition-colors group-hover:border-primary group-data-[state=checked]:border-primary group-disabled:border-border group-disabled:bg-surface-sunken">
                 <RadioPrimitive.Indicator className="size-3 rounded-full bg-primary" />
               </span>
             </RadioPrimitive.Item>
-            <label htmlFor={id} className="text-md text-text">
+            <label htmlFor={id} className="text-md font-medium text-text">
               {option.label}
             </label>
           </div>

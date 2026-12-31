@@ -5,6 +5,7 @@
   },
   "menu": "Menü",
   "navLabel": "Ana",
+  "navSection": "Çalışma alanı",
   "nav": {
     "home": "Ana sayfa",
     "channels": "Kanallar",
@@ -41,7 +42,8 @@
     "openedElsewhere": "Bu çalışma alanı başka bir sekmede veya cihazda açıldı. Canlı güncellemeler burada durdu.",
     "reconnectHere": "Burada yeniden bağlan",
     "tooMany": "Bu hesap için çok fazla canlı pencere açık. Birini kapatıp tekrar deneyin.",
-    "tryAgain": "Tekrar dene"
+    "tryAgain": "Tekrar dene",
+    "detail": "Yeni mesajlar geldikleri anda görünür"
   },
   "gates": {
     "region": "Çalışma alanı bildirimleri",
@@ -523,6 +525,21 @@
       "showOriginal": "Orijinali göster",
       "revoked": "Bu mesaj silindi",
       "placeholder": "Bağlantıdan önceki medya"
+    },
+    "look": {
+      "statUnread": "Okunmamış",
+      "statWaiting": "Bekleyen",
+      "statMine": "Benim",
+      "statOpen": "Açık",
+      "tabUnread": "Okunmamış",
+      "tabMine": "Benim",
+      "tabUnassigned": "Atanmamış",
+      "tabs": "Göster",
+      "more": "Diğer filtreler",
+      "searchPlaceholder": "Ad veya numara ara",
+      "pickBody": "Yanıtlar bağlı numaranızdan gider. Ekibiniz aynı gelen kutusunu görür.",
+      "waitingNote": "Müşterilerin okunmamış mesajları, en yeniler önce.",
+      "arrows": "listede gezin"
     }
   },
   "customers": {
@@ -755,6 +772,14 @@
         "tags": "etiketler",
         "custom_fields": "diğer ayrıntılar"
       }
+    },
+    "table": {
+      "customer": "Müşteri",
+      "lead": "Potansiyel müşteri",
+      "consent": "Mesajlar",
+      "lastMessage": "Son mesaj",
+      "leadName": "Potansiyel müşteri",
+      "lastActivity": "Son etkinlik"
     }
   },
   "homeWarnings": {
@@ -1191,7 +1216,9 @@
     "invitedByGone": "Kapatılmış bir hesap tarafından davet edildi",
     "sentAt": "Gönderildi: {time}",
     "billingLink": "Planları gör",
-    "askOwnerPlan": "Planı değiştirmesi için çalışma alanı sahibine başvurun."
+    "askOwnerPlan": "Planı değiştirmesi için çalışma alanı sahibine başvurun.",
+    "joinedAt": "Katıldı: {time}",
+    "leftAt": "Ayrıldı: {time}"
   },
   "settings": {
     "nav": {
@@ -1704,5 +1731,75 @@
       "PARTNER_APP_UNINSTALLED": "Wasla işletmenin Meta hesabından kaldırıldı.",
       "unknown": "Meta bu numaranın bağlantısını kesti."
     }
+  },
+  "theme": {
+    "dark": "Koyu tema",
+    "label": "Tema",
+    "lightChoice": "Açık",
+    "darkChoice": "Koyu",
+    "systemChoice": "Sisteme uy"
+  },
+  "frame": {
+    "connected": "WhatsApp bağlı",
+    "notConnected": "Bağlı numara yok",
+    "connectHint": "Başlamak için WhatsApp’ı bağlayın",
+    "numbers": "{count, plural, one {# numara} other {# numara}}",
+    "notices": "Bildirimler",
+    "openInbox": "Gelen kutusunu aç",
+    "nothingWaiting": "Bekleyen yok. Tüm mesajlar okundu.",
+    "loading": "Yükleniyor…",
+    "loadError": "Yüklenemedi.",
+    "new": "Yeni",
+    "newLead": "Yeni potansiyel müşteri",
+    "newInvite": "Ekip arkadaşı davet et",
+    "newChannel": "Kanal bağla",
+    "newAgent": "Yapay zekâ temsilcisi",
+    "newKnowledge": "Bilgi ekle",
+    "more": "Daha fazla",
+    "search": "Müşteri, konuşma, sayfa ara…",
+    "searchTitle": "Ara",
+    "searching": "Aranıyor…",
+    "searchEmpty": "Sonuç yok.",
+    "pages": "Sayfalar",
+    "conversations": "Konuşmalar"
+  },
+  "dash": {
+    "morning": "Günaydın, <name></name>",
+    "afternoon": "İyi günler, <name></name>",
+    "evening": "İyi akşamlar, <name></name>",
+    "unread": "Okunmamış mesajlar",
+    "unreadIn": "{count, plural, one {# konuşma} other {# konuşma}}",
+    "allRead": "hepsi okundu",
+    "mine": "Size atanan",
+    "openLeads": "Açık potansiyel müşteriler",
+    "board": "Potansiyel müşteri aşamaları",
+    "boardLink": "Potansiyel müşterileri aç",
+    "boardEmpty": "Burada kimse yok",
+    "boardMore": "+{count} daha",
+    "boardAll": "Tümünü gör",
+    "moveFailed": "Potansiyel müşteri taşınamadı. Tekrar deneyin.",
+    "whatsapp": "Yanıt bekleyenler",
+    "waitingCount": "{count} okunmamış",
+    "waitingNone": "Bekleyen yok.",
+    "usageTitle": "Bu dönemki kullanım",
+    "usageLine": "alınan mesaj",
+    "chart": "Mesajlar",
+    "chartLine": "son {days} günde mesaj",
+    "range": "Dönem",
+    "days14": "2 hafta",
+    "days30": "30 gün",
+    "day": "Gün",
+    "received": "Alınan",
+    "sent": "Gönderilen",
+    "ownerless": "Sorumlusu olmayanlar",
+    "ownerlessNone": "Her açık potansiyel müşterinin sorumlusu var.",
+    "agents": "Yapay zekâ temsilcileri",
+    "agentsNone": "Henüz temsilci yok.",
+    "answers": "Müşterilere yanıt veriyor",
+    "activity": "Ekip etkinliği",
+    "activityLink": "Etkinlik kaydını aç",
+    "activityNone": "Henüz bir şey yok.",
+    "open": "Aç",
+    "totalLeads": "toplam {count}"
   }
 }

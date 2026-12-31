@@ -16,7 +16,7 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
 import { IconButton } from "../primitives/icon-button";
-import { focusRing } from "../primitives/styles";
+import { focusRing, pillBase } from "../primitives/styles";
 
 /**
  * Status, data and checklist composites (FE-3, UI3-02). A status always has words and an icon,
@@ -157,12 +157,12 @@ const badgeTone: Record<StatusTone, string> = {
   warning: "bg-warning-subtle text-warning",
   info: "bg-info-subtle text-info",
   success: "bg-success-subtle text-success",
-  // An inset ring in the border-strong role keeps the pill on the secondary band, whose fill is
-  // the same as the badge's (FEF-39); inset, so no badge grows or moves.
-  neutral: "bg-secondary-subtle text-text ring-1 ring-inset ring-border-strong",
+  // An inset hairline keeps the pill's edge on a fill like its own (FEF-39); inset, so no badge
+  // grows or moves.
+  neutral: "bg-secondary-subtle text-text ring-1 ring-inset ring-border",
 };
 
-/** A small status pill: text and an icon, never colour alone. */
+/** A small status pill (11.5px, bold): text and an icon, never colour alone. */
 export function Badge({
   tone = "neutral",
   icon = true,
@@ -174,42 +174,57 @@ export function Badge({
 }) {
   const mark = toneIcon[tone];
   return (
-    <span
-      data-badge={tone}
-      className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium",
-        badgeTone[tone],
-      )}
-    >
-      {icon ? <Icon icon={mark.icon} name={mark.name} size={14} /> : null}
+    <span data-badge={tone} className={cn(pillBase, badgeTone[tone])}>
+      {icon ? <Icon icon={mark.icon} name={mark.name} size={12} strokeWidth={2.5} /> : null}
       {children}
     </span>
   );
 }
 
-/** A label, a number and an optional sub-line, on the one card recipe. */
+/**
+ * The Tend stat card: an icon in a small well and the label on top, the number in 30px heavy
+ * figures, and an optional pill or line beside it.
+ */
 export function StatCard({
   label,
   value,
   sub,
+  icon,
+  iconName,
   testId,
 }: {
   label: ReactNode;
   value: ReactNode;
   sub?: ReactNode;
+  icon?: LucideIcon;
+  iconName?: string;
   testId?: string;
 }) {
   return (
     <div
       data-stat-card=""
       data-testid={testId}
-      className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-5 shadow-sm"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-4 shadow-sm md:px-5 md:pt-5"
     >
-      <p className="m-0 text-sm text-text-muted">{label}</p>
-      <p className="m-0 text-3xl font-semibold leading-tight tracking-tight text-text">
-        <bdi>{value}</bdi>
+      <p className="m-0 flex items-center gap-3 text-control font-strong text-text-muted">
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className="hidden size-8 shrink-0 items-center justify-center rounded-sm bg-info-subtle text-primary md:inline-flex"
+          >
+            <Icon icon={icon} name={iconName ?? "Icon"} size={16} />
+          </span>
+        ) : null}
+        {label}
       </p>
-      {sub ? <p className="m-0 text-sm text-text-muted">{sub}</p> : null}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="wasla-tabular m-0 text-3xl leading-tight font-bold tracking-stat text-text">
+          <bdi>{value}</bdi>
+        </p>
+        {sub ? (
+          <span className={cn(pillBase, "bg-secondary-subtle text-text-muted")}>{sub}</span>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -255,7 +270,7 @@ export function Meter({
         aria-valuemax={safeMax}
         aria-valuenow={Math.min(value, safeMax)}
         aria-valuetext={valueText}
-        className="h-3 w-full overflow-hidden rounded-full border border-border-strong bg-surface"
+        className="h-2 w-full overflow-hidden rounded-full bg-secondary-subtle"
       >
         <div
           className={cn("h-full rounded-full", over ? "bg-warning" : "bg-primary")}
@@ -292,12 +307,21 @@ const stepIcon: Record<ChecklistState, { icon: LucideIcon; name: string; tone: s
 export function Checklist({
   items,
   stateLabels,
+  columns = false,
 }: {
   items: ChecklistItem[];
+  /** Side by side on a wide screen (home). */
+  columns?: boolean;
   stateLabels: Record<ChecklistState, string>;
 }) {
   return (
-    <ol className="m-0 flex list-none flex-col gap-3 p-0" data-checklist="">
+    <ol
+      className={cn(
+        "m-0 list-none gap-3 p-0",
+        columns ? "grid md:grid-cols-2 xl:grid-cols-5" : "flex flex-col",
+      )}
+      data-checklist=""
+    >
       {items.map((item) => {
         const mark = stepIcon[item.state];
         return (
@@ -305,7 +329,7 @@ export function Checklist({
             key={item.key}
             data-step={item.key}
             data-state={item.state}
-            className="flex flex-wrap items-start gap-3 rounded-lg border border-border bg-surface px-4 py-3"
+            className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-sunken px-4 py-3"
           >
             <span
               className={cn(
@@ -336,13 +360,26 @@ export function Checklist({
 /** Label / value rows (a connection's facts). */
 export function KeyValueList({
   items,
+  narrow = false,
 }: {
   items: Array<{ key: string; label: ReactNode; value: ReactNode }>;
+  /** In a side panel: a line each, the label at the start and the value at the end. */
+  narrow?: boolean;
 }) {
   return (
-    <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2" data-key-values="">
+    <dl
+      className={cn("m-0 grid grid-cols-1 gap-x-6", narrow ? "gap-y-3" : "gap-y-4 sm:grid-cols-2")}
+      data-key-values=""
+    >
       {items.map((item) => (
-        <div key={item.key} className="flex min-w-0 flex-col gap-1" data-key={item.key}>
+        <div
+          key={item.key}
+          className={cn(
+            "flex min-w-0",
+            narrow ? "flex-wrap items-center justify-between gap-x-4" : "flex-col gap-1",
+          )}
+          data-key={item.key}
+        >
           <dt className="text-sm text-text-muted">{item.label}</dt>
           <dd className="m-0 break-words text-md text-text">{item.value}</dd>
         </div>
@@ -354,23 +391,66 @@ export function KeyValueList({
 export type LiveState = "live" | "connecting" | "paused" | "down" | "off";
 
 /**
- * The live-updates mark in the top bar (GT-08): a still dot and a word - nothing loops (CM-06).
- * The announcement is the app's (one polite message per change, not this mark).
+ * The live-updates mark (GT-08), drawn as the Tend clock pill: a white pill with a hairline, a
+ * still dot - green when live, since green means OK - and the word. Nothing loops (CM-06).
+ * `card` is the same state as the sidebar's bottom card. The announcement is the app's.
  */
-export function LiveIndicator({ state, label }: { state: LiveState; label: string }) {
+export function LiveIndicator({
+  state,
+  label,
+  variant = "pill",
+  detail,
+  time,
+}: {
+  state: LiveState;
+  label: string;
+  variant?: "pill" | "card";
+  /** The card's quieter second line. */
+  detail?: ReactNode;
+  /** The clock shown before the state ("10:40 AM"), in the page's digits. */
+  time?: string | null;
+}) {
+  const dot = (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-block size-2 shrink-0 rounded-full",
+        state === "live"
+          ? "wasla-halo bg-success text-success"
+          : "border-2 border-text-muted bg-transparent",
+      )}
+    />
+  );
+  if (variant === "card") {
+    return (
+      <div
+        data-live-indicator={state}
+        className="flex items-start gap-3 rounded-lg bg-console-hover px-3 py-3 text-on-brand"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "mt-1 inline-block size-2 shrink-0 rounded-full",
+            state === "live" ? "bg-success-on-brand" : "border-2 border-on-brand-muted",
+          )}
+        />
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="m-0 text-sm leading-tight font-bold text-on-brand">{label}</p>
+          {detail ? <p className="m-0 text-xs text-on-brand-muted">{detail}</p> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <span
       data-live-indicator={state}
-      className="inline-flex min-h-target items-center gap-2 rounded-full px-3 text-sm text-on-brand"
+      className="inline-flex min-h-bar items-center gap-3 rounded-full border border-border bg-surface px-4 text-text shadow-sm"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "inline-block size-2 rounded-full",
-          state === "live" ? "bg-on-brand" : "border border-on-brand-muted bg-transparent",
-        )}
-      />
-      <span className={state === "live" ? "sr-only sm:not-sr-only" : undefined}>{label}</span>
+      {dot}
+      {time ? (
+        <bdi className="wasla-tabular text-lg leading-none font-bold tracking-tight">{time}</bdi>
+      ) : null}
+      <span className="max-w-menu truncate text-xs font-medium text-text-muted">{label}</span>
     </span>
   );
 }
@@ -417,7 +497,7 @@ export function StatusState({
         <h1
           id={headingId}
           tabIndex={-1}
-          className="m-0 text-2xl font-semibold leading-tight tracking-tight text-text outline-none"
+          className="m-0 text-2xl font-bold leading-tight tracking-tight text-text outline-none"
         >
           {title}
         </h1>

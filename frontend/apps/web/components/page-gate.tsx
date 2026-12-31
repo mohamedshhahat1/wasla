@@ -225,9 +225,7 @@ export function AuthCard({
     <AuthLayout brand={<BrandPanel promise={common("brandPromise")} />}>
       <section className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="m-0 text-3xl font-semibold leading-tight tracking-tight text-text">
-            {title}
-          </h1>
+          <h1 className="m-0 text-4xl font-bold leading-tight tracking-tight text-text">{title}</h1>
           {description ? <div className="m-0 text-md text-text-muted">{description}</div> : null}
         </div>
         {children}

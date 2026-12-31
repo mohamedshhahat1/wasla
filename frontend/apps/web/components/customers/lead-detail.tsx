@@ -137,7 +137,7 @@ function FieldSection({
   return (
     <Card as="section" aria-labelledby={headingId} data-section={fields[0]}>
       <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
-        <h2 id={headingId} className="m-0 text-xl font-semibold text-text">
+        <h2 id={headingId} className="m-0 text-xl font-bold text-text">
           {title}
         </h2>
         {children({
@@ -674,7 +674,7 @@ export function LeadDetail({ id }: { id: string }) {
 
           {custom.length ? (
             <RecordPanel data-section="custom">
-              <h2 className="m-0 mb-4 text-xl font-semibold text-text">{t("lead.custom")}</h2>
+              <h2 className="m-0 mb-4 text-xl font-bold text-text">{t("lead.custom")}</h2>
               <KeyValueList
                 items={custom.map(([key, value]) => ({
                   key,
@@ -692,7 +692,7 @@ export function LeadDetail({ id }: { id: string }) {
 
         <div className="flex flex-col gap-6">
           <Card as="section" data-section="notes">
-            <h2 className="m-0 mb-4 text-xl font-semibold text-text">{t("notes.title")}</h2>
+            <h2 className="m-0 mb-4 text-xl font-bold text-text">{t("notes.title")}</h2>
             <div className="flex flex-col gap-5">
               <NoteComposer
                 label={t("notes.label")}
@@ -733,7 +733,7 @@ export function LeadDetail({ id }: { id: string }) {
           </Card>
 
           <Card as="section" data-section="activity">
-            <h2 className="m-0 mb-4 text-xl font-semibold text-text">{t("activity.title")}</h2>
+            <h2 className="m-0 mb-4 text-xl font-bold text-text">{t("activity.title")}</h2>
             <Timeline
               label={t("activity.title")}
               empty={activity.isPending ? t("loading") : t("activity.empty")}

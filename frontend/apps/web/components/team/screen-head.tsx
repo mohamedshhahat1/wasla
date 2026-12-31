@@ -21,7 +21,7 @@ export function ScreenHead({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
+    <div className="flex flex-col gap-4">
       <header
         className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
         data-page-header=""
@@ -30,7 +30,7 @@ export function ScreenHead({
           <h1
             id={id}
             tabIndex={-1}
-            className="m-0 text-3xl font-semibold leading-tight tracking-tight text-text focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="m-0 text-4xl font-bold leading-tight tracking-tight text-text focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {title}
           </h1>

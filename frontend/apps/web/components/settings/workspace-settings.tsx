@@ -158,7 +158,7 @@ export function WorkspaceSettings() {
     body = (
       <form noValidate className="flex flex-col gap-6" onSubmit={submit} data-workspace-form="">
         <Card as="section" aria-labelledby="ws-identity">
-          <h2 id="ws-identity" className="m-0 mb-4 text-lg font-semibold text-text">
+          <h2 id="ws-identity" className="m-0 mb-4 text-lg font-bold text-text">
             {t("identity")}
           </h2>
           <div className="flex max-w-form flex-col gap-4">
@@ -222,7 +222,7 @@ export function WorkspaceSettings() {
         </Card>
 
         <Card as="section" aria-labelledby="ws-time">
-          <h2 id="ws-time" className="m-0 mb-4 text-lg font-semibold text-text">
+          <h2 id="ws-time" className="m-0 mb-4 text-lg font-bold text-text">
             {t("timeTitle")}
           </h2>
           <div className="flex max-w-form flex-col gap-2">
@@ -254,7 +254,7 @@ export function WorkspaceSettings() {
         </Card>
 
         <Card as="section" aria-labelledby="ws-disclosure">
-          <h2 id="ws-disclosure" className="m-0 mb-2 text-lg font-semibold text-text">
+          <h2 id="ws-disclosure" className="m-0 mb-2 text-lg font-bold text-text">
             {t("disclosureTitle")}
           </h2>
           <p className="m-0 mb-4 text-md text-text-muted">{t("disclosureLine")}</p>

@@ -1,17 +1,24 @@
 "use client";
 
-import { CircleUserRound } from "lucide-react";
+import { Check, Ellipsis, Moon, Smartphone, Sun } from "lucide-react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { dirOf, isLocale } from "@wasla/i18n";
-import { Button, ConfirmDialog, Icon, Popover, linkClasses } from "@wasla/ui";
+import { Avatar, Button, cn, ConfirmDialog, Icon, Popover, linkClasses } from "@wasla/ui";
 
+import { useTheme, type ThemeSetting } from "../../lib/use-theme";
 import { FormAlert } from "../auth/form-alert";
 import { LanguageSwitcher } from "../language-switcher";
 import { useSession } from "../session-provider";
+
+const THEMES = [
+  { value: "light", icon: Sun, iconName: "Sun" },
+  { value: "dark", icon: Moon, iconName: "Moon" },
+  { value: "system", icon: Smartphone, iconName: "Smartphone" },
+] as const satisfies readonly { value: ThemeSetting; icon: typeof Sun; iconName: string }[];
 
 /**
  * The account menu (SH-04): who is signed in, in which workspace and as which role, the language,
@@ -21,9 +28,12 @@ import { useSession } from "../session-provider";
 export function AccountMenu({
   workspaceName,
   roleLabel,
+  surface = "sidebar",
 }: {
   workspaceName: string;
   roleLabel: string;
+  /** On the dark sidebar, or in the phone's "More" panel. */
+  surface?: "sidebar" | "panel";
 }) {
   const t = useTranslations("app");
   const auth = useTranslations("auth");
@@ -37,6 +47,7 @@ export function AccountMenu({
   const [error, setError] = useState<unknown>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { setting, choose } = useTheme();
   if (!profile) return null;
   const name = profile.full_name || profile.email;
 
@@ -56,7 +67,8 @@ export function AccountMenu({
     <>
       <Popover
         dir={dir}
-        side="bottom"
+        side="top"
+        panel="menu"
         label={t("account.label")}
         open={menuOpen}
         onOpenChange={setMenuOpen}
@@ -64,15 +76,40 @@ export function AccountMenu({
           <button
             type="button"
             data-account-trigger=""
-            className="wasla-press inline-flex min-h-target min-w-target cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent bg-transparent px-2 text-md text-on-brand hover:bg-primary active:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2"
+            className={cn(
+              "flex min-h-dock w-full cursor-pointer items-center gap-3 rounded-nav text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+              surface === "sidebar"
+                ? "text-on-brand hover:bg-console-hover max-lg:justify-center lg:px-3"
+                : "px-3 text-text hover:bg-secondary-subtle",
+            )}
           >
-            <Icon icon={CircleUserRound} name="CircleUserRound" />
-            <span className="sr-only">{t("account.label")}: </span>
-            <bdi className="hidden max-w-form truncate md:inline">{name}</bdi>
+            <Avatar name={name} />
+            <span
+              className={cn(
+                "flex min-w-0 flex-1 flex-col",
+                surface === "sidebar" && "max-lg:sr-only",
+              )}
+            >
+              <span className="sr-only">{t("account.label")}: </span>
+              <span className="truncate text-md leading-tight font-strong">
+                <bdi>{name}</bdi>
+              </span>
+              <span
+                className={cn(
+                  "truncate text-xs",
+                  surface === "sidebar" ? "text-on-brand-muted" : "text-text-muted",
+                )}
+              >
+                {roleLabel}
+              </span>
+            </span>
+            <span className={surface === "sidebar" ? "max-lg:hidden" : undefined}>
+              <Icon icon={Ellipsis} name="Ellipsis" size={18} />
+            </span>
           </button>
         }
       >
-        <div className="flex flex-col gap-4" data-account-menu="">
+        <div className="flex flex-col gap-4 p-3" data-account-menu="">
           <div className="flex flex-col gap-1">
             <p className="m-0 text-md font-semibold text-text">
               {t.rich("account.signedInAs", { name: () => <bdi>{name}</bdi> })}
@@ -87,14 +124,42 @@ export function AccountMenu({
               })}
             </p>
           </div>
-          <NextLink
-            href="/settings/account"
-            className={linkClasses("text-md")}
-            onClick={() => setMenuOpen(false)}
-            data-account-settings=""
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <NextLink
+              href="/settings/account"
+              className={linkClasses("text-md")}
+              onClick={() => setMenuOpen(false)}
+              data-account-settings=""
+            >
+              {t("account.settings")}
+            </NextLink>
+            <NextLink
+              href="/workspaces"
+              className={linkClasses("text-md")}
+              onClick={() => setMenuOpen(false)}
+            >
+              {t("switcher.all")}
+            </NextLink>
+          </div>
+          <div
+            className="flex flex-col border-y border-border py-3"
+            role="group"
+            aria-label={t("theme.label")}
           >
-            {t("account.settings")}
-          </NextLink>
+            {THEMES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={setting === option.value}
+                onClick={() => choose(option.value)}
+                className="flex min-h-target cursor-pointer items-center gap-3 rounded-sm px-3 text-start text-md font-semibold text-text hover:bg-secondary-subtle focus-visible:outline-2 focus-visible:outline-focus"
+              >
+                <Icon icon={option.icon} name={option.iconName} size={16} />
+                <span className="flex-1">{t(`theme.${option.value}Choice`)}</span>
+                {setting === option.value ? <Icon icon={Check} name="Check" size={16} /> : null}
+              </button>
+            ))}
+          </div>
           <div className="flex flex-col gap-2">
             <p className="m-0 text-sm font-medium text-text">{t("account.language")}</p>
             <LanguageSwitcher

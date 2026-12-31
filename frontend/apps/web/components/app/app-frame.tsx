@@ -1,25 +1,41 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
-import { unwrap } from "@wasla/api-client";
-import { AppShell, Link, LiveIndicator, NavList, Wordmark, type LiveState } from "@wasla/ui";
+import {
+  AppShell,
+  Link,
+  LiveIndicator,
+  NavDock,
+  NavList,
+  NavMore,
+  ThemeToggle,
+  Wordmark,
+  type LiveState,
+  type NavItem,
+  type NavLinkRender,
+} from "@wasla/ui";
 
 import { publicEnv } from "../../lib/env";
-import { unreadSummaryKey } from "../../lib/inbox/keys";
 import { capCount } from "../../lib/inbox/live";
 import { currentEntry, entriesFor } from "../../lib/navigation";
 import type { SharedState } from "../../lib/stream-coordinator";
+import { appNow } from "../../lib/test-hooks";
+import { useTheme } from "../../lib/use-theme";
 import { LocaleReconciler } from "../account/locale-reconciler";
 import { ApiHealth } from "../api-health";
 import { PageGate } from "../page-gate";
 import { useSession } from "../session-provider";
 import { AccountMenu } from "./account-menu";
+import { ConnectionCard } from "./connection-card";
 import { GateBanners, GateFullState } from "./gate-views";
+import { NewMenu } from "./new-menu";
+import { Notices } from "./notices";
+import { GlobalSearch } from "./search";
+import { useUnreadSummary } from "./waiting";
 import { WorkspaceProvider, useWorkspace } from "./workspace-context";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
@@ -38,6 +54,28 @@ function liveOf(state: SharedState): LiveState {
   }
 }
 
+/** The first places on the phone's bar; the others are behind "More". */
+const DOCK_PLACES = 4;
+
+const renderNavLink: NavLinkRender = ({ href, children, ...rest }) => (
+  <NextLink href={href} {...rest}>
+    {children}
+  </NextLink>
+);
+
+/** The time of day on the top bar, set after mount and moved on each minute. */
+function useClock(locale: string): string | null {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { timeStyle: "short" });
+    const tick = () => setTime(format.format(new Date(appNow())));
+    tick();
+    const timer = setInterval(tick, 10_000);
+    return () => clearInterval(timer);
+  }, [locale]);
+  return time;
+}
+
 function Frame({ children }: { children: ReactNode }) {
   const t = useTranslations("app");
   const auth = useTranslations("auth");
@@ -45,15 +83,10 @@ function Frame({ children }: { children: ReactNode }) {
   const shell = useTranslations("shell");
   const locale = useLocale();
   const pathname = usePathname();
-  const { role, workspaceName, decision, liveState, scope } = useWorkspace();
-  const { session } = useSession();
+  const { role, workspaceName, decision, liveState } = useWorkspace();
   // UR-10 / IL-07: the team's unread customer messages beside Inbox, on every page of the shell;
   // refetched on the frames that change it (RT-01), never while a full gate state holds.
-  const summary = useQuery({
-    queryKey: unreadSummaryKey(scope),
-    queryFn: () => unwrap(session.api.GET("/api/v1/conversations/unread-summary")),
-    enabled: Boolean(scope.workspaceId) && !decision.fullState,
-  });
+  const summary = useUnreadSummary();
   const unreadMessages = summary.data?.unread_messages ?? 0;
   const current = currentEntry(pathname);
   const live = liveOf(liveState);
@@ -66,50 +99,79 @@ function Frame({ children }: { children: ReactNode }) {
           ? t("live.paused")
           : t("live.down");
   const roleLabel = role ? auth(`roles.${role}`) : "";
+  const { dark, choose } = useTheme();
+  const time = useClock(locale);
+  const items: NavItem[] = entriesFor(role).map((entry) => ({
+    key: entry.key,
+    href: entry.route,
+    label: t(`nav.${entry.labelKey}` as "nav.home"),
+    icon: entry.icon,
+    iconName: entry.iconName,
+    current: entry.key === current,
+    ...(entry.key === "inbox" && unreadMessages > 0
+      ? {
+          count: capCount(unreadMessages, 999),
+          countLabel: t("inboxUnread", { count: unreadMessages }),
+        }
+      : {}),
+  }));
   return (
     <AppShell
       skipLabel={common("skipToContent")}
-      brand={<Wordmark name={common("appName")} tone="inverse" />}
-      barEnd={
+      brand={
+        <Wordmark
+          name={common("appName")}
+          detail={<WorkspaceSwitcher variant="line" />}
+          tone="inverse"
+        />
+      }
+      phoneBrand={<Wordmark name={common("appName")} />}
+      navSection={t("navSection")}
+      search={<GlobalSearch />}
+      sidebarFooter={
         <>
-          <WorkspaceSwitcher />
-          {live === "off" ? null : <LiveIndicator state={live} label={liveLabel} />}
+          <ConnectionCard />
           <AccountMenu workspaceName={workspaceName} roleLabel={roleLabel} />
         </>
       }
-      navLabel={t("navLabel")}
-      navigation={
-        <NavList
-          items={entriesFor(role).map((entry) => ({
-            key: entry.key,
-            href: entry.route,
-            label: t(`nav.${entry.labelKey}`),
-            icon: entry.icon,
-            iconName: entry.iconName,
-            current: entry.key === current,
-            ...(entry.key === "inbox" && unreadMessages > 0
-              ? {
-                  count: capCount(unreadMessages, 999),
-                  countLabel: t("inboxUnread", { count: unreadMessages }),
-                }
-              : {}),
-          }))}
-          renderLink={({ href, children: content, ...rest }) => (
-            <NextLink href={href} {...rest}>
-              {content}
-            </NextLink>
+      barEnd={
+        <>
+          {live === "off" ? null : (
+            <span className={live === "live" ? "max-md:hidden" : undefined}>
+              <LiveIndicator state={live} label={liveLabel} time={time} />
+            </span>
           )}
-        />
+          <ThemeToggle
+            dark={dark}
+            label={t("theme.dark")}
+            onToggle={() => choose(dark ? "light" : "dark")}
+          />
+          {decision.fullState ? null : (
+            <>
+              <Notices unread={unreadMessages} />
+              <NewMenu />
+            </>
+          )}
+        </>
       }
-      menuLabel={t("menu")}
-      closeLabel={t("close")}
+      navLabel={t("navLabel")}
+      navigation={<NavList items={items} renderLink={renderNavLink} />}
+      dock={<NavDock items={items.slice(0, DOCK_PLACES)} renderLink={renderNavLink} />}
+      menuLabel={t("frame.more")}
+      more={
+        <>
+          <NavMore items={items.slice(DOCK_PLACES)} renderLink={renderNavLink} />
+          <div className="flex flex-col gap-3 border-t border-border pt-3">
+            <WorkspaceSwitcher />
+            <AccountMenu workspaceName={workspaceName} roleLabel={roleLabel} surface="panel" />
+          </div>
+        </>
+      }
       banners={decision.fullState ? null : <GateBanners />}
       footer={
-        <footer className="bg-primary" data-brand-surface="">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
-            <Link tone="inverse" href={`${publicEnv().marketingOrigin}/${locale}/`}>
-              {shell("aboutWasla")}
-            </Link>
+        <footer>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-gutter pb-6 text-sm">
+            <Link href={`${publicEnv().marketingOrigin}/${locale}/`}>{shell("aboutWasla")}</Link>
             <ApiHealth />
           </div>
         </footer>

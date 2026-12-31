@@ -302,7 +302,7 @@ export function MembersPage() {
     body = (
       <>
         <Card as="section" aria-labelledby="team-active">
-          <h2 id="team-active" className="m-0 mb-4 text-lg font-semibold text-text">
+          <h2 id="team-active" className="m-0 mb-4 text-lg font-bold text-text">
             {t("activeTitle", { count: active.length })}
           </h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0" data-members-list="">
@@ -314,7 +314,7 @@ export function MembersPage() {
         </Card>
         {left ? (
           <Card as="section" aria-labelledby="team-left">
-            <h2 id="team-left" className="m-0 mb-4 text-lg font-semibold text-text">
+            <h2 id="team-left" className="m-0 mb-4 text-lg font-bold text-text">
               {t("leftTitle")}
             </h2>
             {gone.length ? (

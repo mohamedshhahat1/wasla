@@ -28,14 +28,18 @@ const UI = process.env["WASLA_TOKENS_DIR"] ?? join(here, "..", "packages", "ui",
 export const DELTA_E = 0.04;
 
 /** The order a colour shared by two roles is counted in. */
-export const ROLE_ORDER = ["dominant", "secondary", "accent", "status", "text"];
+export const ROLE_ORDER = ["dominant", "secondary", "accent", "status", "data", "text"];
 
-/** VQ-03: the average over the measured set, per width, and the hard limits per screen. */
+/**
+ * ADR-206 (the Tend composition): the average over the measured set, per width, and the hard
+ * limits per screen. At 1280 the dark sidebar carries the secondary; at 390 it is a sheet, so
+ * the page is mostly canvas and cards. Measured on the new design (2026-11-16, 45 screens per
+ * width): 1280 66.9 / 31.0 / 2.0, 390 69.7 / 27.3 / 2.7 (dominant / secondary / accent).
+ */
 export const BANDS = {
   average: {
-    dominant: [55, 68],
-    secondary: [24, 36],
-    accent: [6, 12],
+    1280: { dominant: [60, 75], secondary: [24, 38], accent: [1, 6] },
+    390: { dominant: [62, 77], secondary: [20, 34], accent: [1, 6] },
   },
   screen: {
     dominantMin: 45,
@@ -123,17 +127,19 @@ export function classifier(palette, threshold = DELTA_E) {
 
 /** Shares of one decoded image ({ width, height, data } RGBA). */
 export function shares(image, classify) {
-  const counts = { dominant: 0, secondary: 0, accent: 0, status: 0, text: 0, other: 0 };
+  const counts = { dominant: 0, secondary: 0, accent: 0, status: 0, data: 0, text: 0, other: 0 };
   const { data } = image;
   for (let i = 0; i < data.length; i += 4) counts[classify(data[i], data[i + 1], data[i + 2])]++;
   const total = data.length / 4;
-  const roleTotal = counts.dominant + counts.secondary + counts.accent + counts.status;
+  const roleTotal =
+    counts.dominant + counts.secondary + counts.accent + counts.status + counts.data;
   const pct = (n, of) => (of ? Math.round((n / of) * 1000) / 10 : 0);
   return {
     dominant: pct(counts.dominant, roleTotal),
     secondary: pct(counts.secondary, roleTotal),
     accent: pct(counts.accent, roleTotal),
     status: pct(counts.status, roleTotal),
+    data: pct(counts.data, roleTotal),
     textOther: pct(counts.text + counts.other, total),
     pixels: total,
   };
@@ -154,18 +160,19 @@ export function screenProblems(name, s, bands = BANDS) {
 }
 
 /** Average shares of a set of screens, and its band problems. */
-export function averageProblems(rows, bands = BANDS) {
+export function averageProblems(rows, bands = BANDS, width = "1280") {
   const measured = rows.filter((row) => !/error/i.test(row.name));
   const avg = {};
-  for (const role of ["dominant", "secondary", "accent", "status", "textOther"]) {
+  for (const role of ["dominant", "secondary", "accent", "status", "data", "textOther"]) {
     avg[role] = measured.length
       ? Math.round(
-          (measured.reduce((sum, row) => sum + row.shares[role], 0) / measured.length) * 10,
+          (measured.reduce((sum, row) => sum + (row.shares[role] ?? 0), 0) / measured.length) * 10,
         ) / 10
       : 0;
   }
   const problems = [];
-  for (const [role, [lo, hi]] of Object.entries(bands.average)) {
+  const band = bands.average[width] ?? bands.average["1280"];
+  for (const [role, [lo, hi]] of Object.entries(band)) {
     if (avg[role] < lo || avg[role] > hi)
       problems.push(`average ${role} ${avg[role]} outside ${lo}-${hi}`);
   }
@@ -216,7 +223,14 @@ if (isMain) {
   });
   const widths = [...new Set(rows.map((row) => row.width))].sort();
   const averages = Object.fromEntries(
-    widths.map((width) => [width, averageProblems(rows.filter((row) => row.width === width))]),
+    widths.map((width) => [
+      width,
+      averageProblems(
+        rows.filter((row) => row.width === width),
+        BANDS,
+        width,
+      ),
+    ]),
   );
   const failed =
     rows.some((row) => row.problems.length) ||

@@ -292,7 +292,7 @@ export function ConnectionDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-6" data-page="connection" data-status={status}>
       {back}
-      <div className="rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
+      <div className="flex flex-col gap-3">
         <PageHeader
           title={<bdi dir="ltr">{account.display_phone_number}</bdi>}
           description={
@@ -302,7 +302,7 @@ export function ConnectionDetail({ id }: { id: string }) {
       </div>
       <Card as="div">
         <div className="flex flex-col gap-5">
-          <h2 id="facts-title" className="m-0 text-lg font-semibold text-text">
+          <h2 id="facts-title" className="m-0 text-lg font-bold text-text">
             {t("detail.facts")}
           </h2>
           <KeyValueList items={facts} />
@@ -311,7 +311,7 @@ export function ConnectionDetail({ id }: { id: string }) {
       <ConnectionOnboarding id={id} />
       <Card as="div" data-testid="messaging-limit">
         <div className="flex flex-col gap-4">
-          <h2 id="limit-title" className="m-0 text-lg font-semibold text-text">
+          <h2 id="limit-title" className="m-0 text-lg font-bold text-text">
             {t("detail.limit")}
           </h2>
           {limit.isPending ? (
@@ -362,7 +362,7 @@ export function ConnectionDetail({ id }: { id: string }) {
       {manager ? (
         <Card as="div" data-testid="connection-actions">
           <div className="flex flex-col gap-4">
-            <h2 id="actions-title" className="m-0 text-lg font-semibold text-text">
+            <h2 id="actions-title" className="m-0 text-lg font-bold text-text">
               {t("detail.actions")}
             </h2>
             <FormAlert error={error} />

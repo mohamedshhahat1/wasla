@@ -6,13 +6,14 @@
  * live order that never moves under the person's pointer.
  */
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import { MessageCircle, MoreVertical } from "lucide-react";
+import { MessageCircle, MoreVertical, SlidersHorizontal } from "lucide-react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { ApiError, queryKey, unwrap, type components } from "@wasla/api-client";
+import { dirOf, isLocale } from "@wasla/i18n";
 import {
   Badge,
   Button,
@@ -22,7 +23,9 @@ import {
   EmptyState,
   ErrorState,
   IconButton,
-  Input,
+  OwnerChip,
+  Popover,
+  SearchField,
   SegmentedControl,
   Select,
 } from "@wasla/ui";
@@ -36,6 +39,7 @@ import {
   onlyAppends,
   restartsFromTop,
 } from "../../lib/inbox/live";
+import { tabOf, viewOfTab, type InboxTab } from "../../lib/inbox/tabs";
 import { fullTime, relativeTime } from "../../lib/inbox/time";
 import {
   checkSearch,
@@ -50,6 +54,7 @@ import { appNow } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
+import { useInboxCounts } from "./inbox-counts";
 import { useInboxRuntime } from "./inbox-runtime";
 import { handleLine, useMembers, useNumbers, whoOf, type ConversationRead } from "./people";
 
@@ -97,6 +102,8 @@ export function ConversationListPane({
   const numbers = useNumbers();
   const now = useMinuteClock();
   const searchId = useId();
+  const counts = useInboxCounts();
+  const dir = dirOf(isLocale(locale) ? locale : "en");
 
   // IL-05: the term lives in this component's state only.
   const [typed, setTyped] = useState("");
@@ -279,107 +286,127 @@ export function ConversationListPane({
     <section
       aria-labelledby="inbox-list-heading"
       data-inbox-pane="list"
-      className="flex min-h-0 flex-col gap-3 bg-surface p-4 md:bg-secondary-subtle"
+      className="flex min-h-0 flex-1 flex-col bg-surface"
     >
-      <h1
-        id="inbox-list-heading"
-        className="m-0 text-2xl font-semibold tracking-tight text-text"
-        tabIndex={-1}
-      >
-        {t("title")}
-      </h1>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor={searchId} className="text-sm font-medium text-text">
-          {t("search.label")}
-        </label>
+      <div className="flex flex-col gap-4 border-b border-border p-4">
         <div className="flex items-center gap-2">
-          <Input
+          <SearchField
             id={searchId}
-            type="search"
+            label={t("search.label")}
+            placeholder={t("look.searchPlaceholder")}
             value={typed}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => setTyped(event.target.value)}
-            aria-describedby={searchHint ? `${searchId}-hint` : undefined}
+            onChange={setTyped}
+            clearLabel={t("search.clear")}
+            describedBy={searchHint ? `${searchId}-hint` : undefined}
             data-inbox-search=""
           />
-          {typed ? (
-            <Button variant="ghost" onClick={() => setTyped("")}>
-              {t("search.clear")}
-            </Button>
-          ) : null}
+          <Popover
+            dir={dir}
+            align="end"
+            label={t("look.more")}
+            trigger={
+              <IconButton
+                icon={SlidersHorizontal}
+                iconName="SlidersHorizontal"
+                label={t("look.more")}
+                data-inbox-filters=""
+                {...(view.mode || view.priority ? { "aria-pressed": true } : {})}
+              />
+            }
+          >
+            <div className="flex flex-col gap-4" role="group" aria-label={t("filters.label")}>
+              <SegmentedControl
+                label={t("filters.status")}
+                value={view.status ?? "default"}
+                onChange={(value) =>
+                  go({
+                    ...view,
+                    status: value === "default" ? null : (value as InboxView["status"]),
+                  })
+                }
+                options={[
+                  { value: "default", label: t("status.default") },
+                  ...STATUSES.filter((status) => status !== "open").map((status) => ({
+                    value: status,
+                    label: t(`status.${status}`),
+                  })),
+                ]}
+              />
+              <div className="flex flex-col gap-1">
+                <span id={`${searchId}-assignee`} className="text-sm font-medium text-text">
+                  {t("filters.assignee")}
+                </span>
+                <Select
+                  aria-labelledby={`${searchId}-assignee`}
+                  value={view.assignedTo ?? "everyone"}
+                  onValueChange={(value) =>
+                    go({ ...view, assignedTo: value === "everyone" ? null : value })
+                  }
+                  options={[
+                    { value: "everyone", label: t("filters.everyone") },
+                    { value: "me", label: t("filters.mine") },
+                    { value: "none", label: t("filters.unassigned") },
+                    ...memberOptions.filter((option) => option.value !== profile?.id),
+                  ]}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span id={`${searchId}-mode`} className="text-sm font-medium text-text">
+                  {t("filters.mode")}
+                </span>
+                <Select
+                  aria-labelledby={`${searchId}-mode`}
+                  value={view.mode ?? "any"}
+                  onValueChange={(value) =>
+                    go({ ...view, mode: value === "any" ? null : (value as InboxView["mode"]) })
+                  }
+                  options={[
+                    { value: "any", label: t("filters.anyMode") },
+                    { value: "ai", label: t("mode.ai") },
+                    { value: "human", label: t("mode.human") },
+                  ]}
+                />
+              </div>
+              <Button
+                variant={view.unread ? "primary" : "secondary"}
+                aria-pressed={view.unread}
+                onClick={() => go({ ...view, unread: !view.unread })}
+                data-unread-toggle=""
+              >
+                {t("filters.unreadOnly")}
+              </Button>
+            </div>
+          </Popover>
         </div>
         {searchHint ? (
           <p id={`${searchId}-hint`} className="m-0 text-sm text-text-muted">
             {searchHint}
           </p>
         ) : null}
-      </div>
-
-      <div className="flex flex-col gap-2" role="group" aria-label={t("filters.label")}>
         <SegmentedControl
-          label={t("filters.status")}
-          value={view.status ?? "default"}
-          onChange={(value) =>
-            go({ ...view, status: value === "default" ? null : (value as InboxView["status"]) })
-          }
+          label={t("look.tabs")}
+          value={tabOf(view)}
+          onChange={(value) => go(viewOfTab(value as InboxTab, view))}
           options={[
-            { value: "default", label: t("status.default") },
-            ...STATUSES.filter((status) => status !== "open").map((status) => ({
-              value: status,
-              label: t(`status.${status}`),
-            })),
+            { value: "all", label: t("status.all"), count: counts?.open ?? null },
+            {
+              value: "unread",
+              label: t("look.tabUnread"),
+              count: counts?.unread ?? null,
+              strong: true,
+            },
+            { value: "mine", label: t("look.tabMine"), count: counts?.mine ?? null },
+            {
+              value: "unassigned",
+              label: t("look.tabUnassigned"),
+              count: counts?.unassigned ?? null,
+            },
+            { value: "closed", label: t("status.closed") },
           ]}
         />
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex flex-col gap-1">
-            <span id={`${searchId}-assignee`} className="text-sm font-medium text-text">
-              {t("filters.assignee")}
-            </span>
-            <Select
-              aria-labelledby={`${searchId}-assignee`}
-              value={view.assignedTo ?? "everyone"}
-              onValueChange={(value) =>
-                go({ ...view, assignedTo: value === "everyone" ? null : value })
-              }
-              options={[
-                { value: "everyone", label: t("filters.everyone") },
-                { value: "me", label: t("filters.mine") },
-                { value: "none", label: t("filters.unassigned") },
-                ...memberOptions.filter((option) => option.value !== profile?.id),
-              ]}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span id={`${searchId}-mode`} className="text-sm font-medium text-text">
-              {t("filters.mode")}
-            </span>
-            <Select
-              aria-labelledby={`${searchId}-mode`}
-              value={view.mode ?? "any"}
-              onValueChange={(value) =>
-                go({ ...view, mode: value === "any" ? null : (value as InboxView["mode"]) })
-              }
-              options={[
-                { value: "any", label: t("filters.anyMode") },
-                { value: "ai", label: t("mode.ai") },
-                { value: "human", label: t("mode.human") },
-              ]}
-            />
-          </div>
-        </div>
-        <Button
-          variant={view.unread ? "secondary" : "ghost"}
-          aria-pressed={view.unread}
-          onClick={() => go({ ...view, unread: !view.unread })}
-          data-unread-toggle=""
-        >
-          {t("filters.unreadOnly")}
-        </Button>
       </div>
 
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
+      <div ref={listRef} className="wasla-scroll min-h-0 flex-1 overflow-y-auto p-2" tabIndex={-1}>
         <ConversationList
           label={t("listLabel")}
           loading={list.isPending}
@@ -442,19 +469,28 @@ export function ConversationListPane({
                 stateLabel={stateWords.join(", ")}
                 badges={
                   <>
-                    <Badge tone="neutral" icon={false}>
-                      {t(`status.${conversation.status}`)}
-                    </Badge>
                     <Badge tone="info" icon={false}>
                       {t(`mode.${conversation.mode}`)}
                     </Badge>
-                    {conversation.priority !== "normal" ? (
-                      <Badge tone="warning">{t(`priority.${conversation.priority}`)}</Badge>
+                    {conversation.status !== "open" ? (
+                      <Badge tone="neutral" icon={false}>
+                        {t(`status.${conversation.status}`)}
+                      </Badge>
                     ) : null}
-                    <span className="text-xs text-text-muted">
-                      <bdi>{assignee}</bdi>
-                    </span>
+                    {conversation.priority !== "normal" ? (
+                      <Badge tone="danger">{t(`priority.${conversation.priority}`)}</Badge>
+                    ) : null}
                   </>
+                }
+                owner={
+                  <OwnerChip
+                    name={
+                      conversation.assigned_to_id
+                        ? (members.byId.get(conversation.assigned_to_id)?.name ?? assignee)
+                        : null
+                    }
+                    label={assignee}
+                  />
                 }
                 renderLink={({ href, children, ...rest }) => (
                   <NextLink href={href} {...rest}>
@@ -468,6 +504,7 @@ export function ConversationListPane({
                         icon={MoreVertical}
                         iconName="MoreVertical"
                         label={t("rowMenu", { who })}
+                        tone="small"
                       />
                     }
                     items={[

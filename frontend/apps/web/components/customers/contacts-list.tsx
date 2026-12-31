@@ -20,9 +20,9 @@ import {
   EmptyState,
   ErrorState,
   FilterBar,
-  Input,
   PageHeader,
   RecordList,
+  SearchField,
   Select,
 } from "@wasla/ui";
 
@@ -158,6 +158,13 @@ export function ContactsList() {
       <Card as="div" data-contacts-list="">
         <RecordList
           label={t("contacts.listLabel")}
+          layout="contacts"
+          columns={[
+            t("table.customer"),
+            t("table.lead"),
+            t("table.consent"),
+            t("table.lastMessage"),
+          ]}
           busy={list.isFetchingNextPage}
           footer={
             list.hasNextPage ? (
@@ -202,39 +209,23 @@ export function ContactsList() {
     <div className="flex flex-col gap-6" data-screen="contacts">
       <PageHeader title={t("contacts.title")} description={t("contacts.description")} />
       <FilterBar label={t("filters")}>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={searchId} className="text-sm font-medium text-text">
-            {t("contacts.searchLabel")}
-          </label>
-          <div className="flex items-center gap-2">
-            <Input
-              id={searchId}
-              type="search"
-              value={typed}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => setTyped(event.target.value)}
-              aria-describedby={check.kind === "too-long" ? `${searchId}-hint` : undefined}
-              data-customers-search=""
-            />
-            {typed ? (
-              <Button variant="ghost" onClick={() => setTyped("")}>
-                {t("clearSearch")}
-              </Button>
-            ) : null}
-          </div>
-          {check.kind === "too-long" ? (
-            <p id={`${searchId}-hint`} className="m-0 text-sm text-text-muted">
-              {t("searchTooLong", { max: number(CONTACT_SEARCH_MAX) })}
-            </p>
-          ) : null}
-        </div>
+        <SearchField
+          id={searchId}
+          label={t("contacts.searchLabel")}
+          value={typed}
+          onChange={setTyped}
+          clearLabel={t("clearSearch")}
+          describedBy={check.kind === "too-long" ? `${searchId}-hint` : undefined}
+          className="basis-search bg-surface shadow-sm md:max-w-bubble"
+          data-customers-search=""
+        />
         {many ? (
-          <div className="flex max-w-80 flex-col gap-1">
-            <span id={`${searchId}-number`} className="text-sm font-medium text-text">
+          <div className="w-menu">
+            <span id={`${searchId}-number`} className="sr-only">
               {t("contacts.numberFilter")}
             </span>
             <Select
+              pill
               aria-labelledby={`${searchId}-number`}
               value={view.accountId ?? ALL}
               options={accountOptions}
@@ -243,6 +234,11 @@ export function ContactsList() {
               }
             />
           </div>
+        ) : null}
+        {check.kind === "too-long" ? (
+          <p id={`${searchId}-hint`} className="m-0 basis-full text-sm text-text-muted">
+            {t("searchTooLong", { max: number(CONTACT_SEARCH_MAX) })}
+          </p>
         ) : null}
       </FilterBar>
       {body}

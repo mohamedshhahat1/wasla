@@ -40,7 +40,7 @@ function StateLayout({
         </span>
       </div>
       <div className="flex flex-col items-center gap-4 px-6 py-8 sm:px-10">
-        <Heading className="m-0 text-2xl font-semibold leading-tight tracking-tight text-text">
+        <Heading className="m-0 text-2xl font-bold leading-tight tracking-tight text-text">
           {title}
         </Heading>
         {description ? <p className="m-0 text-md text-text-muted">{description}</p> : null}

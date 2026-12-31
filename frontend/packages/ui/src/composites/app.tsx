@@ -1,149 +1,181 @@
 "use client";
 
-import { Menu, X, type LucideIcon } from "lucide-react";
-import { Dialog as DialogPrimitive } from "radix-ui";
+import { Ellipsis, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Popover as PopoverPrimitive } from "radix-ui";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
 import { IconButton } from "../primitives/icon-button";
-import { focusRing } from "../primitives/styles";
+import { focusRing, popupSurface } from "../primitives/styles";
 import { CountBadge } from "./inbox";
 
 /**
- * The signed-in frame (FE-3, UI3-02): the dark-blue top bar, the light-blue side navigation at
- * the inline start from 1024 px, a navigation sheet below that, the banner slot, the page and the
- * footer band. Presentational: every word, link and handler comes from the app (SH-01).
+ * The signed-in frame (ADR-206, the Tend layout) at three widths. From 1024 px the dark sidebar
+ * at the inline start: the wordmark, a section label, the navigation with its sliding pill, the
+ * connection's card and the account's row. From 768 px the same column as a rail of icons. On a
+ * phone a dark bar floats at the bottom with the first four places and "More", which opens the
+ * rest. The top bar floats on the canvas: the search, the clock, the round buttons, "New".
+ * Presentational: every word, link and handler comes from the app (SH-01).
  */
 
-/** Lets a navigation entry close the phone sheet when it is followed. */
-const SheetContext = createContext<() => void>(() => undefined);
+/** Lets an entry close the phone's "More" panel when it is followed. */
+const MoreContext = createContext<() => void>(() => undefined);
 
-/** For NavList and the app: closes the navigation sheet (a no-op on a wide screen). */
+/** For NavList and the app: closes the phone's "More" panel (a no-op on a wide screen). */
 export function useCloseNavigation(): () => void {
-  return useContext(SheetContext);
+  return useContext(MoreContext);
 }
 
 export interface AppShellProps {
   /** "Skip to content" in the page's language - the first focusable element. */
   skipLabel: string;
-  /** The wordmark (or the app's name) at the inline start of the top bar. */
+  /** The wordmark at the top of the sidebar, with the workspace under it. */
   brand: ReactNode;
-  /** The top bar's inline-end group: the switcher, the live indicator, the account menu. */
+  /** The wordmark at the start of the phone's top bar. */
+  phoneBrand: ReactNode;
+  /** The sidebar's uppercase section label above the navigation ("Workspace"). */
+  navSection?: ReactNode;
+  /** The top bar's search: a pill on a wide screen, a round button at the end on a phone. */
+  search?: ReactNode;
+  /** The top bar's inline-end group: the clock, the theme switch, the notices, "New". */
   barEnd?: ReactNode;
   /** The navigation's accessible name ("Main"). */
   navLabel: string;
   /** The navigation list (a NavList). */
   navigation: ReactNode;
-  /** The phone menu button's name, the sheet's title and its close button's name. */
+  /** The phone's bar: its first places (a NavDock). */
+  dock: ReactNode;
+  /** "More": the name of the button that opens the rest on a phone, and of its panel. */
   menuLabel: string;
-  closeLabel: string;
-  /** What the sheet shows under the navigation on a phone (the account entries). */
-  sheetFooter?: ReactNode;
+  /** What "More" holds: the other places, the workspace, the account. */
+  more: ReactNode;
+  /** What the sidebar shows at its bottom: the connection's card, the account's row. */
+  sidebarFooter?: ReactNode;
   /** The banner area (a BannerStack); nothing is drawn when absent. */
   banners?: ReactNode;
+  /** A quiet line under the page (links, the API's health); never a coloured band. */
   footer?: ReactNode;
   children: ReactNode;
 }
 
+const dockItem =
+  "relative flex h-dock w-full flex-col items-center justify-center gap-1 rounded-lg px-1 " +
+  "text-2xs leading-none font-bold no-underline";
+
 export function AppShell({
   skipLabel,
   brand,
+  phoneBrand,
+  navSection,
+  search,
   barEnd,
   navLabel,
   navigation,
+  dock,
   menuLabel,
-  closeLabel,
-  sheetFooter,
+  more,
+  sidebarFooter,
   banners,
   footer,
   children,
 }: AppShellProps) {
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   return (
-    <SheetContext.Provider value={() => setSheetOpen(false)}>
-      <div className="flex min-h-dvh flex-col bg-canvas" data-app-shell="">
+    <MoreContext.Provider value={() => setMoreOpen(false)}>
+      <div className="flex min-h-dvh" data-app-shell="">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:m-3 focus:rounded-md focus:bg-surface-raised focus:p-3 focus:text-primary"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-(--z-toast) focus:rounded-full focus:bg-surface-raised focus:px-5 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-lg"
         >
           {skipLabel}
         </a>
-        {/* Scrolls with the page (SH-02): a bar that stayed would have to be proved never to cover
-            a focused field of every form under it; this one never covers anything. */}
-        <header className="bg-brand text-on-brand" data-brand-surface="" data-app-bar="">
-          <div className="flex min-h-target flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 lg:px-6">
-            <DialogPrimitive.Root open={sheetOpen} onOpenChange={setSheetOpen}>
-              <DialogPrimitive.Trigger asChild>
-                <IconButton
-                  icon={Menu}
-                  iconName="Menu"
-                  label={menuLabel}
-                  data-nav-trigger=""
-                  tone="inverse"
-                  className="lg:hidden"
-                />
-              </DialogPrimitive.Trigger>
-              <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="wasla-scrim fixed inset-0 z-(--z-overlay) bg-scrim lg:hidden" />
-                <DialogPrimitive.Content
-                  aria-describedby={undefined}
-                  data-nav-sheet=""
-                  className={cn(
-                    "wasla-sheet fixed inset-y-0 start-0 z-(--z-modal) flex w-full max-w-nav flex-col",
-                    "overflow-y-auto border-e border-border bg-secondary-subtle shadow-lg lg:hidden",
-                  )}
-                >
-                  <div
-                    className="flex items-center justify-between gap-3 bg-brand px-4 py-3"
-                    data-brand-surface=""
-                  >
-                    <DialogPrimitive.Title className="m-0 text-lg font-semibold text-on-brand">
-                      {menuLabel}
-                    </DialogPrimitive.Title>
-                    <DialogPrimitive.Close asChild>
-                      <IconButton icon={X} iconName="X" label={closeLabel} tone="inverse" />
-                    </DialogPrimitive.Close>
-                  </div>
-                  <nav aria-label={navLabel} className="flex flex-col gap-2 p-4">
-                    {navigation}
-                  </nav>
-                  {sheetFooter ? (
-                    <div className="mt-auto border-t border-border p-4">{sheetFooter}</div>
-                  ) : null}
-                </DialogPrimitive.Content>
-              </DialogPrimitive.Portal>
-            </DialogPrimitive.Root>
-            <div className="flex min-w-0 items-center">{brand}</div>
-            {barEnd ? (
-              <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-                {barEnd}
-              </div>
+        <div
+          data-side-nav=""
+          data-brand-surface=""
+          className="hidden w-rail shrink-0 bg-brand text-on-brand md:block lg:w-nav"
+        >
+          <div className="wasla-scroll sticky top-0 flex h-dvh flex-col overflow-x-hidden overflow-y-auto px-3 py-5 lg:px-4">
+            <div className="flex justify-center px-1 pb-4 lg:justify-start lg:px-3">{brand}</div>
+            {navSection ? (
+              <p
+                className="wasla-label m-0 px-4 pt-2 pb-3 text-on-brand-muted max-lg:sr-only"
+                data-nav-section=""
+              >
+                {navSection}
+              </p>
+            ) : null}
+            <nav aria-label={navLabel} className="flex flex-col">
+              {navigation}
+            </nav>
+            {sidebarFooter ? (
+              <div className="mt-auto flex flex-col gap-3 pt-5">{sidebarFooter}</div>
             ) : null}
           </div>
-        </header>
-        <div className="flex flex-1">
-          <nav
-            aria-label={navLabel}
-            data-side-nav=""
-            className="hidden w-nav shrink-0 flex-col gap-2 border-e border-border bg-secondary-subtle p-4 lg:flex"
-          >
-            {navigation}
-          </nav>
-          <div className="flex min-w-0 flex-1 flex-col">
-            {banners}
-            <main
-              id="main"
-              tabIndex={-1}
-              className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
-            >
-              <div className="mx-auto flex w-full max-w-page flex-col gap-6">{children}</div>
-            </main>
-            {footer}
-          </div>
         </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Scrolls with the page (SH-02): it never covers a focused field. */}
+          <header data-app-bar="" className="px-gutter pt-4 pb-3 md:pt-6">
+            <div className="flex min-h-bar items-center gap-3">
+              <div className="flex min-w-0 md:hidden">{phoneBrand}</div>
+              {search ? <div className="order-2 flex md:order-none">{search}</div> : null}
+              {barEnd ? (
+                <div className="ms-auto flex min-w-0 items-center justify-end gap-3">{barEnd}</div>
+              ) : null}
+            </div>
+          </header>
+          {banners}
+          <main id="main" tabIndex={-1} className="flex-1 px-gutter pt-3 pb-8 outline-none md:pt-4">
+            <div className="wasla-rise mx-auto flex w-full max-w-page flex-col gap-5">
+              {children}
+            </div>
+          </main>
+          {footer}
+          {/* The room the floating bar takes at the end of a phone's page. */}
+          <div aria-hidden="true" className="h-12 md:hidden" />
+        </div>
+        <nav
+          aria-label={navLabel}
+          data-nav-dock=""
+          data-brand-surface=""
+          className="fixed inset-x-3 bottom-3 z-(--z-sticky) rounded-xl bg-brand p-2 text-on-brand shadow-lg md:hidden"
+        >
+          <ul className="m-0 flex list-none p-0">
+            {dock}
+            <li className="min-w-0 flex-1">
+              <PopoverPrimitive.Root open={moreOpen} onOpenChange={setMoreOpen}>
+                <PopoverPrimitive.Trigger asChild>
+                  <button
+                    type="button"
+                    data-nav-trigger=""
+                    className={cn(dockItem, "cursor-pointer text-on-brand", focusRing)}
+                  >
+                    <Icon icon={Ellipsis} name="Ellipsis" size={18} />
+                    {menuLabel}
+                  </button>
+                </PopoverPrimitive.Trigger>
+                <PopoverPrimitive.Portal>
+                  <PopoverPrimitive.Content
+                    side="top"
+                    align="end"
+                    sideOffset={12}
+                    collisionPadding={8}
+                    aria-label={menuLabel}
+                    data-nav-sheet=""
+                    className={cn(
+                      popupSurface,
+                      "wasla-scroll flex max-h-(--radix-popover-content-available-height) w-notices flex-col gap-1 overflow-y-auto",
+                    )}
+                  >
+                    {more}
+                  </PopoverPrimitive.Content>
+                </PopoverPrimitive.Portal>
+              </PopoverPrimitive.Root>
+            </li>
+          </ul>
+        </nav>
       </div>
-    </SheetContext.Provider>
+    </MoreContext.Provider>
   );
 }
 
@@ -160,65 +192,219 @@ export interface NavItem {
   countLabel?: string | null;
 }
 
-/**
- * The navigation entries. `renderLink` lets the app use its router's link; the default is a plain
- * anchor. The current entry carries aria-current="page" and the white "selected" surface.
- */
-export function NavList({
-  items,
+export type NavLinkRender = (props: {
+  href: string;
+  className: string;
+  children: ReactNode;
+  "aria-current"?: "page";
+  onClick: () => void;
+}) => ReactNode;
+
+/** One entry's height plus the gap under it: where the sliding pill sits for entry n. */
+const NAV_STEP = "calc(var(--spacing-nav-item) + var(--spacing-1))";
+
+/** An entry's link: the app's router link when given, else a plain anchor. */
+function NavLink({
+  item,
+  className,
+  children,
   renderLink,
 }: {
-  items: NavItem[];
-  renderLink?: (props: {
-    href: string;
-    className: string;
-    children: ReactNode;
-    "aria-current"?: "page";
-    onClick: () => void;
-  }) => ReactNode;
+  item: NavItem;
+  className: string;
+  children: ReactNode;
+  renderLink?: NavLinkRender | undefined;
 }) {
   const close = useCloseNavigation();
+  const current = item.current ? { "aria-current": "page" as const } : {};
+  if (renderLink) {
+    return <>{renderLink({ href: item.href, className, children, onClick: close, ...current })}</>;
+  }
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0" data-nav-list="">
-      {items.map((item) => {
-        const className = cn(
-          "flex min-h-target items-center gap-3 rounded-md px-4 text-md font-medium no-underline",
-          item.current
-            ? "bg-surface text-primary shadow-sm"
-            : "text-text hover:bg-surface hover:text-primary",
-          focusRing,
-        );
-        const children = (
-          <>
-            <Icon icon={item.icon} name={item.iconName} />
-            <span className="flex-1">{item.label}</span>
-            {item.count ? <CountBadge value={item.count} label={item.countLabel ?? null} /> : null}
-          </>
-        );
-        const props = {
-          href: item.href,
-          className,
-          children,
-          onClick: close,
-          ...(item.current ? { "aria-current": "page" as const } : {}),
-        };
-        return (
-          <li key={item.key}>
-            {renderLink ? (
-              renderLink(props)
-            ) : (
-              <a
-                href={props.href}
-                className={props.className}
-                onClick={props.onClick}
-                aria-current={props["aria-current"]}
-              >
-                {children}
-              </a>
+    <a href={item.href} className={className} onClick={close} {...current}>
+      {children}
+    </a>
+  );
+}
+
+/**
+ * The navigation entries on the dark sidebar: icon and label, the icon alone on the rail (the
+ * label stays the link's name). The current entry carries aria-current="page"; a light-blue pill
+ * sits behind it and slides to the entry that becomes current (transform only; none under
+ * reduced motion).
+ */
+export function NavList({ items, renderLink }: { items: NavItem[]; renderLink?: NavLinkRender }) {
+  const currentIndex = items.findIndex((item) => item.current);
+  return (
+    <ul className="relative m-0 flex list-none flex-col gap-1 p-0" data-nav-list="">
+      {currentIndex >= 0 ? (
+        <li
+          aria-hidden="true"
+          data-nav-pill=""
+          className="wasla-nav-pill pointer-events-none absolute inset-x-0 top-0 h-nav-item rounded-nav bg-side-pill"
+          style={{ transform: `translateY(calc(${currentIndex} * ${NAV_STEP}))` }}
+        />
+      ) : null}
+      {items.map((item) => (
+        <li key={item.key} title={item.label}>
+          <NavLink
+            item={item}
+            renderLink={renderLink}
+            className={cn(
+              "relative flex min-h-nav-item items-center justify-center gap-4 rounded-nav px-4 text-md font-semibold no-underline lg:justify-start",
+              item.current
+                ? "text-on-side-pill"
+                : "text-on-brand hover:bg-console-hover hover:text-on-brand",
+              focusRing,
             )}
-          </li>
-        );
-      })}
+          >
+            <Icon icon={item.icon} name={item.iconName} size={19} />
+            <span className="max-lg:sr-only lg:flex-1">{item.label}</span>
+            {item.count ? (
+              <span className="max-lg:absolute max-lg:end-0 max-lg:top-0">
+                <CountBadge value={item.count} label={item.countLabel ?? null} />
+              </span>
+            ) : null}
+          </NavLink>
+        </li>
+      ))}
     </ul>
+  );
+}
+
+/** The phone bar's places: an icon over its label, the current one on the light-blue pill. */
+export function NavDock({ items, renderLink }: { items: NavItem[]; renderLink?: NavLinkRender }) {
+  return (
+    <>
+      {items.map((item) => (
+        <li key={item.key} className="min-w-0 flex-1">
+          <NavLink
+            item={item}
+            renderLink={renderLink}
+            className={cn(
+              dockItem,
+              item.current ? "bg-side-pill text-on-side-pill" : "text-on-brand",
+              focusRing,
+            )}
+          >
+            <span className="relative">
+              <Icon icon={item.icon} name={item.iconName} size={18} />
+              {item.count ? (
+                <span className="absolute start-4 -top-3">
+                  <CountBadge value={item.count} label={item.countLabel ?? null} />
+                </span>
+              ) : null}
+            </span>
+            <span className="max-w-full truncate leading-tight">{item.label}</span>
+          </NavLink>
+        </li>
+      ))}
+    </>
+  );
+}
+
+/** The places that do not fit the phone's bar, as rows of its "More" panel. */
+export function NavMore({ items, renderLink }: { items: NavItem[]; renderLink?: NavLinkRender }) {
+  return (
+    <ul className="m-0 flex list-none flex-col p-0" data-nav-more="">
+      {items.map((item) => (
+        <li key={item.key}>
+          <NavLink
+            item={item}
+            renderLink={renderLink}
+            className={cn(
+              "flex min-h-target items-center gap-3 rounded-sm px-3 text-md font-semibold text-text no-underline",
+              item.current && "bg-secondary-subtle",
+              focusRing,
+            )}
+          >
+            <Icon icon={item.icon} name={item.iconName} size={16} />
+            {item.label}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The card at the bottom of the sidebar (the template's "WhatsApp connected"): an icon in a round
+ * well, a bold line and a quieter one. Words carry the state, never the colour alone.
+ */
+export function SidebarCard({
+  icon,
+  iconName,
+  title,
+  detail,
+  tone = "neutral",
+  href,
+  renderLink,
+}: {
+  icon: LucideIcon;
+  iconName: string;
+  title: ReactNode;
+  detail?: ReactNode;
+  /** `ok` puts the green dot on the icon (it means connected). */
+  tone?: "ok" | "neutral";
+  href?: string;
+  renderLink?: NavLinkRender;
+}) {
+  const close = useCloseNavigation();
+  const className = cn(
+    "flex items-center gap-3 rounded-lg text-on-brand no-underline max-lg:justify-center lg:bg-console-hover lg:px-4 lg:py-3",
+    focusRing,
+  );
+  const children = (
+    <>
+      <span
+        aria-hidden="true"
+        className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-console text-on-brand"
+      >
+        <Icon icon={icon} name={iconName} size={18} />
+        {tone === "ok" ? (
+          <span className="absolute end-0 bottom-0 size-3 rounded-full border-2 border-brand bg-success-on-brand" />
+        ) : null}
+      </span>
+      <span className="flex min-w-0 flex-col gap-1 max-lg:sr-only">
+        <span className="text-xs leading-tight font-bold text-on-brand">{title}</span>
+        {detail ? <span className="truncate text-xs text-on-brand-muted">{detail}</span> : null}
+      </span>
+    </>
+  );
+  return (
+    <div data-sidebar-card={tone}>
+      {href && renderLink ? (
+        renderLink({ href, className, children, onClick: close })
+      ) : (
+        <div className={className}>{children}</div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The light / dark switch in the top bar: a round raised button whose icon shows the theme it
+ * switches to; `aria-pressed` says whether the dark theme is on.
+ */
+export function ThemeToggle({
+  dark,
+  label,
+  onToggle,
+}: {
+  dark: boolean;
+  /** "Dark theme" - the button's name; aria-pressed carries on / off. */
+  label: string;
+  onToggle: () => void;
+}) {
+  return (
+    <IconButton
+      icon={dark ? Sun : Moon}
+      iconName={dark ? "Sun" : "Moon"}
+      label={label}
+      tone="raised"
+      aria-pressed={dark}
+      data-theme-toggle=""
+      onClick={onToggle}
+    />
   );
 }

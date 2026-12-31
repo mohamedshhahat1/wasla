@@ -287,7 +287,7 @@ export function Thread({
       <div
         ref={box}
         onScroll={onScroll}
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
+        className="wasla-dots wasla-scroll min-h-0 flex-1 overflow-y-auto bg-surface-sunken px-4 py-3"
         data-thread=""
         tabIndex={-1}
       >

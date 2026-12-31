@@ -20,21 +20,28 @@ export interface TabsProps {
   label: string;
 }
 
-/** Arrow keys follow the reading direction (Radix reads it from Direction.Provider). */
+/**
+ * The Tend segmented pill ("Broadcasts | Templates"): the tabs sit in a well, the active one is a
+ * white pill with a soft shadow. Arrow keys follow the reading direction (Radix reads it from
+ * Direction.Provider).
+ */
 export function Tabs({ items, defaultValue, label }: TabsProps) {
   return (
     <TabsPrimitive.Root defaultValue={defaultValue ?? items[0]?.value ?? ""}>
-      <TabsPrimitive.List aria-label={label} className="flex gap-1 border-b border-border">
+      <TabsPrimitive.List
+        aria-label={label}
+        className="inline-flex flex-wrap gap-1 rounded-full bg-secondary-subtle p-1"
+      >
         {items.map((item) => (
           <TabsPrimitive.Trigger
             key={item.value}
             value={item.value}
             disabled={item.disabled ?? false}
             className={cn(
-              "-mb-px min-h-target cursor-pointer rounded-t-md border-b-2 border-transparent px-5 text-md",
-              "text-text-muted hover:bg-secondary-subtle hover:text-text",
-              "data-[state=active]:border-primary data-[state=active]:font-medium data-[state=active]:text-primary",
-              "disabled:cursor-not-allowed disabled:hover:bg-transparent",
+              "min-h-8 cursor-pointer rounded-full px-4 text-sm font-semibold text-text-muted",
+              "hover:text-text",
+              "data-[state=active]:bg-surface-raised data-[state=active]:text-text data-[state=active]:shadow-sm",
+              "disabled:cursor-not-allowed",
               focusRing,
             )}
           >

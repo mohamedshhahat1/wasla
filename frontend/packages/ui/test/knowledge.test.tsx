@@ -250,7 +250,7 @@ describe("the counter and the setting row", () => {
 });
 
 describe("FEF-39: the neutral badge keeps its edge (M-U39)", () => {
-  it("the neutral pill carries the border-strong ring; status tones keep theirs", () => {
+  it("the neutral pill carries an inset hairline; status tones have none", () => {
     const { container } = render(
       <>
         <Badge>Draft</Badge>
@@ -258,9 +258,9 @@ describe("FEF-39: the neutral badge keeps its edge (M-U39)", () => {
       </>,
     );
     const [neutral, success] = Array.from(container.querySelectorAll("[data-badge]"));
-    expect(neutral!.className).toContain("ring-border-strong");
+    expect(neutral!.className).toContain("ring-border");
     expect(neutral!.className).toContain("ring-inset");
-    expect(success!.className).not.toContain("ring-border-strong");
+    expect(success!.className).not.toContain("ring-border");
   });
   it("a document status badge is a word, coloured only for ready and failed", () => {
     const { container } = render(

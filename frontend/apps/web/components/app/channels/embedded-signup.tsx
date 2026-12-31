@@ -390,7 +390,7 @@ export function EmbeddedSignupPage() {
   return (
     <div className="flex flex-col gap-6" data-page="connect-embedded">
       {back}
-      <div className="rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
+      <div className="flex flex-col gap-3">
         <PageHeader title={t("embedded.title")} description={t("embedded.line")} />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -423,9 +423,7 @@ export function EmbeddedSignupPage() {
         <Card as="div" className="lg:col-span-2">
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="m-0 text-lg font-semibold text-text">
-                {t("embedded.explainerTitle")}
-              </h2>
+              <h2 className="m-0 text-lg font-bold text-text">{t("embedded.explainerTitle")}</h2>
               <Badge tone="neutral">{t("embedded.withMeta")}</Badge>
             </div>
             <Explainer coexistence={data?.coexistence === true} reminderDays={13} />

@@ -270,7 +270,7 @@ function ReturnScreen() {
         id={BILLING_HEADING}
         ref={headingRef}
         tabIndex={-1}
-        className="m-0 text-3xl font-semibold leading-tight tracking-tight text-text"
+        className="m-0 text-4xl font-bold leading-tight tracking-tight text-text"
       >
         {t("return.title")}
       </h1>

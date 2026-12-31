@@ -19,6 +19,7 @@ import { RadioGroup } from "../primitives/radio-group";
 import { focusRing } from "../primitives/styles";
 import { Switch } from "../primitives/switch";
 import { rowClass, RowLink, type RenderLink } from "./customers";
+import { Avatar } from "./inbox";
 import { Badge, type StatusTone } from "./status";
 
 /* ------------------------------------------------------------------ agents */
@@ -74,7 +75,8 @@ export function AgentRow({
         marker={{ "data-row-link": href }}
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-md font-semibold">
+          <Avatar name={name} />
+          <span className="min-w-0 flex-1 truncate ps-2 text-md font-bold">
             <bdi>{name}</bdi>
           </span>
           {answers}

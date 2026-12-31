@@ -2,7 +2,13 @@ export { cn } from "./cn";
 export { FLIP_IN_RTL, Icon, NEVER_FLIP, shouldFlip, type IconProps } from "./icon";
 export { UiProvider, useUiLocale, type Dir, type UiProviderProps } from "./provider";
 
-export { Button, buttonClasses, type ButtonProps, type ButtonVariant } from "./primitives/button";
+export {
+  Button,
+  buttonClasses,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./primitives/button";
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox";
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./primitives/combobox";
 export {
@@ -12,7 +18,13 @@ export {
   type DialogProps,
 } from "./primitives/dialog";
 export { IconButton, type IconButtonProps } from "./primitives/icon-button";
-export { Input, Textarea, type InputProps, type TextareaProps } from "./primitives/input";
+export {
+  Input,
+  SearchField,
+  Textarea,
+  type InputProps,
+  type TextareaProps,
+} from "./primitives/input";
 export { Link, linkClasses, type LinkProps } from "./primitives/link";
 export { DropdownMenu, type DropdownMenuProps, type MenuEntry } from "./primitives/menu";
 export {
@@ -31,14 +43,27 @@ export { Toast, ToastViewport, type ToastProps, type ToastTone } from "./primiti
 
 export { FormField, type FieldControlProps, type FormFieldProps } from "./composites/form-field";
 export { EmptyState, ErrorState, type ErrorStateProps } from "./composites/states";
-export { AuthLayout, BrandPanel, Card, PageHeader, Wordmark } from "./composites/layout";
+export {
+  AuthLayout,
+  BrandPanel,
+  Card,
+  CardHeader,
+  PageHeader,
+  SectionLabel,
+  Wordmark,
+} from "./composites/layout";
 export { Spinner } from "./primitives/button";
 export {
   AppShell,
+  NavDock,
   NavList,
+  NavMore,
+  SidebarCard,
+  ThemeToggle,
   useCloseNavigation,
   type AppShellProps,
   type NavItem,
+  type NavLinkRender,
 } from "./composites/app";
 export {
   Badge,
@@ -60,7 +85,9 @@ export {
   AttachmentChip,
   Composer,
   ConversationList,
+  Avatar,
   ConversationRow,
+  initialsOf,
   CountBadge,
   InertLink,
   LinkConfirm,
@@ -68,6 +95,7 @@ export {
   MediaViewer,
   MessageBubble,
   NewMessagesPill,
+  OwnerChip,
   SegmentedControl,
   SidePanel,
   ThreadNote,
@@ -179,3 +207,24 @@ export const PRIMITIVES = [
   "Tabs",
   "Toast",
 ] as const;
+export {
+  CommandPanel,
+  SearchTrigger,
+  type CommandGroup,
+  type CommandItem,
+} from "./composites/command";
+export {
+  BarLine,
+  Board,
+  BoardCard,
+  BoardColumn,
+  CardRow,
+  CardRows,
+  LineSeries,
+  RoundLinkIcon,
+  roundLinkClasses,
+  RowIcon,
+  StatPill,
+  type BoardTone,
+  type LinePoint,
+} from "./composites/dashboard";

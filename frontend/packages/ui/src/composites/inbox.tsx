@@ -6,9 +6,9 @@
  * decides product rules. Customer text is drawn as React text only (TH-02, IL-07) - names, handles
  * and excerpts inside `<bdi>`, message text with `dir="auto"`.
  *
- * Roles (DESIGN_BRIEF_FE4, taste-skill): the list pane on the light-blue secondary band with the
- * selected row in white; inbound bubbles white with a hairline, outbound bubbles light blue; the
- * accent only for the view's one primary (Send) and the unread count.
+ * Roles (ADR-206): each pane is its own white card; the selected row and our bubbles are light
+ * blue, the customer's bubbles white with a hairline on a dotted ground; the accent only for the
+ * view's one primary (Send), the unread count and an unread row's time.
  */
 
 import {
@@ -22,6 +22,7 @@ import {
   Film,
   ImageOff,
   Mic,
+  UserRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -47,12 +48,80 @@ export function CountBadge({ value, label }: { value: string; label?: string | n
       <span
         data-count=""
         aria-hidden="true"
-        className="inline-flex min-w-6 items-center justify-center rounded-full bg-primary px-2 py-1 text-xs font-semibold leading-none text-on-primary"
+        className="wasla-tabular inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-action px-2 text-2xs leading-none font-bold text-on-action"
       >
         <bdi>{value}</bdi>
       </span>
       {label ? <span className="sr-only">{label}</span> : null}
     </>
+  );
+}
+
+/* ------------------------------------------------------------------ who, as initials */
+
+const avatarTones = [
+  "bg-avatar-blue",
+  "bg-avatar-sand",
+  "bg-avatar-peach",
+  "bg-avatar-lilac",
+  "bg-avatar-cyan",
+] as const;
+
+/** Up to two first letters of a name; null when it holds none (a phone number). */
+export function initialsOf(name: string): string | null {
+  const letters = name
+    .split(/\s+/)
+    .map((word) => /\p{L}/u.exec(word)?.[0])
+    .filter((letter): letter is string => Boolean(letter));
+  if (letters.length === 0) return null;
+  const first = letters[0]!;
+  const last = letters.length > 1 ? letters[letters.length - 1]! : "";
+  // Two Arabic letters side by side would join into a word: a zero-width non-joiner parts them.
+  const joiner = /\p{Script=Arabic}/u.test(first + last) && last ? "\u200c" : "";
+  return `${first}${joiner}${last}`.toLocaleUpperCase("en-US");
+}
+
+/**
+ * A circle with a person's initials (a person's outline when only a number is known). Decoration:
+ * the name is always written beside it, so it is hidden from screen readers. The tint comes from
+ * the name, so a customer keeps theirs; it means nothing.
+ */
+export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
+  const initials = initialsOf(name);
+  let sum = 0;
+  for (const character of name) sum = (sum + (character.codePointAt(0) ?? 0)) % 9973;
+  return (
+    <span
+      aria-hidden="true"
+      data-avatar=""
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full leading-none font-bold text-text",
+        size === "sm" ? "size-8 text-2xs" : "size-9 text-xs",
+        avatarTones[sum % avatarTones.length],
+      )}
+    >
+      {initials ?? <Icon icon={UserRound} name="UserRound" size={18} />}
+    </span>
+  );
+}
+
+/** Who a record is assigned to, small: their initials, or a dashed outline for nobody. */
+export function OwnerChip({ name, label }: { name: string | null; label: string }) {
+  return (
+    <span title={label} data-owner-chip="" className="inline-flex shrink-0">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "inline-flex size-6 items-center justify-center rounded-full text-2xs leading-none font-bold",
+          name
+            ? "bg-secondary-subtle text-text"
+            : "border border-dashed border-border-strong text-text-muted",
+        )}
+      >
+        {(name ? initialsOf(name) : null) ?? <Icon icon={UserRound} name="UserRound" size={12} />}
+      </span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
 
@@ -67,14 +136,26 @@ export function SegmentedControl({
   value,
   options,
   onChange,
+  raised = false,
 }: {
   label: string;
   value: string;
-  options: { value: string; label: string }[];
+  /** On the canvas instead of inside a card: a white track. */
+  raised?: boolean;
+  /** `count` is already in the page's digits; `strong` draws it in the accent. */
+  options: { value: string; label: string; count?: string | null; strong?: boolean }[];
   onChange: (value: string) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1" data-segmented="">
+    <div
+      role="group"
+      aria-label={label}
+      className={cn(
+        "wasla-strip flex max-w-full gap-1 rounded-full p-1",
+        raised ? "border border-border bg-surface shadow-sm" : "bg-secondary-subtle",
+      )}
+      data-segmented=""
+    >
       {options.map((option) => {
         const on = option.value === value;
         return (
@@ -84,14 +165,28 @@ export function SegmentedControl({
             aria-pressed={on}
             onClick={() => onChange(option.value)}
             className={cn(
-              "wasla-press min-h-target rounded-md border px-4 text-sm",
+              "wasla-press inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full px-4 text-xs font-strong whitespace-nowrap",
               on
-                ? "border-border-strong bg-surface font-medium text-text shadow-sm"
-                : "border-transparent text-text hover:bg-surface",
+                ? raised
+                  ? "bg-info-subtle text-primary"
+                  : "bg-surface-raised text-text shadow-sm"
+                : "text-text-muted hover:text-text",
               focusRing,
             )}
           >
             {option.label}
+            {option.count ? (
+              <span
+                className={cn(
+                  "wasla-tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-2xs leading-none font-bold",
+                  option.strong
+                    ? "bg-action text-on-action"
+                    : "bg-secondary-subtle text-text-muted",
+                )}
+              >
+                <bdi>{option.count}</bdi>
+              </span>
+            ) : null}
           </button>
         );
       })}
@@ -133,6 +228,8 @@ export interface ConversationRowProps {
     "aria-current"?: "page";
     "data-conversation-row": string;
   }) => ReactNode;
+  /** Who it is assigned to: an OwnerChip at the end of the badges. */
+  owner?: ReactNode;
   /** The row's own menu (Mark as unread): a trigger the app renders. */
   menu?: ReactNode;
 }
@@ -155,58 +252,82 @@ export function ConversationRow({
   selected = false,
   stateLabel,
   renderLink,
+  owner,
   menu,
 }: ConversationRowProps) {
   const descriptionId = useId();
   const className = cn(
-    "flex min-h-target w-full flex-col gap-1 rounded-lg px-4 py-3 text-start no-underline",
-    selected ? "bg-surface text-text shadow-sm" : "text-text hover:bg-surface hover:shadow-sm",
+    "flex min-h-target w-full items-start gap-3 rounded-lg px-3 py-3 text-start no-underline",
+    selected
+      ? "bg-info-subtle text-text ring-1 ring-inset ring-selection"
+      : "text-text hover:bg-surface-sunken",
     focusRing,
   );
-  const body = (
-    <>
-      <span className="flex items-baseline gap-2">
-        <Icon icon={channelIcon} name={channelIconName} size={16} label={channelLabel} />
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-md",
-            unread ? "font-semibold" : "font-medium",
-          )}
-        >
+  const lines = (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex items-center gap-2">
+        <span className={cn("min-w-0 truncate text-md", unread ? "font-bold" : "font-semibold")}>
           <bdi>{who}</bdi>
         </span>
-        <time className="shrink-0 text-xs text-text-muted" aria-describedby={descriptionId}>
+        {unread ? (
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-data-apricot" />
+        ) : null}
+        <time
+          className={cn(
+            "ms-auto shrink-0 text-xs",
+            unread ? "font-strong text-primary" : "font-medium text-text-muted",
+          )}
+          aria-describedby={descriptionId}
+        >
           {time}
         </time>
         <span id={descriptionId} className="sr-only">
           {timeFull}
         </span>
       </span>
+      {/* The number behind the name, for screen readers; the open conversation shows it. */}
       {handle ? (
-        <span className="truncate text-sm text-text-muted">
+        <span className="sr-only">
           <bdi dir="ltr">{handle}</bdi>
-          {number ? (
-            <>
-              {" · "}
-              <bdi>{number}</bdi>
-            </>
-          ) : null}
-        </span>
-      ) : number ? (
-        <span className="truncate text-sm text-text-muted">
-          <bdi>{number}</bdi>
         </span>
       ) : null}
-      <span className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-sm text-text-muted" data-preview="">
-          {previewPrefix ? <span className="font-medium text-text">{previewPrefix} </span> : null}
+      <span className="flex min-h-6 items-center gap-2">
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate text-sm",
+            unread ? "font-medium text-text" : "text-text-muted",
+          )}
+          data-preview=""
+        >
+          {previewPrefix ? <span className="font-semibold text-text">{previewPrefix} </span> : null}
           {previewText ? <bdi dir="auto">{previewText}</bdi> : null}
         </span>
         {unread ? <CountBadge value={unread} label={unreadLabel ?? null} /> : null}
       </span>
-      {badges ? <span className="flex flex-wrap items-center gap-1">{badges}</span> : null}
+      <span className={cn("mt-2 flex min-h-7 items-center gap-2", menu ? "pe-8" : null)}>
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {badges}
+          {number ? (
+            <span className="truncate text-xs text-text-muted">
+              <bdi dir="ltr">{number}</bdi>
+            </span>
+          ) : null}
+        </span>
+        {owner}
+      </span>
       {/* The visible text is the link's name (WCAG 2.5.3); the state words ride along. */}
       {stateLabel ? <span className="sr-only">{stateLabel}</span> : null}
+    </span>
+  );
+  const body = (
+    <>
+      <span className="relative inline-flex shrink-0">
+        <Avatar name={who} />
+        <span className="absolute -end-1 -bottom-1 inline-flex size-6 items-center justify-center rounded-full border border-border bg-surface text-text-muted">
+          <Icon icon={channelIcon} name={channelIconName} size={12} label={channelLabel} />
+        </span>
+      </span>
+      {lines}
     </>
   );
   const linkProps = {
@@ -232,7 +353,7 @@ export function ConversationRow({
           </a>
         )}
       </div>
-      {menu ? <div className="pt-2">{menu}</div> : null}
+      {menu ? <div className="absolute end-2 bottom-2">{menu}</div> : null}
     </li>
   );
 }
@@ -283,7 +404,7 @@ export function ConversationList({
           {Array.from({ length: 6 }, (_, index) => (
             <li
               key={index}
-              className="flex flex-col gap-2 rounded-lg bg-surface px-4 py-3"
+              className="flex flex-col gap-2 rounded-lg bg-surface-sunken px-4 py-3"
               aria-hidden="true"
             >
               <span className="h-4 w-1/2 rounded-sm bg-secondary-subtle" />
@@ -376,7 +497,7 @@ export function MessageBubble({
       <div
         className={cn(
           "flex max-w-full flex-col gap-2 rounded-lg px-4 py-3 text-md text-text",
-          side === "in" ? "border border-border bg-surface-raised" : "bg-secondary-subtle",
+          side === "in" ? "border border-border bg-surface-raised shadow-sm" : "bg-info-subtle",
           failure ? "border border-danger" : null,
         )}
       >
@@ -837,13 +958,17 @@ export function Composer({
       ) : (
         <>
           {attachment}
-          {field}
-          {error ? <div className="text-sm text-danger">{error}</div> : null}
-          <div className="flex items-center gap-2">
-            <div className="flex flex-1 items-center gap-1">{tools}</div>
-            {counter ? <span className="text-xs text-text-muted">{counter}</span> : null}
+          <div className="flex items-end gap-3">
+            <div className="wasla-composer flex min-w-0 flex-1 items-end gap-1 rounded-xl border border-border bg-surface-sunken p-1">
+              <div className="flex shrink-0 items-center">{tools}</div>
+              <div className="min-w-0 flex-1">{field}</div>
+              {counter ? (
+                <span className="shrink-0 px-3 pb-4 text-xs text-text-muted">{counter}</span>
+              ) : null}
+            </div>
             {primary}
           </div>
+          {error ? <div className="text-sm text-danger">{error}</div> : null}
         </>
       )}
     </div>
@@ -919,7 +1044,7 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
       ref={ref}
       {...(headingId ? { id: headingId } : {})}
       tabIndex={-1}
-      className="m-0 text-lg font-semibold text-text outline-none"
+      className="m-0 text-lg font-bold text-text outline-none"
     >
       {title}
     </h2>
@@ -929,9 +1054,9 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
       <aside
         aria-labelledby={headingId}
         data-side-panel="pane"
-        className="flex w-inbox-panel shrink-0 flex-col overflow-y-auto border-s border-border bg-surface"
+        className="flex w-inbox-panel shrink-0 wasla-scroll flex-col overflow-y-auto rounded-xl border border-border bg-surface shadow-sm"
       >
-        <div className="bg-secondary-subtle px-5 py-4">{heading}</div>
+        <div className="border-b border-border px-5 py-4">{heading}</div>
         <div className="flex flex-col gap-5 p-5">{children}</div>
       </aside>
     );
@@ -948,7 +1073,7 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
           data-side-panel="drawer"
           className="wasla-drawer fixed inset-y-0 end-0 z-(--z-modal) flex w-full max-w-inbox-panel flex-col overflow-y-auto border-s border-border bg-surface shadow-lg"
         >
-          <div className="flex items-center justify-between gap-3 bg-secondary-subtle px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
             <DialogPrimitive.Title asChild>{heading}</DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <IconButton icon={X} iconName="X" label={closeLabel} />

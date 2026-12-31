@@ -35,6 +35,17 @@ const FIREFOX_SKIP = ["label", "label-title-only"];
 async function axe(page: Page, state: string): Promise<void> {
   // The page has settled (its <title> is set) before the scan: under load axe could run mid-render.
   await expect(page).toHaveTitle(/\S/);
+  // ADR-206: blocks fade up on load and popovers fade in; a contrast scan mid-fade would measure
+  // half-transparent text. Wait for every finite animation (the busy ring repeats and is not).
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  );
   const builder = new AxeBuilder({ page }).withTags([
     "wcag2a",
     "wcag2aa",

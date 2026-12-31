@@ -1,212 +1,190 @@
 # Wasla's design language
 
-The rules every screen follows, from FE-RD on (ADR-195). Screens compose components; components
-read role tokens; only `src/tokens.css` holds raw values. A later look changes `tokens.css` and the
-components here — the screens follow.
+The rules every screen follows, from ADR-206 on (it replaces ADR-195's design rules). Screens
+compose components; components read role tokens; only `src/tokens.css` holds raw values. A later
+look changes `tokens.css` and the components here - the screens follow.
 
-## Palette: one blue family and white
+## Where the look comes from
 
-| Step     | Hex     | Step     | Hex     |
-| -------- | ------- | -------- | ------- |
-| blue-50  | #F4F8FE | blue-600 | #1C5FC2 |
-| blue-100 | #E4EEFC | blue-700 | #174D9E |
-| blue-200 | #C9DCF8 | blue-800 | #153E7D |
-| blue-300 | #9DBFF0 | blue-900 | #122F5E |
-| blue-400 | #5F97E3 | blue-950 | #0A1A35 |
-| blue-500 | #2F74D6 | white    | #FFFFFF |
+Wasla's console and customer app take the look of the **Tend** admin template (codeandchill.store),
+whose licence the owner bought on 2026-11-15 (ADR-206). Every line of Wasla's code is our own: the
+template's CSS, JavaScript, markup, images and icons are never copied into this repository. What
+is taken is the design - the layout, the type scale, the shapes, the depth and the motion - with
+one change: **every green is the blue of the same lightness and contrast**. Green stays only where
+it means OK (Confirmed, Opted in, Connected, Live).
 
-The scale is read only by the role tokens in `tokens.css`; components, stories and apps use role
-tokens (a unit test fails otherwise). Greys are blue-greys of the same hue: `text-muted` #4B5C7A,
-`border` #D3E0F2, `border-strong` #7088AE. The focus ring is #3B82F6.
+## Colours
 
-## Three roles by visible area: 60 / 30 / 10
+Each blue keeps the template's lightness and contrast; only the hue moves to Wasla's (OKLCH h ≈ 259,
+HSL 205-225, which `test/tokens.test.ts` holds).
 
-| Role      | Share  | Tokens                                                                                                                       | Where                                                                                               |
-| --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Dominant  | ≈ 60 % | `surface`, `surface-raised` (white), `canvas`, `surface-sunken` (blue-50)                                                    | page background, cards, forms, dialogs                                                              |
-| Secondary | ≈ 30 % | light: `secondary-subtle` (blue-100), `border`, `border-strong`, `selection`; dark: `brand` (blue-900), `console` (blue-800) | structure: the brand panel and bands, field boundaries, chips, selected rows, quiet-button hovers   |
-| Accent    | ≈ 10 % | `primary` (blue-600), `primary-hover` (700), `primary-pressed` (800), `focus`, `info`                                        | the one main action per view, links, focus, the "on" state of switches, checkboxes, radios and tabs |
-| Text      | apart  | `text` (blue-950), `text-muted`, `on-brand`, `on-brand-muted`, `on-primary`, `text-inverse`                                  | words                                                                                               |
-| Status    | small  | `danger`, `warning`, `success` and their `-subtle`                                                                           | a status only - an error, a warning, a success, a destructive button                                |
+| Role token               | Template (green) | Light            | Dark             | Where                                            |
+| ------------------------ | ---------------- | ---------------- | ---------------- | ------------------------------------------------ |
+| `canvas`                 | #EEF2EF          | #EEF1F5          | #0A111D          | the page                                         |
+| `glow-start`, `glow-end` | #D7EFE4, #E6EEF6 | #DDE9FC          | #10213B          | the two soft glows at the top of the page        |
+| `surface`                | #FBFCFB          | #FBFCFD          | #101B2B          | cards                                            |
+| `surface-raised`         | #FFFFFF          | #FFFFFF          | #19273D          | menus, dialogs, fields, the top bar's pills      |
+| `secondary-subtle`       | ink at 5.5 %     | #EEF0F2          | #1D2837          | wells: pills, segmented controls, soft buttons   |
+| `border`                 | ink at 8.6 %     | #E4E7EC          | #222C3B          | hairlines                                        |
+| `border-strong`          | -                | #7A869A          | #6C7D98          | field boundaries (3:1, WCAG 1.4.11)              |
+| `brand`                  | #0F2D29          | #0C264D          | #0C1727          | the sidebar                                      |
+| `console`                | -                | #153E7D          | #10213F          | the console's sidebar                            |
+| `side-pill`              | #C4ECD9          | #D0E2FE          | #98BAEF          | the current navigation entry                     |
+| `text`                   | #10231F          | #0E1E39          | #E8EDF4          | words                                            |
+| `text-muted`             | #586A65          | #556681          | #A3ACBA          | quieter words (5.1:1 or more)                    |
+| `text-faint`             | #8A9994          | #8C96A5          | #6C7D98          | decoration only - never words that matter        |
+| `primary`                | #0D5C55          | #094AA3          | #98BAEF          | the one main action of a view, links             |
+| `action`                 | #1FA855          | #1C5FC2          | #89B4F6          | messaging actions and counts (6.06:1 with white) |
+| `chart-1`, `chart-2`     | #138A7E, #4FBF93 | #2F74D6, #7CA8ED | #79A9F5, #A1BDE9 | chart series                                     |
+| `data-cyan`              | #4C94DC (sky)    | #08A1BB          | #48BFD9          | a category that would clash with the blues       |
 
-`tokens.roles.json` gives every colour token exactly one role. `scripts/measure-colour-roles.mjs`
-classifies the pixels of a screenshot by those roles (nearest token in OKLab, ΔE 0.04). Bands: the
-average over the measured screens at each width - dominant 55–68 %, secondary 24–36 %, accent
-6–12 %; every screen - dominant ≥ 45 %, accent ≤ 15 %, status ≤ 3 % without an error, text and
-anti-aliasing ≤ 25 % of all pixels. frontend.yml measures the signed-out screens on every push.
+The template's bright green button carried white text at 3.09:1; Wasla's `action` blue is the one
+that gives 6.06:1. `data-lilac`, `-apricot`, `-coral`, `-sand` and `-tick` are the template's own
+category colours and stay; a data colour always has a label beside it.
 
-Design a new screen's composition before building it: where the secondary sits (a band, a panel,
-the field boundaries) and which single action carries the accent. The frame every screen already has:
+**Status** - red, amber and green - means a state only, always with words and an icon. Green is the
+only green left in the product (ADR-206). **The WhatsApp logo** is drawn in white or in the text
+colour, never in blue (Meta's brand rules allow its green, black or white only).
 
-- the header is the dark-blue structural band (`brand`), the language switcher in a white pill on it;
-- the footer is the action blue - the one brand band the accent may carry (taste-skill) - with white
-  links (`Link tone="inverse"`); dark and blue bands carry `data-brand-surface`, which turns the focus
-  ring light (`focus-inverse`, 3:1 on every band);
-- auth screens put the brand panel beside the form (0.8 of its width), a band above it on a phone;
-- empty and error cards hold their icon on a light-blue band.
+**Dark theme.** The same roles, redefined under `[data-theme="dark"]`. In the two apps the theme
+follows the system until the viewer chooses one with the switch in the top bar; the choice is kept
+in `packages/session/src/preferences-storage.ts` (the allow-listed preferences file, key
+`wasla.theme`, never a token). The marketing site stays light.
 
-Measured at FE-RD's end (27 screens, en and ar): 1280 - 65.0 / 25.7 / 9.2; 390 - 63.2 / 26.7 / 9.6.
+**Contrast** (computed by `test/tokens.test.ts`, every role pair): text 4.5:1; boundaries,
+indicators and focus 3:1. The focus ring is #3B82F6 on a 2px offset; on the sidebar it is the light
+`focus-inverse`.
 
-### Status colours
+## Type
 
-Red, amber and green are the only colours outside the family, because a red error drawn in blue
-would mislead (WCAG 1.4.1). They appear only for a status, on their `-subtle` backgrounds, always
-with words and an icon, never as decoration. Information is blue.
+- **Geist** for Latin text, **IBM Plex Sans Arabic** for Arabic - one stack, the browser picks per
+  letter. Both self-hosted (OFL-1.1). Geist Mono for IDs and codes.
+- Base 14px. Sizes 11.5 (pills, labels) / 12 / 13 / 13.5 (buttons) / 14 / 15 / 18 / 22 / 30
+  (stat figures) / 36 (the page heading). Fields are 16px on a phone (no iOS zoom).
+- Weights 400 / 500 / 600 / 650 (buttons) / 700 (headings, pills) / 900 (stat figures).
+- Headings tight (1.1) with negative tracking (-0.035em); stat figures -0.04em and tabular.
+- **Uppercase section labels** ("WORKSPACE", "TAGS") through `SectionLabel` / `.wasla-label` only:
+  11.5px, 700, +0.06em; no extra tracking in Arabic. CSS upper-casing follows the page's `lang`, so
+  Turkish gets its dotted capital İ. Apps never use the `uppercase` utility or write capitals.
+- A small muted line above a page heading (the date, the workspace) is part of the look.
 
-### The console
+## Space, shape, depth
 
-`[data-app="console"]` sets `brand` to `console` (blue-800): the console's top band is its own
-blue, so staff always know where they are. The action blue is the same in both apps.
+- Spacing 2 / 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 96; the page gutter is
+  clamp(16px, 1.8vw, 30px); cards sit 16-20px apart.
+- Corners: cards 22, tiles and popovers 16, fields 12, small tiles 8, the navigation entry 14;
+  buttons, pills and segmented controls are full pills.
+- Shadows are the ink at low alpha: a hairline shadow plus a long soft one (`shadow-sm`, cards);
+  `shadow-lg` for menus and dialogs; the primary and action buttons carry a soft glow of their blue.
 
-### Contrast (computed by `test/tokens.test.ts`)
+## The frame (`AppShell`)
 
-Text 4.5:1; boundaries, indicators and focus 3:1; a disabled label kept ≥ 3:1. The lowest pairs:
-`border-strong` on `canvas` 3.38, `focus` on `canvas` 3.45, `text-muted` on `secondary-subtle` 5.76,
-`primary` on `secondary-subtle` 5.18. `blue-400` is never text or a boundary on white (2.99); the
-focus ring always sits on a 2 px offset of the surface, never directly on the action blue (1.65).
+- **The sidebar** - the dark `brand` at the inline start from 1024px, 248px wide, its own scroll:
+  the wordmark (a light-blue tile, the name, the workspace under it), an uppercase section label,
+  the navigation (44px entries, 14px corners; the current one on a light-blue pill that slides to
+  the entry that becomes current), and at the bottom a status card (live updates now).
+- **The top bar** floats on the canvas - no band: the menu button on a phone, then at the inline end
+  the workspace switcher, the theme switch and the account menu, as white raised pills.
+- **The page** opens with `PageHeader` (the small line, the 36px bold heading, the actions) and is
+  built from cards. On load the page's blocks fade up one after another (520ms, 60ms apart; none
+  under reduced motion).
+- **No dark top band and no blue footer.** The footer is a quiet line of links.
+- Below 1024px the sidebar is a sheet from the inline start (mirrored in RTL).
+- The console is the same frame with its own sidebar blue (`console`).
 
-## Type, space, shape, depth
-
-- IBM Plex Sans and IBM Plex Sans Arabic, self-hosted, 400 / 500 / 600. Latin line height 1.5,
-  Arabic 1.7, headings 1.2 with a slight negative tracking. Sizes 13 / 14 / 16 / 18 / 20 / 24 / 32 /
-  40; nothing under 13 px; body 16 px (no zoom on focus in iOS Safari). Sentence case; no tracked
-  capitals; no eyebrow above a heading; emphasis by weight, never by colour.
-- Spacing 2 / 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 96.
-- One radius family: 6 (small), 8 (controls), 12 (cards), 16 (panels, dialogs).
-- Shadows are blue-950 at low alpha, with an offset and a soft blur; never black, never a halo.
+Navigation shows only what exists (`apps/web/lib/navigation.ts`); never a disabled entry or a
+"coming soon".
 
 ## Buttons
 
-| Variant     | Look                                                | Use                                                  |
-| ----------- | --------------------------------------------------- | ---------------------------------------------------- |
-| `primary`   | the action blue, white text                         | the one main action of a view                        |
-| `secondary` | white, a 3:1 blue-grey outline, light blue on hover | every other action                                   |
-| `ghost`     | no fill, blue text, light blue on hover             | quiet actions inside a group (the language switcher) |
-| `danger`    | the status red                                      | destructive actions only                             |
+| Variant     | Look                                      | Use                              |
+| ----------- | ----------------------------------------- | -------------------------------- |
+| `primary`   | the deep blue with its glow, light text   | the one main action of a view    |
+| `action`    | the bright blue with its glow, white text | messaging actions (send, remind) |
+| `secondary` | the card white with a hairline            | other actions                    |
+| `soft`      | the well                                  | quiet repeated actions in a list |
+| `ghost`     | no fill, the well on hover                | quiet actions inside a group     |
+| `danger`    | the status red                            | destructive actions only         |
 
-Every state has a look: rest, hover (colour, at once), pressed (`scale(0.97)` and
-the pressed blue), focus-visible (the 2 px ring at once), disabled (blue-50 with muted text, ≥ 3:1),
-busy (`busy` prop: disabled, `aria-busy`, a turning ring before the unchanged label). Targets are at
-least 40 × 40 (`--spacing-target`), fields 44 px tall. `Link` is underlined, thicker on hover and
-focus - colour is never the only cue.
+42px pills (`sm`: 32px, dense lists on a wide screen only), 13.5px in the 650 weight. Every state
+has a look: hover (colour, at once), pressed (`scale(0.97)`), focus-visible (the ring at once),
+disabled (the well with muted text), busy (a turning ring before the unchanged label). Icon buttons
+are 40px circles (`raised`: white with a hairline, for the top bar and card titles). `Link` is
+underlined.
 
 ## Composites
 
-`AuthLayout` (the form on white and the dark-blue `BrandPanel` at the inline end; a band above the
-form on a phone), `BrandPanel` (the brand's one line on blue-900 with a CSS dot pattern), `Card`
-(one card recipe: white, a hairline, 12 px radius, a small shadow), `PageHeader` (the h1, a line, the
-actions), `Wordmark` (the name as text - there is no logo yet), `EmptyState`, `ErrorState`,
-`FormField`. None holds product logic or calls the API.
+`AppShell`, `NavList`, `SidebarCard`, `ThemeToggle`; `Card` (22px, the hairline, the soft shadow)
+and `CardHeader` (an icon, the bold title, a quiet line or the round ↗ at the end); `PageHeader`;
+`SectionLabel`; `StatCard` (an icon well and the label, the 30px heavy figure, a pill beside it);
+`Badge` (the 11.5px pill, words and an icon); `CountBadge` (the action blue); `SegmentedControl`
+and `Tabs` (the pill in a well); `Meter`; `LiveIndicator` (a white pill with a still dot, green when
+live; a card on the sidebar); `Wordmark`; `AuthLayout`, `BrandPanel`; `EmptyState`, `ErrorState`,
+`StatusState`, `Banner`. None holds product logic or calls the API.
 
 ## Motion
 
-| Token            | Value                           | For                                |
-| ---------------- | ------------------------------- | ---------------------------------- |
-| `--motion-press` | 120 ms                          | button press                       |
-| `--motion-fast`  | 150 ms                          | hover colour, tooltips, every exit |
-| `--motion-base`  | 200 ms                          | popovers, menus, toasts entering   |
-| `--motion-slow`  | 240 ms                          | dialogs entering                   |
-| `--ease-out`     | cubic-bezier(0.23, 1, 0.32, 1)  | entering and leaving, press        |
-| `--ease-in-out`  | cubic-bezier(0.77, 0, 0.175, 1) | something moving on screen         |
+| Token              | Value                          | For                                     |
+| ------------------ | ------------------------------ | --------------------------------------- |
+| `--motion-press`   | 120 ms                         | button press                            |
+| `--motion-fast`    | 150 ms                         | hover colour, tooltips, every exit      |
+| `--motion-base`    | 200 ms                         | popovers, menus, toasts entering        |
+| `--motion-slow`    | 240 ms                         | dialogs, the sheet, the navigation pill |
+| `--motion-rise`    | 520 ms                         | the page's blocks fading up on load     |
+| `--motion-stagger` | 60 ms                          | the gap between two blocks              |
+| `--ease-out`       | cubic-bezier(0.2, 0.8, 0.2, 1) | the template's ease, for everything     |
 
-Only `transform` and `opacity` animate. Colours change at once - a label is never caught
-between two colour pairs (axe checks a screen the moment it changes). Popovers, menus, selects and
-tooltips fade in where they open - nothing moves their box, because their placement is measured the
-moment they open; dialogs enter by scale alone (never part-transparent) and fade out; toasts slide in
-from the inline end. Exits are faster than entries; nothing goes over 300 ms; nothing starts from
-`scale(0)`; never ease-in. Focus rings, text, typing, arrowing through a menu or a radio group never
-animate; nothing loops but the busy ring; nothing animates on page load. Under
-`prefers-reduced-motion: reduce` every transition is 0 s and no animation runs (a Playwright test
-asserts it, with a control that shows the same parts animating otherwise).
+Colours change at once; the focus ring never animates; nothing loops but the busy ring. Under
+`prefers-reduced-motion: reduce` every duration is 0 and no animation runs (a Playwright test
+asserts it). Accessibility scans wait for finite animations to end before they read contrast.
 
-## The signed-in app (FE-3, ADR-196)
+## Colour roles in CI
 
-**The frame.** The dark-blue top bar (`brand`) carries the wordmark, the workspace switcher (an outlined button on the
-band), the live-updates mark and the account menu; it scrolls with the page, so it never covers a focused field. From
-1024 px the navigation is a light-blue side band (`secondary-subtle`) at the inline start, 256 px (`--spacing-nav`);
-below that it is a sheet from the inline start (mirrored in RTL) behind a menu button. The page sits on the canvas;
-each page opens with its heading on a light-blue band (the secondary's other half); the action-blue footer stays the
-one brand band. The current navigation entry is a white "selected" row with blue words and `aria-current="page"`.
+`tokens.roles.json` gives every colour token one role: dominant, secondary, accent, text, status
+and data. `scripts/measure-colour-roles.mjs` classifies a screenshot's pixels by role (nearest
+token in OKLab) and frontend.yml checks the signed-out and signed-in screens at 1280 and 390, in
+English and Arabic. Each screen keeps its hard limits (dominant ≥ 45 %, accent ≤ 15 %, status ≤ 3 %
+without an error, text and anti-aliasing ≤ 25 %); the averages per width keep to bands measured on
+this design (ADR-206) - the accent is small on purpose, the sidebar carries the secondary on a wide
+screen:
 
-**Navigation shows only what exists** - the registry in `apps/web/lib/navigation.ts`; never a disabled entry, a
-"coming soon" or a link to a screen a later stage builds.
+| Width | Measured (dominant / secondary / accent) | Bands               |
+| ----- | ---------------------------------------- | ------------------- |
+| 1280  | 66.9 / 31.0 / 2.0                        | 60-75 / 24-38 / 1-6 |
+| 390   | 69.7 / 27.3 / 2.7                        | 62-77 / 20-34 / 1-6 |
 
-**Gates.** A full state (suspended, access withdrawn) replaces the page with `StatusState` - an amber icon on the
-light-blue band, a heading that takes focus, words, one action. Everything else is a `Banner` under the top bar: one
-line, its status colour only for a status (payment owed: red for owners and admins; a billing issue: amber for
-members; capacity, allowance, a subscription that ended: amber), information in blue (trial ending, live updates
-paused). At most two banners show; the rest sit behind one "n more" disclosure. A new banner is announced once,
-politely; one that stays is never repeated. No amount, price or invoice appears.
+## Inherited rules that still hold
 
-**Badges** are a small pill with words and an icon (`Badge`), never colour alone. **Stat cards** (`StatCard`) are a
-label, a number in Latin digits inside `<bdi>`, and an optional line. **Meters** (`Meter`, `role="meter"`) show used
-of total in words beside the bar; over the limit is said in words. **Checklists** (`Checklist`) give every step its
-state in words.
+The signed-in shell's gates and banners (ADR-196), the inbox's panes, rows, bubbles, media and
+composer (ADR-198) keep their structure and words; they draw in the new tokens. Cards are not
+landmarks; a status always has words and an icon; customer text is text (`dir="auto"`, `<bdi>`).
 
-**Secrets typed into a form** (an access token): a password field with show / hide, no autocomplete, no spell check,
-never prefilled; the request is a plain call (never a cached mutation); the form resets after success.
+## The frame, home and the inbox (ADR-206, item 8)
 
-**Irreversible actions** use `ConfirmDialog` with something to type (releasing a number: its last four digits);
-reversible ones a plain confirmation dialog.
+**The frame.** Sidebar 248px from 1024px, a 76px icon rail from 768px, a floating bottom bar (four entries and "More") on a
+phone. The top bar holds search, the clock with the live state, theme, notices and "New".
 
-**Motion.** The sheet enters with `--motion-slow` and leaves with `--motion-fast`; banners are placed, not slid; the
-live mark is a still dot - nothing loops but the busy ring.
+**Home** opens with the date and a greeting on the canvas, two actions, four stat cards (no icons on a phone, two a row),
+then the lead board beside who waits, and the panels under them. A panel opens with an icon, a title and a round link.
 
-**Measured at FE-3's end** (39 screens per width, en and ar, the signed-in screens included): 1280 - 62.3 / 29.9 /
-7.6; 390 - 64.0 / 27.1 / 8.3. Gate states are measured apart (status ≤ 8 %): the payment banner 4.1–6.3 %, the
-suspended state 0.3–0.5 %.
+**The inbox** is three cards side by side with a gap - the list, the conversation, the customer panel - and one card at a
+time on a phone. The selected row is `info-subtle`; an unread row has its name in bold, its preview in the text colour and
+its time in `primary`, beside the count. Our bubbles are `info-subtle`, the customer's white with a hairline, on a dotted
+ground (`.wasla-dots`). `Avatar` shows a customer's initials (a person's outline for a bare number); its tint is picked from
+the name, means nothing, and is hidden from screen readers.
 
-**Cards are not landmarks.** A card is a block with an `h2`; only the frame's header, navigation, main and footer are
-landmarks (a region per card is noise for screen readers - and crashed Firefox's axe run, FEF-25).
+The composer is one rounded well holding the tools and the field, with a round Send beside it. With no conversation open, the
+middle card says so and the end card lists who waits.
 
-| Skill (FE-3)    | Decided                                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| ui-ux-pro-max   | the shell's navigation pattern, banners in words and icons, the secret field, the typed confirmation, the pre-delivery checklist |
-| taste-skill     | where the secondary sits (bar, side navigation, heading bands), one primary per view                                             |
-| emil-design-eng | the sheet's motion; banners placed, not slid; a still live mark                                                                  |
-| impeccable      | the audits before (17/20) and after (19/20) the fixes                                                                            |
-
-## The inbox (FE-4, ADR-198)
-
-**Panes.** From 1024 px the list (`--spacing-inbox-list`, on the light-blue secondary band), the conversation (the canvas)
-and the customer panel (`--spacing-inbox-panel`, white with its heading on the light-blue band) sit side by side; the panel
-starts shown from 1280 px and can be hidden, because a third pane at 1024-1279 px leaves the conversation too narrow. From
-768 px the panel is a drawer from the inline end; below that the inbox is one step at a time - list, conversation, panel -
-with the URL tracking the step.
-
-**Rows** are the navigation's "selected row" recipe: two lines (who, then the preview) and a badge line; the open one white
-with `aria-current="page"`; an unread row's name in the stronger weight with the count pill (the accent, "99+").
-
-**Bubbles.** The customer's at the inline start, white with a hairline; replies at the inline end on `secondary-subtle` -
-the secondary, so a long thread never floods the accent. The author ("AI", a colleague, "You") above a group; delivery in
-words with an icon under the last bubble of a group; a failed send on `danger-subtle` with its reason, Retry and Discard.
-Day separators and "Seen by" are quiet muted lines. Customer text is text: `dir="auto"`, names and numbers in `<bdi>`; a
-link in it is a button that shows the full address before anything opens.
-
-**Media** tiles draw by kind and state - a pending, failed or unavailable file is a framed line of words, never a broken
-image; images open in FE-1's dialog; documents download; a voice note's transcript sits under it, behind a disclosure when
-long.
-
-**The composer** has one primary: Send - or, once the reply window has closed, "Choose template". Attach and Template are
-quiet; the first-reply line and the window's time left are muted notes above the field.
-
-**Motion.** No bubble, row or badge animates (seen tens of times a day; emil-design-eng); the drawer enters from the inline
-end with `--motion-slow` and leaves with `--motion-fast`; the phone steps change without a transition, focus moving to the
-step's heading.
-
-| Skill (FE-4)    | Decided                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| ui-ux-pro-max   | the IME-safe Enter, contextual live counts, deep-linked views and Back, focus not obscured          |
-| taste-skill     | where the secondary sits (list band, reply bubbles, panel heading), one primary in the conversation |
-| emil-design-eng | no motion on bubbles, rows and badges; the drawer's entry and faster exit; no step transitions      |
-| impeccable      | the audit of the new screens (FE4_REALTIME_INBOX.md)                                                |
+The sections below were written under ADR-195: their words hold, their colours come from the tokens above, and the
+heading and filter bands they mention are gone - headings and filters sit on the canvas, a record's header is a card.
 
 ## Customers and leads (FE-5, ADR-199)
 
 **Lists.** `/contacts` and `/leads` are one column: the page heading, a filter band on `secondary-subtle` (the search and
 the filters - the screen's secondary), then the rows in one white card with "Load more" under them. A row is one link, two
-or three lines: who (600 weight, in `<bdi>`), then the number or the interest, then quiet facts. No table and no horizontal
-scroll at 390. `/leads` has the page's one primary, "New lead"; `/contacts` has none.
+or three lines on a phone: who (bold, in `<bdi>`), then the number or the interest, then quiet facts; from 1024px the same
+row falls into columns under quiet titles (ADR-206). No horizontal scroll at 390. `/leads` has the page's one primary, "New lead"; `/contacts` has none.
 
 **A record page** opens with RecordHeader on a `secondary-subtle` band - the name as the h1, what stands beside it (a
 status, "Opted out"), a quiet line under it. A lead's judgements (score, owner, other details) sit on the same surface
@@ -323,23 +301,3 @@ hard limits and its targets, and none is in the averages - the billing pages car
 1280 accent average, already at the band's floor. The pages (plan, return, invoices, an invoice, payment methods, usage,
 capacity, the administrator's plan) keep the screen's own limits (status ≤ 3 %); a confirmation dialog captured as itself
 (cancel, refund review, change role), the past-due plan page and a declined return are gate states (status ≤ 8 %).
-
-## Right to left
-
-Logical properties only (the lint forbids physical sides). The brand panel sits at the inline end
-by order, so it is on the left in Arabic; icons in the flip list mirror; numbers, addresses, slugs
-and codes inside Arabic text are in `<bdi>`. Every composition is checked in Arabic at 390 and 1280.
-
-## Made with
-
-The four Claude Code skills the owner named (FE-RD, 2026-11-12), each for its own part:
-
-| Skill                                     | SKILL.md SHA-256 | Decided                                                                                                                                                                             |
-| ----------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ui-ux-pro-max                             | 43d1c5ad…861f7d  | the role strategy ("navy structure, one action blue"), the UX rules for forms, focus, targets and reduced motion, the pre-delivery checklist                                        |
-| taste-skill (design-taste-frontend 2.5.1) | dfd1190a…09721f  | one system (one button pair, one card, one radius family), contrast-led hierarchy, 13 px floor, the single brand band, the marketing hero in the first screen                       |
-| emil-design-eng                           | f6655603…c7a9    | every motion value above: curves, durations, press scale, origin-aware popovers, exits faster, what never animates                                                                  |
-| impeccable 4.8.2                          | e0565c6c…f4b48   | the audits before and after (Operate mode for the apps), the craft floor: browser surfaces (selection, caret, accent colour), no eyebrows, no coloured side borders, offset shadows |
-
-What a skill proposed and this system does not take (another font, an animation library, GSAP,
-stock photographs, a second hue, a dark theme now) is listed in FE_BLUE_REDESIGN.md.

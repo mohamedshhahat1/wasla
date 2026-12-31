@@ -17,7 +17,7 @@ import { useWorkspace } from "./workspace-context";
  * selectable - the shell then shows its state (GT-03). Switching runs FE-2's switch after this
  * workspace's stream is closed (ST-05); the other tabs follow with FE-2's notice (WK-02).
  */
-export function WorkspaceSwitcher() {
+export function WorkspaceSwitcher({ variant = "pill" }: { variant?: "pill" | "line" }) {
   const t = useTranslations("app");
   const auth = useTranslations("auth");
   const describe = useErrorText();
@@ -40,6 +40,7 @@ export function WorkspaceSwitcher() {
     <>
       <SwitcherMenu
         label={t("switcher.label")}
+        variant={variant}
         current={current ? toEntry(current) : null}
         workspaces={workspaces.map(toEntry)}
         disabled={busy}

@@ -220,7 +220,7 @@ function InvoiceScreen({ id }: { id: string }) {
         <Card as="section" aria-labelledby="invoice-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h2 id="invoice-heading" className="m-0 text-xl font-semibold text-text">
+              <h2 id="invoice-heading" className="m-0 text-xl font-bold text-text">
                 {t("invoice.heading")}
               </h2>
               <p className="m-0 text-md text-text">
@@ -296,7 +296,7 @@ function InvoiceScreen({ id }: { id: string }) {
           </dl>
         </Card>
         <Card as="section" aria-labelledby="invoice-payments">
-          <h2 id="invoice-payments" className="m-0 mb-3 text-lg font-semibold text-text">
+          <h2 id="invoice-payments" className="m-0 mb-3 text-lg font-bold text-text">
             {t("invoice.payments")}
           </h2>
           {payments.isPending ? (

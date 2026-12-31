@@ -19,22 +19,15 @@ export async function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:m-3 focus:rounded-md focus:bg-surface-raised focus:p-3 focus:text-primary"
+        className="sr-only focus:not-sr-only focus:m-3 focus:rounded-full focus:bg-surface-raised focus:px-5 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-lg"
       >
         {common("skipToContent")}
       </a>
-      <header className="border-b border-border bg-surface">
-        <div className="wasla-brand-pattern bg-brand" data-brand-surface="">
-          <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-4 px-5 py-5">
-            <div className="flex flex-col gap-1">
-              <p className="m-0">
-                <Wordmark name={t("consoleName")} tone="inverse" />
-              </p>
-              <p className="m-0 text-sm text-on-brand-muted">{t("consoleTagline")}</p>
-            </div>
-          </div>
-        </div>
-        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-end gap-4 px-5 py-3">
+      <header>
+        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-4 px-gutter py-4">
+          <p className="m-0">
+            <Wordmark name={t("consoleName")} detail={t("consoleTagline")} />
+          </p>
           <div className="flex flex-wrap items-center gap-3">
             <LanguageSwitcher current={locale} label={common("languageLabel")} />
             <Button disabled aria-describedby="sign-in-soon">
@@ -46,14 +39,12 @@ export async function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-page flex-1 px-5 py-8 sm:py-12">
+      <main id="main" className="mx-auto w-full max-w-page flex-1 px-gutter py-6 sm:py-10">
         {children}
       </main>
-      <footer className="bg-primary" data-brand-surface="">
-        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-5 py-5 sm:py-6">
-          <Link tone="inverse" href={`${env.marketingOrigin}/${locale}/`}>
-            {t("aboutWasla")}
-          </Link>
+      <footer>
+        <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-gutter pb-6 text-sm">
+          <Link href={`${env.marketingOrigin}/${locale}/`}>{t("aboutWasla")}</Link>
           <ApiHealth />
         </div>
       </footer>

@@ -5,6 +5,7 @@
   },
   "menu": "Menu",
   "navLabel": "Principal",
+  "navSection": "Espace de travail",
   "nav": {
     "home": "Accueil",
     "channels": "Canaux",
@@ -41,7 +42,8 @@
     "openedElsewhere": "Cet espace de travail a été ouvert dans un autre onglet ou appareil. Les mises à jour en direct se sont arrêtées ici.",
     "reconnectHere": "Se reconnecter ici",
     "tooMany": "Trop de fenêtres en direct sont ouvertes pour ce compte. Fermez-en une et réessayez.",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "detail": "Les nouveaux messages s’affichent dès leur arrivée"
   },
   "gates": {
     "region": "Avis de l'espace de travail",
@@ -523,6 +525,21 @@
       "showOriginal": "Afficher l'original",
       "revoked": "Ce message a été supprimé",
       "placeholder": "Média d'avant la connexion"
+    },
+    "look": {
+      "statUnread": "Non lus",
+      "statWaiting": "En attente",
+      "statMine": "À moi",
+      "statOpen": "Ouvertes",
+      "tabUnread": "Non lues",
+      "tabMine": "À moi",
+      "tabUnassigned": "Non attribuées",
+      "tabs": "Afficher",
+      "more": "Plus de filtres",
+      "searchPlaceholder": "Rechercher un nom ou un numéro",
+      "pickBody": "Les réponses partent de votre numéro connecté. Votre équipe voit la même boîte.",
+      "waitingNote": "Messages non lus des clients, les plus récents d’abord.",
+      "arrows": "parcourir la liste"
     }
   },
   "customers": {
@@ -755,6 +772,14 @@
         "tags": "les étiquettes",
         "custom_fields": "d'autres détails"
       }
+    },
+    "table": {
+      "customer": "Client",
+      "lead": "Prospect",
+      "consent": "Messages",
+      "lastMessage": "Dernier message",
+      "leadName": "Prospect",
+      "lastActivity": "Dernière activité"
     }
   },
   "homeWarnings": {
@@ -1191,7 +1216,9 @@
     "invitedByGone": "Invité par un compte fermé",
     "sentAt": "Envoyée {time}",
     "billingLink": "Voir les offres",
-    "askOwnerPlan": "Demandez au propriétaire de l'espace de changer d'offre."
+    "askOwnerPlan": "Demandez au propriétaire de l'espace de changer d'offre.",
+    "joinedAt": "A rejoint {time}",
+    "leftAt": "Parti {time}"
   },
   "settings": {
     "nav": {
@@ -1704,5 +1731,75 @@
       "PARTNER_APP_UNINSTALLED": "Wasla a été retiré du compte Meta de l'entreprise.",
       "unknown": "Meta a déconnecté ce numéro."
     }
+  },
+  "theme": {
+    "dark": "Thème sombre",
+    "label": "Thème",
+    "lightChoice": "Clair",
+    "darkChoice": "Sombre",
+    "systemChoice": "Selon le système"
+  },
+  "frame": {
+    "connected": "WhatsApp connecté",
+    "notConnected": "Aucun numéro connecté",
+    "connectHint": "Connectez WhatsApp pour commencer",
+    "numbers": "{count, plural, one {# numéro} many {# numéros} other {# numéros}}",
+    "notices": "Notifications",
+    "openInbox": "Ouvrir la boîte",
+    "nothingWaiting": "Rien en attente. Tous les messages sont lus.",
+    "loading": "Chargement…",
+    "loadError": "Chargement impossible.",
+    "new": "Nouveau",
+    "newLead": "Nouveau prospect",
+    "newInvite": "Inviter un collègue",
+    "newChannel": "Connecter un canal",
+    "newAgent": "Agent IA",
+    "newKnowledge": "Ajouter des connaissances",
+    "more": "Plus",
+    "search": "Rechercher clients, conversations, pages…",
+    "searchTitle": "Recherche",
+    "searching": "Recherche…",
+    "searchEmpty": "Aucun résultat.",
+    "pages": "Pages",
+    "conversations": "Conversations"
+  },
+  "dash": {
+    "morning": "Bonjour, <name></name>",
+    "afternoon": "Bon après-midi, <name></name>",
+    "evening": "Bonsoir, <name></name>",
+    "unread": "Messages non lus",
+    "unreadIn": "{count, plural, one {# conversation} many {# conversations} other {# conversations}}",
+    "allRead": "tout est lu",
+    "mine": "Qui vous sont attribuées",
+    "openLeads": "Prospects ouverts",
+    "board": "Étapes des prospects",
+    "boardLink": "Ouvrir les prospects",
+    "boardEmpty": "Personne ici",
+    "boardMore": "+{count} autres",
+    "boardAll": "Tout voir",
+    "moveFailed": "Le prospect n’a pas pu être déplacé. Réessayez.",
+    "whatsapp": "En attente de réponse",
+    "waitingCount": "{count} non lus",
+    "waitingNone": "Vous êtes à jour.",
+    "usageTitle": "Utilisation de la période",
+    "usageLine": "messages reçus",
+    "chart": "Messages",
+    "chartLine": "messages sur les {days} derniers jours",
+    "range": "Période",
+    "days14": "2 semaines",
+    "days30": "30 jours",
+    "day": "Jour",
+    "received": "Reçus",
+    "sent": "Envoyés",
+    "ownerless": "Prospects sans responsable",
+    "ownerlessNone": "Chaque prospect ouvert a un responsable.",
+    "agents": "Agents IA",
+    "agentsNone": "Aucun agent.",
+    "answers": "Répond aux clients",
+    "activity": "Activité de l’équipe",
+    "activityLink": "Ouvrir le journal d’activité",
+    "activityNone": "Rien pour l’instant.",
+    "open": "Ouvrir",
+    "totalLeads": "sur {count} au total"
   }
 }

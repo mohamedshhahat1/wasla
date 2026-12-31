@@ -4,11 +4,12 @@
  * builds, so a role that may not act gets no control (absent, not disabled). Role tokens only;
  * names and addresses in <bdi>; times passed in, never read from a clock here.
  */
-import { CircleAlert, Clock, ShieldCheck, UserRound } from "lucide-react";
+import { CircleAlert, Clock, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { Avatar } from "./inbox";
 
 /* ----------------------------------------------------------------- roles */
 
@@ -77,12 +78,7 @@ export function MemberRow({
       )}
     >
       <div className="flex min-w-0 items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary-subtle text-text-muted"
-        >
-          <Icon icon={UserRound} name="UserRound" size={18} />
-        </span>
+        <Avatar name={name} />
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
             <span
@@ -215,6 +211,8 @@ export interface SettingsNavItem {
   key: string;
   href: string;
   label: string;
+  icon?: LucideIcon;
+  iconName?: string;
 }
 
 /**
@@ -226,9 +224,12 @@ export function SettingsNav({
   items,
   current,
   renderLink,
+  variant = "card",
 }: {
   label: string;
   items: readonly SettingsNavItem[];
+  /** `card`: the list beside the page; `tabs`: a pill of two or three pages over it. */
+  variant?: "card" | "tabs";
   current: string | null;
   renderLink: (props: {
     href: string;
@@ -239,7 +240,14 @@ export function SettingsNav({
 }) {
   return (
     <nav aria-label={label} data-settings-nav="">
-      <ul className="m-0 flex list-none flex-wrap gap-1 p-0 md:flex-col">
+      <ul
+        className={cn(
+          "wasla-strip m-0 flex list-none gap-1",
+          variant === "tabs"
+            ? "w-fit max-w-full rounded-full bg-secondary-subtle p-1"
+            : "rounded-xl border border-border bg-surface p-3 shadow-sm md:flex-col",
+        )}
+      >
         {items.map((item) => {
           const active = item.key === current;
           return (
@@ -247,12 +255,24 @@ export function SettingsNav({
               {renderLink({
                 href: item.href,
                 className: cn(
-                  "flex min-h-target items-center rounded-md px-3 text-md no-underline focus-visible:outline-2 focus-visible:outline-offset-2",
+                  "flex items-center gap-3 whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-offset-2",
+                  variant === "tabs"
+                    ? "min-h-8 rounded-full px-4 text-xs font-strong"
+                    : "min-h-nav-item rounded-nav px-4 text-control font-semibold",
                   active
-                    ? "bg-secondary-subtle font-semibold text-text"
-                    : "text-text-muted hover:bg-surface-sunken hover:text-text",
+                    ? variant === "tabs"
+                      ? "bg-surface-raised text-text shadow-sm"
+                      : "bg-info-subtle text-primary"
+                    : "text-text-muted hover:text-text",
                 ),
-                children: item.label,
+                children: (
+                  <>
+                    {item.icon ? (
+                      <Icon icon={item.icon} name={item.iconName ?? "Icon"} size={18} />
+                    ) : null}
+                    {item.label}
+                  </>
+                ),
                 ...(active ? { "aria-current": "page" as const } : {}),
               })}
             </li>

@@ -13,7 +13,11 @@ interface Module {
   classifier(palette: unknown[]): (r: number, g: number, b: number) => string;
   shares(image: { width: number; height: number; data: Uint8Array }, classify: unknown): Shares;
   screenProblems(name: string, shares: Shares): string[];
-  averageProblems(rows: Array<{ name: string; shares: Shares }>): {
+  averageProblems(
+    rows: Array<{ name: string; shares: Shares }>,
+    bands?: unknown,
+    width?: string,
+  ): {
     average: Shares;
     problems: string[];
   };
@@ -40,13 +44,16 @@ describe("measure-colour-roles (VQ-03)", async () => {
   const classify = mod.classifier(mod.loadPalette());
 
   it("classifies the token colours by role", () => {
-    expect(classify(0xff, 0xff, 0xff)).toBe("dominant"); // surface white
-    expect(classify(0xf4, 0xf8, 0xfe)).toBe("dominant"); // canvas blue-50
-    expect(classify(0x12, 0x2f, 0x5e)).toBe("secondary"); // brand blue-900
-    expect(classify(0xe4, 0xee, 0xfc)).toBe("secondary"); // secondary-subtle blue-100
-    expect(classify(0x1c, 0x5f, 0xc2)).toBe("accent"); // primary blue-600
+    expect(classify(0xff, 0xff, 0xff)).toBe("dominant"); // surface-raised white
+    expect(classify(0xee, 0xf1, 0xf5)).toBe("dominant"); // canvas
+    expect(classify(0xfb, 0xfc, 0xfd)).toBe("dominant"); // card surface
+    expect(classify(0x0c, 0x26, 0x4d)).toBe("secondary"); // the sidebar (brand)
+    expect(classify(0xd0, 0xe2, 0xfe)).toBe("secondary"); // the current entry's pill
+    expect(classify(0x09, 0x4a, 0xa3)).toBe("accent"); // primary
+    expect(classify(0x1c, 0x5f, 0xc2)).toBe("accent"); // action
     expect(classify(0xb4, 0x23, 0x18)).toBe("status"); // danger
-    expect(classify(0x0a, 0x1a, 0x35)).toBe("text"); // text blue-950
+    expect(classify(0x2f, 0x74, 0xd6)).toBe("data"); // chart-1
+    expect(classify(0x0e, 0x1e, 0x39)).toBe("text"); // text
     expect(classify(0x80, 0x00, 0x80)).toBe("other"); // a violet no token has
   });
 
@@ -105,14 +112,33 @@ describe("measure-colour-roles (VQ-03)", async () => {
     expect(mod.screenProblems("form-error-1280.png", red)).toEqual([]);
   });
 
-  it("checks the averages against the bands", () => {
-    const good = { dominant: 60, secondary: 30, accent: 10, status: 0, textOther: 10 };
-    const flat = { dominant: 95, secondary: 3, accent: 2, status: 0, textOther: 10 };
-    expect(mod.averageProblems([{ name: "a.png", shares: good }]).problems).toEqual([]);
-    expect(mod.averageProblems([{ name: "b.png", shares: flat }]).problems).toHaveLength(3);
-    const loud = { dominant: 50, secondary: 30, accent: 20, status: 0, textOther: 10 };
-    expect(mod.averageProblems([{ name: "c.png", shares: loud }]).problems).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^average accent/)]),
-    );
+  it("checks the averages against each width's bands (ADR-206)", async () => {
+    const { BANDS } = (await import(script)) as {
+      BANDS: { average: Record<string, Record<string, [number, number]>> };
+    };
+    const mid = (width: string, role: string) => {
+      const [lo, hi] = BANDS.average[width]![role]!;
+      return (lo + hi) / 2;
+    };
+    for (const width of ["1280", "390"]) {
+      const good = {
+        dominant: mid(width, "dominant"),
+        secondary: mid(width, "secondary"),
+        accent: mid(width, "accent"),
+        status: 0,
+        textOther: 10,
+      };
+      expect(mod.averageProblems([{ name: "a.png", shares: good }], BANDS, width).problems).toEqual(
+        [],
+      );
+      const flat = { dominant: 100, secondary: 0, accent: 0, status: 0, textOther: 10 };
+      expect(
+        mod.averageProblems([{ name: "b.png", shares: flat }], BANDS, width).problems,
+      ).toHaveLength(3);
+      const loud = { dominant: 50, secondary: 25, accent: 25, status: 0, textOther: 10 };
+      expect(mod.averageProblems([{ name: "c.png", shares: loud }], BANDS, width).problems).toEqual(
+        expect.arrayContaining([expect.stringMatching(/^average accent/)]),
+      );
+    }
   });
 });
