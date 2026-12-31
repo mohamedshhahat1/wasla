@@ -57,6 +57,7 @@ import {
 import { contactHref } from "../../lib/customers/view";
 import { leadKey } from "../../lib/inbox/keys";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
+import { loadMore, type PagedList } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -434,16 +435,12 @@ export function LeadDetail({ id }: { id: string }) {
   const noteRows = notes.data?.pages.flatMap((page) => page.items) ?? [];
   const activityRows = activity.data?.pages.flatMap((page) => page.items) ?? [];
   const custom = Object.entries((data.custom_fields ?? {}) as Record<string, unknown>);
-  const more = (query: {
-    hasNextPage: boolean;
-    isFetchingNextPage: boolean;
-    fetchNextPage: () => unknown;
-  }) =>
+  const more = (query: PagedList & { hasNextPage: boolean; isFetchingNextPage: boolean }) =>
     query.hasNextPage ? (
       <Button
         variant="secondary"
         busy={query.isFetchingNextPage}
-        onClick={() => void query.fetchNextPage()}
+        onClick={() => void loadMore(query)}
       >
         {t("loadMore")}
       </Button>

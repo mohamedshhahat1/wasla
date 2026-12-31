@@ -49,7 +49,6 @@ import {
 } from "@wasla/ui";
 
 import { focusIfLost } from "../../lib/focus";
-import { NEXT_PAGE_KEEPS_REFETCH } from "../../lib/inbox/live";
 import {
   basesKey,
   baseKey,
@@ -80,6 +79,7 @@ import {
   parseDocumentsView,
   type DocumentsView,
 } from "../../lib/knowledge/view";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import {
   codeOf,
@@ -753,7 +753,7 @@ function BaseScreen({ id }: { id: string }) {
           <Button
             variant="secondary"
             busy={documents.isFetchingNextPage}
-            onClick={() => void documents.fetchNextPage(NEXT_PAGE_KEEPS_REFETCH)}
+            onClick={() => void loadMore(documents)}
           >
             {t("loadMore")}
           </Button>

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 
 import { EVENT_TYPES, queryKey, type QueryScope } from "@wasla/api-client";
@@ -28,6 +28,7 @@ import {
   trustedOrigin,
   type SdkSource,
 } from "../lib/embedded-signup";
+import { createQueryClient } from "../lib/query-client";
 import { handleFrame } from "../lib/stream-handlers";
 import { EMBEDDED_SIGNUP_ROUTE, embeddedSignupCsp } from "../proxy";
 
@@ -340,7 +341,7 @@ describe("OS-05: the stream's two new frames", () => {
   function openPage() {
     const scope: QueryScope = { workspaceId: "w1", sessionGeneration: 1 };
     const id = "2f350c25-4ada-4cbf-8a6f-f0cfab8b9df9";
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const queryClient = createQueryClient();
     const answers: ((value: string) => void)[] = [];
     const observer = new QueryObserver<string>(queryClient, {
       queryKey: queryKey(scope, "whatsapp-onboarding", { id }),
@@ -371,10 +372,12 @@ describe("OS-05: the stream's two new frames", () => {
     const { answers, observer, close, update } = openPage();
     update();
     update();
-    await vi.waitFor(() => expect(answers.length).toBeGreaterThan(1));
-    answers.forEach((answer, index) => answer(index === answers.length - 1 ? "last" : "older"));
+    answers[0]?.("older");
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]?.("last");
     await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("last"));
     expect(observer.getCurrentResult().isFetching).toBe(false);
+    expect(answers).toHaveLength(2);
     close();
   });
 

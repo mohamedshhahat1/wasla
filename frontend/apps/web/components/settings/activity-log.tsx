@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiError, unwrap, type components } from "@wasla/api-client";
 import { ActivityRow, Button, Card, EmptyState, ErrorState } from "@wasla/ui";
 
+import { loadMore } from "../../lib/load-more";
 import { changesOf, hasWords, mergePages, nextUntil } from "../../lib/team/activity";
 import { activityKey, workspaceKey } from "../../lib/team/keys";
 import { isAdminRole } from "../../lib/team/rules";
@@ -157,7 +158,7 @@ export function ActivityLog() {
             <Button
               variant="secondary"
               {...busyProps(pages.isFetchingNextPage)}
-              onClick={() => !pages.isFetchingNextPage && void pages.fetchNextPage()}
+              onClick={() => !pages.isFetchingNextPage && void loadMore(pages)}
               data-action="load-more"
             >
               {t("activity.more")}

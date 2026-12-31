@@ -38,6 +38,7 @@ import {
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey, gapsKey, settingsKey } from "../../lib/knowledge/keys";
 import { knowledgeBaseHref } from "../../lib/knowledge/view";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, rowLink, useCounter, useIsAdmin, useNumber, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -552,7 +553,7 @@ function KnowledgeScreen() {
               <Button
                 variant="secondary"
                 busy={bases.isFetchingNextPage}
-                onClick={() => void bases.fetchNextPage()}
+                onClick={() => void loadMore(bases)}
               >
                 {t("loadMore")}
               </Button>

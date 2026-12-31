@@ -7,6 +7,7 @@ import { queryKey, type QueryKey, type QueryScope } from "@wasla/api-client";
 export const INBOX = "inbox";
 export const CONVERSATION = "conversation";
 export const MESSAGES = "messages";
+export const TICKS = "message-ticks";
 export const LEAD = "lead";
 export const MEMBERS = "workspace-members";
 export const CONNECTIONS = "channel-connections";
@@ -17,6 +18,7 @@ export const conversationKey = (scope: QueryScope, id: string): QueryKey =>
   queryKey(scope, CONVERSATION, { id });
 export const messagesKey = (scope: QueryScope, id: string): QueryKey =>
   queryKey(scope, MESSAGES, { id });
+export const ticksKey = (scope: QueryScope, id: string): QueryKey => queryKey(scope, TICKS, { id });
 export const leadKey = (scope: QueryScope, id: string): QueryKey => queryKey(scope, LEAD, { id });
 export const membersKey = (scope: QueryScope): QueryKey => queryKey(scope, MEMBERS);
 export const connectionsKey = (scope: QueryScope): QueryKey => queryKey(scope, CONNECTIONS);

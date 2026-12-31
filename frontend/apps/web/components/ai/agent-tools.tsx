@@ -18,6 +18,7 @@ import { knowledgeScopeConfig } from "../../lib/ai/agent-form";
 import { agentsKey, agentToolsKey, availableToolsKey } from "../../lib/ai/keys";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey } from "../../lib/knowledge/keys";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -151,7 +152,7 @@ function ScopeEditor({
             <Button
               variant="ghost"
               busy={bases.isFetchingNextPage}
-              onClick={() => void bases.fetchNextPage()}
+              onClick={() => void loadMore(bases)}
             >
               {t("scope.more")}
             </Button>

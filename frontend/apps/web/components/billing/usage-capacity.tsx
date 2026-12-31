@@ -17,6 +17,7 @@ import { BarSeries, Button, Card, linkClasses, UsageMeter } from "@wasla/ui";
 
 import { limitAmount } from "../../lib/billing/limits";
 import { isZero } from "../../lib/billing/money";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { busyProps } from "../team/screen-head";
@@ -314,7 +315,7 @@ function CapacityScreen() {
                   variant="secondary"
                   className="mt-3"
                   {...busyProps(purchases.isFetchingNextPage)}
-                  onClick={() => !purchases.isFetchingNextPage && void purchases.fetchNextPage()}
+                  onClick={() => !purchases.isFetchingNextPage && void loadMore(purchases)}
                   data-action="more-purchases"
                 >
                   {t("purchases.more")}

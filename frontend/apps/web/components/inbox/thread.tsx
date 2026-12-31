@@ -36,6 +36,7 @@ import { mayMarkRead, READ_DEBOUNCE_MS } from "../../lib/inbox/live";
 import { dedupeById, type PendingSend } from "../../lib/inbox/send-queue";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
 import { clockTime, dayLabel, fullTime, threadItems } from "../../lib/inbox/time";
+import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
@@ -155,11 +156,15 @@ export function Thread({
   const [newCount, setNewCount] = useState(0);
   const firstLoad = useRef(true);
   const lastNewest = useRef<string | null>(null);
+  const lastCount = useRef(0);
   const prepend = useRef<{ height: number; top: number } | null>(null);
 
   useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
+    // What the customer wrote just before a reply comes in above it: the newest stays the same.
+    const grew = drawn.length > lastCount.current;
+    lastCount.current = drawn.length;
     if (prepend.current) {
       node.scrollTop = node.scrollHeight - prepend.current.height + prepend.current.top;
       prepend.current = null;
@@ -169,9 +174,10 @@ export function Thread({
     if (firstLoad.current && drawn.length) {
       node.scrollTop = node.scrollHeight;
       firstLoad.current = false;
-    } else if (newest !== lastNewest.current) {
-      if (atBottom) node.scrollTop = node.scrollHeight;
-      else if (drawn.at(-1)?.side === "in") setNewCount((count) => count + 1);
+    } else if (atBottom && (grew || newest !== lastNewest.current)) {
+      node.scrollTop = node.scrollHeight;
+    } else if (newest !== lastNewest.current && drawn.at(-1)?.side === "in") {
+      setNewCount((count) => count + 1);
     }
     lastNewest.current = newest;
   }, [drawn, atBottom]);
@@ -184,11 +190,11 @@ export function Thread({
     if (near) setNewCount(0);
   };
 
-  const loadEarlier = () => {
-    const node = box.current;
-    if (node) prepend.current = { height: node.scrollHeight, top: node.scrollTop };
-    void history.fetchNextPage();
-  };
+  const loadEarlier = () =>
+    void loadMore(history, () => {
+      const node = box.current;
+      if (node) prepend.current = { height: node.scrollHeight, top: node.scrollTop };
+    });
 
   // IL-07: mark read once the newest message is in view in a visible tab.
   const newestServer = loaded.at(-1)?.id ?? null;
