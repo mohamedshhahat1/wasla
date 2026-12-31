@@ -29,7 +29,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.campaigns.services.campaign_results import attribute_opt_out
+from app.modules.contacts import ports
 from app.modules.contacts.models.consent import (
     ConsentAction,
     ContactChannelConsent,
@@ -41,7 +41,6 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
-from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 
@@ -187,16 +186,14 @@ async def record_opt_out(
         actor_user_id=actor_user_id,
     )
     # The automatic reminders on that channel stop with it (FUS-06), in this
-    # transaction. Imported here: the sequence service reads consent.
-    from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-
-    await SequenceService(session, tenant_id=tenant_id).stop_contact(
-        contact_id, SequenceEndReason.OPTED_OUT, channel=channel.value
+    # transaction.
+    await ports.stop_reminders()(
+        session, tenant_id=tenant_id, contact_id=contact_id, channel=channel
     )
     if source is OptOutSource.CUSTOMER:
         # The customer's own refusal soon after a campaign reached them
         # (PG-10); a colleague's note is not the campaign's result.
-        await attribute_opt_out(session, tenant_id=tenant_id, contact_id=contact_id, at=at)
+        await ports.credit_opt_out()(session, tenant_id=tenant_id, contact_id=contact_id, at=at)
     logger.info(
         "campaign.opt_out_recorded",
         extra={

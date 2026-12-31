@@ -9,7 +9,10 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpDeferReason, FollowUpStatus
+from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
+from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.shared.channel import Channel
 
 
 async def release_follow_up_quiet_waits(
@@ -49,4 +52,17 @@ async def cancel_for_connection(
     )
 
 
-__all__ = ["cancel_for_connection", "release_follow_up_quiet_waits"]
+async def stop_for_opt_out(
+    session: AsyncSession, *, tenant_id: uuid.UUID, contact_id: uuid.UUID, channel: Channel
+) -> int:
+    """End the sequences to somebody who opted out of `channel` (FUS-06); how many."""
+    return await SequenceService(session, tenant_id=tenant_id).stop_contact(
+        contact_id, SequenceEndReason.OPTED_OUT, channel=channel.value
+    )
+
+
+__all__ = [
+    "cancel_for_connection",
+    "release_follow_up_quiet_waits",
+    "stop_for_opt_out",
+]

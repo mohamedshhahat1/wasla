@@ -10,10 +10,12 @@ from __future__ import annotations
 from app.modules.agents import limits as agent_limits
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
+from app.modules.campaigns.services.campaign_results import attribute_opt_out
 from app.modules.channels import limits as channel_limits
 from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.contacts import ports as contacts
 from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.media import limits as media_limits
 from app.modules.workspaces import ports as workspaces
@@ -34,6 +36,9 @@ def install() -> None:
 
     channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
     channels.cancel_waiting_follow_ups.fill(follow_up_reactions.cancel_for_connection)
+
+    contacts.stop_reminders.fill(follow_up_reactions.stop_for_opt_out)
+    contacts.credit_opt_out.fill(attribute_opt_out)
 
     workspaces.release_quiet_campaigns.fill(campaign_reactions.release_quiet_waits)
     workspaces.release_quiet_follow_ups.fill(follow_up_reactions.release_follow_up_quiet_waits)
