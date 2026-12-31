@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final, cast
 
-from sqlalchemy import ColumnElement, CursorResult, and_, func, or_, select, update
+from sqlalchemy import ColumnElement, CursorResult, ScalarSelect, and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.modules.agents.models.agent_turn import (
@@ -510,6 +510,26 @@ class EngagedTurnSweep(BaseRepository[AgentTurn]):
         if not count or oldest is None:
             return 0, 0.0
         return int(count), max((datetime.now(UTC) - oldest).total_seconds(), 0.0)
+
+
+def ai_turns_held(
+    tenant_id: uuid.UUID, *, since: datetime, until: datetime, newer_than: datetime
+) -> ScalarSelect[Any]:
+    """The turns holding a unit of the allowance (ENT-03): taken inside a usage cycle, in time.
+
+    SQL rather than a number: the allowance check reads it in the statement
+    that reads the cycle's usage.
+    """
+    return (
+        select(func.count())
+        .select_from(AgentTurn)
+        .where(AgentTurn.tenant_id == tenant_id)
+        .where(AgentTurn.charge_state == AITurnChargeState.HELD)
+        .where(AgentTurn.held_at >= since)
+        .where(AgentTurn.held_at < until)
+        .where(AgentTurn.held_at > newer_than)
+        .scalar_subquery()
+    )
 
 
 class ExpiredHoldSweep(BaseRepository[AgentTurn]):

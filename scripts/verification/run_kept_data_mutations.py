@@ -219,7 +219,7 @@ MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         "M-E08",
         "expired holds keep counting (regression)",
-        (Edit(ENTITLEMENTS, "            .where(AgentTurn.held_at > now - self._hold_ttl)\n", ""),),
+        (Edit(TURNS, "        .where(AgentTurn.held_at > newer_than)\n", ""),),
         (f"{CHARGING}::test_an_expired_hold_stops_counting_and_is_released_by_the_sweep",),
     ),
 )

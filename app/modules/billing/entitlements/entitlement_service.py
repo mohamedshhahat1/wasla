@@ -53,8 +53,7 @@ from typing import Any, Final
 from sqlalchemy import Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.models.agent import Agent
-from app.modules.agents.models.agent_turn import AgentTurn, AITurnChargeState
+from app.modules.billing import ports
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity
 from app.modules.billing.entitlements.entitlement_terms import (
     LEGACY_CHANNEL_TYPES,
@@ -470,15 +469,8 @@ class EntitlementService:
         # A hold counts only inside the usage cycle it was taken in, and only
         # until its TTL: a hold whose worker died stops counting by the clock,
         # not when the sweep gets round to it.
-        held = (
-            select(func.count())
-            .select_from(AgentTurn)
-            .where(AgentTurn.tenant_id == self._tenant_id)
-            .where(AgentTurn.charge_state == AITurnChargeState.HELD)
-            .where(AgentTurn.held_at >= since)
-            .where(AgentTurn.held_at < until)
-            .where(AgentTurn.held_at > now - self._hold_ttl)
-            .scalar_subquery()
+        held = ports.ai_turns_held()(
+            self._tenant_id, since=since, until=until, newer_than=now - self._hold_ttl
         )
         row = (await self._session.execute(select(used, held))).one()
         return int(row[0]), int(row[1])
@@ -914,11 +906,7 @@ class EntitlementService:
             case LimitKey.CHANNEL_CONNECTIONS:
                 return sum((await self.active_connections()).values())
             case LimitKey.AGENTS:
-                statement = (
-                    select(func.count())
-                    .select_from(Agent)
-                    .where(Agent.tenant_id == self._tenant_id)
-                )
+                statement = select(ports.agents_in_use()(self._tenant_id))
             case LimitKey.TEAM_MEMBERS:
                 # Active members plus the open invitations that will become
                 # members: an invitation reserves its seat (BILL-08). Counting

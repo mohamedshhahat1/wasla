@@ -89,6 +89,8 @@ def module_name(path: str) -> str:
 #: Reaches ports by its imports, and never asks one.
 ASKS_NO_PORT: Final = {
     "app/workers/health.py": "reads the workers' heartbeats from Redis",
+    "scripts/omnichannel_invariants.py": "reads the database with SQL of its own",
+    "scripts/rag_invariants.py": "reads the database with SQL of its own",
 }
 
 

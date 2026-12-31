@@ -35,9 +35,9 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.repositories.agent_turn_repository import ExpiredHoldSweep
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing import ports
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
@@ -464,8 +464,8 @@ class BillingWorker:
         """
         ttl = timedelta(seconds=self._settings.ai_turn_hold_ttl_seconds)
         async with self._database.session() as session:
-            released = await ExpiredHoldSweep(session).release_expired(
-                held_before=now - ttl, now=now, limit=self._claim_limit
+            released = await ports.release_expired_holds()(
+                session, held_before=now - ttl, now=now, limit=self._claim_limit
             )
         if released:
             logger.warning(

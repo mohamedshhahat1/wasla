@@ -7,11 +7,17 @@ left empty stops the process there, rather than at the first request to need it.
 
 from __future__ import annotations
 
+from app.modules.agents import limits as agent_limits
+from app.modules.billing import ports as billing
 from app.shared.ports import Port, PortNotFilledError
 
 
 def install() -> None:
     """Give every declared port its implementation, and refuse to go on without one."""
+    billing.agents_in_use.fill(agent_limits.agents_in_use)
+    billing.ai_turns_held.fill(agent_limits.ai_turns_held)
+    billing.release_expired_holds.fill(agent_limits.release_expired_holds)
+
     empty = [port.name for port in Port.declared if not port.is_filled]
     if empty:
         raise PortNotFilledError(f"No implementation for: {', '.join(sorted(empty))}.")

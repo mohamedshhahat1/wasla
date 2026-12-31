@@ -29,6 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.db.models  # noqa: F401 - registers every table
+from app.bootstrap.wiring import install as install_ports
 
 if TYPE_CHECKING:
     import uuid
@@ -155,6 +156,7 @@ async def run(argv: list[str]) -> dict[str, object]:
 
 
 def main(argv: list[str]) -> None:
+    install_ports()
     print(json.dumps(asyncio.run(run(argv))))  # noqa: T201 - this script's output is its interface
 
 

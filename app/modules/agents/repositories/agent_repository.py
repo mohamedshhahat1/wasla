@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, ScalarSelect, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.models.agent import (
@@ -209,3 +209,13 @@ async def knowledge_unreachable(session: AsyncSession, *, tenant_id: uuid.UUID) 
         )
     )
     return bool(found)
+
+
+def agents_in_use(tenant_id: uuid.UUID) -> ScalarSelect[Any]:
+    """How many agents a workspace has configured, a draft included; SQL, for one statement."""
+    return (
+        select(func.count())
+        .select_from(Agent)
+        .where(Agent.tenant_id == tenant_id)
+        .scalar_subquery()
+    )
