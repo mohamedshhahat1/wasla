@@ -8707,7 +8707,8 @@ structure and draw in the new tokens.
 
 1. *The licence.* The owner bought the Tend template licence on 2026-11-15. All of Wasla's code is written in this
    repository; the template's CSS, JavaScript, markup, images and icons are never copied in. What is taken is the design
-   (layout, type, shape, depth, motion), read from the live demo. The purchase is the owner's record; no template file
+   (layout, type, shape, depth, motion), read from the live demo and, for item 8, from the source of the
+   owner's local demo project (its arrangement and measurements; no code was copied). The purchase is the owner's record; no template file
    enters `frontend/` or the licence check (`licence-policy.json` covers packages, and none is added from the template).
 2. *Colours.* Each template colour keeps its lightness and contrast and moves to Wasla's hue (OKLCH h ≈ 259; HSL
    205-225, which `tokens.test.ts` holds). Saturated colours keep their relative chroma, near-neutrals their absolute
