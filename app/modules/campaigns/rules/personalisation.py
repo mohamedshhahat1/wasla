@@ -26,7 +26,6 @@ characters is sent the fallbacks instead, and the row records it.
 from __future__ import annotations
 
 import re
-import unicodedata
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
@@ -35,12 +34,12 @@ from typing import Any, Final
 
 from app.modules.channels.models.whatsapp_template import PLACEHOLDER
 from app.modules.leads.models import LeadStatus
+from app.shared.text.one_line import one_line
 
 #: Meta's limit on a template body ("Template components", read 2026-10-16).
 META_BODY_MAX_CHARS: Final = 1024
 #: A custom field key a mapping may name.
 MAX_CUSTOM_FIELD_KEY_LENGTH: Final = 100
-_SPACES: Final = re.compile(r"[ \t\r\n]+")
 
 
 class ParameterSource(StrEnum):
@@ -102,16 +101,6 @@ class Mapping:
     def default(self) -> str:
         """What is sent when there is no person to resolve for: the constant or the fallback."""
         return (self.value if self.source is ParameterSource.CONSTANT else self.fallback) or ""
-
-
-def normalise(value: Any) -> str:
-    """PER-05: one line, single spaces, no control characters, trimmed."""
-    if value is None:
-        return ""
-    text = str(value)
-    text = _SPACES.sub(" ", text)
-    text = "".join(char for char in text if unicodedata.category(char) != "Cc")
-    return text.strip()
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,9 +184,9 @@ def _resolve(
     values: list[str] = []
     fell_back: list[int] = []
     for index, mapping in enumerate(mappings):
-        value = normalise(raw_value(mapping, facts))
+        value = one_line(raw_value(mapping, facts))
         if mapping.personal and (not value or len(value) > max_chars):
-            value = normalise(mapping.fallback)
+            value = one_line(mapping.fallback)
             fell_back.append(index)
         values.append(value)
     return tuple(values), tuple(fell_back)
@@ -229,7 +218,7 @@ def resolve(
     header_values, header_fallbacks = _resolve(header, facts, max_chars=max_chars)
     too_long = len(fill(body_text, body_names, body_values)) > META_BODY_MAX_CHARS
     if too_long:
-        body_values = tuple(normalise(mapping.default()) for mapping in body)
+        body_values = tuple(one_line(mapping.default()) for mapping in body)
         body_fallbacks = tuple(index for index, mapping in enumerate(body) if mapping.personal)
     return Rendered(
         contact_id=facts.contact_id,
@@ -250,7 +239,6 @@ __all__ = [
     "PersonFacts",
     "Rendered",
     "fill",
-    "normalise",
     "raw_value",
     "resolve",
 ]

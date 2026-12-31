@@ -12,9 +12,9 @@ from app.modules.campaigns.rules.personalisation import (
     PersonFacts,
     Rendered,
     fill,
-    normalise,
     resolve,
 )
+from app.shared.text.one_line import one_line
 
 NAME = Mapping(ParameterSource.CONTACT_DISPLAY_NAME, fallback="friend")
 SALE = Mapping(ParameterSource.CONSTANT, value="spring")
@@ -24,11 +24,11 @@ def _facts(**fields: object) -> PersonFacts:
     return PersonFacts(contact_id=uuid.uuid4(), **fields)  # type: ignore[arg-type]
 
 
-def test_normalise_makes_one_trimmed_line_without_control_characters() -> None:
-    assert normalise("  a\nb\r\nc\t\td          e \x00\x07 ") == "a b c d e"
-    assert normalise(None) == ""
-    assert normalise("\n\t ") == ""
-    assert normalise("محمد") == "محمد"
+def test_one_line_makes_one_trimmed_line_without_control_characters() -> None:
+    assert one_line("  a\nb\r\nc\t\td          e \x00\x07 ") == "a b c d e"
+    assert one_line(None) == ""
+    assert one_line("\n\t ") == ""
+    assert one_line("محمد") == "محمد"
 
 
 def test_a_missing_empty_or_long_value_is_the_fallback() -> None:

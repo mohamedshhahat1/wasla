@@ -80,7 +80,6 @@ from app.modules.campaigns.rules.personalisation import (
     PersonFacts,
     Rendered,
     fill,
-    normalise,
     raw_value,
     resolve,
 )
@@ -175,6 +174,7 @@ from app.shared.observability.telemetry import (
 )
 from app.shared.security.crypto import CredentialDecryptionError
 from app.shared.storage.storage import MediaStorage, StorageError
+from app.shared.text.one_line import one_line
 
 logger = get_logger(__name__)
 
@@ -902,7 +902,7 @@ class CampaignService:
                     "when": {
                         "field": source.value,
                         "key": key if source is ParameterSource.LEAD_CUSTOM_FIELD else None,
-                        "equals": normalise(when.get("equals")),
+                        "equals": one_line(when.get("equals")),
                     },
                     "header_media_id": str(asset.id),
                 }
@@ -935,7 +935,7 @@ class CampaignService:
                     )
                 checked.append(Mapping(source=mapping.source, value=mapping.value))
                 continue
-            fallback = normalise(mapping.fallback)
+            fallback = one_line(mapping.fallback)
             if not fallback:
                 raise ValidationError(
                     "A value taken from the contact or the lead needs a fallback for people "
@@ -3761,7 +3761,7 @@ def header_file_for(campaign: Campaign, facts: PersonFacts) -> uuid.UUID | None:
         value = raw_value(mapping, facts)
         if (
             value is not None
-            and normalise(value).casefold() == str(when.get("equals", "")).casefold()
+            and one_line(value).casefold() == str(when.get("equals", "")).casefold()
         ):
             return uuid.UUID(str(rule["header_media_id"]))
     return campaign.header_media_id

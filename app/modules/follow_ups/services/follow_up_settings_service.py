@@ -19,7 +19,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
-from app.modules.campaigns.rules.personalisation import normalise
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.follow_ups.models.follow_up_settings import (
     DEFAULT_CHANNEL_TYPES,
@@ -35,6 +34,7 @@ from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, ValidationError
+from app.shared.text.one_line import one_line
 
 STEPS_REQUIRED_CODE: Final = "follow_up_steps_required"
 CHANNELS_REQUIRED_CODE: Final = "follow_up_channels_required"
@@ -258,7 +258,7 @@ def clean_guidance(value: str | None) -> str | None:
     """A reminder's instruction as stored: one line, no control characters (PER-05)."""
     if value is None:
         return None
-    text = normalise(value)
+    text = one_line(value)
     return text or None
 
 

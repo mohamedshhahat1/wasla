@@ -1,7 +1,6 @@
 {
  "R1": {},
  "R2": {
-  "app/modules/follow_ups/services/follow_up_settings_service.py | follow_ups -> campaigns | app.modules.campaigns.rules.personalisation:normalise": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.enums:TenantStatus": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.membership:Membership": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.tenant:Tenant": 1,
