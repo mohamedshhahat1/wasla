@@ -39,6 +39,7 @@ from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing import ports
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
+from app.modules.billing.entitlements.channel_fit import needs_reduction
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
@@ -59,6 +60,7 @@ from app.modules.billing.repositories.billing_repository import (
 from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
 from app.modules.billing.repositories.topup_repository import PlatformTopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
+from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
 from app.modules.billing.services.payment_token_service import PaymentTokenProtector
@@ -68,11 +70,6 @@ from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
 from app.modules.campaigns.models.campaign import CampaignStopReason
 from app.modules.campaigns.services.campaign_service import CampaignService
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions, needs_reduction
-from app.modules.channels.models.channel_capacity import CapacityReductionCause
-from app.modules.channels.repositories.channel_capacity_repository import (
-    PlatformCapacityReductionRepository,
-)
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.modules.workspaces.services.owner_notices import OwnerNotices
@@ -117,15 +114,16 @@ class _Batch(Protocol):
     def __call__(self, *, now: datetime) -> Awaitable[int]: ...
 
 
-# How far ahead of an automatic fallback its owners are warned (ENT-14).
-CAPACITY_WARNING_AHEAD: Final = timedelta(hours=48)
-
 # Both dunning thresholds are configuration (ADR-061). These names survive as
 # the defaults a caller gets when it constructs the worker without settings,
 # which is what the older tests do; `runner.py` builds it from `Settings`, so a
 # deployment changes the numbers rather than the code.
 GRACE_DAYS: Final = 7
 SUSPEND_AFTER_DAYS: Final = 30
+
+
+# How far ahead of an automatic fallback its owners are warned (ENT-14).
+CAPACITY_WARNING_AHEAD: Final = timedelta(hours=48)
 
 
 class BillingWorker:
@@ -540,8 +538,8 @@ class BillingWorker:
             )
         return len(keys)
 
-    def _reductions(self, session: AsyncSession, tenant_id: uuid.UUID) -> ChannelCapacityReductions:
-        return ChannelCapacityReductions(
+    def _reductions(self, session: AsyncSession, tenant_id: uuid.UUID) -> ports.CapacityReductions:
+        return ports.capacity_reductions()(
             session,
             tenant_id=tenant_id,
             default_plan_code=self._settings.default_plan_code,
@@ -557,9 +555,7 @@ class BillingWorker:
         it is (ENT-16).
         """
         async with self._database.session() as session:
-            due = await PlatformCapacityReductionRepository(session).due(
-                now=now, limit=self._claim_limit
-            )
+            due = await ports.due_reductions()(session, now=now, limit=self._claim_limit)
         handled = 0
         for reduction_id, tenant_id in due:
             async with self._database.session() as session:
@@ -580,47 +576,28 @@ class BillingWorker:
         sent = 0
         async with self._database.session() as session:
             notices = OwnerNotices(session, self._settings)
-            reductions = PlatformCapacityReductionRepository(session)
             tenants = TenantRepository(session)
-            for reduction in await reductions.claim_unnotified(limit=self._claim_limit):
-                tenant = await tenants.get_by_id(reduction.tenant_id)
-                await notices.enqueue(
-                    tenant_id=reduction.tenant_id,
-                    template=EmailTemplate.CHANNEL_CAPACITY_REDUCTION_STARTED,
-                    idempotency_prefix=f"capacity-reduction-started:{reduction.id}",
-                    context={
-                        "workspace_name": tenant.name if tenant is not None else "your workspace",
-                        "grace_ends_at": reduction.grace_ends_at.date().isoformat(),
-                        "capacity": str(
-                            reduction.target_general + sum(reduction.target_typed.values())
-                        ),
-                        "active": str(
-                            sum(
-                                (
-                                    await EntitlementService(
-                                        session, tenant_id=reduction.tenant_id
-                                    ).active_connections()
-                                ).values()
-                            )
-                        ),
-                    },
-                )
-                reduction.notified_at = now
-                sent += 1
-            for reduction in await reductions.claim_unwarned(
-                now=now, ahead=CAPACITY_WARNING_AHEAD, limit=self._claim_limit
+            for notice in await ports.claim_reduction_notices()(
+                session, now=now, warn_ahead=CAPACITY_WARNING_AHEAD, limit=self._claim_limit
             ):
-                tenant = await tenants.get_by_id(reduction.tenant_id)
+                tenant = await tenants.get_by_id(notice.tenant_id)
+                context = {
+                    "workspace_name": tenant.name if tenant is not None else "your workspace",
+                    "grace_ends_at": notice.grace_ends_at.date().isoformat(),
+                }
+                if notice.nearly_over:
+                    template = EmailTemplate.CHANNEL_CAPACITY_REDUCTION_WARNING
+                    prefix = f"capacity-reduction-warning:{notice.reduction_id}"
+                else:
+                    template = EmailTemplate.CHANNEL_CAPACITY_REDUCTION_STARTED
+                    prefix = f"capacity-reduction-started:{notice.reduction_id}"
+                    context |= {"capacity": str(notice.capacity), "active": str(notice.active)}
                 await notices.enqueue(
-                    tenant_id=reduction.tenant_id,
-                    template=EmailTemplate.CHANNEL_CAPACITY_REDUCTION_WARNING,
-                    idempotency_prefix=f"capacity-reduction-warning:{reduction.id}",
-                    context={
-                        "workspace_name": tenant.name if tenant is not None else "your workspace",
-                        "grace_ends_at": reduction.grace_ends_at.date().isoformat(),
-                    },
+                    tenant_id=notice.tenant_id,
+                    template=template,
+                    idempotency_prefix=prefix,
+                    context=context,
                 )
-                reduction.warned_at = now
                 sent += 1
             sent += await self._notify_scheduled_misfits(session, notices, tenants)
         return sent

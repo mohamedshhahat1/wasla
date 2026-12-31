@@ -141,4 +141,11 @@ class ChannelCapacity:
         return min(self.active.get(channel, 0), self.typed.get(channel, 0))
 
 
-__all__ = ["ChannelCapacity"]
+def needs_reduction(capacity: ChannelCapacity, active: Mapping[Channel, int]) -> bool:
+    """Whether these active connections exceed the slots or use a type not allowed."""
+    if any(count and channel not in capacity.allowed for channel, count in active.items()):
+        return True
+    return not capacity.fits(active)
+
+
+__all__ = ["ChannelCapacity", "needs_reduction"]

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
-from app.modules.billing.entitlements.channel_fit import ChannelCapacity
+from app.modules.billing.entitlements.channel_fit import ChannelCapacity, needs_reduction
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.entitlements.entitlement_terms import ordered
 from app.modules.billing.models.billing import LimitKey, Subscription
@@ -81,13 +81,6 @@ class FallbackChoice:
 
     keep: tuple[ChannelConnection, ...]
     disable: tuple[ChannelConnection, ...]
-
-
-def needs_reduction(capacity: ChannelCapacity, active: Mapping[Channel, int]) -> bool:
-    """Whether these active connections exceed the slots or use a type not allowed."""
-    if any(count and channel not in capacity.allowed for channel, count in active.items()):
-        return True
-    return not capacity.fits(active)
 
 
 def automatic_choice(
@@ -667,6 +660,5 @@ __all__ = [
     "FallbackChoice",
     "SelectionOutcome",
     "automatic_choice",
-    "needs_reduction",
     "selection_problem",
 ]

@@ -21,6 +21,7 @@ from app.modules.channels.models.channel_capacity import (
     ChannelCapacityPreselection,
     ChannelCapacityReduction,
 )
+from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 
@@ -189,7 +190,20 @@ class PlatformCapacityReductionRepository(BaseRepository[ChannelCapacityReductio
         )
 
 
+async def active_connections(session: AsyncSession, tenant_id: uuid.UUID) -> dict[Channel, int]:
+    """How many of a workspace's connections take a slot, by channel: active and unreleased."""
+    rows = await session.execute(
+        select(ChannelConnection.channel, func.count())
+        .where(ChannelConnection.tenant_id == tenant_id)
+        .where(ChannelConnection.status == ConnectionStatus.ACTIVE)
+        .where(ChannelConnection.released_at.is_(None))
+        .group_by(ChannelConnection.channel)
+    )
+    return {channel: int(count) for channel, count in rows.all()}
+
+
 __all__ = [
     "ChannelCapacityReductionRepository",
     "PlatformCapacityReductionRepository",
+    "active_connections",
 ]

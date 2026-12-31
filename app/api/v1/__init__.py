@@ -29,7 +29,6 @@ from app.modules.agents import api as agents
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
 from app.modules.billing.admin.api import commercial as platform_commercial
-from app.modules.billing.admin.api import entitlements as platform_entitlements
 from app.modules.billing.api import billing, gates, invoices, payment_webhooks
 from app.modules.campaigns.api import admin_rate_cards as platform_rate_cards
 from app.modules.campaigns.api import campaign_segments, campaigns, contact_picker
@@ -134,7 +133,6 @@ PLATFORM_ROUTERS = (
     platform_commercial.router,
     # The reduction queue, a workspace's channels and the channel vocabulary:
     # the same prefix and authority (ADR-132).
-    platform_entitlements.router,
     admin_capacity.router,
     # Meta's rate cards, for campaign cost estimates (COST-01).
     platform_rate_cards.router,

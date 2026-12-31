@@ -1,4 +1,4 @@
-"""Capacity reductions, as platform staff read them."""
+"""Capacity reductions and the channel vocabulary, as platform staff read them."""
 
 from __future__ import annotations
 
@@ -7,11 +7,27 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
 )
 from app.modules.channels.schemas.channel_capacity import FallbackPreviewRead
+from app.shared.channel import Channel
+
+
+class ChannelTypeRead(BaseModel):
+    """One label of the channel vocabulary (PLAT-G5).
+
+    `operable` is whether this deployment registered an adapter for it: only
+    then can a workspace connect one. `state` says more - an operable channel
+    may be paused. A plan, a top-up or a grant may still name a channel that
+    is not operable yet; nothing can be connected on it until it is.
+    """
+
+    channel: Channel
+    operable: bool
+    state: ChannelState
 
 
 class PlatformCapacityReductionRead(BaseModel):
@@ -59,4 +75,8 @@ class PlatformCapacityReductionDetail(PlatformCapacityReductionRead):
     automatic_fallback: FallbackPreviewRead | None
 
 
-__all__ = ["PlatformCapacityReductionDetail", "PlatformCapacityReductionRead"]
+__all__ = [
+    "ChannelTypeRead",
+    "PlatformCapacityReductionDetail",
+    "PlatformCapacityReductionRead",
+]

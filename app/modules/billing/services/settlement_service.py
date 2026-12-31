@@ -69,6 +69,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing import ports
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
     PlanPrice,
@@ -93,12 +94,11 @@ from app.modules.billing.repositories.billing_repository import (
     SubscriptionRepository,
 )
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
+from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.billing.services.custom_plan_offer_ledger import CustomPlanOfferLedger
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_ledger import TopupLedger
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
-from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.identity.models.user import User
 from app.shared.exceptions import (
     ConflictError,
@@ -667,7 +667,7 @@ class InvoiceSettlement:
         )
         # Adopting other terms is a capacity boundary (ENT-15): a migration to
         # a smaller version opens the grace, a larger one closes any open.
-        await ChannelCapacityReductions(self._session, tenant_id=self._tenant_id).boundary(
+        await ports.capacity_reductions()(self._session, tenant_id=self._tenant_id).boundary(
             cause=CapacityReductionCause.MIGRATION, now=now
         )
 

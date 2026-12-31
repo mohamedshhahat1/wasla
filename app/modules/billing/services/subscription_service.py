@@ -47,6 +47,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing import ports
 from app.modules.billing.entitlements.plan_catalog import NO_SUCH_PRICE, PlanCatalog
 from app.modules.billing.models.billing import (
     BillingInterval,
@@ -62,9 +63,8 @@ from app.modules.billing.repositories.billing_repository import (
     SubscriptionRepository,
 )
 from app.modules.billing.rules import billing_calendar
+from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, change_timing
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
-from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.identity.models.user import User
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
@@ -653,7 +653,7 @@ class SubscriptionService:
         # New terms from now are a capacity boundary (ENT-14): an upgrade that
         # makes everything fit closes an open reduction, a purchase of fewer
         # slots opens one, and an owner's pre-selection for the old term ends.
-        await ChannelCapacityReductions(self._session, tenant_id=self._tenant_id).boundary(
+        await ports.capacity_reductions()(self._session, tenant_id=self._tenant_id).boundary(
             cause=CapacityReductionCause.DOWNGRADE, now=now
         )
         return subscription, previous

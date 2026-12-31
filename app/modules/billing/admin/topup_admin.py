@@ -36,6 +36,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction
+from app.modules.billing import ports
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.entitlements.entitlement_terms import term_channel_types, term_limit
@@ -56,6 +57,7 @@ from app.modules.billing.repositories.topup_repository import (
     PlatformTopupPurchaseRepository,
     TopupProductRepository,
 )
+from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.schemas.topup import (
     GrantWithdrawalResult,
     PlatformTopupProductRead,
@@ -72,8 +74,6 @@ from app.modules.billing.services.topup_ledger import (
     purchase_state,
     validity_window,
 )
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
-from app.modules.channels.models.channel_capacity import CapacityReductionCause
 from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
@@ -533,7 +533,7 @@ class TopupAdmin:
         await self._session.flush()
         if payload.decision == "withdraw" and purchase.limit_key is LimitKey.CHANNEL_CONNECTIONS:
             # Withdrawn slots are a capacity boundary like any other (ENT-15).
-            await ChannelCapacityReductions(
+            await ports.capacity_reductions()(
                 self._session,
                 tenant_id=purchase.tenant_id,
                 default_plan_code=self._settings.default_plan_code,
@@ -626,7 +626,7 @@ class TopupAdmin:
 
         reduction = None
         if key is LimitKey.CHANNEL_CONNECTIONS:
-            reduction = await ChannelCapacityReductions(
+            reduction = await ports.capacity_reductions()(
                 self._session,
                 tenant_id=tenant_id,
                 default_plan_code=self._settings.default_plan_code,

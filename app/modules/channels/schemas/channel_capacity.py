@@ -10,6 +10,7 @@ takes the connections to keep and nothing else.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Self
 
@@ -17,16 +18,20 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity
 from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.ports import CapacityReduction
 from app.modules.billing.schemas.billing import ChannelCapacityBreakdown, TypedSlotRead
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
-    ChannelCapacityReduction,
 )
 from app.shared.channel import Channel
 
 #: The most connections one selection may name. A request bound, not a product rule.
 MAX_SELECTION = 500
+
+
+def _listed(ids: Sequence[uuid.UUID] | None) -> list[uuid.UUID] | None:
+    return list(ids) if ids is not None else None
 
 
 class ScheduledCapacityRead(BaseModel):
@@ -60,7 +65,7 @@ class CapacityReductionRead(BaseModel):
     revision: int
 
     @classmethod
-    def from_model(cls, reduction: ChannelCapacityReduction) -> Self:
+    def from_model(cls, reduction: CapacityReduction) -> Self:
         return cls(
             id=reduction.id,
             cause=reduction.cause,
@@ -71,8 +76,8 @@ class CapacityReductionRead(BaseModel):
             target_typed_slots=dict(reduction.target_typed),
             target_allowed_channel_types=list(reduction.target_allowed_types),
             resolved_at=reduction.resolved_at,
-            kept_connection_ids=reduction.kept_connection_ids,
-            disabled_connection_ids=reduction.disabled_connection_ids,
+            kept_connection_ids=_listed(reduction.kept_connection_ids),
+            disabled_connection_ids=_listed(reduction.disabled_connection_ids),
             revision=reduction.revision,
         )
 

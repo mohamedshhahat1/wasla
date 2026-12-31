@@ -78,7 +78,6 @@ from app.modules.billing.repositories.billing_repository import (
 )
 from app.modules.billing.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.rag.models import Document
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.repository import UsageEventRepository
@@ -597,14 +596,7 @@ class EntitlementService:
         Disabled and released connections free their slot; a connection being
         connected (no row yet) takes none. Every channel weighs one (ENT-06).
         """
-        rows = await self._session.execute(
-            select(ChannelConnection.channel, func.count())
-            .where(ChannelConnection.tenant_id == self._tenant_id)
-            .where(ChannelConnection.status == ConnectionStatus.ACTIVE)
-            .where(ChannelConnection.released_at.is_(None))
-            .group_by(ChannelConnection.channel)
-        )
-        return {channel: int(count) for channel, count in rows.all()}
+        return await ports.active_connections()(self._session, self._tenant_id)
 
     async def _capacity(self, terms: PlanVersion | Plan, *, at: datetime) -> ChannelCapacity:
         general_purchased = general_granted = 0

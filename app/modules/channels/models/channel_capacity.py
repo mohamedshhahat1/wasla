@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
@@ -48,6 +47,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.modules.billing.rules.capacity_reduction import (
+    CapacityReductionCause,
+    CapacityReductionStatus,
+)
 from app.shared.database.base import (
     Base,
     RevisionedMixin,
@@ -56,29 +59,6 @@ from app.shared.database.base import (
     UUIDPrimaryKeyMixin,
 )
 from app.shared.database.enum_types import _enum_type
-
-
-class CapacityReductionCause(StrEnum):
-    """What brought the capacity in force below the active connections (ENT-15)."""
-
-    DOWNGRADE = "downgrade"
-    TOPUP_EXPIRED = "topup_expired"
-    TOPUP_WITHDRAWN = "topup_withdrawn"
-    GRANT_EXPIRED = "grant_expired"
-    MIGRATION = "migration"
-    # Staff withdrew a platform grant before it ended (PLAT-G1); the reduction
-    # names the grant in `topup_purchase_id`. Appended, as ADD VALUE appends.
-    GRANT_WITHDRAWN = "grant_withdrawn"
-
-
-class CapacityReductionStatus(StrEnum):
-    """Where one reduction stands; only ``PENDING_SELECTION`` is open."""
-
-    PENDING_SELECTION = "pending_selection"
-    RESOLVED_BY_OWNER = "resolved_by_owner"
-    RESOLVED_AUTOMATICALLY = "resolved_automatically"
-    NO_LONGER_NEEDED = "no_longer_needed"
-
 
 CAPACITY_REDUCTION_CAUSE_TYPE = _enum_type(
     CapacityReductionCause, name="channel_capacity_reduction_cause"

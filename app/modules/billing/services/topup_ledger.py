@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing import ports
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.models.billing import LimitKey, Subscription
 from app.modules.billing.models.billing_incident import BillingIncidentKind
@@ -48,7 +49,6 @@ from app.modules.billing.repositories.billing_repository import SubscriptionRepo
 from app.modules.billing.repositories.topup_repository import TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.services.billing_incident_service import raise_incident
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_topup_grant, record_topup_purchase
@@ -224,7 +224,7 @@ class TopupLedger:
         if purchase.limit_key is LimitKey.CHANNEL_CONNECTIONS:
             # Slots bought or granted during a grace may make everything fit
             # again: the reduction closes and nothing is disabled (ENT-15).
-            await ChannelCapacityReductions(
+            await ports.capacity_reductions()(
                 self._session, tenant_id=self._tenant_id
             ).capacity_returned(now=now)
         if purchase.source is TopupSource.PURCHASE:

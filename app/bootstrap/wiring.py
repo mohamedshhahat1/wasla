@@ -9,6 +9,9 @@ from __future__ import annotations
 
 from app.modules.agents import limits as agent_limits
 from app.modules.billing import ports as billing
+from app.modules.channels import limits as channel_limits
+from app.modules.channels.capacity import sweep as capacity_sweep
+from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.media import limits as media_limits
 from app.shared.ports import Port, PortNotFilledError
 
@@ -19,6 +22,10 @@ def install() -> None:
     billing.ai_turns_held.fill(agent_limits.ai_turns_held)
     billing.release_expired_holds.fill(agent_limits.release_expired_holds)
     billing.storage_in_use.fill(media_limits.storage_in_use)
+    billing.active_connections.fill(channel_limits.active_connections)
+    billing.capacity_reductions.fill(ChannelCapacityReductions)
+    billing.due_reductions.fill(capacity_sweep.due_reductions)
+    billing.claim_reduction_notices.fill(capacity_sweep.claim_reduction_notices)
 
     empty = [port.name for port in Port.declared if not port.is_filled]
     if empty:
