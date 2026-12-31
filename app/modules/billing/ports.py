@@ -40,3 +40,4 @@ class ReleaseExpiredHolds(Protocol):
 agents_in_use: Port[InUse] = Port("billing.agents_in_use")
 ai_turns_held: Port[AITurnsHeld] = Port("billing.ai_turns_held")
 release_expired_holds: Port[ReleaseExpiredHolds] = Port("billing.release_expired_holds")
+storage_in_use: Port[InUse] = Port("billing.storage_in_use")

@@ -79,8 +79,6 @@ from app.modules.billing.repositories.billing_repository import (
 from app.modules.billing.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
-from app.modules.media.models.header_files import CampaignHeaderMedia
-from app.modules.media.models.media import OCCUPYING_STORAGE_STATES, MessageMedia
 from app.modules.rag.models import Document
 from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.repository import UsageEventRepository
@@ -954,23 +952,7 @@ class EntitlementService:
                 #
                 # A campaign's header files occupy it too (HM-02, ADR-144):
                 # the same storage lifecycle on their own table.
-                attachments = (
-                    select(func.coalesce(func.sum(MessageMedia.byte_size), 0))
-                    .where(
-                        MessageMedia.tenant_id == self._tenant_id,
-                        MessageMedia.storage_state.in_(OCCUPYING_STORAGE_STATES),
-                    )
-                    .scalar_subquery()
-                )
-                header_files = (
-                    select(func.coalesce(func.sum(CampaignHeaderMedia.byte_size), 0))
-                    .where(
-                        CampaignHeaderMedia.tenant_id == self._tenant_id,
-                        CampaignHeaderMedia.storage_state.in_(OCCUPYING_STORAGE_STATES),
-                    )
-                    .scalar_subquery()
-                )
-                statement = select(attachments + header_files)
+                statement = select(ports.storage_in_use()(self._tenant_id))
             case _:  # pragma: no cover - RESOURCE_LIMITS is exhaustive here
                 raise ValueError(f"{key} is not a resource limit.")
 

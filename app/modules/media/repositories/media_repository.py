@@ -9,14 +9,17 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import ColumnElement, and_, func, select
+from sqlalchemy import ColumnElement, ScalarSelect, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.contracts import MediaLocatorKind
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.conversations.models.conversation import Conversation
+from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import (
+    OCCUPYING_STORAGE_STATES,
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,
     MediaStorageState,
@@ -422,3 +425,27 @@ class PlatformMediaRepository(BaseRepository[MessageMedia]):
             .where(MessageMedia.storage_state == MediaStorageState.MISMATCHED)
         )
         return int((await self._session.execute(statement)).scalar_one())
+
+
+def storage_in_use(tenant_id: uuid.UUID) -> ScalarSelect[Any]:
+    """The bytes a workspace's files occupy: attachments, and campaign header files (HM-02).
+
+    Over the rows that still name an object, not over what was ever uploaded.
+    """
+    attachments = (
+        select(func.coalesce(func.sum(MessageMedia.byte_size), 0))
+        .where(
+            MessageMedia.tenant_id == tenant_id,
+            MessageMedia.storage_state.in_(OCCUPYING_STORAGE_STATES),
+        )
+        .scalar_subquery()
+    )
+    header_files = (
+        select(func.coalesce(func.sum(CampaignHeaderMedia.byte_size), 0))
+        .where(
+            CampaignHeaderMedia.tenant_id == tenant_id,
+            CampaignHeaderMedia.storage_state.in_(OCCUPYING_STORAGE_STATES),
+        )
+        .scalar_subquery()
+    )
+    return select(attachments + header_files).scalar_subquery()
