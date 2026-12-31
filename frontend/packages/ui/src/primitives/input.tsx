@@ -58,7 +58,7 @@ export function SearchField({
         autoComplete="off"
         spellCheck={false}
         onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 flex-1 border-0 bg-transparent text-md text-text outline-none placeholder:text-text-muted focus-visible:outline-none"
+        className="min-w-0 flex-1 self-stretch border-0 bg-transparent text-md text-text outline-none placeholder:text-text-muted focus-visible:outline-none"
         {...rest}
       />
       {value ? (

@@ -62,7 +62,8 @@ export function Popover({
         <PopoverPrimitive.Content
           side={physicalSide(side, dir)}
           align={align}
-          sideOffset={8}
+          // A menu opened from a panel's row meets the row above it: no sliver of it left to press.
+          sideOffset={panel === "menu" ? 4 : 8}
           collisionPadding={8}
           aria-label={label}
           className={cn(

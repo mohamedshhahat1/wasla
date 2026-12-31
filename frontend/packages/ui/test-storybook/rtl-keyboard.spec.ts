@@ -323,7 +323,7 @@ for (const { locale, dir } of DIRECTIONS) {
       const main = await box(page.locator("#main"));
       expect(rtl ? side.x > main.x : side.x < main.x).toBe(true);
     });
-    test(`AppShell ${dir}: on a phone the sheet opens with Enter, at the inline start; Escape returns focus`, async ({
+    test(`AppShell ${dir}: on a phone "More" opens with Enter, above the bottom bar; Escape returns focus`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -337,8 +337,14 @@ for (const { locale, dir } of DIRECTIONS) {
         Promise.all(element.getAnimations().map((animation) => animation.finished)),
       );
       const b = await box(sheet);
-      if (rtl) expect(Math.round(b.x + b.width)).toBe(390);
-      else expect(Math.round(b.x)).toBe(0);
+      const dock = await box(page.locator("[data-nav-dock]"));
+      const more = await box(trigger);
+      // "More" is the bar's last entry, so it sits at the inline end; its panel stays on the screen.
+      const first = await box(page.locator("[data-nav-dock]").getByRole("link").first());
+      expect(rtl ? more.x < first.x : more.x > first.x).toBe(true);
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(390);
+      expect(b.y + b.height).toBeLessThanOrEqual(dock.y + 8);
       await expect(sheet.getByRole("link").first()).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(sheet).toHaveCount(0);

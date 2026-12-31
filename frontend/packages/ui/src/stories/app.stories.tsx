@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { House, RadioTower } from "lucide-react";
 
-import { AppShell, NavDock, NavList, ThemeToggle } from "../composites/app";
+import { AppShell, NavDock, NavList, NavMore, ThemeToggle } from "../composites/app";
 import { Card, CardHeader, PageHeader, Wordmark } from "../composites/layout";
 import {
   Badge,
@@ -136,7 +136,19 @@ export const Shell: Story = {
             ]}
           />
         }
-        more={null}
+        more={
+          <NavMore
+            items={[
+              {
+                key: "channels",
+                href: "#channels",
+                label: t.channels,
+                icon: RadioTower,
+                iconName: "RadioTower",
+              },
+            ]}
+          />
+        }
         navSection={t.workspace}
         sidebarFooter={<LiveIndicator state="live" label={t.live} variant="card" />}
         barEnd={

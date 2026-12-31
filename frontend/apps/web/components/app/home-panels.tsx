@@ -183,7 +183,7 @@ export function LeadBoard() {
       />
       <CardBody query={query}>
         {() => (
-          <Board>
+          <Board label={t("board")}>
             {STAGES.map(({ status, tone }, index) => {
               const page = stages[index]!.data!;
               const more = Boolean(page.next_cursor);

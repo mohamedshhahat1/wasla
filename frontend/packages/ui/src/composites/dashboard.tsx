@@ -38,10 +38,20 @@ const edgeTone: Record<BoardTone, string> = {
   lilac: "border-s-data-lilac",
 };
 
-/** Columns side by side; narrower than its content it scrolls sideways, as on a phone. */
-export function Board({ children }: { children: ReactNode }) {
+/**
+ * Columns side by side; narrower than its content it scrolls sideways, as on a phone - so it is a
+ * named stop of the keyboard, which scrolls it with the arrows even when no card is in it.
+ */
+export function Board({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="wasla-strip" data-board="">
+    <div
+      role="group"
+      aria-label={label}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region
+      tabIndex={0}
+      className={cn("wasla-strip rounded-lg", focusRing)}
+      data-board=""
+    >
       <div className="grid min-w-board grid-cols-4 gap-4">{children}</div>
     </div>
   );
