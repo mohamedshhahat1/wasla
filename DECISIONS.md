@@ -8739,8 +8739,11 @@ structure and draw in the new tokens.
 7. *Colour roles in CI.* `tokens.roles.json` gains a `data` role (chart and category colours). The measurement keeps
    its method (nearest token in OKLab) and its per-screen limits (dominant ≥ 45, accent ≤ 15, status ≤ 3, text / other ≤
    25); the averages are checked per width against bands measured on the new design instead of 60 / 30 / 10, which this
-   design does not aim at. Measured 2026-11-16 (45 screens per width, en and ar): 1280 66.9 / 31.0 / 2.0, 390 69.7 /
-   27.3 / 2.7; bands 1280 dominant 60-75, secondary 24-38, accent 1-6; 390 dominant 62-77, secondary 20-34, accent 1-6.
+   design does not aim at. Measured again on item 8's arrangement, 2026-12-31 (en and ar; 77 screens at 1280, 73 at
+   390): 1280 72.6 / 25.3 / 1.5, 390 72.8 / 23.4 / 2.5; bands 1280 dominant 65-80, secondary 18-32, accent 1-6; 390
+   dominant 65-80, secondary 16-30, accent 1-6 (the first measurement, 2026-11-16, had 66.9 / 31.0 / 2.0 and 69.7 /
+   27.3 / 2.7). The touch-target check compares the phone's floating bar with itself only: what lies under it depends on
+   the scroll, not on the layout.
 
 8. *The template's arrangement too (the owner, 2026-12-31, second decision of the day; it replaces "Wasla's own arrangement
    stays").* The owner reviewed the first sample and asked for the demo's interface exactly, phone and tablet included;
@@ -8758,5 +8761,5 @@ applied before paint by an inline script (the CSP's nonce path for one preferenc
 flash); a blue WhatsApp logo.
 
 **Consequences.** Every screen restyles through the tokens and components; the marketing site takes the new fonts and
-colours (light only). No screen opens on a grey heading band any more. The colour-role bands of item 7 were measured before item
-8's arrangement and must be measured again before this branch is merged.
+colours (light only). No screen opens on a grey heading band any more. The inbox's counts and waiting list come from one read of a
+hundred open conversations, refreshed at most every two seconds while messages arrive.

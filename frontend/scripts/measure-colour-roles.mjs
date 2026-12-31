@@ -32,14 +32,14 @@ export const ROLE_ORDER = ["dominant", "secondary", "accent", "status", "data", 
 
 /**
  * ADR-206 (the Tend composition): the average over the measured set, per width, and the hard
- * limits per screen. At 1280 the dark sidebar carries the secondary; at 390 it is a sheet, so
- * the page is mostly canvas and cards. Measured on the new design (2026-11-16, 45 screens per
- * width): 1280 66.9 / 31.0 / 2.0, 390 69.7 / 27.3 / 2.7 (dominant / secondary / accent).
+ * limits per screen. At 1280 the dark sidebar carries the secondary; at 390 it is a bottom bar, so
+ * the page is mostly canvas and cards. Measured on the final arrangement (2026-12-31, 77 and 73
+ * screens): 1280 72.6 / 25.3 / 1.5, 390 72.8 / 23.4 / 2.5 (dominant / secondary / accent).
  */
 export const BANDS = {
   average: {
-    1280: { dominant: [60, 75], secondary: [24, 38], accent: [1, 6] },
-    390: { dominant: [62, 77], secondary: [20, 34], accent: [1, 6] },
+    1280: { dominant: [65, 80], secondary: [18, 32], accent: [1, 6] },
+    390: { dominant: [65, 80], secondary: [16, 30], accent: [1, 6] },
   },
   screen: {
     dominantMin: 45,
