@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, ScalarSelect, and_, func, select
+from sqlalchemy import ColumnElement, ScalarSelect, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.contracts import MediaLocatorKind
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.media import ports
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import (
     OCCUPYING_STORAGE_STATES,
@@ -216,18 +216,11 @@ class MediaRepository(TenantScopedRepository[MessageMedia]):
                     ChannelConnection.status,
                     ChannelConnection.released_at,
                 )
-                .select_from(Conversation)
-                .join(Tenant, Tenant.id == Conversation.tenant_id)
-                .join(
-                    ChannelConnection,
-                    and_(
-                        ChannelConnection.id == Conversation.account_id,
-                        ChannelConnection.tenant_id == Conversation.tenant_id,
-                    ),
-                )
+                .select_from(ChannelConnection)
+                .join(Tenant, Tenant.id == ChannelConnection.tenant_id)
                 .where(
-                    Conversation.id == conversation_id,
-                    Conversation.tenant_id == self.tenant_id,
+                    ChannelConnection.tenant_id == self.tenant_id,
+                    ChannelConnection.id == ports.connection_of()(self.tenant_id, conversation_id),
                 )
             )
         ).one_or_none()
@@ -251,16 +244,9 @@ class MediaRepository(TenantScopedRepository[MessageMedia]):
         found: ChannelConnection | None = (
             await self._session.execute(
                 select(ChannelConnection)
-                .join(
-                    Conversation,
-                    and_(
-                        Conversation.account_id == ChannelConnection.id,
-                        Conversation.tenant_id == ChannelConnection.tenant_id,
-                    ),
-                )
                 .where(
-                    Conversation.id == conversation_id,
-                    Conversation.tenant_id == self.tenant_id,
+                    ChannelConnection.tenant_id == self.tenant_id,
+                    ChannelConnection.id == ports.connection_of()(self.tenant_id, conversation_id),
                 )
                 .execution_options(populate_existing=True)
             )

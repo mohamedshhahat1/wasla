@@ -17,7 +17,7 @@ from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.contacts import ports as contacts
-from app.modules.conversations import contact_view
+from app.modules.conversations import lookups as conversation_lookups
 from app.modules.conversations import ports as conversations
 from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.follow_ups.header_references import named_by_pending_follow_up
@@ -47,11 +47,12 @@ def install() -> None:
 
     media.named_by_campaign.fill(named_by_live_campaign)
     media.named_by_follow_up.fill(named_by_pending_follow_up)
+    media.connection_of.fill(conversation_lookups.connection_of)
 
     contacts.stop_reminders.fill(follow_up_reactions.stop_for_opt_out)
     contacts.credit_opt_out.fill(attribute_opt_out)
-    contacts.conversations_of.fill(contact_view.conversations_of)
-    contacts.last_wrote.fill(contact_view.last_wrote)
+    contacts.conversations_of.fill(conversation_lookups.conversations_of)
+    contacts.last_wrote.fill(conversation_lookups.last_wrote)
 
     conversations.taken_over.fill(follow_up_reactions.conversation_taken_over)
     conversations.assigned.fill(follow_up_reactions.conversation_assigned)

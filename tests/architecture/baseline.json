@@ -11,7 +11,6 @@
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.models.tenant:Tenant": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
   "app/modules/identity/services/auth_service.py | identity -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
-  "app/modules/media/repositories/media_repository.py | media -> conversations | app.modules.conversations.models.conversation:Conversation": 1,
   "app/modules/notifications/services/email_outbox.py | notifications -> identity | app.modules.identity.models.user:User": 1,
   "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:Agent": 1,
   "app/modules/rag/repository.py | rag -> agents | app.modules.agents.models.agent:AgentStatus": 1,

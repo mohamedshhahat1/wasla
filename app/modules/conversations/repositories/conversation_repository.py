@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, and_, case, func, or_, select, update
+from sqlalchemy import ColumnElement, ScalarSelect, Select, and_, case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
@@ -1080,6 +1080,15 @@ class MessageRepository(TenantScopedRepository[Message]):
 # the channel where the caller knows it (OMNI-044) - WhatsApp's wording is
 # unchanged - and neutral where it does not.
 PROVIDER_REPORTED_FAILURE = "The provider reported this message as failed."
+
+
+def connection_of(tenant_id: uuid.UUID, conversation_id: uuid.UUID) -> ScalarSelect[uuid.UUID]:
+    """The connection a conversation's messages arrive on; none for another workspace's."""
+    return (
+        select(Conversation.account_id)
+        .where(Conversation.tenant_id == tenant_id, Conversation.id == conversation_id)
+        .scalar_subquery()
+    )
 
 
 async def conversations_of(
