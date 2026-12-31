@@ -47,7 +47,7 @@ from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.media.models.media import MAX_ATTEMPTS, MediaStatus, MessageMedia
 from app.modules.media.rules.media_horizons import claim_lease, release_horizon
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.database.session import Database
 from app.shared.jobs.queue import JobEnvelope
 from app.shared.observability.metrics import MetricsRegistry

@@ -43,8 +43,8 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.reporting.service import AnalyticsService
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.analytics_service import AnalyticsService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.workspace_timezone import TEST_TIMEZONE

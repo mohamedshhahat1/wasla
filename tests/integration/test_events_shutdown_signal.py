@@ -37,9 +37,9 @@ import pytest
 from redis.asyncio import Redis
 
 from app.modules.identity.models.user import User
+from app.modules.realtime.hub import issue_ticket
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
-from app.services.realtime import issue_ticket
 from app.shared.database.session import Database
 from app.shared.observability.telemetry import COUNTER_PREFIX
 from tests.integration.campaign_harness import USER_DOMAIN, FakeMeta, erase, worker

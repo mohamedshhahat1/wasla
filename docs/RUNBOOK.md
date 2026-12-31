@@ -942,7 +942,7 @@ Splitting them apart is an environment variable, not another image. `campaign` m
 
 ### Take a workspace offline
 
-There is no suspension API — that is deliberate ([app/api/v1/platform.py](../app/api/v1/platform.py)): the product has no answer yet for what happens to a suspended workspace's in-flight conversations. What exists today:
+There is no suspension API — that is deliberate ([app/modules/platform/api/platform.py](../app/modules/platform/api/platform.py)): the product has no answer yet for what happens to a suspended workspace's in-flight conversations. What exists today:
 
 ```
 POST /api/v1/whatsapp/accounts/{id}/disable

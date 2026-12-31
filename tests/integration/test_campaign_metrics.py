@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import update
 
 from app.modules.campaigns.models.campaign import Campaign
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from tests.integration.campaign_harness import FakeMeta, compose, erase, quiesce, seed, worker
 
 pytestmark = pytest.mark.integration

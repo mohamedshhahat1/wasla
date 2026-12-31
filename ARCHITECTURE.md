@@ -61,24 +61,22 @@ wasla/
 |   |-- modules/             the business modules, each with its own routes, services, repositories
 |   |                         and tables: analytics, audit, usage, notifications, identity,
 |   |                         workspaces, rag, knowledge, billing, channels, media, contacts,
-|   |                         conversations, agents, leads, follow_ups, campaigns
+|   |                         conversations, agents, leads, follow_ups, campaigns, realtime,
+|   |                         reporting, platform
 |   |-- workflows/           work that several modules share: inbound_messages, inbound_media,
 |   |                         agent_turn, whatsapp_coexistence, workspace_lifecycle
+|   |-- operations/          health checks, backup status and metrics, as an operator reads them
 |   |-- core/                the credential cipher, imported from here by a migration
 |   |-- db/                  the table registry
-|   |-- repositories/        data access, tenant-scoped and isolation-enforcing, of what has not
-|   |                         moved yet
-|   |-- schemas/             Pydantic request/response contracts, of what has not moved yet
-|   |-- services/            business logic / use cases, of what has not moved yet
-|   |-- api/                 health and metrics routes, the platform guard, route dependencies; v1/
-|   |                         (the list of routers, and the routes that have not moved yet)
+|   |-- services/            the protection of stored payment tokens, imported from here by a
+|   |                         migration
+|   |-- api/                 health and metrics routes, the platform guard; v1/ (the list of
+|   |                         routers)
 |   |-- workers/             runner process and thirteen loops: agent, ingestion and media on Redis
 |   |                         queues; follow-up, campaign, billing, email, retention and upload
 |   |                         recovery polling PostgreSQL; and the lease reaper. A loop that belongs
 |   |                         to one module lives in it
-|   +-- platform/            SaaS owner administration layer: cross-workspace reporting, invoice
-|                             administration, the platform-role command and the access trail those
-|                             reads leave
+|   +-- platform/            roles.py, the operator's command for platform roles
 |-- alembic/                 migrations
 |-- tests/                   unit, integration, e2e
 |-- nginx/                   reverse proxy example
@@ -102,7 +100,7 @@ Dependencies point inwards: API -> services -> repositories/integrations -> mode
 
 In a request, the session is request-scoped and commits when the request succeeds, so a partially completed operation cannot be left behind; repositories stage writes and never commit. A worker opens its own sessions, because it has no request to borrow one from. Some services commit too, and must: an operation that calls a provider ends its transaction before the call and writes the answer in a second one, so no lock is held while waiting (ADR-115, point 4).
 
-**Where the code does not follow this yet.** A number of modules under `app/services` and `app/platform` run SQL themselves rather than through a repository, so the tenant filter there is the author's to write, not the base class's. The rule for when that is acceptable, and its enforcement on new code, are wave 2 of the architecture audit (ARCH-11). Until then, read such a query for its tenant filter.
+**Where the code does not follow this yet.** A number of services run SQL themselves rather than through a repository, so the tenant filter there is the author's to write, not the base class's. The rule for when that is acceptable, and its enforcement on new code, are wave 2 of the architecture audit (ARCH-11). Until then, read such a query for its tenant filter.
 
 Workspace-scoped services take their tenant id from the injected active workspace, not from a route argument, so no endpoint can choose which workspace it operates on.
 
@@ -703,7 +701,7 @@ Cross-tenant reads answer `not_found`, never `forbidden`, so error codes cannot 
 
 Platform roles (`PLATFORM_OWNER`, `PLATFORM_ADMIN`) are separate from tenant roles (`TENANT_OWNER`, `TENANT_ADMIN`, `MEMBER`) and are never conflated: a platform role grants nothing inside a workspace, and owning a workspace grants nothing across the platform. Both directions are tested. Within the platform the two roles are ranked — an admin cannot disable, delete or demote a platform owner — and one live platform owner must always remain; `app/modules/identity/services/platform_authority.py` holds both rules and the single definition of "live" they share.
 
-`app/platform/` and `app/modules/billing/admin/` are packages rather than a few methods on existing services, and that is the point: every other query in this codebase is built so it *cannot* cross a tenant boundary, so the exception belongs somewhere a reviewer looks for it. A cross-tenant read outside them is a bug.
+What spans workspaces has places of its own - `app/modules/reporting/platform/` for the reports, `app/modules/billing/admin/` for commercial administration, `app/modules/platform/` for the rest - rather than a few methods on existing services, and that is the point: every other query in this codebase is built so it *cannot* cross a tenant boundary, so the exception belongs somewhere a reviewer looks for it. A cross-tenant read outside them is a bug.
 
 What it answers today, under `/api/v1/platform/*` and behind the platform-role dependency: how many workspaces exist and in what state, how many WhatsApp numbers are connected and live, what the platform consumed in a window, and what each workspace consumed — the last computed from the same counters that workspace sees, so an operator and a customer quote the same number.
 

@@ -10,7 +10,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, func, select
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
-from app.repositories.analytics_repository import EventCount
+from app.modules.reporting.repositories.analytics_repository import EventCount
 from app.shared.database.repository import TenantScopedRepository
 
 

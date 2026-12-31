@@ -68,7 +68,7 @@ from app.modules.conversations.services import messaging_service as messaging_mo
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.media.workers.media_queue import MediaQueue
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.observability.metrics import MetricsRegistry

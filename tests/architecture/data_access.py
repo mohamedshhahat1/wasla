@@ -38,8 +38,8 @@ SESSION_OPENERS: Final = frozenset(
         "app/modules/knowledge/repair.py",
         "app/modules/rag/ingestion/document_indexing.py",
         "app/modules/rag/embeddings/embedding_switch.py",
-        "app/services/realtime.py",
-        "app/services/metrics_service.py",
+        "app/modules/realtime/hub.py",
+        "app/operations/metrics_service.py",
         "app/shared/database/session.py",
         "app/shared/http/dependencies.py",
     }

@@ -58,7 +58,7 @@ from app.modules.media.repositories.media_repository import PlatformMediaReposit
 from app.modules.media.rules.media_horizons import claim_lease, release_horizon, unclaimed_horizon
 from app.modules.rag.repository import IndexingBacklog, IndexingSweep
 from app.modules.rag.workers.ingestion_recovery import unindexed_since
-from app.services.backup_status import read_backup_status
+from app.operations.backup_status import read_backup_status
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -844,7 +844,7 @@ class MetricsService:
 
         Synchronous and file-backed rather than a counter, because the process
         that knows the answer has already exited by the time anybody scrapes -
-        see `app/services/backup_status.py`. Absent when no path is configured
+        see `app/operations/backup_status.py`. Absent when no path is configured
         or no status has been written: a missing series says "this deployment
         cannot tell you", which is a truer alert than a zero.
         """

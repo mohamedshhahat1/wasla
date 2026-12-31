@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from time import perf_counter
 
-from app.services.health_service import HealthService
+from app.operations.health_service import HealthService
 from app.shared.exceptions import DependencyUnavailableError
 
 

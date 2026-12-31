@@ -44,8 +44,8 @@ from app.modules.billing.schemas.topup import (
 )
 from app.modules.billing.services.custom_plan_offer_service import offer_read
 from app.modules.identity.dependencies import PlatformOwnerDep, PlatformStaffDep
-from app.platform.tenant_billing_summary import TenantBillingSummaryBuilder
-from app.schemas.billing_summary import PlatformTenantBillingSummary
+from app.modules.platform.api.tenant_billing_summary import TenantBillingSummaryBuilder
+from app.modules.platform.schemas.billing_summary import PlatformTenantBillingSummary
 from app.shared.channel import Channel
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute

@@ -25,7 +25,6 @@ HMAC over the raw request body rather than with a credential: Meta's
 from fastapi import APIRouter, Depends
 
 from app.api.platform_guard import platform_guard
-from app.api.v1 import analytics, events, platform
 from app.modules.agents import api as agents
 from app.modules.audit import api as audit
 from app.modules.billing.admin.api import billing as platform_billing
@@ -50,6 +49,9 @@ from app.modules.knowledge import api as knowledge
 from app.modules.leads import api as leads
 from app.modules.media import api as template_header_media
 from app.modules.notifications import api as email_webhooks
+from app.modules.platform.api import platform
+from app.modules.realtime import api as events
+from app.modules.reporting import api as analytics
 from app.modules.usage import api as usage
 from app.modules.workspaces.api import invitations, members, timezones, workspaces
 from app.modules.workspaces.rate_limits import campaign_rate_limit, workspace_rate_limit

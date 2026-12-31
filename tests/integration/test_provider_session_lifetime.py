@@ -65,7 +65,7 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.usage.models import UsageEventType
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.metrics_service import API_ROLE, MetricsService
+from app.operations.metrics_service import API_ROLE, MetricsService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.metrics import MetricsRegistry

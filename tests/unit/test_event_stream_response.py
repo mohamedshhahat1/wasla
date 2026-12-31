@@ -16,7 +16,7 @@ import pytest
 from starlette.requests import ClientDisconnect
 from starlette.responses import StreamingResponse
 
-from app.services.realtime import EventStreamResponse
+from app.modules.realtime.hub import EventStreamResponse
 
 
 def _stream(cleaned: list[str]) -> AsyncIterator[str]:

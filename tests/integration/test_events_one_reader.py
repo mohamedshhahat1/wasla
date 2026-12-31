@@ -16,7 +16,7 @@ from typing import cast
 import pytest
 import pytest_asyncio
 
-from app.services.realtime import StreamHub, Ticket
+from app.modules.realtime.hub import StreamHub, Ticket
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.realtime import stream_key

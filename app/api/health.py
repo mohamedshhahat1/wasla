@@ -14,13 +14,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app import __version__
-from app.schemas.health import (
+from app.operations.health_service import HealthService
+from app.operations.schemas import (
     ComponentStatus,
     HealthSummaryResponse,
     LivenessResponse,
     ReadinessResponse,
 )
-from app.services.health_service import HealthService
 from app.shared.http.dependencies import DatabaseDep, RedisDep, SettingsDep
 from app.shared.http.route import CommittingRoute
 

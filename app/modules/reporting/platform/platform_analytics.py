@@ -31,10 +31,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
+from app.modules.reporting.platform.platform_usage import PlatformUsageService
 from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.platform.platform_usage import PlatformUsageService
 from app.shared.channel import Channel
 
 # A page of workspaces on a dashboard. Offset paging is used here rather than

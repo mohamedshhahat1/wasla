@@ -55,8 +55,8 @@ from app.modules.follow_ups.schemas import FollowUpStateRead
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.dependencies import MediaServiceDep
 from app.modules.media.services.media_retention_service import purge_reason
+from app.modules.realtime.streams import open_streams
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.services.realtime_streams import open_streams
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.exceptions import NotFoundError, ValidationError

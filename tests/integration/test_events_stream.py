@@ -36,11 +36,11 @@ from sqlalchemy import select, update
 
 from app.main import create_app
 from app.modules.identity.models.user import User
+from app.modules.realtime.hub import close_every_stream, issue_ticket
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.serve import StreamClosingServer
-from app.services.realtime import close_every_stream, issue_ticket
 from app.shared import realtime as events
 from app.shared.config.settings import Settings
 from app.shared.security.security import create_access_token

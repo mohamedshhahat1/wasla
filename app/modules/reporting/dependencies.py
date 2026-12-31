@@ -1,9 +1,4 @@
-"""Authentication and authorization dependencies.
-
-The tenant a request acts on is read from the signed access token, never from a
-path, query or body parameter. There is therefore no request field a caller
-could forge to aim a route at another workspace's data.
-"""
+"""What a route asks for: a workspace's report, or the platform's."""
 
 from __future__ import annotations
 
@@ -11,9 +6,9 @@ from typing import Annotated
 
 from fastapi import Depends
 
+from app.modules.reporting.platform.platform_analytics import PlatformAnalyticsService
+from app.modules.reporting.service import AnalyticsService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.platform.platform_analytics import PlatformAnalyticsService
-from app.services.analytics_service import AnalyticsService
 from app.shared.http.dependencies import SessionDep
 
 

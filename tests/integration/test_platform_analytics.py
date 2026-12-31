@@ -20,21 +20,21 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_platform_analytics_service
 from app.db.models import PlatformRole, Tenant, TenantStatus, User
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.identity.dependencies import get_current_user
-from app.modules.usage.models import UsageEventType, UsageUnit
-from app.modules.usage.repository import UsageTotal
-from app.modules.usage.service import UsageRecorder, resolve_window, summarise
-from app.platform.platform_analytics import (
+from app.modules.reporting.dependencies import get_platform_analytics_service
+from app.modules.reporting.platform.platform_analytics import (
     ConnectionCounts,
     PlatformAnalyticsService,
     PlatformOverview,
     WorkspacePage,
     WorkspaceRow,
 )
-from app.platform.platform_usage import PlatformUsageService
+from app.modules.reporting.platform.platform_usage import PlatformUsageService
+from app.modules.usage.models import UsageEventType, UsageUnit
+from app.modules.usage.repository import UsageTotal
+from app.modules.usage.service import UsageRecorder, resolve_window, summarise
 from app.shared.channel import Channel
 from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE

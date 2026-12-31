@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from app.services.metrics_service import POOL_GAUGES
+from app.operations.metrics_service import POOL_GAUGES
 from app.shared.observability import telemetry
 from app.shared.observability.metrics import Counter, Gauge, Histogram
 

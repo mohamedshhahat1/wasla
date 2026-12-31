@@ -29,7 +29,7 @@ from app.modules.media.models.media_purge import MediaPurgeObject
 from app.modules.media.rules.media_horizons import claim_lease
 from app.modules.media.rules.media_outcomes import MediaReason
 from app.modules.workspaces.models.tenant import Tenant
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.metrics import MetricsRegistry

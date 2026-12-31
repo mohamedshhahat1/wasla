@@ -23,7 +23,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from app.services.realtime_streams import open_streams
+from app.modules.realtime.streams import open_streams
 from tests.integration.sequence_harness import conversations
 from tests.integration.test_events_stream import (
     Reader,

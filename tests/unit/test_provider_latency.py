@@ -27,7 +27,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.observability.metrics import PROVIDER_LATENCY_BUCKETS, MetricsRegistry
 from app.shared.observability.telemetry import (
     HISTOGRAM_PREFIX,

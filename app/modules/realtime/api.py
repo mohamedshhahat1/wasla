@@ -15,11 +15,8 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.modules.workspaces.rate_limits import WorkspaceRateLimit
-from app.schemas.events import EventTicketRead
-from app.services import realtime_streams
-from app.services.realtime import (
+from app.modules.realtime import streams as realtime_streams
+from app.modules.realtime.hub import (
     EventStreamResponse,
     StreamHub,
     StreamSession,
@@ -28,6 +25,9 @@ from app.services.realtime import (
     redeem_ticket,
     valid_event_id,
 )
+from app.modules.realtime.schemas import EventTicketRead
+from app.modules.workspaces.dependencies import ActiveWorkspaceDep
+from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.shared.exceptions import AuthenticationError, RateLimitedError
 from app.shared.http.dependencies import RedisDep, SettingsDep
 from app.shared.http.route import CommittingRoute

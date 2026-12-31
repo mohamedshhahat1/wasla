@@ -22,8 +22,8 @@ from app.modules.notifications.providers import (
     require_delivery_verification,
     warn_when_email_is_off,
 )
+from app.modules.realtime.hub import stop_every_hub
 from app.serve import stream_shutdown_active
-from app.services.realtime import stop_every_hub
 from app.shared.config.meta_versions import api_version_warning
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.session import Database

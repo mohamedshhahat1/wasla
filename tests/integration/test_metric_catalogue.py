@@ -27,7 +27,7 @@ from collections.abc import AsyncIterator, Iterator
 import pytest
 from redis.asyncio import Redis
 
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.observability import telemetry
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import (

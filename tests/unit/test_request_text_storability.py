@@ -23,10 +23,10 @@ import pytest
 from fastapi.routing import _IncludedRouter
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from app.api.v1.platform import SearchQuery as PlatformSearch
 from app.main import create_app
 from app.modules.leads.api import SearchQuery as LeadSearch
 from app.modules.leads.api import TagQuery
+from app.modules.platform.api.platform import SearchQuery as PlatformSearch
 from app.shared.config.settings import Settings
 
 NUL = "a" + chr(0) + "b"

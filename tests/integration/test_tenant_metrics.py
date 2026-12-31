@@ -35,9 +35,9 @@ from app.modules.contacts.models.contact import Contact
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.leads.models import Lead, LeadSource, LeadStatus
+from app.modules.reporting.repositories.metrics_repository import TenantMetricsRepository
+from app.modules.reporting.service import AnalyticsService
 from app.modules.workspaces.models.tenant import Tenant
-from app.repositories.metrics_repository import TenantMetricsRepository
-from app.services.analytics_service import AnalyticsService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

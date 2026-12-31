@@ -129,7 +129,7 @@ def _models_by_name() -> dict[str, type[BaseModel]]:
 
     FastAPI names a component after the class, and that name is the only handle
     the OpenAPI document gives back - so every module the application imported
-    is searched rather than just `app.schemas`. A request model declared beside
+    is searched rather than just the schema modules. A request model declared beside
     its route would otherwise be silently skipped, which is the shape of gap
     this file exists to close.
     """

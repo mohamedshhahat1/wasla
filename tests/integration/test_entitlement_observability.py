@@ -28,7 +28,7 @@ from app.modules.channels.capacity.guard import (
     ChannelTypeNotAllowedError,
 )
 from app.modules.channels.repositories.capacity_census import ChannelCapacityCensus
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.channel import Channel
 from app.shared.observability.metrics import MetricsRegistry
 from app.shared.observability.telemetry import (

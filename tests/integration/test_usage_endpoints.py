@@ -22,25 +22,25 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.api.dependencies import get_analytics_service
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.modules.conversations.dependencies import get_inbox_service
 from app.modules.conversations.models.conversation import Conversation
-from app.modules.usage.dependencies import get_usage_service
-from app.modules.usage.models import UsageEventType, UsageUnit
-from app.modules.usage.repository import UsagePoint, UsageTotal
-from app.modules.usage.service import UsageSummary, UsageWindow
-from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
-from app.repositories.analytics_repository import EventCount
-from app.repositories.metrics_repository import (
+from app.modules.reporting.dependencies import get_analytics_service
+from app.modules.reporting.repositories.analytics_repository import EventCount
+from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
     ConversationMetrics,
     LeadMetrics,
     MessageMetrics,
     SentimentMetrics,
 )
-from app.services.analytics_service import TenantAnalytics
+from app.modules.reporting.service import TenantAnalytics
+from app.modules.usage.dependencies import get_usage_service
+from app.modules.usage.models import UsageEventType, UsageUnit
+from app.modules.usage.repository import UsagePoint, UsageTotal
+from app.modules.usage.service import UsageSummary, UsageWindow
+from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE
 

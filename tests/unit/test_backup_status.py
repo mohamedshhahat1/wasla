@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from app.services.backup_status import BackupStatus, read_backup_status
-from app.services.metrics_service import MetricsService
+from app.operations.backup_status import BackupStatus, read_backup_status
+from app.operations.metrics_service import MetricsService
 from app.shared.observability.metrics import MetricsRegistry
 
 NOW = datetime(2026, 9, 2, 12, 0, tzinfo=UTC)

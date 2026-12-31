@@ -77,7 +77,7 @@ def _is_synthesised(model: type[BaseModel]) -> bool:
 
     `POST /conversations/{id}/messages/media` takes `UploadFile` plus form
     fields, and FastAPI assembles a throwaway model to validate them. It is not
-    a schema anybody wrote and there is nothing in `app/schemas` to harden, so
+    a schema anybody wrote and there is nothing in a schema module to harden, so
     the rule cannot reach it - and an unknown *form part* is refused by the
     multipart parser regardless. Recognised by where it was built rather than
     by name, so this exemption cannot be borrowed by a model of ours.

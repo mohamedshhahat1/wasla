@@ -36,7 +36,7 @@ from app.modules.rag.retrieval.retrieval_service import (
     KnowledgeSearchUnavailableError,
     RetrievalService,
 )
-from app.services.metrics_service import MetricsService
+from app.operations.metrics_service import MetricsService
 from app.shared.observability.logging import JsonFormatter
 from app.shared.observability.telemetry import read_redis_counters, set_counter_sink
 from app.shared.redis import RedisClient

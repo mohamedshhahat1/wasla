@@ -18,10 +18,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import AnalyticsServiceDep
 from app.modules.conversations.dependencies import InboxServiceDep
+from app.modules.reporting.dependencies import AnalyticsServiceDep
+from app.modules.reporting.schemas import AnalyticsEventRead, TenantAnalyticsRead
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
-from app.schemas.analytics import AnalyticsEventRead, TenantAnalyticsRead
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/analytics", tags=["analytics"])

@@ -23,9 +23,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
 from app.modules.analytics.repository import AnalyticsEventRepository
-from app.modules.usage.service import UsageWindow, resolve_window
-from app.repositories.analytics_repository import EventCount
-from app.repositories.metrics_repository import (
+from app.modules.reporting.repositories.analytics_repository import EventCount
+from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
     ChannelMetrics,
     ConversationMetrics,
@@ -34,6 +33,7 @@ from app.repositories.metrics_repository import (
     SentimentMetrics,
     TenantMetricsRepository,
 )
+from app.modules.usage.service import UsageWindow, resolve_window
 
 
 @dataclass(frozen=True, slots=True)
