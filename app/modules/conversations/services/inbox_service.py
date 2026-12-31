@@ -329,6 +329,26 @@ class InboxService:
             {conversation.participant_identity_id for conversation in conversations}
         )
 
+    async def set_priority(
+        self,
+        *,
+        conversation_id: uuid.UUID,
+        priority: ConversationPriority,
+    ) -> Conversation:
+        """Set the priority by hand.
+
+        The only way it comes down. Automatic assessment raises priority and
+        never lowers it, so returning a conversation to the ordinary queue is a
+        decision a person makes once they have looked at it.
+        """
+        conversation = await self._conversations.require_by_id(conversation_id)
+        conversation.priority = priority
+        logger.info(
+            "conversation.priority_changed",
+            extra={"conversation_id": str(conversation_id), "priority": priority.value},
+        )
+        return conversation
+
     async def idempotency_key_used(self, key: str | None) -> bool:
         """Whether a send with this key already exists here, so a replay is told apart (UR-06)."""
         if key is None:

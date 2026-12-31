@@ -26,7 +26,8 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
-from app.modules.conversations.services.inbox_service import ModeTransition
+from app.modules.conversations.services import inbox_service as inbox_module
+from app.modules.conversations.services.inbox_service import InboxService, ModeTransition
 from app.modules.media.models.media import MediaStatus, MessageMedia
 from app.shared.exceptions import ExternalServiceError, RateLimitedError
 from app.shared.openai.types import TokenUsage
@@ -597,7 +598,10 @@ async def test_a_photograph_is_not_judged_from_our_own_description(
 async def test_priority_can_be_given_back_by_hand(monkeypatch: pytest.MonkeyPatch) -> None:
     """The only way it comes down."""
     conversation = Conversation(mode=ConversationMode.AI, priority=ConversationPriority.URGENT)
-    service = _build(monkeypatch, conversation=conversation)
+    monkeypatch.setattr(
+        inbox_module, "ConversationRepository", _returns(FakeConversations(conversation))
+    )
+    service = InboxService(session=as_session(FakeSession()), tenant_id=TENANT)
 
     updated = await service.set_priority(
         conversation_id=CONVERSATION,

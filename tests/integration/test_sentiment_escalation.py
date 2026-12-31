@@ -30,6 +30,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
+from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.exceptions import TenantIsolationError
 from app.shared.openai.types import TokenUsage
@@ -287,7 +288,7 @@ async def test_priority_set_by_hand_is_not_raised_back_by_a_calm_message(
 
     assert conversation.priority is ConversationPriority.HIGH
 
-    updated = await _service(db_session, tenant).set_priority(
+    updated = await InboxService(session=db_session, tenant_id=tenant.id).set_priority(
         conversation_id=conversation.id,
         priority=ConversationPriority.NORMAL,
     )

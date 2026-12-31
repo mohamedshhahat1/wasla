@@ -47,7 +47,6 @@ from app.modules.conversations.repositories.participants import Participant
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH, Cursor, Page
-from app.workflows.agent_turn.dependencies import get_sentiment_service
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration
@@ -112,7 +111,19 @@ class StubInbox:
     def __init__(self) -> None:
         self.conversation_calls: list[dict[str, Any]] = []
         self.message_calls: list[dict[str, Any]] = []
+        self.priority_calls: list[dict[str, Any]] = []
         self.next_cursor: str | None = NEXT_CURSOR
+
+    async def set_priority(
+        self,
+        *,
+        conversation_id: uuid.UUID,
+        priority: ConversationPriority,
+    ) -> Conversation:
+        self.priority_calls.append({"conversation_id": conversation_id, "priority": priority})
+        conversation = _conversation()
+        conversation.priority = priority
+        return conversation
 
     async def list_conversations(
         self,
@@ -178,24 +189,6 @@ class StubMessaging:
         return WhatsAppChannelPolicy().reply_policy(conversation, now=MOMENT)
 
 
-class StubSentiment:
-    """Records the priority a route asked for, and hands the row back."""
-
-    def __init__(self) -> None:
-        self.calls: list[dict[str, Any]] = []
-
-    async def set_priority(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        priority: ConversationPriority,
-    ) -> Conversation:
-        self.calls.append({"conversation_id": conversation_id, "priority": priority})
-        conversation = _conversation()
-        conversation.priority = priority
-        return conversation
-
-
 @pytest.fixture
 def inbox(app: FastAPI) -> StubInbox:
     stub = StubInbox()
@@ -217,13 +210,6 @@ def inbox(app: FastAPI) -> StubInbox:
             status=TenantStatus.ACTIVE,
         ),
     )
-    return stub
-
-
-@pytest.fixture
-def sentiment(app: FastAPI, inbox: StubInbox) -> StubSentiment:
-    stub = StubSentiment()
-    app.dependency_overrides[get_sentiment_service] = lambda: stub
     return stub
 
 
@@ -373,7 +359,7 @@ async def test_a_priority_that_is_not_one_of_ours_is_refused(
     assert inbox.conversation_calls == []
 
 
-async def test_priority_can_be_set_by_hand(client: AsyncClient, sentiment: StubSentiment) -> None:
+async def test_priority_can_be_set_by_hand(client: AsyncClient, inbox: StubInbox) -> None:
     response = await client.post(
         f"{PATH}/{CONVERSATION_ID}/priority",
         json={"priority": "normal"},
@@ -381,12 +367,12 @@ async def test_priority_can_be_set_by_hand(client: AsyncClient, sentiment: StubS
 
     assert response.status_code == 200
     assert response.json()["priority"] == "normal"
-    assert sentiment.calls[0]["priority"] is ConversationPriority.NORMAL
-    assert sentiment.calls[0]["conversation_id"] == CONVERSATION_ID
+    assert inbox.priority_calls[0]["priority"] is ConversationPriority.NORMAL
+    assert inbox.priority_calls[0]["conversation_id"] == CONVERSATION_ID
 
 
 async def test_an_unknown_priority_is_refused_before_the_service(
-    client: AsyncClient, sentiment: StubSentiment
+    client: AsyncClient, inbox: StubInbox
 ) -> None:
     response = await client.post(
         f"{PATH}/{CONVERSATION_ID}/priority",
@@ -394,7 +380,7 @@ async def test_an_unknown_priority_is_refused_before_the_service(
     )
 
     assert response.status_code == 422
-    assert sentiment.calls == []
+    assert inbox.priority_calls == []
 
 
 # ---------------------------------------------- channel-neutral fields (OMNI-015)

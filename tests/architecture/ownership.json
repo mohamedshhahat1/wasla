@@ -72,12 +72,6 @@
     "WorkspaceService._stop_automated_messages",
     "WorkspaceService.restore"
    ]
-  },
-  "app/workflows/agent_turn/escalation.py": {
-   "modules/conversations/services/inbox_service": [
-    "logger",
-    "SentimentService.set_priority"
-   ]
   }
  }
 }

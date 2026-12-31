@@ -67,7 +67,6 @@ from app.shared.http.route import CommittingRoute
 from app.shared.http.uploads import read_capped
 from app.shared.text.media_types import CANONICAL_TYPES
 from app.shared.text.text import StorableText
-from app.workflows.agent_turn.dependencies import SentimentServiceDep
 
 # The header a caller sends to say "this is the same request as before", so a
 # double-clicked button or a retried mobile request produces one message rather
@@ -659,7 +658,6 @@ async def set_mode(
 async def set_priority(
     conversation_id: uuid.UUID,
     payload: PriorityUpdateRequest,
-    sentiment: SentimentServiceDep,
     inbox: InboxServiceDep,
     messaging: MessagingServiceDep,
 ) -> ConversationRead:
@@ -669,7 +667,7 @@ async def set_priority(
     never lowers it on a good one, so returning a conversation to the ordinary
     queue is a decision somebody makes after looking at it.
     """
-    conversation = await sentiment.set_priority(
+    conversation = await inbox.set_priority(
         conversation_id=conversation_id,
         priority=payload.priority,
     )

@@ -30,7 +30,6 @@ from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
 from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
 from app.modules.conversations.models.mood import (
-    ConversationPriority,
     SentimentLabel,
     is_at_least,
     raised_priority,
@@ -360,26 +359,6 @@ class SentimentService:
             analysed=True,
             superseded=superseded,
         )
-
-    async def set_priority(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        priority: ConversationPriority,
-    ) -> Conversation:
-        """Set the priority by hand.
-
-        The only way it comes down. Automatic assessment raises priority and
-        never lowers it, so returning a conversation to the ordinary queue is a
-        decision a person makes once they have looked at it.
-        """
-        conversation = await self._conversations.require_by_id(conversation_id)
-        conversation.priority = priority
-        logger.info(
-            "conversation.priority_changed",
-            extra={"conversation_id": str(conversation_id), "priority": priority.value},
-        )
-        return conversation
 
     async def _customer_words(self, message_id: uuid.UUID, *, body: str | None) -> str:
         """What the customer actually said, transcribed speech included.
