@@ -373,6 +373,9 @@ class MediaService:
         if downloaded is None:  # pragma: no cover - `_fetch` returns one or the other
             return await self._finish(row, MediaReason.DOWNLOAD_FAILED)
         row.downloaded_at = datetime.now(UTC)
+        # Written now: `intend` reads the row again under its lock, and that
+        # drops whatever is only staged on it.
+        await self._session.flush()
 
         # The second trust boundary SEC-09 named. Everything before the fetch
         # decided what to do from Meta's descriptor, which is a claim about a

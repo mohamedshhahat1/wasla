@@ -274,6 +274,37 @@ async def test_an_inbound_file_inside_the_capacity_is_stored(
     assert incoming.storage_state is MediaStorageState.STORED
 
 
+@pytest.mark.parametrize(
+    ("limit_bytes", "ends"), [(10_000, MediaStatus.READY), (10, MediaStatus.SKIPPED)]
+)
+async def test_the_row_says_when_the_file_was_downloaded(
+    db_session: AsyncSession,
+    tmp_path: Path,
+    settings: Settings,
+    limit_bytes: int,
+    ends: MediaStatus,
+) -> None:
+    """Whether there was room to keep it or not: it was fetched either way."""
+    where = await h.scene(db_session)
+    await _capped(db_session, where, limit_bytes=limit_bytes)
+    incoming = await h.attachment(db_session, where)
+    worker = h.worker(
+        db_session,
+        tmp_path,
+        settings,
+        whatsapp=h.StubWhatsApp(content=PNG_A),
+        reader=h.StubReader(),
+    )
+    before = datetime.now(UTC)
+
+    await h.run(worker, incoming)
+
+    await db_session.refresh(incoming)
+    assert incoming.status is ends
+    assert incoming.downloaded_at is not None
+    assert before <= incoming.downloaded_at <= datetime.now(UTC)
+
+
 # ------------------------------------------------------------------- M23
 
 
