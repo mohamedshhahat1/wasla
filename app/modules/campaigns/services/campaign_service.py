@@ -35,8 +35,7 @@ from datetime import UTC, datetime, timedelta
 from time import perf_counter
 from typing import Any, Final
 
-from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -151,9 +150,11 @@ from app.modules.media.public import (
     CampaignHeaderMediaService,
     HeaderMediaKind,
     HeaderMediaUnavailableError,
-    TemplateHeaderUpload,
+    find_campaign_header_upload,
     find_header_file,
+    forget_campaign_header_upload,
     header_files_by_id,
+    record_campaign_header_upload,
     require_header_file,
 )
 from app.modules.usage.public import UsageEventType, UsageRecorder
@@ -2574,12 +2575,11 @@ class CampaignService:
         await self._session.commit()
 
     async def _forget_header_upload(self, campaign: Campaign, file_id: uuid.UUID) -> None:
-        await self._session.execute(
-            delete(TemplateHeaderUpload).where(
-                TemplateHeaderUpload.tenant_id == self._tenant_id,
-                TemplateHeaderUpload.campaign_id == campaign.id,
-                TemplateHeaderUpload.header_media_id == file_id,
-            )
+        await forget_campaign_header_upload(
+            self._session,
+            tenant_id=self._tenant_id,
+            campaign_id=campaign.id,
+            header_media_id=file_id,
         )
 
     async def _recipient_header_file(
@@ -2607,13 +2607,12 @@ class CampaignService:
             return await self._header_stop(
                 campaign, token=token, pause=CampaignStopReason.HEADER_MEDIA_UNAVAILABLE
             )
-        found = await self._session.scalar(
-            select(TemplateHeaderUpload).where(
-                TemplateHeaderUpload.tenant_id == self._tenant_id,
-                TemplateHeaderUpload.campaign_id == campaign.id,
-                TemplateHeaderUpload.header_media_id == file_id,
-                TemplateHeaderUpload.account_id == campaign.account_id,
-            )
+        found = await find_campaign_header_upload(
+            self._session,
+            tenant_id=self._tenant_id,
+            campaign_id=campaign.id,
+            header_media_id=file_id,
+            connection_id=campaign.account_id,
         )
         if found is not None and clock() - found.uploaded_at < self._header_refresh:
             return _header_parameter(asset, found.provider_media_id)
@@ -2683,26 +2682,14 @@ class CampaignService:
             # The lease was taken over during the upload: the id is unused at
             # Meta, which expires it, and nothing is sent by this worker.
             return await self._stopped(campaign, sent=0, failed=0, skipped=0)
-        uploaded_at = clock()
-        await self._session.execute(
-            pg_insert(TemplateHeaderUpload)
-            .values(
-                tenant_id=self._tenant_id,
-                header_media_id=file_id,
-                account_id=campaign.account_id,
-                campaign_id=campaign.id,
-                provider_media_id=provider_media_id,
-                uploaded_at=uploaded_at,
-            )
-            .on_conflict_do_update(
-                index_elements=[
-                    TemplateHeaderUpload.campaign_id,
-                    TemplateHeaderUpload.header_media_id,
-                    TemplateHeaderUpload.account_id,
-                ],
-                index_where=TemplateHeaderUpload.campaign_id.is_not(None),
-                set_={"provider_media_id": provider_media_id, "uploaded_at": uploaded_at},
-            )
+        await record_campaign_header_upload(
+            self._session,
+            tenant_id=self._tenant_id,
+            campaign_id=campaign.id,
+            header_media_id=file_id,
+            connection_id=campaign.account_id,
+            provider_media_id=provider_media_id,
+            uploaded_at=clock(),
         )
         # Its own short transaction: the id is durable before anybody is sent it.
         await self._session.commit()

@@ -37,11 +37,11 @@ from app.modules.agents.public import AgentJob, record_owed_turn
 from app.modules.media.public import (
     MediaJob,
     MediaService,
-    MediaStatus,
     MessageMedia,
     count_unresolved_media,
     media_claim_lease,
     media_unclaimed_horizon,
+    return_media_to_queue,
 )
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
@@ -96,18 +96,7 @@ class MediaRecoveryService:
                         given_up[key] = row
                 continue
 
-            # A worker died holding it, or its job was lost before anybody
-            # took it up. The first already spent an attempt when it claimed;
-            # the second is counted here, so a file whose jobs keep vanishing
-            # is still given up on after `MAX_ATTEMPTS`.
-            if row.claim_id is None:
-                row.attempts += 1
-            row.claim_id = None
-            row.claimed_at = now
-            if row.status is MediaStatus.DOWNLOADING:
-                # Nothing is downloading it. Whether bytes were written is the
-                # storage state's business, and the next attempt reads it.
-                row.status = MediaStatus.PENDING
+            return_media_to_queue(row, now=now)
             result.requeued.append(MediaJob(tenant_id=row.tenant_id, media_id=row.id))
 
         await self._session.flush()

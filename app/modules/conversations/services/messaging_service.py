@@ -133,11 +133,11 @@ from app.modules.conversations.repositories.conversation_repository import (
 )
 from app.modules.identity.public import User
 from app.modules.media.public import (
-    MediaStatus,
-    MediaStorageState,
     TemplateHeaderMediaService,
+    begin_media_upload,
     first_media_of,
-    media_content_hash,
+    mark_media_sent,
+    mark_media_stored,
     record_media,
 )
 from app.modules.usage.public import UsageRecorder
@@ -930,9 +930,7 @@ class MessagingService:
             is_voice=False,
             tenant_id=self._tenant_id,
         )
-        row.byte_size = len(content)
-        row.content_hash = media_content_hash(content)
-        row.status = MediaStatus.READY
+        mark_media_sent(row, content=content)
 
         if storage is None:
             await self._session.flush()
@@ -959,9 +957,7 @@ class MessagingService:
             return
 
         key = build_key(tenant_id=row.tenant_id, mime_type=mime_type)
-        row.storage_key = key
-        row.storage_state = MediaStorageState.PENDING
-        row.upload_started_at = datetime.now(UTC)
+        begin_media_upload(row, key=key, at=datetime.now(UTC))
 
         async with released(self._session):
             written = await self._store(storage, key=key, content=content, mime_type=mime_type)
@@ -980,7 +976,7 @@ class MessagingService:
         # TX2. The flush matters as much as the assignment: the request's
         # commit boundary only commits a session that is in a transaction, and
         # after `released` above this one is not until something touches it.
-        row.storage_state = MediaStorageState.STORED
+        mark_media_stored(row)
         await self._session.flush()
 
     @staticmethod

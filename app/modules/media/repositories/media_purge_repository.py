@@ -8,10 +8,12 @@ it. The rows name keys in the object store and nothing else.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.media.models.media_purge import MediaPurgeObject
@@ -30,6 +32,27 @@ class MediaPurgeLedger:
 
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
+
+    async def owe(self, *, tenant_id: uuid.UUID, keys: Sequence[str], now: datetime) -> None:
+        """Record deletes that may be attempted from `now`. A key owed already stays one debt."""
+        if not keys:
+            return
+        await self._session.execute(
+            insert(MediaPurgeObject)
+            .values(
+                [
+                    {
+                        "id": uuid.uuid4(),
+                        "tenant_id": tenant_id,
+                        "storage_key": key,
+                        "not_before": now,
+                        "attempts": 0,
+                    }
+                    for key in keys
+                ]
+            )
+            .on_conflict_do_nothing(index_elements=["storage_key"])
+        )
 
     async def due(self, *, now: datetime, limit: int) -> list[OwedDelete]:
         """Keys whose delete may be attempted now, the longest-owed first."""

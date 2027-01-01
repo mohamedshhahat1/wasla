@@ -35,7 +35,6 @@ from typing import Final
 
 from redis.exceptions import RedisError
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,7 +43,7 @@ from app.modules.billing.public import LimitKey, hold_limit_lock
 from app.modules.identity.public import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
-from app.modules.media.public import MediaPurgeObject
+from app.modules.media.public import owe_media_deletes
 from app.modules.rag.public import (
     BINARY_SOURCES,
     DOCUMENT_MEDIA_TYPES,
@@ -261,29 +260,6 @@ SHADOW_PREEMPTED_CODE: Final = "shadow_preempted"
 # A knowledge base deleted with `cascade` takes at most this many documents in
 # one request; more is refused part-way, and the next request continues.
 MAX_DOCUMENTS_PER_DELETE: Final = 500
-
-
-async def _owe_deletes(session: AsyncSession, *, tenant_id: uuid.UUID, keys: list[str]) -> None:
-    """Record object deletes the purge worker owes, in the caller's transaction."""
-    if not keys:
-        return
-    now = datetime.now(UTC)
-    await session.execute(
-        pg_insert(MediaPurgeObject)
-        .values(
-            [
-                {
-                    "id": uuid.uuid4(),
-                    "tenant_id": tenant_id,
-                    "storage_key": key,
-                    "not_before": now,
-                    "attempts": 0,
-                }
-                for key in keys
-            ]
-        )
-        .on_conflict_do_nothing(index_elements=["storage_key"])
-    )
 
 
 async def _publish(queue: IngestionQueue, job: IngestionJob) -> bool:
@@ -946,7 +922,9 @@ class KnowledgeService:
         """Give back an original nothing came to reference, through the purge ledger."""
         if key is None:
             return
-        await _owe_deletes(self._session, tenant_id=self._tenant_id, keys=[key])
+        await owe_media_deletes(
+            self._session, tenant_id=self._tenant_id, keys=[key], now=datetime.now(UTC)
+        )
 
     async def _delete_unrecorded_original(self, key: str | None) -> None:
         """Delete an original whose request is failing, straight from the store.
@@ -1268,12 +1246,13 @@ class KnowledgeService:
         knowledge_base_id = document.knowledge_base_id
         # Its originals are owed a delete in the same transaction that removes
         # the rows naming them (RQ-23), through the purge worker's ledger.
-        await _owe_deletes(
+        await owe_media_deletes(
             self._session,
             tenant_id=self._tenant_id,
             keys=await original_file_keys(
                 self._session, document_id=document.id, tenant_id=self._tenant_id
             ),
+            now=datetime.now(UTC),
         )
         await clear_chunks(self._session, document_id=document.id, tenant_id=self._tenant_id)
         await self._session.delete(document)

@@ -93,9 +93,8 @@ from app.modules.media.public import (
     MediaJob,
     MediaQueue,
     MediaReason,
+    give_up_on_media,
     media_of_message,
-    media_status_for,
-    media_text_for,
 )
 from app.shared.database.errors import is_data_exception
 from app.shared.observability.logging import get_logger
@@ -684,9 +683,7 @@ class ChannelIngestionService:
         for media in files:
             if media.is_resolved:
                 continue
-            media.status = media_status_for(MediaReason.CHANNEL_UNAVAILABLE)
-            media.last_error = media_text_for(MediaReason.CHANNEL_UNAVAILABLE)
-            media.processed_at = datetime.now(UTC)
+            give_up_on_media(media, reason=MediaReason.CHANNEL_UNAVAILABLE, at=datetime.now(UTC))
 
     async def _record_opt_out(
         self,

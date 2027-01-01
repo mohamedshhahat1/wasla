@@ -13,11 +13,12 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.media import ports
-from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.models.header_files import CampaignHeaderMedia, TemplateHeaderUpload
 from app.modules.media.models.media import MediaStorageState
 from app.shared.database.repository import TenantScopedRepository
 
@@ -89,6 +90,67 @@ class CampaignHeaderMediaRepository(TenantScopedRepository[CampaignHeaderMedia])
                 storage_state=MediaStorageState.PENDING,
                 upload_started_at=upload_started_at,
                 created_by_id=created_by_id,
+            )
+        )
+
+
+class CampaignHeaderUploadRepository(TenantScopedRepository[TemplateHeaderUpload]):
+    """Meta's ids for one campaign's header files, one per (file, connection) (HMR-02)."""
+
+    model = TemplateHeaderUpload
+
+    def _tenant_filter(self) -> ColumnElement[bool]:
+        return TemplateHeaderUpload.tenant_id == self.tenant_id
+
+    async def find(
+        self, *, campaign_id: uuid.UUID, header_media_id: uuid.UUID, connection_id: uuid.UUID
+    ) -> TemplateHeaderUpload | None:
+        return await self._first(
+            self._select().where(
+                TemplateHeaderUpload.campaign_id == campaign_id,
+                TemplateHeaderUpload.header_media_id == header_media_id,
+                TemplateHeaderUpload.account_id == connection_id,
+            )
+        )
+
+    async def record(
+        self,
+        *,
+        campaign_id: uuid.UUID,
+        header_media_id: uuid.UUID,
+        connection_id: uuid.UUID,
+        provider_media_id: str,
+        uploaded_at: datetime,
+    ) -> None:
+        """Keep Meta's id for the file, over the one it replaces."""
+        await self.session.execute(
+            insert(TemplateHeaderUpload)
+            .values(
+                tenant_id=self.tenant_id,
+                header_media_id=header_media_id,
+                account_id=connection_id,
+                campaign_id=campaign_id,
+                provider_media_id=provider_media_id,
+                uploaded_at=uploaded_at,
+            )
+            .on_conflict_do_update(
+                index_elements=[
+                    TemplateHeaderUpload.campaign_id,
+                    TemplateHeaderUpload.header_media_id,
+                    TemplateHeaderUpload.account_id,
+                ],
+                index_where=TemplateHeaderUpload.campaign_id.is_not(None),
+                set_={"provider_media_id": provider_media_id, "uploaded_at": uploaded_at},
+            )
+        )
+
+    async def forget(self, *, campaign_id: uuid.UUID, header_media_id: uuid.UUID) -> None:
+        """Drop Meta's ids for the file, through every connection."""
+        await self.session.execute(
+            delete(TemplateHeaderUpload).where(
+                self._tenant_filter(),
+                TemplateHeaderUpload.campaign_id == campaign_id,
+                TemplateHeaderUpload.header_media_id == header_media_id,
             )
         )
 
