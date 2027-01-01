@@ -11,7 +11,6 @@ happened", not "who holds it now" (ADR-101). Everything else is tenant-scoped.
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import ColumnElement, case, func, or_, select, update
@@ -22,6 +21,12 @@ from app.modules.channels.models.channel import (
     ChannelConnection,
     ConnectionHealth,
 )
+from app.modules.channels.rules.connection_resolution import (
+    AMBIGUOUS_OWNERSHIP,
+    LATE_UNOWNED,
+    UNKNOWN_CONNECTION,
+    ConnectionResolution,
+)
 from app.shared.channel import Channel
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.observability.logging import get_logger
@@ -30,33 +35,9 @@ logger = get_logger(__name__)
 
 # The same bounded reasons the WhatsApp directory writes, so an operator reading
 # an event's error sees one vocabulary whatever the channel.
-UNKNOWN_CONNECTION = "unknown_number"
-LATE_UNOWNED = "historical_owner_unknown"
-AMBIGUOUS_OWNERSHIP = "ambiguous_ownership"
 
 # How many claims on one connection the historical walk will look at (ADR-101).
 MAX_OWNERSHIP_HISTORY = 50
-
-
-@dataclass(frozen=True, slots=True)
-class ConnectionResolution:
-    """Which workspace's connection an event belongs to, or why none does.
-
-    The three failures stay apart for the reason `OwnershipResolution` keeps
-    them apart: not ours, ours but nobody's at that instant, and a broken
-    invariant are three different things for an operator.
-    """
-
-    connection: ChannelConnection | None
-    reason: str | None = None
-
-    @classmethod
-    def held_by(cls, connection: ChannelConnection) -> ConnectionResolution:
-        return cls(connection=connection)
-
-    @classmethod
-    def unresolved(cls, reason: str) -> ConnectionResolution:
-        return cls(connection=None, reason=reason)
 
 
 class ConnectionDirectory(BaseRepository[ChannelConnection]):
@@ -271,11 +252,7 @@ class ConnectionHealthCensus(BaseRepository[ChannelConnection]):
 
 
 __all__ = [
-    "AMBIGUOUS_OWNERSHIP",
-    "LATE_UNOWNED",
-    "UNKNOWN_CONNECTION",
     "ChannelConnectionRepository",
     "ConnectionDirectory",
     "ConnectionHealthCensus",
-    "ConnectionResolution",
 ]

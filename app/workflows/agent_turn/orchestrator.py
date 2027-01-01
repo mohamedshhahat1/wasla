@@ -34,12 +34,10 @@ from app.modules.agents.models.tool_execution import (
     meta_for,
 )
 from app.modules.agents.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.modules.agents.repositories.tool_execution_repository import (
-    ToolExecutionRepository,
-    terminal_values,
-)
+from app.modules.agents.repositories.tool_execution_repository import ToolExecutionRepository
 from app.modules.agents.rules import number_grounding
 from app.modules.agents.rules.memory import build_window
+from app.modules.agents.rules.tool_outcome import terminal_values
 from app.modules.agents.services.sentiment_reader import SentimentReading
 from app.modules.agents.tool_catalogue import (
     ToolArgumentError,

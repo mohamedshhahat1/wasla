@@ -40,10 +40,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.models.agent_turn import AgentTurn
-from app.modules.agents.repositories.agent_turn_repository import (
-    AgentTurnRepository,
-    TriggerNotAnswerableError,
-)
+from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState

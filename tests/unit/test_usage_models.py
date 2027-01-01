@@ -11,7 +11,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.modules.usage.models import EVENT_UNITS, UsageEvent, UsageEventType, UsageUnit, unit_for
-from app.modules.usage.repository import UsageTotal
 from app.modules.usage.service import (
     DEFAULT_WINDOW,
     MAX_WINDOW,
@@ -19,6 +18,7 @@ from app.modules.usage.service import (
     resolve_window,
     summarise,
 )
+from app.modules.usage.totals import UsageTotal
 from app.shared.exceptions import ValidationError
 from tests.fakes import as_table
 

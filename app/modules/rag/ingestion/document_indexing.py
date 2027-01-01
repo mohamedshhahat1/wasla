@@ -77,6 +77,7 @@ from app.modules.rag.embeddings.embedding_spaces import SpaceClients
 from app.modules.rag.ingestion import chunking
 from app.modules.rag.ingestion.chunking import Chunk
 from app.modules.rag.ingestion.document_formats import MARKDOWN_HEADED_SOURCES, ROW_SOURCES
+from app.modules.rag.ingestion.generation_terms import TRIGGER_REPLACED, TRIGGER_SHADOW
 from app.modules.rag.ingestion.limits import (
     MAX_CHUNKS_PER_DOCUMENT,
     MAX_EMBEDDING_CHARACTERS_PER_DOCUMENT,
@@ -88,8 +89,6 @@ from app.modules.rag.models import (
     GenerationState,
 )
 from app.modules.rag.repository import (
-    TRIGGER_REPLACED,
-    TRIGGER_SHADOW,
     DocumentChunkRepository,
     DocumentRepository,
     EmbeddingSpaceRepository,

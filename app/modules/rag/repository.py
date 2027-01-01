@@ -8,13 +8,12 @@ is the worst failure this system has available to it (ADR-008).
 
 from __future__ import annotations
 
-import base64
 import typing
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Final, Protocol
+from typing import Any, Final
 
 from sqlalchemy import (
     ColumnElement,
@@ -39,6 +38,11 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, TSQUERY
 
 from app.modules.rag import ports
+from app.modules.rag.ingestion.generation_terms import (
+    GENERATION_TRIGGERS,
+    TRIGGER_SHADOW,
+    Snapshot,
+)
 from app.modules.rag.models import (
     Document,
     DocumentChunk,
@@ -51,58 +55,13 @@ from app.modules.rag.models import (
 )
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
+from app.shared.database.keyset_pages import Page, decode_cursor, page_of
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
-from app.shared.exceptions import ValidationError
 from app.shared.openai.embedding_space import EmbeddingSpace
 
 # Why a generation exists. Short constants, stored on the row.
 # The most rows any one search query may read, whatever its caller asks.
 MAX_SEARCH_ROWS: Final = 50
-
-TRIGGER_SUBMITTED: Final = "submitted"
-TRIGGER_RESUBMITTED: Final = "resubmitted"
-TRIGGER_REINDEX: Final = "reindex"
-TRIGGER_STALE_EMBEDDING: Final = "stale_embedding"
-TRIGGER_MIGRATED: Final = "migrated"
-# A new version of the document's content (RQ-06): the generation carries it.
-TRIGGER_REPLACED: Final = "replaced"
-# A shadow generation, built in an embedding-model switch's target space (RQ-25).
-TRIGGER_SHADOW: Final = "embedding_switch"
-GENERATION_TRIGGERS: Final = frozenset(
-    {
-        TRIGGER_SUBMITTED,
-        TRIGGER_RESUBMITTED,
-        TRIGGER_REINDEX,
-        TRIGGER_STALE_EMBEDDING,
-        TRIGGER_MIGRATED,
-        TRIGGER_REPLACED,
-        TRIGGER_SHADOW,
-    }
-)
-
-
-@dataclass(frozen=True, slots=True)
-class Snapshot:
-    """The content and metadata a replacement generation carries (RQ-06)."""
-
-    content: str
-    content_hash: str
-    title: str
-    filename: str | None
-    media_type: str | None
-    byte_size: int
-    source: DocumentSource
-    extraction_warnings: dict[str, int] | None = None
-    original_object_key: str | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class Page[T]:
-    """One page of a keyset-ordered listing and the cursor for the next."""
-
-    items: list[T]
-    next_cursor: str | None
-
 
 _ESCAPE: Final = chr(92)
 
@@ -112,38 +71,6 @@ def _contains(value: str) -> str:
     for special in (_ESCAPE, "%", "_"):
         value = value.replace(special, _ESCAPE + special)
     return f"%{value}%"
-
-
-def encode_cursor(moment: datetime, row_id: uuid.UUID) -> str:
-    """An opaque position after `(created_at, id)` in newest-first order."""
-    raw = f"{moment.isoformat()}|{row_id}".encode()
-    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
-
-
-def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
-    """The position a cursor names; a malformed one is a validation error."""
-    try:
-        padded = cursor + "=" * (-len(cursor) % 4)
-        moment, row_id = base64.urlsafe_b64decode(padded).decode().split("|", 1)
-        return datetime.fromisoformat(moment), uuid.UUID(row_id)
-    except (ValueError, UnicodeDecodeError) as error:
-        raise ValidationError("That cursor is not valid.") from error
-
-
-class _Listed(Protocol):
-    """A row a listing can be ordered and resumed by."""
-
-    @property
-    def id(self) -> uuid.UUID: ...
-    @property
-    def created_at(self) -> datetime: ...
-
-
-def _page[T: _Listed](rows: list[T], limit: int) -> Page[T]:
-    if len(rows) <= limit:
-        return Page(items=rows, next_cursor=None)
-    last = rows[limit - 1]
-    return Page(items=rows[:limit], next_cursor=encode_cursor(last.created_at, last.id))
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,7 +193,7 @@ class DocumentRepository(TenantScopedRepository[Document]):
                 )
             )
         rows = await self._all(query.limit(limit + 1))
-        return _page(rows, limit)
+        return page_of(rows, limit)
 
     async def similar(self, document: Document, *, limit: int = 20) -> list[Document]:
         """Documents of this workspace that look like other versions of `document`.
@@ -1525,12 +1452,6 @@ def utcnow() -> datetime:
 
 
 __all__ = [
-    "GENERATION_TRIGGERS",
-    "TRIGGER_MIGRATED",
-    "TRIGGER_REINDEX",
-    "TRIGGER_RESUBMITTED",
-    "TRIGGER_STALE_EMBEDDING",
-    "TRIGGER_SUBMITTED",
     "DocumentChunkRepository",
     "DocumentRepository",
     "DueGeneration",

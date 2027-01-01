@@ -13,8 +13,9 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.usage.repository import PlatformUsageRepository, TenantUsageTotal, UsageTotal
+from app.modules.usage.repository import PlatformUsageRepository
 from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window, summarise
+from app.modules.usage.totals import TenantUsageTotal, UsageTotal
 
 
 def _as_total(row: TenantUsageTotal) -> UsageTotal:

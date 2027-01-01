@@ -24,7 +24,7 @@ from httpx import AsyncClient
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
-from app.modules.analytics.repository import EventCount
+from app.modules.analytics.totals import EventCount
 from app.modules.conversations.dependencies import get_inbox_service
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.reporting.dependencies import get_analytics_service
@@ -38,8 +38,8 @@ from app.modules.reporting.repositories.metrics_repository import (
 from app.modules.reporting.service import TenantAnalytics
 from app.modules.usage.dependencies import get_usage_service
 from app.modules.usage.models import UsageEventType, UsageUnit
-from app.modules.usage.repository import UsagePoint, UsageTotal
 from app.modules.usage.service import UsageSummary, UsageWindow
+from app.modules.usage.totals import UsagePoint, UsageTotal
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.exceptions import TenantIsolationError, ValidationError
 from tests.workspace_timezone import TEST_TIMEZONE

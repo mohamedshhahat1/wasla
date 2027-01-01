@@ -57,9 +57,9 @@ from app.modules.channels.gateway.inbound import (
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
-from app.modules.channels.repositories.channel_repository import (
+from app.modules.channels.repositories.channel_repository import ConnectionDirectory
+from app.modules.channels.rules.connection_resolution import (
     UNKNOWN_CONNECTION,
-    ConnectionDirectory,
     ConnectionResolution,
 )
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia

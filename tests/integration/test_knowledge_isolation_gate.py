@@ -386,7 +386,7 @@ async def test_the_throttled_rebuild_touches_only_workspaces_that_started_a_swit
 
 async def _switch_rows(indexing: Indexing, tenant_id: uuid.UUID) -> tuple[int, int]:
     """A workspace's shadow generations (any state) and its query-space rows."""
-    from app.modules.rag.repository import TRIGGER_SHADOW
+    from app.modules.rag.ingestion.generation_terms import TRIGGER_SHADOW
 
     async with indexing.database.session() as session:
         shadows = await session.scalar(

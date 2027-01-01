@@ -77,6 +77,7 @@ from app.modules.channels.repositories.whatsapp_repository import InboundEventSw
 from app.modules.conversations.repositories.conversation_repository import (
     UnresolvedOutboundDirectory,
 )
+from app.modules.rag.ingestion.generation_terms import TRIGGER_REINDEX, TRIGGER_STALE_EMBEDDING
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
@@ -85,15 +86,11 @@ from app.modules.rag.models import (
     DocumentSource,
     GenerationState,
 )
-from app.modules.rag.repository import (
-    TRIGGER_REINDEX,
-    TRIGGER_STALE_EMBEDDING,
-    IndexingSweep,
-    encode_cursor,
-)
+from app.modules.rag.repository import IndexingSweep
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings, get_settings
+from app.shared.database.keyset_pages import encode_cursor
 from app.shared.database.session import Database
 from app.shared.jobs.queue import QUEUES, ReliableQueue
 from app.shared.jobs.retry import FailureCategory

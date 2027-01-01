@@ -46,6 +46,7 @@ from app.modules.rag.ingestion.document_indexing import (
     prepare,
     run_indexing,
 )
+from app.modules.rag.ingestion.generation_terms import TRIGGER_STALE_EMBEDDING
 from app.modules.rag.ingestion.queue import IngestionJob
 from app.modules.rag.models import (
     EMBEDDING_DIMENSIONS,
@@ -53,14 +54,10 @@ from app.modules.rag.models import (
     DocumentStatus,
     GenerationState,
 )
-from app.modules.rag.repository import (
-    TRIGGER_STALE_EMBEDDING,
-    DocumentChunkRepository,
-    IndexingSweep,
-    encode_cursor,
-)
+from app.modules.rag.repository import DocumentChunkRepository, IndexingSweep
 from app.modules.usage.models import UsageEvent
 from app.modules.workspaces.models.enums import TenantStatus
+from app.shared.database.keyset_pages import encode_cursor
 from app.shared.database.session import Database
 from tests.fake_embeddings import FAKE_MODEL
 from tests.integration.ai_harness import JsonObject, embedding_response

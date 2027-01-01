@@ -23,10 +23,11 @@ from app.modules.agents.models.agent_turn import (
     AITurnReleaseReason,
     TurnOutcome,
 )
+from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.conversations.models.conversation import Message, MessageDirection
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
-from app.shared.exceptions import NotFoundError, ValidationError
+from app.shared.exceptions import NotFoundError
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
@@ -60,21 +61,6 @@ INGESTION_HOLDER: Final = "ingestion"
 #: Holders that are marks rather than workers. A turn carrying one is nobody's
 #: yet, so it is adoptable whatever its `claim_expires_at` says.
 OWED_HOLDERS: Final = (MEDIA_RELEASE_HOLDER, INGESTION_HOLDER)
-
-
-class TriggerNotAnswerableError(ValidationError):
-    """A turn's trigger is not a customer's inbound message of its conversation (OMNI-005).
-
-    The backstop behind ingestion: whatever produced the job - a regression
-    upstream, a replayed envelope, a hand-built one - a turn is only ever
-    claimed for a message a customer sent, in the conversation being answered,
-    in this workspace. Wasla's own reply, a campaign or follow-up send, another
-    conversation's message and another workspace's are all refused here, before
-    anything is charged, engaged or sent. At the audit's HEAD a turn was queued
-    and claimed with Wasla's own outbound message as its trigger (probe Y1).
-    """
-
-    message = "This turn's trigger is not a customer message of its conversation."
 
 
 class AgentTurnRepository(TenantScopedRepository[AgentTurn]):

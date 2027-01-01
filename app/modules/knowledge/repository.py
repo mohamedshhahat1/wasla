@@ -7,7 +7,7 @@ import uuid
 from sqlalchemy import ColumnElement, and_, or_
 
 from app.modules.knowledge.models import KnowledgeBase
-from app.modules.rag.repository import Page, _page, decode_cursor
+from app.shared.database.keyset_pages import Page, decode_cursor, page_of
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 
@@ -41,7 +41,7 @@ class KnowledgeBaseRepository(TenantScopedRepository[KnowledgeBase]):
                 )
             )
         rows = await self._all(query.limit(limit + 1))
-        return _page(rows, limit)
+        return page_of(rows, limit)
 
     async def list_all(self, *, limit: int = 50) -> list[KnowledgeBase]:
         return await self._all(self._select().order_by(KnowledgeBase.name).limit(limit))

@@ -30,7 +30,8 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.usage.models import UsageEvent, UsageEventType
-from app.modules.usage.repository import UsageEventRepository, UsagePoint, UsageTotal
+from app.modules.usage.repository import UsageEventRepository
+from app.modules.usage.totals import UsagePoint, UsageTotal
 from app.shared.channel import Channel
 from app.shared.exceptions import ValidationError
 

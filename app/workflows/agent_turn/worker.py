@@ -60,12 +60,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.models.agent import Agent
 from app.modules.agents.models.agent_turn import AITurnReleaseReason, TurnOutcome
 from app.modules.agents.repositories.agent_repository import AgentRepository
-from app.modules.agents.repositories.agent_turn_repository import (
-    AgentTurnRepository,
-    TriggerNotAnswerableError,
-)
+from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
 from app.modules.agents.rules.disclosure import compose, disclosure_due, disclosure_for
 from app.modules.agents.rules.reply import fallback_reply, prepare_channel_reply
+from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
 from app.modules.agents.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
 from app.modules.agents.tool_catalogue import ToolRegistry

@@ -13,23 +13,14 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterable
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, select
 
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
+from app.modules.analytics.totals import EventCount
 from app.shared.database.repository import TenantScopedRepository
-
-
-@dataclass(frozen=True, slots=True)
-class EventCount:
-    """How many of one kind of event, from one kind of source."""
-
-    event_type: AnalyticsEventType
-    source: AnalyticsSource
-    count: int
 
 
 class AnalyticsEventRepository(TenantScopedRepository[AnalyticsEvent]):

@@ -33,8 +33,8 @@ from app.modules.reporting.platform.platform_analytics import (
 )
 from app.modules.reporting.platform.platform_usage import PlatformUsageService
 from app.modules.usage.models import UsageEventType, UsageUnit
-from app.modules.usage.repository import UsageTotal
 from app.modules.usage.service import UsageRecorder, resolve_window, summarise
+from app.modules.usage.totals import UsageTotal
 from app.shared.channel import Channel
 from app.shared.http.dependencies import get_session
 from tests.workspace_timezone import TEST_TIMEZONE

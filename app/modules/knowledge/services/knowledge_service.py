@@ -54,6 +54,14 @@ from app.modules.rag.ingestion.document_indexing import (
     run_indexing,
     session_units,
 )
+from app.modules.rag.ingestion.generation_terms import (
+    TRIGGER_REINDEX,
+    TRIGGER_REPLACED,
+    TRIGGER_RESUBMITTED,
+    TRIGGER_SHADOW,
+    TRIGGER_SUBMITTED,
+    Snapshot,
+)
 from app.modules.rag.ingestion.identity import content_hash, derive_source_key
 from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
 from app.modules.rag.models import (
@@ -64,16 +72,10 @@ from app.modules.rag.models import (
     GenerationState,
 )
 from app.modules.rag.repository import (
-    TRIGGER_REINDEX,
-    TRIGGER_REPLACED,
-    TRIGGER_RESUBMITTED,
-    TRIGGER_SHADOW,
-    TRIGGER_SUBMITTED,
     DocumentChunkRepository,
     DocumentRepository,
     EmbeddingSpaceRepository,
     GenerationRepository,
-    Snapshot,
 )
 from app.modules.rag.text_normalisation import for_storage
 from app.shared.database.after_commit import defer

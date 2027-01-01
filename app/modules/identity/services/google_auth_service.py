@@ -51,7 +51,8 @@ from app.modules.identity.providers.google.oidc import (
     GoogleTokenInvalidError,
 )
 from app.modules.identity.repositories.identity_repository import FederatedIdentityRepository
-from app.modules.identity.repositories.user_repository import UserRepository, normalise_email
+from app.modules.identity.repositories.user_repository import UserRepository
+from app.modules.identity.rules.email_addresses import normalise_email
 from app.modules.identity.services.auth_service import AuthenticatedSession, AuthService
 from app.modules.identity.sessions.oauth_binding import hash_binding, matches
 from app.modules.identity.sessions.oauth_flow import (

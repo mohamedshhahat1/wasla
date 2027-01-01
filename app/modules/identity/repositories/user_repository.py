@@ -9,13 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
 from app.modules.identity.models.user import User
+from app.modules.identity.rules.email_addresses import normalise_email
 from app.shared.database.repository import BaseRepository
 from app.shared.exceptions import ConflictError
-
-
-def normalise_email(email: str) -> str:
-    """Email addresses are compared case-insensitively, so they are stored lower-cased."""
-    return email.strip().lower()
 
 
 class UserRepository(BaseRepository[User]):

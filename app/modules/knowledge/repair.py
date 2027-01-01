@@ -45,10 +45,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.rag.ingestion.generation_terms import TRIGGER_REINDEX
 from app.modules.rag.ingestion.pdf_structure import warnings_for
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
-from app.modules.rag.repository import TRIGGER_REINDEX
 from app.modules.rag.text_normalisation import for_storage
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
