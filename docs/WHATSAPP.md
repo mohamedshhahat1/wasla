@@ -361,8 +361,9 @@ delivery:
   `max_daily_conversations_per_business` (v24.0+, a `TIER_*` string, or the
   integer the example shows) or the deprecated
   `max_daily_conversation_per_phone` (integers, -1 unlimited) sets the
-  portfolio's limit. An older delivery than the stored value changes nothing,
-  and a new value releases the campaigns waiting on the portfolio.
+  portfolio's limit, and links the account's numbers to the portfolio. An older
+  delivery than the stored value does not change the limit. A new value, or a
+  newly linked number, releases the campaigns waiting on the portfolio.
 - `account_alerts`: recorded (`wasla_messaging_limit_alerts_total{alert_type}`,
   a log line) - for example `INCREASED_CAPABILITIES_ELIGIBILITY_FAILED` - and
   acted on in no other way.

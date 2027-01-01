@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
 from app.modules.campaigns.services.campaign_service import CampaignService
@@ -213,7 +213,8 @@ async def test_a_failed_read_keeps_the_last_value_and_a_stale_one_is_read_again(
         await database.dispose()
 
 
-def _capability(waba: str, value: object, *, time: int) -> dict[str, object]:
+def _capability(waba: str, *updates: tuple[object, int]) -> dict[str, object]:
+    """One delivery stating the WABA's limit once per (value, time), in that order."""
     return {
         "object": "whatsapp_business_account",
         "entry": [
@@ -227,6 +228,7 @@ def _capability(waba: str, value: object, *, time: int) -> dict[str, object]:
                     }
                 ],
             }
+            for value, time in updates
         ],
     }
 
@@ -244,7 +246,7 @@ async def test_the_capability_webhook_changes_the_limit_in_order_and_alerts_chan
 
         async with database.session_factory() as session:
             await WhatsAppIngestionService(session=session).ingest(
-                _capability(waba, "TIER_2K", time=now + 60)
+                _capability(waba, ("TIER_2K", now + 60))
             )
             await session.commit()
         portfolio = await portfolio_of(database, workspace.account_id)
@@ -253,7 +255,7 @@ async def test_the_capability_webhook_changes_the_limit_in_order_and_alerts_chan
 
         async with database.session_factory() as session:
             await WhatsAppIngestionService(session=session).ingest(
-                _capability(waba, "TIER_250", time=now - 3600)
+                _capability(waba, ("TIER_250", now - 3600))
             )
             await WhatsAppIngestionService(session=session).ingest(
                 {
@@ -278,6 +280,30 @@ async def test_the_capability_webhook_changes_the_limit_in_order_and_alerts_chan
         portfolio = await portfolio_of(database, workspace.account_id)
         assert portfolio is not None
         assert portfolio.messaging_limit == 2_000, "an older delivery does not overwrite"
+    finally:
+        await erase(database)
+        await database.dispose()
+
+
+@pytest.mark.parametrize("newest_first", [True, False])
+async def test_the_newest_of_two_limits_in_one_delivery_is_kept(
+    prepared_database: str, newest_first: bool
+) -> None:
+    """Meta batches webhooks, and says nothing of the order inside a batch."""
+    database = Database(harness_settings(prepared_database))
+    waba = f"waba-batch-{uuid.uuid4().hex[:8]}"
+    now = int(datetime.now(UTC).timestamp())
+    updates = [("TIER_10K", now), ("TIER_250", now - 600)]
+    try:
+        workspace = await seed(database, recipients=0, waba_id=waba)
+        async with database.session() as session:
+            await WhatsAppIngestionService(session=session).ingest(
+                _capability(waba, *(updates if newest_first else reversed(updates)))
+            )
+        portfolio = await portfolio_of(database, workspace.account_id)
+        assert portfolio is not None
+        assert portfolio.messaging_limit == 10_000
+        assert portfolio.checked_at == datetime.fromtimestamp(now, UTC)
     finally:
         await erase(database)
         await database.dispose()
@@ -327,6 +353,84 @@ async def test_a_running_campaign_on_a_number_nobody_has_read_waits_and_then_sen
             if await clock.sweep(replica) == 0:
                 break
         assert len(meta.requests) == 3
+    finally:
+        await erase(database)
+        await database.dispose()
+
+
+@pytest.mark.parametrize(
+    ("arrives_by", "portfolio_was_read"),
+    [
+        ("the deploy step", False),
+        ("the deploy step", True),
+        ("the deploy step, refused by Meta", True),
+        ("Meta's webhook", False),
+        ("Meta's webhook", True),
+    ],
+)
+async def test_a_campaign_on_an_unlinked_number_goes_as_soon_as_its_limit_arrives(
+    prepared_database: str, arrives_by: str, portfolio_was_read: bool
+) -> None:
+    """Then, and not at its next look up to five minutes later (LIM-01).
+
+    What brings such a number its limit also links it to its portfolio. Two
+    numbers on one WABA, because the one linked second finds the limit already
+    stored: nothing changes there, and its campaign has waited no less.
+    """
+    meta = FakeMeta(messaging_limit="TIER_2K")
+    clock = SimClock(now=datetime.now(UTC))
+    meta.clock = clock.at
+    replica, database = worker(prepared_database, meta, name="limit-arrives")
+    waba = f"waba-arrives-{uuid.uuid4().hex[:8]}"
+    try:
+        await quiesce(database)
+        workspaces = [await seed(database, recipients=2, waba_id=waba) for _ in range(2)]
+        for workspace in workspaces:
+            await read_limit(database, meta, workspace.account_id)
+            await compose(database, workspace)
+        async with database.session() as session:
+            await session.execute(
+                update(WhatsAppAccount)
+                .where(WhatsAppAccount.waba_id == waba)
+                .values(portfolio_id=None)
+            )
+            if not portfolio_was_read:
+                await session.execute(
+                    delete(WhatsAppBusinessPortfolio).where(
+                        WhatsAppBusinessPortfolio.meta_key == waba
+                    )
+                )
+
+        clock.now = datetime.now(UTC) + timedelta(seconds=1)
+        await clock.sweep(replica)
+        async with database.session() as session:
+            waiting = await session.scalars(
+                select(Campaign.waiting_reason).where(
+                    Campaign.account_id.in_([each.account_id for each in workspaces])
+                )
+            )
+            assert waiting.all() == ["limit_unknown", "limit_unknown"]
+        assert meta.requests == []
+
+        if arrives_by == "Meta's webhook":
+            async with database.session() as session:
+                await WhatsAppIngestionService(session=session).ingest(
+                    _capability(waba, ("TIER_2K", int(datetime.now(UTC).timestamp())))
+                )
+        else:
+            if arrives_by.endswith("refused by Meta"):
+                meta.messaging_limit = meta_error(400, 100)
+            await read_all(
+                database,
+                _settings(database),
+                reader=MetaMessagingLimitReader(http=meta.client("deploy-step")),
+            )
+
+        clock.now = datetime.now(UTC) + timedelta(seconds=2)
+        for _ in range(5):
+            if await clock.sweep(replica) == 0:
+                break
+        assert len(meta.requests) == 4
     finally:
         await erase(database)
         await database.dispose()

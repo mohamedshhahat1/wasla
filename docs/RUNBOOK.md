@@ -730,7 +730,7 @@ FROM campaigns WHERE id = '<id>';
 | `quiet_hours` | Inside the workspace's quiet hours (default 22:00-09:00 in its zone) | Nothing; the workspace changes them at `/workspace/campaign-settings` |
 | `daily_limit` | 80 % of the business portfolio's Meta messaging limit is used in the moving 24 hours | Nothing; it resumes when the first counted person leaves the window. `GET /whatsapp/accounts/{id}/messaging-limit` shows the use |
 | `contact_cap` | Everybody left was sent marketing by this workspace in the last 24 hours | Nothing; they become sendable a day after |
-| `limit_unknown` | The number's messaging limit was never read | Run `python -m scripts.read_messaging_limits`; check the number's credential; the campaign re-checks every 5 minutes |
+| `limit_unknown` | The number's messaging limit was never read | Run `python -m scripts.read_messaging_limits`; check the number's credential; the campaign carries on at the first sweep after the read |
 
 `paused` with `meta_quality_review`: Meta dropped a held message (135000) - it
 is reviewing the template's quality and the portfolio cannot send templates
@@ -2226,8 +2226,8 @@ So, on the first deploy of these revisions:
 4. start the API and the workers.
 
 An operator who skips step 3 sees running campaigns with `waiting_reason =
-limit_unknown`; they resume within five minutes of a successful read (the
-script, a schedule, an enable or Meta's `business_capability_update`
+limit_unknown`; they carry on at the first sweep after the limit arrives (by
+the script, a schedule, an enable or Meta's `business_capability_update`
 webhook). Subscribing the `business_capability_update` and `account_alerts`
 webhook fields in the Meta App is an external action; until then the six-hourly
 read is the only source and a change is noticed later, never wrongly.
