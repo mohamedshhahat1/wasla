@@ -126,12 +126,20 @@ MUTANTS: tuple[Mutant, ...] = (
             # authentication template reads the participant the same way.
             Edit(
                 MESSAGING,
-                "        participant = await self._identities.require_by_id("
-                "conversation.participant_identity_id)\n"
+                "        participant = await require_identity(\n"
+                "            self._session, conversation.participant_identity_id, "
+                "tenant_id=self._tenant_id\n"
+                "        )\n"
                 "        recipient = adapter.address(\n",
-                "        participant = await self._identities.phone_of(conversation.contact_id)"
-                " or await self._identities.require_by_id("
-                "conversation.participant_identity_id)\n"
+                "        participant = await __import__(\n"
+                '            "app.modules.contacts.repositories.identity_repository", '
+                'fromlist=["_"]\n'
+                "        ).ContactIdentityRepository(\n"
+                "            self._session, tenant_id=self._tenant_id\n"
+                "        ).phone_of(conversation.contact_id) or await require_identity(\n"
+                "            self._session, conversation.participant_identity_id, "
+                "tenant_id=self._tenant_id\n"
+                "        )\n"
                 "        recipient = adapter.address(\n",
             ),
         ),
