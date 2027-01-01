@@ -52,8 +52,7 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import record_owed_turn
-from app.modules.agents.turn_queue import AgentJob, AgentQueue
+from app.modules.agents.public import AgentJob, AgentQueue, record_owed_turn
 from app.modules.channels.public import WhatsAppClient
 from app.modules.channels.public import build_http_client as build_whatsapp_client
 from app.modules.media.public import (

@@ -58,8 +58,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import answering_agent
-from app.modules.agents.rules.memory import build_window
+from app.modules.agents.public import answering_agent, build_window
 from app.modules.billing.public import CHANNEL_NOT_IN_PLAN_DETAIL, EntitlementService
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError

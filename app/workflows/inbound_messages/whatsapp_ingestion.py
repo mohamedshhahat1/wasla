@@ -22,7 +22,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.turn_queue import AgentQueue
+from app.modules.agents.public import AgentQueue
 from app.modules.channels.public import (
     MessagingLimitService,
     WhatsAppAdapter,

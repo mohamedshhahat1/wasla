@@ -33,8 +33,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import record_owed_turn
-from app.modules.agents.turn_queue import AgentJob
+from app.modules.agents.public import AgentJob, record_owed_turn
 from app.modules.media.public import (
     MediaJob,
     MediaService,

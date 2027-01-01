@@ -43,8 +43,7 @@ from redis.exceptions import RedisError
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.services.owed_turns import owe_turn
-from app.modules.agents.turn_queue import AgentJob, AgentQueue
+from app.modules.agents.public import AgentJob, AgentQueue, owe_turn
 from app.modules.analytics.public import AnalyticsSource
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityScopeRef

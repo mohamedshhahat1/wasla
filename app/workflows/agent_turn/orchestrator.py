@@ -25,39 +25,35 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import (
-    answering_agent,
-    authorize_tool_execution,
-    begin_tool_execution,
-    find_tool_grant,
-    settle_tool_execution,
-    start_tool_execution,
-    tool_grants_of,
-)
-from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
-from app.modules.agents.models.agent_turn import TurnOutcome
-from app.modules.agents.models.tool_execution import ToolExecution as ToolExecutionRecord
-from app.modules.agents.models.tool_execution import (
-    ToolExecutionReason,
-    ToolExecutionState,
-    meta_for,
-)
-from app.modules.agents.rules import number_grounding
-from app.modules.agents.rules.memory import build_window
-from app.modules.agents.rules.tool_outcome import terminal_values
-from app.modules.agents.services.sentiment_reader import SentimentReading
-from app.modules.agents.tool_catalogue import (
-    ToolArgumentError,
-    ToolContext,
-    ToolDefinition,
-    ToolRegistry,
-    validate_arguments,
-)
-from app.modules.agents.tool_names import (
+from app.modules.agents.public import (
+    DEFAULT_MAX_OUTPUT_TOKENS,
     HANDOFF_TOOL,
     SCHEDULE_FOLLOW_UP_TOOL,
     SEARCH_KNOWLEDGE_TOOL,
+    Agent,
+    SentimentReading,
+    ToolArgumentError,
+    ToolContext,
+    ToolDefinition,
+    ToolExecutionReason,
+    ToolExecutionState,
+    ToolRegistry,
+    TurnOutcome,
+    answering_agent,
+    authorize_tool_execution,
+    begin_tool_execution,
+    build_window,
+    check_numbers,
+    find_tool_grant,
+    meta_for,
+    number_correction_instruction,
+    settle_tool_execution,
+    start_tool_execution,
+    terminal_values,
+    tool_grants_of,
+    validate_arguments,
 )
+from app.modules.agents.public import ToolExecution as ToolExecutionRecord
 from app.modules.channels.gateway.policy import ChannelPolicy
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.conversations.public import (
@@ -1067,7 +1063,7 @@ class AgentOrchestrator:
             for message in history
             if message.direction is MessageDirection.INBOUND
         ]
-        verdict = number_grounding.check(
+        verdict = check_numbers(
             text, retrieved=retrieved, customer=customer, instructions=agent.system_prompt
         )
         await record_number_grounding("grounded", verdict.grounded)
@@ -1099,7 +1095,7 @@ class AgentOrchestrator:
                         Turn(role="assistant", text=text),
                         Turn(
                             role="system",
-                            text=number_grounding.correction_instruction(verdict.ungrounded),
+                            text=number_correction_instruction(verdict.ungrounded),
                         ),
                     ],
                     tools=specs,
@@ -1111,7 +1107,7 @@ class AgentOrchestrator:
             usage = corrected.usage
             rounds = 1
             fixed = corrected.text or ""
-            again = number_grounding.check(
+            again = check_numbers(
                 fixed, retrieved=retrieved, customer=customer, instructions=agent.system_prompt
             )
             if fixed and not again.ungrounded:

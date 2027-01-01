@@ -57,23 +57,30 @@ from typing import Final
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import (
+from app.modules.agents.public import (
+    Agent,
+    AgentJob,
+    AgentQueue,
+    AITurnCharge,
+    AITurnReleaseReason,
+    SentimentAnalyzer,
+    SettleResult,
+    ToolRegistry,
+    TriggerNotAnswerableError,
+    TurnOutcome,
     claim_turn,
     complete_turn,
+    compose_disclosure,
+    disclosure_due,
+    disclosure_for,
     engage_turn,
+    fallback_reply,
     find_agent,
+    prepare_channel_reply,
+    record_settlement,
     release_turn_claim,
     turn_id_for,
 )
-from app.modules.agents.models.agent import Agent
-from app.modules.agents.models.agent_turn import AITurnReleaseReason, TurnOutcome
-from app.modules.agents.rules.disclosure import compose, disclosure_due, disclosure_for
-from app.modules.agents.rules.reply import fallback_reply, prepare_channel_reply
-from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
-from app.modules.agents.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
-from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
-from app.modules.agents.tool_catalogue import ToolRegistry
-from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.public import AnalyticsSource
 from app.modules.billing.public import EntitlementService
 from app.modules.channels.contracts import MessageOrigin
@@ -1101,7 +1108,7 @@ class AgentWorker:
             return prepare_channel_reply(reply, capabilities).text, False
         tenant = await session.get(Tenant, job.tenant_id)
         wording = disclosure_for(reply, tenant.automation_disclosure if tenant else None)
-        return compose(reply, wording, capabilities), True
+        return compose_disclosure(reply, wording, capabilities), True
 
     @staticmethod
     async def _record_disclosure(session: AsyncSession, job: AgentJob, sent: Message) -> None:

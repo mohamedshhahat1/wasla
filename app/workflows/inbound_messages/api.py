@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
-from app.modules.agents.turn_queue import AgentQueue
+from app.modules.agents.public import AgentQueue
 from app.modules.channels.public import SIGNATURE_HEADER, verify_signature
 from app.modules.media.public import MediaQueue
 from app.shared.config.settings import Settings, webhook_signing_secret

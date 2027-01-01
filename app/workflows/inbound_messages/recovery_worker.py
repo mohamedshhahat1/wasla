@@ -56,14 +56,16 @@ from datetime import UTC, datetime, timedelta
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.models.agent_turn import AgentTurn, TurnOutcome
-from app.modules.agents.services.owed_turns import (
+from app.modules.agents.public import (
+    AgentJob,
+    AgentQueue,
+    AgentTurn,
+    TurnOutcome,
     answered_since,
     end_lost_turn,
     owe_turn,
     take_lost_turns,
 )
-from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.public import AnalyticsSource
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.public import (

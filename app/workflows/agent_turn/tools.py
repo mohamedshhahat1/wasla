@@ -33,17 +33,15 @@ from dataclasses import replace
 from datetime import timedelta
 from typing import Any, Final
 
-from app.modules.agents.tool_catalogue import (
-    ToolContext,
-    ToolDefinition,
-    ToolParameter,
-    ToolRegistry,
-)
-from app.modules.agents.tool_names import (
+from app.modules.agents.public import (
     HANDOFF_TOOL,
     RECORD_LEAD_TOOL,
     SCHEDULE_FOLLOW_UP_TOOL,
     SEARCH_KNOWLEDGE_TOOL,
+    ToolContext,
+    ToolDefinition,
+    ToolParameter,
+    ToolRegistry,
 )
 from app.modules.analytics.public import AnalyticsSource
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail

@@ -24,8 +24,12 @@ from typing import Final
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.access import record_sentiment_reading, sentiment_reading_for
-from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
+from app.modules.agents.public import (
+    SentimentAnalyzer,
+    SentimentReading,
+    record_sentiment_reading,
+    sentiment_reading_for,
+)
 from app.modules.analytics.public import AnalyticsRecorder, AnalyticsSource
 from app.modules.conversations.public import (
     Conversation,

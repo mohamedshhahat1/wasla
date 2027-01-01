@@ -25,8 +25,7 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.modules.agents.access import claim_owed_releases
-from app.modules.agents.turn_queue import AgentJob, AgentQueue
+from app.modules.agents.public import AgentJob, AgentQueue, claim_owed_releases
 from app.modules.media.public import MediaQueue, media_release_horizon
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

@@ -41,9 +41,7 @@ from dataclasses import dataclass
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.models.agent import Agent, AgentStatus
-from app.modules.agents.models.agent_turn import TurnOutcome
-from app.modules.agents.models.tool_execution import ToolExecutionReason
+from app.modules.agents.public import Agent, AgentStatus, ToolExecutionReason, TurnOutcome
 from app.modules.billing.public import EntitlementService
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry

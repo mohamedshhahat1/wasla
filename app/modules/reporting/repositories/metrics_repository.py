@@ -34,7 +34,7 @@ from sqlalchemy import func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.modules.agents.models.sentiment import MessageSentiment
+from app.modules.agents.public import MessageSentiment
 from app.modules.analytics.public import AnalyticsEvent, AnalyticsEventType
 from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientStatus
 from app.modules.channels.contracts import MessageStatus
