@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.repository import PlatformUsageRepository, UsageEventRepository
 from app.modules.usage.totals import TenantUsageTotal, UsageTotal
+from app.shared.channel import Channel
 
 
 async def platform_usage_totals(
@@ -51,4 +52,24 @@ async def usage_totals(
     )
 
 
-__all__ = ["platform_usage_totals", "usage_by_workspace", "usage_totals"]
+async def record_ai_turn(
+    session: AsyncSession,
+    *,
+    tenant_id: uuid.UUID,
+    agent_turn_id: uuid.UUID,
+    conversation_id: uuid.UUID,
+    occurred_at: datetime,
+    channel: Channel | None,
+    connection_id: uuid.UUID | None,
+) -> bool:
+    """Write a turn's one `ai_turn` event; False if one is already there."""
+    return await UsageEventRepository(session, tenant_id=tenant_id).record_ai_turn(
+        agent_turn_id=agent_turn_id,
+        conversation_id=conversation_id,
+        occurred_at=occurred_at,
+        channel=channel,
+        connection_id=connection_id,
+    )
+
+
+__all__ = ["platform_usage_totals", "record_ai_turn", "usage_by_workspace", "usage_totals"]

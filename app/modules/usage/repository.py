@@ -17,7 +17,8 @@ from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy import ColumnElement, Select, func, select, text
+from sqlalchemy.dialects.postgresql import insert
 
 from app.modules.usage.models import UsageEvent, UsageEventType, unit_for
 from app.modules.usage.totals import TenantUsageTotal, UsagePoint, UsageTotal
@@ -77,6 +78,38 @@ class UsageEventRepository(TenantScopedRepository[UsageEvent]):
             connection_id=connection_id,
         )
         return self.add(event)
+
+    async def record_ai_turn(
+        self,
+        *,
+        agent_turn_id: uuid.UUID,
+        conversation_id: uuid.UUID,
+        occurred_at: datetime,
+        channel: Channel | None,
+        connection_id: uuid.UUID | None,
+    ) -> bool:
+        """Write a turn's one `ai_turn` event; False if one is already there."""
+        statement = (
+            insert(UsageEvent)
+            .values(
+                id=uuid.uuid4(),
+                tenant_id=self.tenant_id,
+                event_type=UsageEventType.AI_TURN,
+                quantity=1,
+                unit=unit_for(UsageEventType.AI_TURN),
+                occurred_at=occurred_at,
+                meta={"conversation_id": str(conversation_id)},
+                channel=channel,
+                connection_id=connection_id,
+                agent_turn_id=agent_turn_id,
+            )
+            .on_conflict_do_nothing(
+                index_elements=[UsageEvent.tenant_id, UsageEvent.agent_turn_id],
+                index_where=text("agent_turn_id IS NOT NULL"),
+            )
+            .returning(UsageEvent.id)
+        )
+        return (await self.session.execute(statement)).scalar_one_or_none() is not None
 
     async def totals(
         self,

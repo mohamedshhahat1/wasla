@@ -6,8 +6,13 @@ Tables another module may name in a read query, and never write:
 
 from __future__ import annotations
 
-from app.modules.usage.access import platform_usage_totals, usage_by_workspace, usage_totals
-from app.modules.usage.models import UsageEvent, UsageEventType, unit_for
+from app.modules.usage.access import (
+    platform_usage_totals,
+    record_ai_turn,
+    usage_by_workspace,
+    usage_totals,
+)
+from app.modules.usage.models import UsageEvent, UsageEventType
 from app.modules.usage.service import (
     AI_PURPOSE_AGENT,
     AI_PURPOSE_RERANK,
@@ -36,9 +41,9 @@ __all__ = [
     "UsageTotal",
     "UsageWindow",
     "platform_usage_totals",
+    "record_ai_turn",
     "resolve_usage_window",
     "summarise_usage",
-    "unit_for",
     "usage_by_workspace",
     "usage_totals",
 ]

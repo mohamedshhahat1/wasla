@@ -29,13 +29,12 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
 
-from sqlalchemy import select, text, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.models.agent_turn import AgentTurn, AITurnChargeState, AITurnReleaseReason
 from app.modules.conversations.public import Conversation
-from app.modules.usage.public import UsageEvent, UsageEventType, unit_for
+from app.modules.usage.public import record_ai_turn
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_ai_turn_charge
 
@@ -180,27 +179,15 @@ class AITurnCharge:
             )
         ).one_or_none()
         channel, connection_id = (where.channel, where.account_id) if where else (None, None)
-        statement = (
-            insert(UsageEvent)
-            .values(
-                id=uuid.uuid4(),
-                tenant_id=self._tenant_id,
-                event_type=UsageEventType.AI_TURN,
-                quantity=1,
-                unit=unit_for(UsageEventType.AI_TURN),
-                occurred_at=occurred_at,
-                meta={"conversation_id": str(conversation_id)},
-                channel=channel,
-                connection_id=connection_id,
-                agent_turn_id=agent_turn_id,
-            )
-            .on_conflict_do_nothing(
-                index_elements=[UsageEvent.tenant_id, UsageEvent.agent_turn_id],
-                index_where=text("agent_turn_id IS NOT NULL"),
-            )
-            .returning(UsageEvent.id)
+        return await record_ai_turn(
+            self._session,
+            tenant_id=self._tenant_id,
+            agent_turn_id=agent_turn_id,
+            conversation_id=conversation_id,
+            occurred_at=occurred_at,
+            channel=channel,
+            connection_id=connection_id,
         )
-        return (await self._session.execute(statement)).scalar_one_or_none() is not None
 
     def _log(self, event: str, agent_turn_id: uuid.UUID, **extra: str) -> None:
         logger.info(
