@@ -66,8 +66,7 @@ from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, change_timing
 from app.modules.identity.public import User
 from app.modules.notifications.public import EmailTemplate
-from app.modules.workspaces.access import find_workspace
-from app.modules.workspaces.services.owner_notices import OwnerNotices
+from app.modules.workspaces.public import OwnerNotices, find_workspace
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     ConflictError,

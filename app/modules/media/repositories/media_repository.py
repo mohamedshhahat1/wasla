@@ -25,8 +25,7 @@ from app.modules.media.models.media import (
     MediaStorageState,
     MessageMedia,
 )
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

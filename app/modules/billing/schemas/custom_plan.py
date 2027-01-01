@@ -40,7 +40,7 @@ from app.modules.billing.schemas.platform_billing import (
     PriceSpec,
     validate_channel_types,
 )
-from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.public import TenantStatus
 from app.shared.channel import Channel
 from app.shared.text.text import StorableText
 

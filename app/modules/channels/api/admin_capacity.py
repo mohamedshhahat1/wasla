@@ -42,7 +42,7 @@ from app.modules.channels.schemas.admin_capacity import (
 from app.modules.channels.schemas.channel_capacity import ChannelCapacityRead
 from app.modules.channels.schemas.channel_connection import ChannelConnectionRead
 from app.modules.identity.dependencies import PlatformStaffDep
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.channel import Channel
 from app.shared.exceptions import NotFoundError
 from app.shared.http.dependencies import SessionDep, SettingsDep

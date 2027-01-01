@@ -42,8 +42,7 @@ from app.modules.channels.services.business_initiated_ledger import (
 )
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
-from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.rules.quiet_hours import QuietHours
+from app.modules.workspaces.public import QuietHours, Tenant
 
 #: How far back the observed send rate is measured (PG-13).
 OBSERVED_WINDOW: Final = timedelta(minutes=10)

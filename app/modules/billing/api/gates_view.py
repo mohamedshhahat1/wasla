@@ -14,7 +14,7 @@ from app.modules.billing.repositories.billing_repository import SubscriptionRepo
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 from app.modules.billing.schemas.workspace_gates import ChannelCapacityGates, WorkspaceGates
 from app.modules.channels.dependencies import read_channel_capacity
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
 
 

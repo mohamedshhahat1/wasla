@@ -70,7 +70,7 @@ from app.modules.conversations.repositories.read_state_repository import (
 from app.modules.identity.public import User
 from app.modules.media.access import media_by_message
 from app.modules.media.models.media import MessageMedia
-from app.modules.workspaces.access import hold_active_membership
+from app.modules.workspaces.public import hold_active_membership
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, ValidationError

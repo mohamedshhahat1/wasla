@@ -68,8 +68,7 @@ from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
 from app.modules.notifications.public import EmailTemplate
-from app.modules.workspaces.access import find_workspace
-from app.modules.workspaces.services.owner_notices import OwnerNotices
+from app.modules.workspaces.public import OwnerNotices, find_workspace
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

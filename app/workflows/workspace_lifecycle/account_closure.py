@@ -26,14 +26,15 @@ from app.modules.identity.public import (
     require_surviving_platform_owner,
 )
 from app.modules.notifications.public import EmailTemplate
-from app.modules.workspaces.access import (
+from app.modules.workspaces.public import (
+    MembershipStatus,
+    Tenant,
+    TenantStatus,
     active_owners,
     all_memberships_of,
     lock_workspace,
     owned_live_workspaces,
 )
-from app.modules.workspaces.models.enums import MembershipStatus, TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,

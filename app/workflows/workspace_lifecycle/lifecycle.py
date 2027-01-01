@@ -29,13 +29,16 @@ from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
 from app.modules.identity.public import User
-from app.modules.workspaces.access import find_active_membership, workspace_members
-from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.services.workspace_service import (
+from app.modules.workspaces.public import (
     WORKSPACE_DELETED,
+    MembershipStatus,
+    Tenant,
+    TenantRole,
+    TenantStatus,
     WorkspaceCreation,
     WorkspaceService,
+    find_active_membership,
+    workspace_members,
 )
 from app.shared.config.settings import Settings
 from app.shared.database import advisory_locks

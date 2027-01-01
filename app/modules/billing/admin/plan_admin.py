@@ -86,7 +86,7 @@ from app.modules.billing.schemas.platform_billing import (
     _Terms,
 )
 from app.modules.identity.public import User
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 

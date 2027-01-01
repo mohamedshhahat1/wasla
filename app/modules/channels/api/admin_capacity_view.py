@@ -33,7 +33,7 @@ from app.modules.channels.schemas.admin_capacity import (
     PlatformCapacityReductionRead,
 )
 from app.modules.channels.schemas.channel_capacity import FallbackPreviewRead
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 

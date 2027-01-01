@@ -155,10 +155,13 @@ from app.modules.media.models.header_files import (
     TemplateHeaderUpload,
 )
 from app.modules.usage.public import UsageEventType, UsageRecorder
-from app.modules.workspaces.models.enums import TenantRole
-from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.rules.quiet_hours import QuietHours
-from app.modules.workspaces.services import workspace_serving as serving
+from app.modules.workspaces.public import (
+    QuietHours,
+    Tenant,
+    TenantRole,
+    WorkspaceServing,
+    workspace_serving,
+)
 from app.shared.channel import Channel
 from app.shared.database import advisory_locks
 from app.shared.database.pagination import Cursor, Page, paginate
@@ -3030,10 +3033,10 @@ class CampaignService:
         is the grace, and keeps sending, as BILLING.md defines it. Two indexed
         scalar reads, against a Graph API call.
         """
-        state = await serving.workspace_serving(self._session, self._tenant_id)
-        if state is serving.WorkspaceServing.SUSPENDED:
+        state = await workspace_serving(self._session, self._tenant_id)
+        if state is WorkspaceServing.SUSPENDED:
             return CampaignStopReason.WORKSPACE_SUSPENDED
-        if state is not serving.WorkspaceServing.SERVED:
+        if state is not WorkspaceServing.SERVED:
             return CampaignStopReason.WORKSPACE_DELETED
         subscription = await self._session.scalar(
             select(Subscription.status).where(Subscription.tenant_id == self._tenant_id)

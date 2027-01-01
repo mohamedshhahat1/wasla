@@ -78,7 +78,7 @@ from app.modules.billing.repositories.billing_repository import (
     SubscriptionRepository,
 )
 from app.modules.identity.public import User
-from app.modules.workspaces.access import owned_live_workspaces
+from app.modules.workspaces.public import owned_live_workspaces
 from app.shared.config.settings import Settings, get_settings
 from app.shared.observability.logging import get_logger
 

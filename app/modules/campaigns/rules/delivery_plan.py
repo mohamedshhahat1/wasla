@@ -32,7 +32,7 @@ from datetime import date, datetime, timedelta
 from enum import StrEnum
 from typing import Final
 
-from app.modules.workspaces.rules.quiet_hours import QuietHours
+from app.modules.workspaces.public import QuietHours
 from app.shared.text.timezones import zone
 
 #: Meta's moving window, and the margin a waiting campaign adds before asking again.

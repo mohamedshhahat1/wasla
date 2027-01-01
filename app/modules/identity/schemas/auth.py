@@ -9,7 +9,7 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.modules.identity.models.enums import PlatformRole
-from app.modules.workspaces.models.enums import TenantRole, TenantStatus
+from app.modules.workspaces.public import TenantRole, TenantStatus
 from app.shared.security.security import MAXIMUM_PASSWORD_LENGTH, MINIMUM_PASSWORD_LENGTH
 from app.shared.text.locales import Locale
 from app.shared.text.text import StorableText

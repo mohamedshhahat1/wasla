@@ -31,8 +31,7 @@ from app.modules.billing.models.invoice import (
     Payment,
     PaymentStatus,
 )
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 

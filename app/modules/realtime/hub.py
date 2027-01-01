@@ -47,9 +47,7 @@ from starlette.types import Receive, Scope, Send
 
 from app.modules.identity.public import User
 from app.modules.realtime import streams as realtime_streams
-from app.modules.workspaces.models.enums import MembershipStatus
-from app.modules.workspaces.models.membership import Membership
-from app.modules.workspaces.services.workspace_serving import workspace_is_served
+from app.modules.workspaces.public import Membership, MembershipStatus, workspace_is_served
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import EVENT_STREAMS_OPEN, record_events_stream_closed

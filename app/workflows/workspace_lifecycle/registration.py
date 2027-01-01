@@ -24,7 +24,7 @@ from app.modules.identity.public import (
     User,
     WorkspaceContext,
 )
-from app.modules.workspaces.services.workspace_service import WorkspaceService
+from app.modules.workspaces.public import WorkspaceService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger

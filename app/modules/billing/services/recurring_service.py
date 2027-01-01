@@ -90,8 +90,7 @@ from app.modules.billing.repositories.payment_method_repository import PaymentMe
 from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.modules.identity.public import User
-from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
-from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.public import Membership, MembershipStatus, TenantRole
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_billing_renewal

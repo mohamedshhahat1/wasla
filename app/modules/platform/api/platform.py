@@ -69,7 +69,7 @@ from app.modules.platform.schemas.platform import PlatformOverviewRead, Workspac
 from app.modules.reporting.dependencies import PlatformAnalyticsServiceDep
 from app.modules.reporting.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
 from app.modules.workspaces.dependencies import WorkspaceServiceDep
-from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.public import TenantStatus
 from app.modules.workspaces.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
 from app.modules.workspaces.schemas.workspace import WorkspaceRead as WorkspaceStateRead
 from app.shared.exceptions import ValidationError

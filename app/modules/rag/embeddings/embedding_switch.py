@@ -61,8 +61,7 @@ from app.modules.rag.repository import (
     query_space_of,
     target_space_of,
 )
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.database.session import Database
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger

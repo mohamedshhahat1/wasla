@@ -80,9 +80,12 @@ from app.modules.billing.repositories.topup_repository import ActiveTotal, Topup
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.rag.models import Document
 from app.modules.usage.public import UsageEvent, UsageEventType, UsageRecorder, usage_totals
-from app.modules.workspaces.models.enums import InvitationStatus, MembershipStatus
-from app.modules.workspaces.models.invitation import TenantInvitation
-from app.modules.workspaces.models.membership import Membership
+from app.modules.workspaces.public import (
+    InvitationStatus,
+    Membership,
+    MembershipStatus,
+    TenantInvitation,
+)
 from app.shared.channel import Channel
 from app.shared.exceptions import PlanLimitExceededError
 from app.shared.observability.logging import get_logger

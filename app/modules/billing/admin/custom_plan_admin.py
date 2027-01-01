@@ -86,7 +86,7 @@ from app.modules.billing.schemas.platform_billing import (
 )
 from app.modules.billing.services.custom_plan_offer_service import offer_read
 from app.modules.identity.public import User
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError, WaslaError
 from app.shared.observability.logging import get_logger

@@ -75,7 +75,7 @@ from app.modules.billing.services.topup_ledger import (
     validity_window,
 )
 from app.modules.identity.public import User
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (

@@ -50,8 +50,7 @@ from app.modules.rag.ingestion.pdf_structure import warnings_for
 from app.modules.rag.ingestion.queue import IngestionQueue
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.rag.text_normalisation import for_storage
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 

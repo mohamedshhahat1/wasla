@@ -41,7 +41,7 @@ from app.modules.platform.schemas.billing_summary import (
     SummaryScheduledChange,
     SummaryTenant,
 )
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 

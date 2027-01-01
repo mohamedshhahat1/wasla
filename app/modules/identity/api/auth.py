@@ -40,7 +40,7 @@ from app.modules.identity.services.password_reset_service import (
     RESET_REQUESTED_MESSAGE,
     PasswordResetService,
 )
-from app.modules.workspaces.models.enums import TenantRole, TenantStatus
+from app.modules.workspaces.public import TenantRole, TenantStatus
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.rate_limits import AuthRateLimit, RateLimiterDep
 from app.shared.http.route import CommittingRoute

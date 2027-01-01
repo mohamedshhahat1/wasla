@@ -27,7 +27,7 @@ from app.modules.billing.schemas.platform_billing import (
 )
 from app.modules.billing.schemas.topup import PlatformTopupPurchaseRead
 from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
-from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.public import TenantStatus
 
 #: How many of each recent collection the summary carries.
 SUMMARY_RECENT = 10

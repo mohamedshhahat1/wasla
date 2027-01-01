@@ -53,8 +53,7 @@ from app.modules.conversations.models.conversation import (
     ConversationMode,
     ConversationStatus,
 )
-from app.modules.workspaces.models.enums import TenantStatus
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.channel import Channel
 
 

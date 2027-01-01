@@ -16,7 +16,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.billing.models.billing import SubscriptionStatus
-from app.modules.workspaces.models.enums import TenantStatus
+from app.modules.workspaces.public import TenantStatus
 
 
 class ChannelCapacityGates(BaseModel):

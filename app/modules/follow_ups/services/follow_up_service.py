@@ -122,10 +122,12 @@ from app.modules.leads.access import find_lead
 from app.modules.leads.models import ActorKind
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.public import UsageEventType, UsageRecorder
-from app.modules.workspaces.access import find_active_membership
-from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.rules.quiet_hours import QuietHours
-from app.modules.workspaces.services import workspace_serving as serving
+from app.modules.workspaces.public import (
+    QuietHours,
+    Tenant,
+    find_active_membership,
+    workspace_is_served,
+)
 from app.shared.config.settings import Settings, get_settings
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import (
@@ -1422,7 +1424,7 @@ class FollowUpService:
         """
         # The one definition every automated sender asks (CMP-02): campaigns
         # are gated on exactly this predicate.
-        return await serving.workspace_is_served(self._session, self._tenant_id)
+        return await workspace_is_served(self._session, self._tenant_id)
 
     async def cancel_agent_follow_ups(self, *, reason: str) -> int:
         """Cancel every pending nudge an agent scheduled. Returns how many.

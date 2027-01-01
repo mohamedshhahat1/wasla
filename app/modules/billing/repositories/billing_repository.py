@@ -32,7 +32,7 @@ from app.modules.billing.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 
 

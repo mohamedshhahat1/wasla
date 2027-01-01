@@ -68,7 +68,7 @@ from app.modules.leads.repository import (
     LeadStatistics,
 )
 from app.modules.usage.public import UsageEventType, UsageRecorder
-from app.modules.workspaces.access import hold_active_membership
+from app.modules.workspaces.public import hold_active_membership
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.shared.observability.logging import get_logger

@@ -17,6 +17,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select, update
 
+import app.modules.campaigns.services.campaign_service as campaign_service_module
 import app.modules.workspaces.services.workspace_serving as serving_module
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import Subscription, SubscriptionStatus
@@ -321,7 +322,8 @@ async def test_follow_ups_and_campaigns_ask_the_same_predicate(
         calls.append(tenant_id)
         return WorkspaceServing.SUSPENDED
 
-    monkeypatch.setattr(serving_module, "workspace_serving", suspended)
+    for gate in (serving_module, campaign_service_module):
+        monkeypatch.setattr(gate, "workspace_serving", suspended)
     async with database.session_factory() as session:
         follow_ups = FollowUpService(session=session, tenant_id=workspace.tenant_id)
         campaigns = CampaignService(session=session, tenant_id=workspace.tenant_id)

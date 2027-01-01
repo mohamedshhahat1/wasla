@@ -32,7 +32,7 @@ from app.modules.billing.repositories.custom_plan_offer_repository import (
 )
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
 from app.modules.identity.public import User
-from app.modules.workspaces.models.tenant import Tenant
+from app.modules.workspaces.public import Tenant
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_custom_plan
