@@ -937,11 +937,13 @@ async def test_owners_are_told_ahead_at_the_boundary_and_two_days_before(
     assert subscription is not None
 
     async def templates() -> list[str]:
+        # By the moment each was queued. `created_at` is the transaction's
+        # `now()`, which every email of this test shares, and a tie has no order.
         rows = await db_session.scalars(
             select(OutboundEmail.template)
             .where(OutboundEmail.tenant_id == tenant.id)
             .where(OutboundEmail.template.like("channel_capacity_%"))
-            .order_by(OutboundEmail.created_at)
+            .order_by(OutboundEmail.available_at)
         )
         return list(rows)
 
