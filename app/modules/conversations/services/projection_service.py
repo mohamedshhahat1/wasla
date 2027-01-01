@@ -38,7 +38,7 @@ from app.modules.channels.contracts import (
 from app.modules.channels.gateway.inbound import InboundEvent
 from app.modules.channels.gateway.metering import message_meters
 from app.modules.channels.public import ChannelConnection
-from app.modules.contacts.services.contact_identity_service import SenderResolution
+from app.modules.contacts.public import SenderResolution
 from app.modules.conversations import ports
 from app.modules.conversations.models.conversation import Conversation, Message, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import (

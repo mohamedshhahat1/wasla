@@ -41,7 +41,7 @@ from app.modules.channels.gateway.registry import (
     ChannelUnavailableError,
     default_registry,
 )
-from app.modules.contacts.access import accepts_marketing
+from app.modules.contacts.public import accepts_marketing
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,

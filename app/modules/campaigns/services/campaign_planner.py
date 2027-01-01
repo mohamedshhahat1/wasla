@@ -41,7 +41,7 @@ from app.modules.channels.public import (
     campaign_budget,
     limit_for_account,
 )
-from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.public import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.workspaces.public import QuietHours, Tenant
 

@@ -17,7 +17,7 @@ from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOri
 from app.modules.channels.gateway.inbound import ReplyAction
 from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
 from app.modules.channels.public import ChannelConnection
-from app.modules.contacts.models.contact import Contact, ContactIdentity
+from app.modules.contacts.public import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,

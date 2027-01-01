@@ -111,10 +111,16 @@ from app.modules.channels.public import (
     take_send_allowance,
     withdraw_template,
 )
-from app.modules.contacts.access import accepts_marketing, require_identity
-from app.modules.contacts.models.consent import OptOutSource, OptOutVia
-from app.modules.contacts.services import contact_cap
-from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.contacts.public import (
+    ContactCapClaim,
+    OptOutSource,
+    OptOutVia,
+    accepts_marketing,
+    claim_contact_cap,
+    record_opt_out,
+    release_contact_cap,
+    require_identity,
+)
 from app.modules.conversations import ports
 from app.modules.conversations.models.conversation import (
     Conversation,
@@ -1110,13 +1116,13 @@ class MessagingService:
             else None
         )
 
-        async def claim_marketing() -> contact_cap.Claim | None:
+        async def claim_marketing() -> ContactCapClaim | None:
             # One marketing message per contact per 24 hours (FREQ-01): one
             # conditional statement in this same transaction, after the
             # ledger's decision and before the intent commits.
             if not marketing_capped:
                 return None
-            return await contact_cap.claim(
+            return await claim_contact_cap(
                 self._session,
                 tenant_id=self._tenant_id,
                 contact_id=conversation.contact_id,
@@ -1464,11 +1470,11 @@ class MessagingService:
         if message.marketing_cap_claimed_at is not None:
             conversation = await self._conversations.get_by_id(message.conversation_id)
             if conversation is not None:
-                await contact_cap.release(
+                await release_contact_cap(
                     self._session,
                     tenant_id=message.tenant_id,
                     contact_id=conversation.contact_id,
-                    held=contact_cap.Claim(
+                    held=ContactCapClaim(
                         claimed_at=message.marketing_cap_claimed_at,
                         previous=message.marketing_cap_previous_at,
                     ),

@@ -21,9 +21,12 @@ from typing import Final
 from sqlalchemy import ColumnElement, Select, SQLColumnExpression, and_, or_, select, text
 from sqlalchemy.orm import aliased
 
-from app.modules.contacts.access import marketing_refused
-from app.modules.contacts.models.consent import ContactChannelConsent
-from app.modules.contacts.models.contact import Contact, shown_name
+from app.modules.contacts.public import (
+    Contact,
+    ContactChannelConsent,
+    marketing_refused,
+    shown_name,
+)
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.channel import Channel

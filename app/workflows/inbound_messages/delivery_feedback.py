@@ -53,9 +53,7 @@ from app.modules.channels.public import (
     find_template_by_name,
     withdraw_template,
 )
-from app.modules.contacts.models.consent import OptOutSource, OptOutVia
-from app.modules.contacts.services import contact_cap
-from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.contacts.public import OptOutSource, OptOutVia, push_contact_cap, record_opt_out
 from app.modules.conversations.access import find_conversation
 from app.modules.conversations.models.conversation import Message
 from app.shared.channel import Channel
@@ -144,7 +142,7 @@ async def act_on_failed_status(
             session, message.conversation_id, tenant_id=tenant_id
         )
         if conversation is not None:
-            await contact_cap.push(
+            await push_contact_cap(
                 session,
                 tenant_id=tenant_id,
                 contact_id=conversation.contact_id,

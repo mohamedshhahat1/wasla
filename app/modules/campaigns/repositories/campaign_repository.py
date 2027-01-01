@@ -31,8 +31,7 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.channels.contracts import MessageStatus
-from app.modules.contacts.access import marketing_refused
-from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.public import Contact, marketing_refused
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.database.pagination import Cursor

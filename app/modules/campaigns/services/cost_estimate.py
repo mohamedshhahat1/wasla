@@ -39,8 +39,7 @@ from app.modules.campaigns.repositories.campaign_repository import (
 from app.modules.campaigns.rules.pricing_markets import market_for
 from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.modules.campaigns.services.rate_card_service import RateCardService
-from app.modules.contacts.access import marketing_refused
-from app.modules.contacts.models.contact import Contact
+from app.modules.contacts.public import Contact, marketing_refused
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.leads.models import LeadStatus
 

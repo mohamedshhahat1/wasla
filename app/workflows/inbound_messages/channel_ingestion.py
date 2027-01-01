@@ -68,11 +68,16 @@ from app.modules.channels.public import (
     mark_event_unprocessed,
     store_channel_event,
 )
-from app.modules.contacts.access import find_identity
-from app.modules.contacts.models.consent import OptOutSource, OptOutVia
-from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.services.contact_identity_service import ContactIdentityService
-from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out, record_resume
+from app.modules.contacts.public import (
+    Contact,
+    ContactIdentityService,
+    OptOutSource,
+    OptOutVia,
+    find_identity,
+    is_stop_request,
+    record_opt_out,
+    record_resume,
+)
 from app.modules.conversations.access import find_contact_conversation, find_outbound_message
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.services.inbox_service import InboxService

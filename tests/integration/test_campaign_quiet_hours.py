@@ -188,9 +188,8 @@ async def test_a_slow_send_decided_just_before_the_window_never_reaches_meta_ins
     reaches Meta after 22:00. Stopping `SEND_LEAD` before the window, it
     decides none.
     """
-    import app.modules.contacts.services.contact_cap as contact_cap
-
-    original = contact_cap.claim
+    from app.modules.contacts.public import claim_contact_cap as original
+    from app.modules.conversations.services import messaging_service
 
     async def slow_claim(*args: Any, **kwargs: Any) -> Any:
         await asyncio.sleep(1.5)
@@ -205,7 +204,7 @@ async def test_a_slow_send_decided_just_before_the_window_never_reaches_meta_ins
         workspace = await seed(db, recipients=5)
         campaign_id = await compose(db, workspace)
         await make_due(db, campaign_id, at=clock.now)
-        monkeypatch.setattr(contact_cap, "claim", slow_claim)
+        monkeypatch.setattr(messaging_service, "claim_contact_cap", slow_claim)
 
         await clock.sweep(replica)
 

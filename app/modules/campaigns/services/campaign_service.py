@@ -125,10 +125,14 @@ from app.modules.channels.public import (
     require_whatsapp_account,
     send_components,
 )
-from app.modules.contacts.access import accepts_marketing, find_contact, require_contact
-from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.services import contact_cap
-from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
+from app.modules.contacts.public import (
+    Contact,
+    ContactFrequencyCapError,
+    accepts_marketing,
+    find_contact,
+    push_contact_cap,
+    require_contact,
+)
 from app.modules.conversations.access import (
     find_contact_conversation,
     find_conversation,
@@ -3418,7 +3422,7 @@ class CampaignService:
                     # Meta: "wait at least 24 hours before resending" - so
                     # this workspace sends the person no marketing for a day,
                     # whatever campaign asks next (LIM-08, FREQ-01).
-                    await contact_cap.push(
+                    await push_contact_cap(
                         self._session, tenant_id=self._tenant_id, contact_id=contact.id, at=now
                     )
                 recipient.last_error = (message.failure_reason or "Rejected by WhatsApp.")[

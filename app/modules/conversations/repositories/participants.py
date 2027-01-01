@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, and_, select
 
-from app.modules.contacts.models.contact import Contact, ContactIdentity, shown_name
+from app.modules.contacts.public import Contact, ContactIdentity, shown_name
 from app.modules.conversations import ports
 from app.shared.database.repository import TenantScopedRepository
 

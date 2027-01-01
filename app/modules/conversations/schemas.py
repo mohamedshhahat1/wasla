@@ -36,7 +36,7 @@ from app.modules.channels.gateway.policy import (
     SendMechanism,
     TextUnit,
 )
-from app.modules.contacts.models.contact import ContactIdentity
+from app.modules.contacts.public import ContactIdentity
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,

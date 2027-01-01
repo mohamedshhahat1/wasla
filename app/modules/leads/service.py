@@ -42,7 +42,7 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.contacts.access import require_contact
+from app.modules.contacts.public import require_contact
 from app.modules.conversations.access import require_conversation
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.leads import ports

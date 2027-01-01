@@ -69,8 +69,7 @@ from app.modules.channels.public import (
     stop_automation,
     store_channel_event,
 )
-from app.modules.contacts.access import find_identity, require_contact
-from app.modules.contacts.services.contact_identity_service import ContactIdentityService
+from app.modules.contacts.public import ContactIdentityService, find_identity, require_contact
 from app.modules.conversations.services.projection_service import (
     ConversationProjectionService,
     ProjectionOutcome,
