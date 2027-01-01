@@ -57,8 +57,8 @@ from app.modules.channels.services.template_service import (
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.opt_out import record_opt_out
+from app.modules.conversations.access import find_conversation
 from app.modules.conversations.models.conversation import Message
-from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_campaign_stop, record_opt_outs
@@ -141,8 +141,8 @@ async def act_on_failed_status(
         await _pause_for_quality_review(session, tenant_id=tenant_id, message=message)
         return
     if code == MARKETING_LIMIT_PER_USER and await _is_marketing(session, tenant_id, message):
-        conversation = await ConversationRepository(session, tenant_id=tenant_id).get_by_id(
-            message.conversation_id
+        conversation = await find_conversation(
+            session, message.conversation_id, tenant_id=tenant_id
         )
         if conversation is not None:
             await contact_cap.push(
@@ -153,8 +153,8 @@ async def act_on_failed_status(
             )
         return
     if code == MARKETING_OPTED_OUT and await _is_marketing(session, tenant_id, message):
-        conversation = await ConversationRepository(session, tenant_id=tenant_id).get_by_id(
-            message.conversation_id
+        conversation = await find_conversation(
+            session, message.conversation_id, tenant_id=tenant_id
         )
         if conversation is None:
             return

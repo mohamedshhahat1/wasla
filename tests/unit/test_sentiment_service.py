@@ -280,11 +280,12 @@ def _build(
             analytics,
             taken_over_meanwhile=taken_over_meanwhile,
         ),
-        "ConversationRepository": FakeConversations(conversation),
-        "MessageRepository": FakeMessages(_inbound() if message is DEFAULT else message),
         "SentimentRepository": readings if readings is not None else FakeReadings(stored),
     }
+    latest = _inbound() if message is DEFAULT else message
     answers: dict[str, Callable[..., Awaitable[Any]]] = {
+        "require_conversation": FakeConversations(conversation).require_by_id,
+        "latest_inbound_message": FakeMessages(latest).latest_inbound,
         "first_media_of": FakeMedia(media).get_for_message,
     }
     for name, fake in fakes.items():

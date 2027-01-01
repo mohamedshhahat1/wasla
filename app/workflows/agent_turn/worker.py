@@ -73,11 +73,13 @@ from app.modules.billing.entitlements.entitlement_service import EntitlementServ
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import ChannelCapabilities
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
-from app.modules.conversations.models.conversation import Message, MessageDeliveryState
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    MessageRepository,
+from app.modules.conversations.access import (
+    disclosure_marks,
+    latest_inbound_message,
+    record_disclosure,
+    require_conversation,
 )
+from app.modules.conversations.models.conversation import Message, MessageDeliveryState
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
@@ -768,7 +770,6 @@ class AgentWorker:
                         extra={"agent_id": str(job.agent_id)},
                     )
 
-            conversations = ConversationRepository(session, tenant_id=job.tenant_id)
             # Asked here, before anything is claimed, charged or engaged, and
             # that placement is the whole of the fix for the enqueue-before-
             # commit race (ADR-089). The orchestrator refuses a missing
@@ -777,7 +778,9 @@ class AgentWorker:
             # conversation that was merely mid-commit was dead-lettered on
             # attempt one. A read costs one indexed lookup and is safe to
             # repeat, so it belongs on the retryable side of the line.
-            conversation = await conversations.require_by_id(job.conversation_id)
+            conversation = await require_conversation(
+                session, job.conversation_id, tenant_id=job.tenant_id
+            )
 
             # The business-level half of the question the queue barrier asks
             # about the envelope: is this turn already somebody else's? Two
@@ -794,8 +797,8 @@ class AgentWorker:
             # a workspace with no agent allowed to answer is a turn the AI will
             # not take, and it costs the customer nothing (AI-02).
             plan = await plan_turn(
-                conversations=conversations,
-                agents=AgentRepository(session, tenant_id=job.tenant_id),
+                session,
+                tenant_id=job.tenant_id,
                 conversation_id=job.conversation_id,
                 agent=agent,
             )
@@ -1066,9 +1069,9 @@ class AgentWorker:
         """
         if not capabilities.disclosure_required:
             return prepare_channel_reply(reply, capabilities).text, False
-        disclosed_at, resumed_at = await ConversationRepository(
-            session, tenant_id=job.tenant_id
-        ).disclosure_marks(job.conversation_id)
+        disclosed_at, resumed_at = await disclosure_marks(
+            session, job.conversation_id, tenant_id=job.tenant_id
+        )
         gap = timedelta(hours=self._settings.automation_disclosure_gap_hours)
         if not disclosure_due(
             disclosed_at=disclosed_at, resumed_at=resumed_at, now=datetime.now(UTC), gap=gap
@@ -1087,17 +1090,18 @@ class AgentWorker:
         """
         if sent.delivery_state is not MessageDeliveryState.SENT:
             return
-        await ConversationRepository(session, tenant_id=job.tenant_id).record_disclosure(
-            job.conversation_id, at=sent.sent_at or datetime.now(UTC)
+        await record_disclosure(
+            session,
+            job.conversation_id,
+            at=sent.sent_at or datetime.now(UTC),
+            tenant_id=job.tenant_id,
         )
 
     async def _send_fallback(
         self, messaging: MessagingService, session: AsyncSession, job: AgentJob
     ) -> None:
         """The holding line, in the customer's language, on the reply's own key."""
-        latest = await MessageRepository(session, tenant_id=job.tenant_id).latest_inbound(
-            job.conversation_id
-        )
+        latest = await latest_inbound_message(session, job.conversation_id, tenant_id=job.tenant_id)
         await messaging.send_text(
             conversation_id=job.conversation_id,
             body=fallback_reply((latest.body if latest is not None else None) or ""),

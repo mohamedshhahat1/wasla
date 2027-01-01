@@ -53,15 +53,12 @@ from app.modules.agents.tool_names import (
 )
 from app.modules.channels.gateway.policy import ChannelPolicy
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
+from app.modules.conversations.access import conversation_messages, require_conversation
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     Message,
     MessageDirection,
-)
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    MessageRepository,
 )
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.access import media_by_message
@@ -400,9 +397,9 @@ class TurnPlan:
 
 
 async def plan_turn(
+    session: AsyncSession,
     *,
-    conversations: ConversationRepository,
-    agents: AgentRepository,
+    tenant_id: uuid.UUID,
     conversation_id: uuid.UUID,
     agent: Agent | None,
 ) -> TurnPlan:
@@ -417,7 +414,7 @@ async def plan_turn(
     to repeat. It is not a promise about later: the mode is read again before a
     reply is offered, because an inference is long enough for it to change.
     """
-    conversation = await conversations.require_by_id(conversation_id)
+    conversation = await require_conversation(session, conversation_id, tenant_id=tenant_id)
     if conversation.mode is ConversationMode.HUMAN:
         logger.info(
             "agent.skipped_human_mode",
@@ -425,7 +422,11 @@ async def plan_turn(
         )
         return TurnPlan(agent=None, refusal=TurnOutcome.SUPPRESSED_HUMAN)
 
-    resolved = agent if agent is not None else await agents.get_answering_default()
+    resolved = (
+        agent
+        if agent is not None
+        else await AgentRepository(session, tenant_id=tenant_id).get_answering_default()
+    )
     if resolved is None:
         logger.warning(
             "agent.no_active_default",
@@ -487,10 +488,7 @@ class AgentOrchestrator:
         self._output_ceiling = max(1, output_ceiling)
         self._registry = registry if registry is not None else build_default_registry()
         self._max_rounds = max(1, max_rounds)
-        self._agents = AgentRepository(session, tenant_id=tenant_id)
         self._grants = AgentToolRepository(session, tenant_id=tenant_id)
-        self._conversations = ConversationRepository(session, tenant_id=tenant_id)
-        self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._executions = ToolExecutionRepository(session, tenant_id=tenant_id)
         # The turn this orchestrator is running, so every tool call it executes
         # is recoverable from the customer's message afterwards (TOOL-12). Both
@@ -530,8 +528,8 @@ class AgentOrchestrator:
         """
         # Asked here as well as by the worker, so no caller can skip it.
         plan = await plan_turn(
-            conversations=self._conversations,
-            agents=self._agents,
+            self._session,
+            tenant_id=self._tenant_id,
             conversation_id=conversation_id,
             agent=agent,
         )
@@ -544,14 +542,20 @@ class AgentOrchestrator:
         # The conversation's channel decides what the agent is told about it.
         # Read from the identity map `plan_turn` just filled.
         channel_policy = self._channels.policy_for(
-            (await self._conversations.require_by_id(conversation_id)).channel
+            (
+                await require_conversation(
+                    self._session, conversation_id, tenant_id=self._tenant_id
+                )
+            ).channel
         )
 
         # Read before the assessment, so the mood that gates this reply is taken
         # from exactly the history the reply answers (AI-04).
-        history = await self._messages.list_for_conversation(
+        history = await conversation_messages(
+            self._session,
             conversation_id=conversation_id,
             limit=resolved.memory_message_limit * HISTORY_MULTIPLIER,
+            tenant_id=self._tenant_id,
         )
 
         subject = _sentiment_subject(history)
@@ -633,7 +637,9 @@ class AgentOrchestrator:
         offered = [grant.name for grant in grants]
         if SCHEDULE_FOLLOW_UP_TOOL in granted and await SequenceService(
             self._session, tenant_id=self._tenant_id, channels=self._channels
-        ).covers(await self._conversations.require_by_id(conversation_id)):
+        ).covers(
+            await require_conversation(self._session, conversation_id, tenant_id=self._tenant_id)
+        ):
             # The workspace's reminders own the follow-up slot (FUS-03): the
             # tool is not described this turn. A call that arrives anyway is
             # refused by the service in words the model can read.

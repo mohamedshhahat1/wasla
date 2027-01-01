@@ -437,7 +437,7 @@ def test_the_conversation_is_looked_up_before_the_turn_is_marked_engaged() -> No
         for node in ast.walk(body)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
-        and node.func.id == "ConversationRepository"
+        and node.func.id == "require_conversation"
     ]
     assert lookups, "`_handle` no longer checks the conversation exists"
 

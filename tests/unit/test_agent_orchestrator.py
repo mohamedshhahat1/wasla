@@ -393,14 +393,13 @@ def _build(
     # in memory has none until it is said.
     subject.channel = subject.channel or Channel.WHATSAPP
     fakes = {
-        "ConversationRepository": FakeConversations(subject),
         "AgentRepository": FakeAgents(agent),
         "AgentToolRepository": FakeGrants(grants),
-        "MessageRepository": FakeMessages(
-            messages if messages is not None else [_inbound("hello")]
-        ),
     }
+    said = messages if messages is not None else [_inbound("hello")]
     answers: dict[str, Callable[..., Awaitable[Any]]] = {
+        "require_conversation": FakeConversations(subject).require_by_id,
+        "conversation_messages": FakeMessages(said).list_for_conversation,
         "media_by_message": FakeMedia(attachments).map_all_for_messages,
     }
     for name, fake in fakes.items():

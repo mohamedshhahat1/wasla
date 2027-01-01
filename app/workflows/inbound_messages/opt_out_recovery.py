@@ -43,8 +43,8 @@ from app.modules.contacts.access import find_consent
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out
+from app.modules.conversations.access import find_provider_message
 from app.modules.conversations.models.conversation import Conversation, MessageDirection
-from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 
@@ -148,8 +148,11 @@ async def _replay(
         return
 
     counts = report.by_workspace.setdefault(event.tenant_id, WorkspaceCounts())
-    message = await MessageRepository(session, tenant_id=event.tenant_id).find_provider_message(
-        connection_id=event.account_id, provider_message_id=event.event_id
+    message = await find_provider_message(
+        session,
+        connection_id=event.account_id,
+        provider_message_id=event.event_id,
+        tenant_id=event.tenant_id,
     )
     if (
         message is None

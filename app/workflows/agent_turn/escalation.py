@@ -28,15 +28,12 @@ from app.modules.agents.repositories.sentiment_repository import SentimentReposi
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.conversations.access import latest_inbound_message, require_conversation
 from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
 from app.modules.conversations.models.mood import (
     SentimentLabel,
     is_at_least,
     raised_priority,
-)
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    MessageRepository,
 )
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.media.access import first_media_of
@@ -111,8 +108,6 @@ class SentimentService:
         # provider must still answer customers, and a test exercising the rules
         # should not have to stand one up.
         self._analyzer = analyzer
-        self._conversations = ConversationRepository(session, tenant_id=tenant_id)
-        self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._readings = SentimentRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
@@ -172,7 +167,9 @@ class SentimentService:
         nothing else, with another HTTP call (RQ-20): the session is touched only
         here and in `apply`, never concurrently.
         """
-        conversation = await self._conversations.require_by_id(conversation_id)
+        conversation = await require_conversation(
+            self._session, conversation_id, tenant_id=self._tenant_id
+        )
         if conversation.mode is ConversationMode.HUMAN:
             # A person already owns it. There is nothing left to escalate, and
             # paying for an inference to say so would be spending money on a
@@ -180,7 +177,11 @@ class SentimentService:
             return SentimentOutcome()
 
         message = (
-            subject if subject is not None else await self._messages.latest_inbound(conversation_id)
+            subject
+            if subject is not None
+            else await latest_inbound_message(
+                self._session, conversation_id, tenant_id=self._tenant_id
+            )
         )
         if message is None:
             return SentimentOutcome()

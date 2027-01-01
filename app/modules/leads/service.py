@@ -43,8 +43,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.contacts.access import require_contact
+from app.modules.conversations.access import require_conversation
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
-from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.leads import ports
 from app.modules.leads.models import (
     AGENT_WRITABLE_FIELDS,
@@ -183,7 +183,6 @@ class LeadService:
         self._leads = LeadRepository(session, tenant_id=tenant_id)
         self._notes = LeadNoteRepository(session, tenant_id=tenant_id)
         self._activities = LeadActivityRepository(session, tenant_id=tenant_id)
-        self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
@@ -276,7 +275,9 @@ class LeadService:
                     "Update it, or close it before opening another."
                 )
         if conversation_id is not None:
-            conversation = await self._conversations.require_by_id(conversation_id)
+            conversation = await require_conversation(
+                self._session, conversation_id, tenant_id=self._tenant_id
+            )
             if contact_id is not None and conversation.contact_id != contact_id:
                 # Same workspace, different customer (CRM-14). Not a leak, so
                 # the answer says what is wrong - and the database refuses the
@@ -716,9 +717,8 @@ class LeadService:
         object alive would have turned a proved guard into a stale read with no
         test to notice.
         """
-        return await self._conversations.require_by_id(
-            conversation_id,
-            populate_existing=True,
+        return await require_conversation(
+            self._session, conversation_id, populate_existing=True, tenant_id=self._tenant_id
         )
 
     async def _create_from_conversation(

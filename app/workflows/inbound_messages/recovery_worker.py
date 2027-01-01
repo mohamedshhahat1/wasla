@@ -74,8 +74,8 @@ from app.modules.channels.access import (
 )
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
+from app.modules.conversations.access import find_provider_message
 from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
-from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.media.access import media_of_message
 from app.modules.media.models.media import MediaStatus
@@ -360,12 +360,14 @@ class InboundRecoveryWorker:
             # that it predates this state machine existing; nothing is owed.
             return _Resolution()
 
-        messages = MessageRepository(session, tenant_id=event.tenant_id)
         # The message this event projected onto: on the event's own connection
         # (ADR-120), and a customer's. A row with the id that is not - Wasla's
         # own send - is not this event's to recover (OMNI-005).
-        message = await messages.find_provider_message(
-            connection_id=event.account_id, provider_message_id=event.event_id
+        message = await find_provider_message(
+            session,
+            connection_id=event.account_id,
+            provider_message_id=event.event_id,
+            tenant_id=event.tenant_id,
         )
         if message is not None and (
             message.direction is not MessageDirection.INBOUND

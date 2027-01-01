@@ -74,11 +74,8 @@ from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.services.contact_identity_service import ContactIdentityService
 from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out, record_resume
+from app.modules.conversations.access import find_contact_conversation, find_outbound_message
 from app.modules.conversations.models.conversation import Conversation, Message
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    OutboundMessageDirectory,
-)
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.conversations.services.projection_service import (
     DEFAULT_WATERMARK_TOLERANCE,
@@ -217,7 +214,6 @@ class ChannelIngestionService:
         self._adapter = adapter
         self._queue = queue
         self._media_queue = media_queue
-        self._outbound = OutboundMessageDirectory(session)
         self._live: dict[str, ChannelConnection | None] = {}
         self._holdings: dict[str, list[ChannelConnection]] = {}
         self._status_lookup_seconds: list[float] = []
@@ -638,9 +634,12 @@ class ChannelIngestionService:
                 tenant_id=connection.tenant_id,
             )
             if identity is not None:
-                return await ConversationRepository(
-                    self._session, tenant_id=connection.tenant_id
-                ).get_for_contact(contact_id=identity.contact_id, account_id=connection.id)
+                return await find_contact_conversation(
+                    self._session,
+                    contact_id=identity.contact_id,
+                    account_id=connection.id,
+                    tenant_id=connection.tenant_id,
+                )
         return None
 
     def _message_handoff(
@@ -835,7 +834,7 @@ class ChannelIngestionService:
             )
         holders = self._holdings[event.connection_key]
         started = time.perf_counter()
-        message = await self._outbound.find_by_provider_message_id(message_id, holders=holders)
+        message = await find_outbound_message(self._session, message_id, holders=holders)
         self._status_lookup_seconds.append(time.perf_counter() - started)
         if message is not None:
             owner = next((holder for holder in holders if holder.id == message.connection_id), None)

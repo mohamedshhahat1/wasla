@@ -126,11 +126,13 @@ from app.modules.contacts.access import accepts_marketing, find_contact, require
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
-from app.modules.conversations.models.conversation import Message, MessageDeliveryState
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    MessageRepository,
+from app.modules.conversations.access import (
+    find_contact_conversation,
+    find_conversation,
+    message_delivery_state,
+    open_conversation,
 )
+from app.modules.conversations.models.conversation import Message, MessageDeliveryState
 from app.modules.conversations.services.messaging_service import (
     MessagingService,
     TemplateRefusedError,
@@ -390,9 +392,7 @@ class CampaignService:
         self._campaigns = CampaignRepository(session, tenant_id=tenant_id)
         self._recipients = CampaignRecipientRepository(session, tenant_id=tenant_id)
         self._segments = CampaignSegmentService(session, tenant_id=tenant_id)
-        self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._audience = AudienceRepository(session, tenant_id=tenant_id)
-        self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
 
@@ -1531,8 +1531,11 @@ class CampaignService:
                 "A cancelled campaign cannot be tested.", error_code=CAMPAIGN_NOT_TESTABLE_CODE
             )
         contact = await require_contact(self._session, contact_id, tenant_id=self._tenant_id)
-        conversation = await self._conversations.get_for_contact(
-            contact_id=contact.id, account_id=campaign.account_id
+        conversation = await find_contact_conversation(
+            self._session,
+            contact_id=contact.id,
+            account_id=campaign.account_id,
+            tenant_id=self._tenant_id,
         )
         if conversation is None:
             raise ValidationError(
@@ -3191,9 +3194,9 @@ class CampaignService:
             # the campaign's status. Anything else - REQUESTED above all, a
             # worker that stopped between the send intent and Meta's answer -
             # is unknowable, and is abandoned, never resent (ADR-093).
-            if await self._messages.delivery_state(recipient.message_id) is (
-                MessageDeliveryState.UNDELIVERED
-            ):
+            if await message_delivery_state(
+                self._session, recipient.message_id, tenant_id=self._tenant_id
+            ) is (MessageDeliveryState.UNDELIVERED):
                 recipient.message_id = None
             else:
                 return self._abandon_recipient(
@@ -3204,11 +3207,15 @@ class CampaignService:
         conversation = None
         if recipient.conversation_id is not None:
             # A retry: the conversation the first attempt resolved.
-            conversation = await self._conversations.get_by_id(recipient.conversation_id)
+            conversation = await find_conversation(
+                self._session, recipient.conversation_id, tenant_id=self._tenant_id
+            )
         if conversation is None:
-            conversation, _ = await self._conversations.get_or_create(
+            conversation, _ = await open_conversation(
+                self._session,
                 contact_id=contact.id,
                 account_id=campaign.account_id,
+                tenant_id=self._tenant_id,
             )
             await self._session.flush()
         # **A campaign sends through its own connection, to the identity it was

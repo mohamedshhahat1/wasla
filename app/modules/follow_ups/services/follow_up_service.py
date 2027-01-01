@@ -85,15 +85,16 @@ from app.modules.channels.gateway.throughput import ConnectionThrottledError
 from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.contacts.access import accepts_marketing
+from app.modules.conversations.access import (
+    conversation_messages,
+    lock_conversation,
+    require_conversation,
+)
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     Message,
-)
-from app.modules.conversations.repositories.conversation_repository import (
-    ConversationRepository,
-    MessageRepository,
 )
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import (
@@ -238,7 +239,6 @@ class FollowUpService:
         # (OMNI-008), not a WhatsApp window written into this service.
         self._channels = channels or default_registry()
         self._follow_ups = FollowUpRepository(session, tenant_id=tenant_id)
-        self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._leads = LeadRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
@@ -293,12 +293,14 @@ class FollowUpService:
         call carries newer information than the first, and a customer who said
         "next week" after saying "tomorrow" should be followed up next week.
         """
-        conversation = await self._conversations.require_by_id(
+        conversation = await require_conversation(
+            self._session,
             conversation_id,
             # Read as the database holds it now, not as the turn loaded it
             # before the inference (TOOL-21). The takeover this guards against
             # is one that happened while the model was composing.
             populate_existing=True,
+            tenant_id=self._tenant_id,
         )
         if conversation.status is ConversationStatus.CLOSED:
             raise ValidationError("This conversation is closed.")
@@ -838,9 +840,8 @@ class FollowUpService:
         # Share-locked until the send intent commits, so a takeover cannot slip
         # between the mode read below and the decision to send: it waits for
         # the intent, and a takeover that committed first is what this reads.
-        conversation = await self._conversations.lock_by_id(
-            follow_up.conversation_id,
-            share=True,
+        conversation = await lock_conversation(
+            self._session, follow_up.conversation_id, share=True, tenant_id=self._tenant_id
         )
         if conversation.status is ConversationStatus.CLOSED:
             return self._skip(
@@ -1079,7 +1080,9 @@ class FollowUpService:
                     "The workspace was not being served when the follow-up came due.",
                 )
             )
-        conversation = await self._conversations.lock_by_id(step.conversation_id, share=True)
+        conversation = await lock_conversation(
+            self._session, step.conversation_id, share=True, tenant_id=self._tenant_id
+        )
         early = await self._step_refusal(step, sequences, conversation)
         if early is not None:
             return StepPreparation(outcome=early)
@@ -1159,11 +1162,11 @@ class FollowUpService:
         settings = await sequences.settings()
         index = int(step.step_index or 1)
         guidance = settings.steps[index - 1].guidance if index <= len(settings.steps) else None
-        history = await MessageRepository(
-            self._session, tenant_id=self._tenant_id
-        ).list_for_conversation(
+        history = await conversation_messages(
+            self._session,
             conversation_id=conversation.id,
             limit=agent.memory_message_limit * 3,
+            tenant_id=self._tenant_id,
         )
         window = build_window(
             history,
@@ -1203,7 +1206,9 @@ class FollowUpService:
         sequences = SequenceService(
             self._session, tenant_id=self._tenant_id, channels=self._channels
         )
-        conversation = await self._conversations.lock_by_id(step.conversation_id, share=True)
+        conversation = await lock_conversation(
+            self._session, step.conversation_id, share=True, tenant_id=self._tenant_id
+        )
         refusal = await self._step_refusal(step, sequences, conversation)
         if refusal is not None:
             return refusal
