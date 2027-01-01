@@ -30,7 +30,7 @@ from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 from app.modules.agents.dependencies import KnowledgePreviewDep
 from app.modules.agents.services.knowledge_preview import KnowledgePreview
 from app.modules.billing.dependencies import EntitlementServiceDep
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.public import LimitKey
 from app.modules.knowledge.dependencies import KnowledgeServiceDep, KnowledgeSettingsDep
 from app.modules.knowledge.schemas import (
     MAX_DOCUMENT_TITLE_LENGTH,

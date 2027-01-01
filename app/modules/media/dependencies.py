@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.public import EntitlementService
 from app.modules.media.library.header_files import CampaignHeaderMediaService
 from app.modules.media.services.media_service import MediaService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep

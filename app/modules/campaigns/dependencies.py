@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.public import EntitlementService
 from app.modules.campaigns.services.campaign_planner import CampaignPlanner
 from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService
 from app.modules.campaigns.services.campaign_service import CampaignService

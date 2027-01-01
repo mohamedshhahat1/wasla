@@ -75,7 +75,7 @@ from app.modules.agents.services.sentiment_reader import SentimentAnalyzer
 from app.modules.agents.tool_catalogue import ToolRegistry
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.public import AnalyticsSource
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.public import EntitlementService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import ChannelCapabilities
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry

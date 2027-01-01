@@ -16,9 +16,8 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.billing.entitlements.channel_fit import ChannelCapacity
-from app.modules.billing.entitlements.entitlement_terms import ordered
 from app.modules.billing.ports import CapacityReduction
+from app.modules.billing.public import ChannelCapacity, channels_in_order
 from app.modules.billing.schemas.billing import ChannelCapacityBreakdown, TypedSlotRead
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
@@ -144,9 +143,9 @@ def scheduled_read(
             TypedSlotRead(
                 channel=channel, capacity=typed[channel], used=capacity.typed_used(channel)
             )
-            for channel in ordered(typed)
+            for channel in channels_in_order(typed)
         ],
-        allowed_channel_types=ordered(capacity.allowed),
+        allowed_channel_types=channels_in_order(capacity.allowed),
         fits=fits,
     )
 

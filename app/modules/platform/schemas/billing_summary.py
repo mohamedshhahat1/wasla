@@ -15,7 +15,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.modules.billing.models.billing import BillingInterval, PlanScope, ScheduledChangeSource
+from app.modules.billing.public import BillingInterval, PlanScope, ScheduledChangeSource
 from app.modules.billing.schemas.billing import EntitlementRead
 from app.modules.billing.schemas.platform_billing import (
     IncidentRead,

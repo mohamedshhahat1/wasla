@@ -40,8 +40,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditTrail
-from app.modules.billing.entitlements.entitlement_service import hold_limit_lock
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.public import LimitKey, hold_limit_lock
 from app.modules.identity.public import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository

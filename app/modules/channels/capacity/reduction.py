@@ -37,11 +37,16 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.billing.access import find_subscription
-from app.modules.billing.entitlements.channel_fit import ChannelCapacity, needs_reduction
-from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
-from app.modules.billing.entitlements.entitlement_terms import ordered
-from app.modules.billing.models.billing import LimitKey, Subscription
+from app.modules.billing.public import (
+    ChannelCapacity,
+    EntitlementService,
+    LimitKey,
+    Subscription,
+    channels_in_order,
+    find_subscription,
+    hold_limit_lock,
+    needs_reduction,
+)
 from app.modules.channels.models.channel import ChannelConnection, ConnectionDisabledReason
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
@@ -115,7 +120,9 @@ def selection_problem(
 ) -> str | None:
     """Why keeping exactly `connections` would not fit `capacity`, or None if it would."""
     counts = Counter(connection.channel for connection in connections)
-    outside = [channel.value for channel in ordered(counts) if channel not in capacity.allowed]
+    outside = [
+        channel.value for channel in channels_in_order(counts) if channel not in capacity.allowed
+    ]
     if outside:
         return (
             "The plan does not include "
@@ -598,7 +605,9 @@ class ChannelCapacityReductions:
         reduction.target_typed = {
             channel.value: count for channel, count in sorted(capacity.typed.items()) if count
         }
-        reduction.target_allowed_types = [channel.value for channel in ordered(capacity.allowed)]
+        reduction.target_allowed_types = [
+            channel.value for channel in channels_in_order(capacity.allowed)
+        ]
 
     async def _close(
         self,

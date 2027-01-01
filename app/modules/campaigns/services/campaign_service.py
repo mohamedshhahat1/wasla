@@ -47,12 +47,14 @@ from app.modules.audit.public import (
     AuditTrail,
     campaign_activity,
 )
-from app.modules.billing.entitlements.entitlement_service import (
+from app.modules.billing.public import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,
+    LimitKey,
+    Subscription,
+    SubscriptionStatus,
     hold_limit_lock,
 )
-from app.modules.billing.models.billing import LimitKey, Subscription, SubscriptionStatus
 from app.modules.campaigns.models.campaign import (
     DEFAULT_MESSAGES_PER_MINUTE,
     MAX_CAMPAIGN_NAME_LENGTH,

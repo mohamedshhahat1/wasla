@@ -17,12 +17,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.billing.access import active_payment_methods, find_subscription
-from app.modules.billing.entitlements.workspace_allowance import WorkspaceEntitlementService
-from app.modules.billing.models.payment_method import PaymentMethodStatus
-from app.modules.billing.services.subscription_service import (
+from app.modules.billing.public import (
+    PaymentMethodStatus,
     SubscriptionService,
+    WorkspaceEntitlementService,
+    active_payment_methods,
     bootstrap_default_subscription,
+    find_subscription,
 )
 from app.modules.campaigns.models.campaign import CampaignStopReason
 from app.modules.campaigns.services.campaign_service import CampaignService

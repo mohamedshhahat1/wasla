@@ -44,7 +44,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.agents.models.tool_execution import ToolExecutionReason
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
+from app.modules.billing.public import EntitlementService
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus

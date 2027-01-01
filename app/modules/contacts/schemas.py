@@ -14,7 +14,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.modules.billing.entitlements.entitlement_terms import ordered
+from app.modules.billing.public import channels_in_order
 from app.modules.channels.contracts import IdentityKind
 from app.modules.contacts.models.consent import (
     ConsentAction,
@@ -204,7 +204,7 @@ def consent_channels(
     by_channel = {consent.channel: consent for consent in consents}
     present = {identity.channel for identity in identities} | set(by_channel)
     channels = []
-    for channel in ordered(present):
+    for channel in channels_in_order(present):
         consent = by_channel.get(channel)
         channels.append(
             ChannelConsentRead(

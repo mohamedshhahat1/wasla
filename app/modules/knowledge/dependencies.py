@@ -7,8 +7,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.modules.billing.dependencies import require_entitlement
-from app.modules.billing.entitlements.entitlement_service import Entitlement
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.public import Entitlement, LimitKey
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.public import EMBEDDING_DIMENSIONS, IngestionQueue

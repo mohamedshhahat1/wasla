@@ -60,10 +60,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.access import answering_agent
 from app.modules.agents.rules.memory import build_window
-from app.modules.billing.entitlements.entitlement_service import (
-    CHANNEL_NOT_IN_PLAN_DETAIL,
-    EntitlementService,
-)
+from app.modules.billing.public import CHANNEL_NOT_IN_PLAN_DETAIL, EntitlementService
 from app.modules.channels.access import find_template_by_name
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError

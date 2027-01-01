@@ -9,8 +9,7 @@ from fastapi import Depends
 from app.modules.agents.services.agent_service import AgentService
 from app.modules.agents.services.knowledge_preview import KnowledgePreviewService
 from app.modules.billing.dependencies import require_entitlement
-from app.modules.billing.entitlements.entitlement_service import Entitlement
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.public import Entitlement, LimitKey
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.providers import ProviderHttpDep

@@ -40,10 +40,13 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.billing.entitlements.channel_fit import ChannelCapacity
-from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
-from app.modules.billing.entitlements.entitlement_terms import ordered
-from app.modules.billing.models.billing import LimitKey
+from app.modules.billing.public import (
+    ChannelCapacity,
+    EntitlementService,
+    LimitKey,
+    channels_in_order,
+    hold_limit_lock,
+)
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from app.shared.observability.logging import get_logger
@@ -107,7 +110,7 @@ def type_details(
 ) -> dict[str, Any]:
     details: dict[str, Any] = {
         "channel": channel.value,
-        "allowed_channel_types": [item.value for item in ordered(allowed)],
+        "allowed_channel_types": [item.value for item in channels_in_order(allowed)],
     }
     if scheduled:
         details["scheduled_change"] = True
