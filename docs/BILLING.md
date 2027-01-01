@@ -622,7 +622,7 @@ A workspace with no subscription — every workspace that predates billing — i
 
 It polls every ten minutes rather than every thirty seconds, because a period boundary is a date rather than an instant, and entitlements are computed from the row on each request anyway: a trial that ended at 09:00 and is noticed at 09:55 has cost nobody anything. A subscription that has already ended is never picked up again — its period ending is the past, not an event.
 
-The rules live in `roll_over`, a pure function over the row, so the worker is only the query, the loop and the commit.
+The rules live outside the worker: `roll_over`, a pure function over the row; `Renewals` for what the next term runs on and its invoice; `Dunning` for a bill nobody paid; `expire_topups` and `CapacityNotices`. They run on the worker's session, so the worker is only when, which rows, the loop and the commit.
 
 ### Claiming, and why two workers are safe (ADR-082)
 

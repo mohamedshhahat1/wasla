@@ -93,6 +93,8 @@ wasla/
 
 A repository is used only inside its own module. What others need from it is a function in the module's `access.py`, which `public.py` re-exports. The places where a process starts (`app/api`, `app/workers`, `app/bootstrap`, `app/operations`) may import any file.
 
+**A table is written only by the module that owns it** (rule R7). The owner is the module whose folder holds the table's model. Another module, or a workflow, calls one of its functions, and the function runs on the caller's session and ends no transaction - so what one request or job changes across several modules still commits together or not at all. A document and its indexing generations are written by `rag` (`document_registry.py` and the indexer); `knowledge` decides what an upload is and calls it.
+
 ## 3. Application layers
 
 **Status: Implemented** — the layering and dependency injection are established and exercised by the health, authentication, invitation, WhatsApp and conversation subsystems.
