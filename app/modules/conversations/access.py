@@ -17,6 +17,7 @@ from app.modules.conversations.models.conversation import (
     Message,
     MessageDeliveryState,
 )
+from app.modules.conversations.models.mood import SentimentLabel, raised_priority
 from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
@@ -150,7 +151,24 @@ async def find_outbound_message(
     )
 
 
+def apply_mood(
+    conversation: Conversation,
+    *,
+    label: SentimentLabel,
+    score: float,
+    intent: str | None,
+    confidence: float,
+) -> None:
+    """Make a reading the conversation's current mood. Priority is raised, never lowered."""
+    conversation.sentiment = label
+    conversation.sentiment_score = score
+    conversation.intent = intent
+    conversation.intent_confidence = confidence
+    conversation.priority = raised_priority(conversation.priority, label)
+
+
 __all__ = [
+    "apply_mood",
     "conversation_messages",
     "disclosure_marks",
     "find_contact_conversation",

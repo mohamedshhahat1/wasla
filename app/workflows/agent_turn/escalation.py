@@ -38,9 +38,9 @@ from app.modules.conversations.public import (
     InboxService,
     Message,
     SentimentLabel,
+    apply_mood,
     is_at_least,
     latest_inbound_message,
-    raised_priority,
     require_conversation,
 )
 from app.modules.media.public import first_media_of
@@ -348,7 +348,13 @@ class SentimentService:
                 escalated = False
                 superseded = True
                 withdraw_escalation(stored)
-        self._apply(conversation, reading)
+        apply_mood(
+            conversation,
+            label=reading.label,
+            score=reading.score,
+            intent=reading.intent,
+            confidence=reading.confidence,
+        )
 
         logger.info(
             "sentiment.escalated" if escalated else "sentiment.recorded",
@@ -393,13 +399,6 @@ class SentimentService:
         if not is_at_least(reading.label, threshold):
             return False
         return reading.confidence >= MIN_ESCALATION_CONFIDENCE
-
-    def _apply(self, conversation: Conversation, reading: SentimentReading) -> None:
-        conversation.sentiment = reading.label
-        conversation.sentiment_score = reading.score
-        conversation.intent = reading.intent
-        conversation.intent_confidence = reading.confidence
-        conversation.priority = raised_priority(conversation.priority, reading.label)
 
 
 def _reason(reading: SentimentReading) -> str:
