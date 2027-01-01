@@ -31,6 +31,7 @@ import { connectedOwner, conversationOf, freshCustomer, inbound, text } from "..
 import { createLead } from "../support/fe5";
 import { answeringAgent, baseWithDocument, settled } from "../support/fe6";
 import { checkoutAnswer, payWith, returnSucceeded } from "../support/fe8";
+import { still } from "../support/frame";
 
 interface Shares {
   dominant: number;
@@ -65,13 +66,15 @@ function outDir(testInfo: TestInfo): string {
   return dir;
 }
 
-/** Waits on conditions only: the fonts, a title, the network quiet; then freezes motion. */
+/** Waits on conditions only: the fonts, a title, the network quiet, the blocks faded in. */
 async function settle(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
   await page.waitForFunction(() => document.title.length > 0, undefined, { timeout: 20_000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  // The page's blocks fade in when it opens (ADR-206): half-way there its text is measured as grey.
+  await still(page);
 }
 
 interface Target {
