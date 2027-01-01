@@ -35,7 +35,7 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadStateRepository,
 )
 from app.modules.conversations.services.inbox_service import STALE_ASSIGNMENT, InboxService
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.exceptions import ConflictError, NotFoundError
 from app.shared.observability.logging import get_logger
 

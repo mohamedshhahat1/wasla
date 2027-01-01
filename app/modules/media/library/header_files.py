@@ -40,7 +40,7 @@ from app.modules.billing.entitlements.entitlement_service import EntitlementServ
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.gateway.policy import PolicyRefusalError, require_sendable_media
 from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.media.models.header_files import CampaignHeaderMedia, HeaderMediaKind
 from app.modules.media.models.media import MediaStorageState
 from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository

@@ -10,13 +10,13 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.identity.access import (
+from app.modules.identity.public import (
+    User,
     create_user,
     find_user_by_email,
     find_user_by_email_including_deleted,
     users_by_id,
 )
-from app.modules.identity.models.user import User
 from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.invitation import TenantInvitation

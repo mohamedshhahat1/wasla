@@ -33,7 +33,7 @@ from app.modules.agents.tool_catalogue import ToolRegistry
 from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.conversations.models.mood import SentimentLabel
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.knowledge.access import find_knowledge_base
 from app.modules.rag.retrieval.policy import KNOWLEDGE_SCOPE_KEY
 from app.shared.config.settings import Settings

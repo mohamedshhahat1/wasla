@@ -74,7 +74,7 @@ from app.modules.billing.services.topup_ledger import (
     purchase_state,
     validity_window,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings

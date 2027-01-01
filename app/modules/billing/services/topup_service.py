@@ -45,7 +45,7 @@ from app.modules.billing.repositories.topup_repository import (
 )
 from app.modules.billing.services.checkout_service import CheckoutService
 from app.modules.billing.services.topup_ledger import validity_window
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.channel import Channel
 from app.shared.exceptions import (
     ConflictError,

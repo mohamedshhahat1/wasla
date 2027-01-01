@@ -35,7 +35,7 @@ from app.modules.billing.repositories.invoice_repository import (
     RevenueTotal,
 )
 from app.modules.billing.services.invoice_service import InvoiceService
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.exceptions import NotFoundError
 
 

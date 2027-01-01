@@ -45,7 +45,7 @@ from sqlalchemy import select
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.realtime import streams as realtime_streams
 from app.modules.workspaces.models.enums import MembershipStatus
 from app.modules.workspaces.models.membership import Membership

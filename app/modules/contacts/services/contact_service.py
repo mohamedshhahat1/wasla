@@ -33,7 +33,7 @@ from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared import realtime as events
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page

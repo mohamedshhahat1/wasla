@@ -98,7 +98,7 @@ from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.billing.services.custom_plan_offer_ledger import CustomPlanOfferLedger
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_ledger import TopupLedger
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.exceptions import (
     ConflictError,
     CustomPlanNotAvailableError,

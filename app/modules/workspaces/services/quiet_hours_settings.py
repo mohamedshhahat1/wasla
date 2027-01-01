@@ -19,7 +19,7 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant

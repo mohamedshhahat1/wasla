@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.modules.identity.dependencies import AuthServiceDep
-from app.modules.identity.sessions.reauth import ReauthProofStore
+from app.modules.identity.public import ReauthProofStore
 from app.shared.http.dependencies import RedisDep, SessionDep, SettingsDep
 from app.workflows.workspace_lifecycle.account_closure import AccountClosure
 from app.workflows.workspace_lifecycle.lifecycle import WorkspaceLifecycle

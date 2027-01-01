@@ -28,7 +28,7 @@ from app.modules.campaigns.models.campaign import CampaignStopReason
 from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.workspaces.access import find_active_membership, workspace_members
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
 from app.modules.workspaces.models.tenant import Tenant

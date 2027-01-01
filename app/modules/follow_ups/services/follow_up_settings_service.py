@@ -29,7 +29,7 @@ from app.modules.follow_ups.models.follow_up_settings import (
     MIN_STEP_DELAY_MINUTES,
     FollowUpSettings,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, ValidationError

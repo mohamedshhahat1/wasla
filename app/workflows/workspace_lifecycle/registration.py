@@ -16,14 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.billing.services.subscription_service import bootstrap_default_subscription
 from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
-from app.modules.identity.models.user import User
-from app.modules.identity.services.account_service import AccountService
-from app.modules.identity.services.auth_service import (
+from app.modules.identity.public import (
+    AccountService,
     AuthenticatedSession,
     AuthService,
+    EmailVerificationService,
+    User,
     WorkspaceContext,
 )
-from app.modules.identity.services.email_verification_service import EmailVerificationService
 from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ValidationError

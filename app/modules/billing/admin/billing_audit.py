@@ -20,7 +20,7 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.observability.logging import request_id_var
 
 # Keys that must never reach an audit row, however a caller built its dict.

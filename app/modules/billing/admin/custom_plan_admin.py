@@ -85,7 +85,7 @@ from app.modules.billing.schemas.platform_billing import (
     SubscriptionChangePlan,
 )
 from app.modules.billing.services.custom_plan_offer_service import offer_read
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError, WaslaError

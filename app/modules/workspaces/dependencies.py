@@ -14,7 +14,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.modules.identity.dependencies import VerifiedUserDep
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.workspaces.models.enums import TenantRole, TenantStatus
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant

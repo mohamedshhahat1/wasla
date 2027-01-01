@@ -142,7 +142,7 @@ from app.modules.conversations.services.messaging_service import (
     TemplateRefusedError,
     safe_upload_filename,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.leads.models import Lead, LeadStatus
 from app.modules.media.access import find_header_file, header_files_by_id, require_header_file
 from app.modules.media.library.header_files import (

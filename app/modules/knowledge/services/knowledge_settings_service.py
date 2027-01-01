@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditTrail
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.rag.retrieval.policy import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings

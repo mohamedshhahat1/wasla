@@ -8,7 +8,7 @@ from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.ports import Port
 
 #: Make what waits for this workspace's quiet hours due now; how many there were.

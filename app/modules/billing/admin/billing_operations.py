@@ -87,7 +87,7 @@ from app.modules.billing.services.subscription_service import (
     PlanGrant,
     SubscriptionService,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 

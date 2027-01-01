@@ -47,7 +47,7 @@ from app.modules.billing.providers.base import ProviderError
 from app.modules.billing.providers.checkout import CheckoutProvider, RefundRequest
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.modules.billing.services.billing_incident_service import raise_incident
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_billing_refund

@@ -52,7 +52,7 @@ from app.modules.channels.repositories.channel_capacity_repository import (
     ChannelCapacityReductionRepository,
 )
 from app.modules.channels.services.channel_connection_service import ChannelConnectionService
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.channel import Channel
 from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError

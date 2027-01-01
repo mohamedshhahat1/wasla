@@ -16,14 +16,15 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.identity.services.account_service import AccountService
-from app.modules.identity.services.platform_authority import (
+from app.modules.identity.public import (
+    AccountService,
+    PlatformRole,
+    ReauthProofStore,
+    ReauthPurpose,
+    User,
     require_platform_authority_over,
     require_surviving_platform_owner,
 )
-from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
 from app.modules.notifications.public import EmailTemplate
 from app.modules.workspaces.access import (
     active_owners,

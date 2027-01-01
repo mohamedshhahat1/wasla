@@ -52,7 +52,7 @@ from app.modules.billing.schemas.custom_plan import (
     OfferPeriodRead,
 )
 from app.modules.billing.services.checkout_service import CheckoutService, StartedCheckout
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_custom_plan

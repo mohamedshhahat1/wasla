@@ -67,7 +67,7 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadState,
     ReadStateRepository,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.media.access import media_by_message
 from app.modules.media.models.media import MessageMedia
 from app.modules.workspaces.access import hold_active_membership

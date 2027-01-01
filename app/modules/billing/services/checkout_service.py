@@ -94,7 +94,7 @@ from app.modules.billing.services.settlement_service import (
 )
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_ledger import TopupLedger
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.database.session import released
 from app.shared.exceptions import (
     ConflictError,

@@ -127,7 +127,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     ConversationRepository,
     MessageRepository,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.media.access import first_media_of, record_media
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState

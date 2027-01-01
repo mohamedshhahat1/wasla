@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership

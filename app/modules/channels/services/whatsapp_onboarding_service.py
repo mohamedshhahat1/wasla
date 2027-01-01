@@ -64,7 +64,7 @@ from app.modules.channels.repositories.channel_repository import ChannelConnecti
 from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.channels.services.credential_service import CredentialService, connection_context
 from app.modules.channels.services.whatsapp_account_service import WhatsAppAccountService
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, ExternalServiceError, WaslaError

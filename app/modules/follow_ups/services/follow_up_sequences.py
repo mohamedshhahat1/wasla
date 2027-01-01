@@ -60,7 +60,7 @@ from app.modules.follow_ups.services.follow_up_settings_service import (
     SequenceSettings,
     read_settings,
 )
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.modules.leads.models import TERMINAL_STATUSES, ActorKind, Lead
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger

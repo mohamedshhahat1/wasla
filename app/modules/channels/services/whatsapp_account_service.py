@@ -47,7 +47,7 @@ from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccoun
 from app.modules.channels.services.channel_connection_service import stop_automation
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.channels.services.messaging_limit_service import MessagingLimitService
-from app.modules.identity.models.user import User
+from app.modules.identity.public import User
 from app.shared.channel import Channel
 from app.shared.exceptions import DependencyUnavailableError
 from app.shared.observability.logging import get_logger
