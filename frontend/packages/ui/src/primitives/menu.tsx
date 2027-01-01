@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
-import { noPressWhileClosing } from "./closing";
+import { keepFocusTaken, noPressWhileClosing } from "./closing";
 import { itemBase, popupSurface } from "./styles";
 
 export type MenuEntry =
@@ -85,6 +85,7 @@ export function DropdownMenu({ trigger, items, defaultOpen, align = "start" }: D
           sideOffset={8}
           className={cn(popupSurface, "min-w-menu")}
           {...noPressWhileClosing}
+          onCloseAutoFocus={keepFocusTaken}
         >
           <Entries items={items} />
         </MenuPrimitive.Content>

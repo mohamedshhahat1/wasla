@@ -6,7 +6,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Button } from "./button";
-import { noPressWhileClosing } from "./closing";
+import { keepFocusTaken, noPressWhileClosing } from "./closing";
 import { IconButton } from "./icon-button";
 import { Input } from "./input";
 
@@ -65,6 +65,8 @@ export function Dialog({
           onCloseAutoFocus={(event) => {
             const target = opener.current;
             opener.current = null;
+            keepFocusTaken(event);
+            if (event.defaultPrevented) return;
             if (!trigger && target?.isConnected) {
               event.preventDefault();
               target.focus();

@@ -13,6 +13,7 @@ import {
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { keepFocusTaken } from "../primitives/closing";
 import { IconButton } from "../primitives/icon-button";
 import { focusRing, popupSurface } from "../primitives/styles";
 import { CountBadge } from "./inbox";
@@ -184,6 +185,7 @@ export function AppShell({
                     collisionPadding={8}
                     aria-label={menuLabel}
                     data-nav-sheet=""
+                    onCloseAutoFocus={keepFocusTaken}
                     className={cn(
                       popupSurface,
                       "wasla-scroll flex max-h-(--radix-popover-content-available-height) w-notices flex-col gap-1 overflow-y-auto",

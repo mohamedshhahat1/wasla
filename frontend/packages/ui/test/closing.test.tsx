@@ -14,18 +14,23 @@ import {
   DropdownMenu,
   Input,
   Popover,
+  Select,
   SidePanel,
   SwitcherMenu,
 } from "../src";
 
 const ran = vi.fn();
 
-beforeEach(() => {
-  // The closing animation, which jsdom does not load: a closed panel stays until it ends.
+/** The closing animation, which jsdom does not load: a closed panel stays until it ends. */
+function closingTakesTime() {
   document.head.insertAdjacentHTML(
     "beforeend",
     '<style data-closing>[data-state="closed"] { animation-name: closing; }</style>',
   );
+}
+
+beforeEach(() => {
+  closingTakesTime();
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}
@@ -232,4 +237,125 @@ describe("ConfirmDialog while its action runs", () => {
     fireEvent.click(target);
     expect(ran).toHaveBeenCalledTimes(2);
   });
+});
+
+describe("the focus after a panel has closed", () => {
+  /** Gone at once: what is asked here is where the focus is once it has. */
+  beforeEach(() => {
+    document.head.querySelector("[data-closing]")?.remove();
+    // jsdom has neither, and a select calls both.
+    for (const [name, value] of [
+      ["scrollIntoView", () => undefined],
+      ["hasPointerCapture", () => false],
+    ] as const) {
+      if (!(name in Element.prototype)) {
+        Object.defineProperty(Element.prototype, name, { configurable: true, value });
+      }
+    }
+  });
+  const settled = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+  const opener = () => document.querySelector<HTMLElement>("[data-opener] button")!;
+
+  const panels: Array<[string, ReactElement, () => void]> = [
+    [
+      "a select",
+      <Select
+        key="select"
+        aria-labelledby="owner"
+        defaultOpen
+        options={[
+          { value: "none", label: "Nobody" },
+          { value: "mate", label: "Mate" },
+        ]}
+      />,
+      () => fireEvent.keyDown(screen.getByRole("option", { name: "Mate" }), { key: "Enter" }),
+    ],
+    [
+      "a menu",
+      <DropdownMenu
+        key="menu"
+        defaultOpen
+        trigger={<button>Assign</button>}
+        items={[{ type: "item", key: "me", label: "Assign to me", onSelect: ran }]}
+      />,
+      () => fireEvent.click(item("Assign to me")),
+    ],
+    [
+      "the workspace switcher",
+      <SwitcherMenu
+        key="switcher"
+        defaultOpen
+        label="Workspace"
+        current={null}
+        workspaces={[]}
+        onSelect={() => undefined}
+        actions={[{ key: "new", label: "New workspace", onSelect: ran }]}
+      />,
+      () => fireEvent.click(item("New workspace")),
+    ],
+    [
+      "a popover",
+      <Popover
+        key="popover"
+        dir="ltr"
+        defaultOpen
+        label="Account"
+        trigger={<button>Account</button>}
+      >
+        <button>Act</button>
+      </Popover>,
+      () => fireEvent.keyDown(button("Act"), { key: "Escape" }),
+    ],
+    [
+      "a dialog",
+      <Dialog
+        key="dialog"
+        defaultOpen
+        trigger={<button>Send</button>}
+        title="Send"
+        closeLabel="Close"
+      />,
+      () => fireEvent.click(button("Close")),
+    ],
+  ];
+  const show = (panel: ReactElement) =>
+    open(
+      <>
+        <div data-opener="">{panel}</div>
+        <textarea aria-label="Note" />
+      </>,
+    );
+
+  it.each(panels)("%s leaves it in the field the user moved on to", async (_what, panel, close) => {
+    await show(panel);
+    const note = screen.getByRole("textbox", { name: "Note", hidden: true });
+    close();
+    note.focus();
+    await settled();
+    expect(document.activeElement).toBe(note);
+  });
+
+  it.each(panels)("%s gives it back to what opened it otherwise", async (_what, panel, close) => {
+    await show(panel);
+    close();
+    await settled();
+    const trigger = opener() ?? document.querySelector("[data-opener] [role=combobox]");
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each(panels.slice(0, 3))(
+    "%s does not take it when the pointer passes over it as it closes",
+    async (_what, panel, close) => {
+      closingTakesTime();
+      await show(panel);
+      const note = screen.getByRole("textbox", { name: "Note", hidden: true });
+      const entry =
+        screen.queryByRole("option", { name: "Mate" }) ?? screen.getAllByRole("menuitem")[0]!;
+      close();
+      note.focus();
+      expect(entry.isConnected).toBe(true);
+      fireEvent.pointerMove(entry, { pointerType: "mouse" });
+      expect(document.activeElement).toBe(note);
+    },
+  );
 });

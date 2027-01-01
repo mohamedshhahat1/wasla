@@ -4,7 +4,7 @@ import { Popover as PopoverPrimitive, Tooltip as TooltipPrimitive } from "radix-
 import type { ReactNode } from "react";
 
 import { cn } from "../cn";
-import { noPressWhileClosing } from "./closing";
+import { keepFocusTaken, noPressWhileClosing } from "./closing";
 import { popupSurface } from "./styles";
 
 export type LogicalSide = "top" | "bottom" | "inline-start" | "inline-end";
@@ -75,6 +75,7 @@ export function Popover({
             panel === "notices" && "w-screen max-w-notices p-3",
           )}
           {...noPressWhileClosing}
+          onCloseAutoFocus={keepFocusTaken}
         >
           {children}
         </PopoverPrimitive.Content>

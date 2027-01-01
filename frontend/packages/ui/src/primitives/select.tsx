@@ -6,6 +6,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { keepFocusTaken, noPressWhileClosing } from "./closing";
 import { controlBase, itemBase, popupSurface } from "./styles";
 
 export interface SelectOption {
@@ -54,7 +55,13 @@ export function Select({
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={4} className={popupSurface}>
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={4}
+          className={popupSurface}
+          {...noPressWhileClosing}
+          onCloseAutoFocus={keepFocusTaken}
+        >
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item
