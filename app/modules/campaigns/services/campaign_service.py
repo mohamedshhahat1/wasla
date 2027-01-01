@@ -145,7 +145,7 @@ from app.modules.conversations.public import (
     safe_upload_filename,
 )
 from app.modules.identity.public import User
-from app.modules.leads.models import Lead, LeadStatus
+from app.modules.leads.public import Lead, LeadStatus
 from app.modules.media.public import (
     CampaignHeaderMedia,
     CampaignHeaderMediaService,

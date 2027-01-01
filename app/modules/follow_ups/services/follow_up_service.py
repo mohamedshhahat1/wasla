@@ -114,8 +114,7 @@ from app.modules.follow_ups.services.follow_up_writer import (
     StepRequest,
     step_instructions,
 )
-from app.modules.leads.access import find_lead
-from app.modules.leads.models import ActorKind
+from app.modules.leads.public import ActorKind, find_lead
 from app.modules.media.public import TemplateHeaderMediaService
 from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.modules.workspaces.public import (

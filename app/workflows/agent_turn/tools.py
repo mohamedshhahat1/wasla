@@ -49,13 +49,13 @@ from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, Text
 from app.modules.conversations.public import InboxService
 from app.modules.follow_ups.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
 from app.modules.follow_ups.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
-from app.modules.leads.models import ActorKind
-from app.modules.leads.service import (
-    MAX_BUDGET,
-    MAX_EMAIL_LENGTH,
-    MAX_INTEREST_LENGTH,
-    MAX_NAME_LENGTH,
-    MAX_PHONE_LENGTH,
+from app.modules.leads.public import (
+    LEAD_MAX_BUDGET,
+    LEAD_MAX_EMAIL_LENGTH,
+    LEAD_MAX_INTEREST_LENGTH,
+    LEAD_MAX_NAME_LENGTH,
+    LEAD_MAX_PHONE_LENGTH,
+    ActorKind,
     ExtractedLead,
     LeadService,
 )
@@ -444,7 +444,7 @@ RECORD_LEAD_DEFINITION: Final = ToolDefinition(
             required=False,
             # The column's own width. Blank still means "absent" rather than
             # "clear this" - see `_optional_text` - so there is no minimum.
-            max_length=MAX_NAME_LENGTH,
+            max_length=LEAD_MAX_NAME_LENGTH,
         ),
         ToolParameter(
             name="phone",
@@ -454,14 +454,14 @@ RECORD_LEAD_DEFINITION: Final = ToolDefinition(
                 "if they stated it in the conversation."
             ),
             required=False,
-            max_length=MAX_PHONE_LENGTH,
+            max_length=LEAD_MAX_PHONE_LENGTH,
         ),
         ToolParameter(
             name="email",
             type="string",
             description="An email address the customer gave.",
             required=False,
-            max_length=MAX_EMAIL_LENGTH,
+            max_length=LEAD_MAX_EMAIL_LENGTH,
         ),
         ToolParameter(
             name="interest",
@@ -471,7 +471,7 @@ RECORD_LEAD_DEFINITION: Final = ToolDefinition(
                 "terms - the product, service or job they described."
             ),
             required=False,
-            max_length=MAX_INTEREST_LENGTH,
+            max_length=LEAD_MAX_INTEREST_LENGTH,
         ),
         ToolParameter(
             name="budget_amount",
@@ -486,7 +486,7 @@ RECORD_LEAD_DEFINITION: Final = ToolDefinition(
             # service still validates the scale and refuses NaN; this is what
             # the model is told.
             minimum=0,
-            maximum=float(MAX_BUDGET),
+            maximum=float(LEAD_MAX_BUDGET),
         ),
         ToolParameter(
             name="budget_currency",

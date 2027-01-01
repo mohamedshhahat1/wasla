@@ -41,7 +41,7 @@ from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.modules.campaigns.services.rate_card_service import RateCardService
 from app.modules.contacts.public import Contact, marketing_refused
 from app.modules.conversations.public import Conversation
-from app.modules.leads.models import LeadStatus
+from app.modules.leads.public import LeadStatus
 
 NO_RATE_CARD: Final = "no_rate_card"
 ASSUMPTIONS: Final = (

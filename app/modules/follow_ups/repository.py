@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.public import Conversation
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.leads.models import ActorKind
+from app.modules.leads.public import ActorKind
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 

@@ -30,7 +30,7 @@ from app.modules.follow_ups.models.follow_up import (
 )
 from app.modules.follow_ups.services.follow_up_sequences import FollowUpState
 from app.modules.follow_ups.services.follow_up_service import MAX_DELAY, MIN_DELAY
-from app.modules.leads.models import ActorKind
+from app.modules.leads.public import ActorKind
 from app.shared.text.bounds import TEMPLATE_COMPONENTS, check_json
 from app.shared.text.text import StorableText
 from app.shared.text.timezones import local

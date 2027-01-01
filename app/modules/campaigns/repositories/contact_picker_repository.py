@@ -28,7 +28,7 @@ from app.modules.contacts.public import (
     shown_name,
 )
 from app.modules.conversations.public import Conversation
-from app.modules.leads.models import Lead, LeadStatus
+from app.modules.leads.public import Lead, LeadStatus
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import TenantScopedRepository, contains_folded, escape_like

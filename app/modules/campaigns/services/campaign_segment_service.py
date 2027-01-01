@@ -26,7 +26,7 @@ from app.modules.campaigns.repositories.campaign_repository import AudienceFilte
 from app.modules.campaigns.repositories.campaign_segment_repository import CampaignSegmentRepository
 from app.modules.channels.public import require_whatsapp_account
 from app.modules.identity.public import User
-from app.modules.leads.models import LeadStatus
+from app.modules.leads.public import LeadStatus
 from app.shared.database import advisory_locks
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger

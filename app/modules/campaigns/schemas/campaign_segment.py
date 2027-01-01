@@ -15,7 +15,7 @@ from app.modules.campaigns.models.campaign_segment import (
 )
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
 from app.modules.campaigns.schemas.campaign import MAX_RECENCY_DAYS
-from app.modules.leads.models import LeadStatus
+from app.modules.leads.public import LeadStatus
 from app.shared.text.text import StorableText
 
 

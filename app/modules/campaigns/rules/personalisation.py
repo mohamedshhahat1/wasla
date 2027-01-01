@@ -33,7 +33,7 @@ from enum import StrEnum
 from typing import Any, Final
 
 from app.modules.channels.public import PLACEHOLDER
-from app.modules.leads.models import LeadStatus
+from app.modules.leads.public import LeadStatus
 from app.shared.text.one_line import one_line
 
 #: Meta's limit on a template body ("Template components", read 2026-10-16).

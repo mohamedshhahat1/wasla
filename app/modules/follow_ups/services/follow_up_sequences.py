@@ -61,7 +61,7 @@ from app.modules.follow_ups.services.follow_up_settings_service import (
     read_settings,
 )
 from app.modules.identity.public import User
-from app.modules.leads.models import TERMINAL_STATUSES, ActorKind, Lead
+from app.modules.leads.public import TERMINAL_STATUSES, ActorKind, Lead
 from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_step

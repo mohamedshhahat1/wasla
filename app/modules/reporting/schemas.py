@@ -23,7 +23,7 @@ from app.modules.analytics.public import (
     EventCount,
 )
 from app.modules.conversations.public import SentimentLabel
-from app.modules.leads.models import LeadStatus
+from app.modules.leads.public import LeadStatus
 from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
     ChannelMetrics,
