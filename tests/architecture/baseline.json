@@ -191,7 +191,6 @@
   "app/modules/leads/service.py | leads -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
   "app/modules/media/library/template_headers.py | media -> channels | app.modules.channels.repositories.template_repository:WhatsAppTemplateRepository": 1,
   "app/modules/reporting/platform/platform_usage.py | reporting -> usage | app.modules.usage.repository:PlatformUsageRepository": 1,
-  "app/modules/reporting/service.py | reporting -> analytics | app.modules.analytics.repository:AnalyticsEventRepository": 1,
   "app/modules/workspaces/services/invitation_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,
   "app/modules/workspaces/services/membership_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,
   "app/modules/workspaces/services/workspace_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,

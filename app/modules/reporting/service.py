@@ -21,8 +21,8 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.analytics.access import conversation_events, event_counts
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType
-from app.modules.analytics.repository import AnalyticsEventRepository
 from app.modules.analytics.totals import EventCount
 from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,
@@ -60,7 +60,8 @@ class AnalyticsService:
 
     def __init__(self, session: AsyncSession, *, tenant_id: uuid.UUID) -> None:
         self._metrics = TenantMetricsRepository(session, tenant_id=tenant_id)
-        self._events = AnalyticsEventRepository(session, tenant_id=tenant_id)
+        self._session = session
+        self._tenant_id = tenant_id
 
     async def report(
         self,
@@ -86,10 +87,12 @@ class AnalyticsService:
             campaigns=await self._metrics.campaigns(**bounds),
             channels=tuple(await self._metrics.channels(**bounds)),
             handoffs=tuple(
-                await self._events.counts(
+                await event_counts(
+                    self._session,
                     since=window.since,
                     until=window.until,
                     event_types=[AnalyticsEventType.HANDOFF],
+                    tenant_id=self._tenant_id,
                 )
             ),
         )
@@ -101,4 +104,6 @@ class AnalyticsService:
         limit: int = 50,
     ) -> list[AnalyticsEvent]:
         """Why this one conversation ended up where it did."""
-        return await self._events.list_for_conversation(conversation_id, limit=limit)
+        return await conversation_events(
+            self._session, conversation_id, limit=limit, tenant_id=self._tenant_id
+        )
