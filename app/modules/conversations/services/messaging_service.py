@@ -114,10 +114,8 @@ from app.modules.channels.services.template_service import (
     refusal_reason_for,
     withdraw_template,
 )
+from app.modules.contacts.access import accepts_marketing, require_identity
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
-from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
-from app.modules.contacts.repositories.contact_repository import ContactRepository
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.opt_out import record_opt_out
 from app.modules.conversations import ports
@@ -383,10 +381,8 @@ class MessagingService:
         self._settings = settings
         self._http = http
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
-        self._contacts = ContactRepository(session, tenant_id=tenant_id)
         # The route a send takes (OMNI-004): the conversation's connection and
         # the identity it is pinned to, and the channel's adapter.
-        self._identities = ContactIdentityRepository(session, tenant_id=tenant_id)
         self._channels = channels or default_registry()
         # The registry every template send is measured against, so the check
         # lives at the choke point rather than in each caller (MSG-10).
@@ -638,9 +634,9 @@ class MessagingService:
             )
         conversation = await self._conversations.require_by_id(conversation_id)
         # The same consent read a campaign makes for each recipient (R2).
-        if not await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).accepts_marketing(conversation.contact_id, conversation.channel):
+        if not await accepts_marketing(
+            self._session, conversation.contact_id, conversation.channel, tenant_id=self._tenant_id
+        ):
             raise ValidationError(
                 "This customer has opted out of marketing messages on this channel.",
                 error_code="recipient_opted_out",
@@ -656,7 +652,9 @@ class MessagingService:
         M10). Refused before anything is staged, rather than sent to be refused.
         """
         conversation = await self._conversations.require_by_id(conversation_id)
-        participant = await self._identities.require_by_id(conversation.participant_identity_id)
+        participant = await require_identity(
+            self._session, conversation.participant_identity_id, tenant_id=self._tenant_id
+        )
         if participant.kind is IdentityKind.BSUID:
             raise PolicyRefusalError(
                 "WhatsApp cannot send an authentication template to a customer known only by "
@@ -1079,7 +1077,9 @@ class MessagingService:
             raise ChannelUnavailableError()
         if not connection.is_active:
             raise ValidationError(_DISABLED.get(connection.channel, "This connection is disabled."))
-        participant = await self._identities.require_by_id(conversation.participant_identity_id)
+        participant = await require_identity(
+            self._session, conversation.participant_identity_id, tenant_id=self._tenant_id
+        )
         recipient = adapter.address(
             Participant(
                 identity_id=participant.id,

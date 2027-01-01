@@ -39,9 +39,9 @@ from app.modules.channels.access import template_marks_opt_out
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.channels.providers.whatsapp.payload import reply_action
+from app.modules.contacts.access import find_consent
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
 from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out
 from app.modules.conversations.models.conversation import Conversation, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import MessageRepository
@@ -175,9 +175,7 @@ async def _replay(
     counts.candidates += 1
     tapped_at = message.sent_at or event.received_at or datetime.now(UTC)
     # The tap was on WhatsApp, so it is WhatsApp's consent it speaks for (ENT-19).
-    consent = await ContactConsentRepository(session, tenant_id=event.tenant_id).get(
-        contact.id, Channel.WHATSAPP
-    )
+    consent = await find_consent(session, contact.id, Channel.WHATSAPP, tenant_id=event.tenant_id)
     if (
         consent is not None and consent.marketing_opt_out_at is not None
     ) or contact.id in report._counted:

@@ -39,8 +39,8 @@ from app.modules.campaigns.repositories.campaign_repository import (
 from app.modules.campaigns.rules.pricing_markets import market_for
 from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.modules.campaigns.services.rate_card_service import RateCardService
+from app.modules.contacts.access import marketing_refused
 from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.consent_repository import refused
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.leads.models import LeadStatus
 
@@ -184,7 +184,9 @@ class CampaignCostEstimator:
                 .where(
                     Conversation.tenant_id == self._tenant_id,
                     Conversation.account_id == campaign.account_id,
-                    refused(self._tenant_id, Conversation.contact_id, Conversation.channel),
+                    marketing_refused(
+                        self._tenant_id, Conversation.contact_id, Conversation.channel
+                    ),
                 )
             )
             or 0

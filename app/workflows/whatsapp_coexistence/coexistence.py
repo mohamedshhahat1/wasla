@@ -79,8 +79,7 @@ from app.modules.channels.providers.whatsapp.payload import (
 from app.modules.channels.services.channel_connection_service import stop_automation
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.channels.services.whatsapp_onboarding_service import announce_onboarding
-from app.modules.contacts.repositories.contact_repository import ContactRepository
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
+from app.modules.contacts.access import find_identity, require_contact
 from app.modules.contacts.services.contact_identity_service import ContactIdentityService
 from app.modules.conversations.services.projection_service import (
     ConversationProjectionService,
@@ -495,7 +494,6 @@ class CoexistenceProjector:
     ) -> bool:
         """Apply what can be applied; whether the event is settled (CT-02 .. CT-06)."""
         waiting = False
-        identities = ContactIdentityRepository(self._session, tenant_id=account.tenant_id)
         for raw in _sequence(value.get("state_sync")):
             entry = _mapping(raw)
             if entry.get("type") != "contact":
@@ -524,12 +522,14 @@ class CoexistenceProjector:
             known = False
             for identifier in identifiers:
                 scope = scopes[identifier]
-                if await identities.find(
+                if await find_identity(
+                    self._session,
                     channel=Channel.WHATSAPP,
                     kind=identifier.kind,
                     scope=scope.scope,
                     scope_ref=scope.scope_ref,
                     value=identifier.value,
+                    tenant_id=account.tenant_id,
                 ):
                     known = True
                     break
@@ -555,9 +555,9 @@ class CoexistenceProjector:
             name = _text(contact_data.get("full_name"), 200) or _text(
                 contact_data.get("first_name"), 200
             )
-            contact = await ContactRepository(
-                self._session, tenant_id=account.tenant_id
-            ).require_by_id(resolved.contact.id)
+            contact = await require_contact(
+                self._session, resolved.contact.id, tenant_id=account.tenant_id
+            )
             if name is not None and contact.name is None and contact.display_name is None:
                 # A member's name and Meta's profile name both win (CT-05).
                 contact.display_name = name

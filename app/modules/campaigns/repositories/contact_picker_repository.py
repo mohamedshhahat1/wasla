@@ -21,9 +21,9 @@ from typing import Final
 from sqlalchemy import ColumnElement, Select, SQLColumnExpression, and_, or_, select, text
 from sqlalchemy.orm import aliased
 
+from app.modules.contacts.access import marketing_refused
 from app.modules.contacts.models.consent import ContactChannelConsent
 from app.modules.contacts.models.contact import Contact, shown_name
-from app.modules.contacts.repositories.consent_repository import refused
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.channel import Channel
@@ -171,7 +171,9 @@ class ContactPickerRepository(TenantScopedRepository[Contact]):
             # The audience's own base-population rule (`refused`, ENT-19), as an
             # anti-join: filtering the outer join's null instead made the planner
             # hash every contact of the number (153 ms at 100,000; this, 1 ms).
-            statement = statement.where(~refused(self.tenant_id, Contact.id, Conversation.channel))
+            statement = statement.where(
+                ~marketing_refused(self.tenant_id, Contact.id, Conversation.channel)
+            )
         statement = self._search(statement, q)
         if after is not None:
             statement = statement.where(_after(Conversation.last_inbound_at, Contact.id, after))

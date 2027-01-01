@@ -31,8 +31,8 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.channels.contracts import MessageStatus
+from app.modules.contacts.access import marketing_refused
 from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.consent_repository import refused
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.database.pagination import Cursor
@@ -889,7 +889,7 @@ class AudienceRepository(TenantScopedRepository[Contact]):
                 # The opt-out check, on the conversation's channel - the
                 # sending connection's. Not a filter a caller can turn off: it
                 # is part of the base population.
-                ~refused(self.tenant_id, Contact.id, Conversation.channel),
+                ~marketing_refused(self.tenant_id, Contact.id, Conversation.channel),
             )
         )
 

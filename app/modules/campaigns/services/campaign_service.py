@@ -122,9 +122,8 @@ from app.modules.channels.services.business_initiated_ledger import (
     PortfolioLimitReachedError,
 )
 from app.modules.channels.services.template_service import refusal_reason_for
+from app.modules.contacts.access import accepts_marketing, find_contact, require_contact
 from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
-from app.modules.contacts.repositories.contact_repository import ContactRepository
 from app.modules.contacts.services import contact_cap
 from app.modules.contacts.services.contact_cap import ContactFrequencyCapError
 from app.modules.conversations.models.conversation import Message, MessageDeliveryState
@@ -393,7 +392,6 @@ class CampaignService:
         self._segments = CampaignSegmentService(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._audience = AudienceRepository(session, tenant_id=tenant_id)
-        self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
@@ -1532,7 +1530,7 @@ class CampaignService:
             raise ConflictError(
                 "A cancelled campaign cannot be tested.", error_code=CAMPAIGN_NOT_TESTABLE_CODE
             )
-        contact = await self._contacts.require_by_id(contact_id)
+        contact = await require_contact(self._session, contact_id, tenant_id=self._tenant_id)
         conversation = await self._conversations.get_for_contact(
             contact_id=contact.id, account_id=campaign.account_id
         )
@@ -1542,9 +1540,9 @@ class CampaignService:
                 "contact who already has a conversation with it.",
                 error_code=TEST_CONTACT_NO_CONVERSATION_CODE,
             )
-        if not await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).accepts_marketing(contact.id, conversation.channel):
+        if not await accepts_marketing(
+            self._session, contact.id, conversation.channel, tenant_id=self._tenant_id
+        ):
             raise ValidationError(
                 "This contact has opted out of marketing messages.",
                 error_code=TEST_CONTACT_OPTED_OUT_CODE,
@@ -3164,14 +3162,14 @@ class CampaignService:
         `at` is the worker's clock at this send - what the business-initiated
         ledger dates it with (LIM-03).
         """
-        contact = await self._contacts.get_by_id(recipient.contact_id)
+        contact = await find_contact(self._session, recipient.contact_id, tenant_id=self._tenant_id)
         if contact is None:
             return self._skip(
                 recipient, "This contact no longer exists.", RecipientReason.CONTACT_GONE
             )
-        if not await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).accepts_marketing(contact.id, await self._channel_of(campaign)):
+        if not await accepts_marketing(
+            self._session, contact.id, await self._channel_of(campaign), tenant_id=self._tenant_id
+        ):
             # Checked again here, not only when the audience was built. Somebody
             # who opts out while a campaign is running must not receive the rest
             # of it - on the channel this campaign sends on (ENT-19).

@@ -84,8 +84,7 @@ from app.modules.channels.gateway.registry import (
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
 from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.modules.channels.services.template_service import refusal_reason_for
-from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
-from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.access import accepts_marketing
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
@@ -240,7 +239,6 @@ class FollowUpService:
         self._channels = channels or default_registry()
         self._follow_ups = FollowUpRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
-        self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._leads = LeadRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
@@ -893,9 +891,9 @@ class FollowUpService:
             # does not include. Terminal, like every policy refusal here.
             return self._skip(follow_up, CHANNEL_NOT_IN_PLAN_DETAIL)
 
-        if not await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).accepts_marketing(conversation.contact_id, conversation.channel):
+        if not await accepts_marketing(
+            self._session, conversation.contact_id, conversation.channel, tenant_id=self._tenant_id
+        ):
             # Re-read here rather than trusted from scheduling, exactly as the
             # campaign sweep does: somebody who says STOP after the nudge was
             # scheduled must not receive it (MSG-06) - on this conversation's

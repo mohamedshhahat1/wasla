@@ -42,7 +42,7 @@ from app.modules.channels.gateway.registry import (
     ChannelUnavailableError,
     default_registry,
 )
-from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
+from app.modules.contacts.access import accepts_marketing
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,
@@ -419,9 +419,9 @@ class SequenceService:
             return SequenceEndReason.HUMAN_TOOK_OVER
         if conversation.status is ConversationStatus.CLOSED:
             return SequenceEndReason.CONVERSATION_CLOSED
-        if not await ContactConsentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).accepts_marketing(conversation.contact_id, conversation.channel):
+        if not await accepts_marketing(
+            self._session, conversation.contact_id, conversation.channel, tenant_id=self._tenant_id
+        ):
             return SequenceEndReason.OPTED_OUT
         closed_lead = await self._session.scalar(
             select(Lead.id)

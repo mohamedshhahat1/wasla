@@ -69,9 +69,9 @@ from app.modules.channels.rules.connection_resolution import (
     UNKNOWN_CONNECTION,
     ConnectionResolution,
 )
+from app.modules.contacts.access import find_identity
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
-from app.modules.contacts.repositories.identity_repository import ContactIdentityRepository
 from app.modules.contacts.services.contact_identity_service import ContactIdentityService
 from app.modules.contacts.services.opt_out import is_stop_request, record_opt_out, record_resume
 from app.modules.conversations.models.conversation import Conversation, Message
@@ -607,15 +607,16 @@ class ChannelIngestionService:
         self, connection: ChannelConnection, sender: tuple[Identifier, ...]
     ) -> Contact | None:
         """The contact these identifiers name on this connection, found and never created."""
-        identities = ContactIdentityRepository(self._session, tenant_id=connection.tenant_id)
         for identifier in sender:
             scope = await self._scope(connection, identifier)
-            identity = await identities.find(
+            identity = await find_identity(
+                self._session,
                 channel=connection.channel,
                 kind=identifier.kind,
                 scope=scope.scope,
                 scope_ref=scope.scope_ref,
                 value=identifier.value,
+                tenant_id=connection.tenant_id,
             )
             if identity is not None:
                 return await self._session.get(Contact, identity.contact_id)
@@ -625,15 +626,16 @@ class ChannelIngestionService:
         self, connection: ChannelConnection, sender: tuple[Identifier, ...]
     ) -> Conversation | None:
         """The conversation a watermark reports on, found and never created."""
-        identities = ContactIdentityRepository(self._session, tenant_id=connection.tenant_id)
         for identifier in sender:
             scope = await self._scope(connection, identifier)
-            identity = await identities.find(
+            identity = await find_identity(
+                self._session,
                 channel=connection.channel,
                 kind=identifier.kind,
                 scope=scope.scope,
                 scope_ref=scope.scope_ref,
                 value=identifier.value,
+                tenant_id=connection.tenant_id,
             )
             if identity is not None:
                 return await ConversationRepository(

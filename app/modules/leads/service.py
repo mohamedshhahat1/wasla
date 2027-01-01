@@ -42,7 +42,7 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.contacts.repositories.contact_repository import ContactRepository
+from app.modules.contacts.access import require_contact
 from app.modules.conversations.models.conversation import Conversation, ConversationMode
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
 from app.modules.leads import ports
@@ -183,7 +183,6 @@ class LeadService:
         self._leads = LeadRepository(session, tenant_id=tenant_id)
         self._notes = LeadNoteRepository(session, tenant_id=tenant_id)
         self._activities = LeadActivityRepository(session, tenant_id=tenant_id)
-        self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
 
@@ -269,7 +268,7 @@ class LeadService:
         extraction leaves it alone. That is the point of entering it by hand.
         """
         if contact_id is not None:
-            await self._contacts.require_by_id(contact_id)
+            await require_contact(self._session, contact_id, tenant_id=self._tenant_id)
             existing = await self._leads.get_active_for_contact(contact_id)
             if existing is not None:
                 raise ConflictError(
