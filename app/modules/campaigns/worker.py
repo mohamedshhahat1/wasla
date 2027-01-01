@@ -41,11 +41,8 @@ from app.modules.campaigns.repositories.campaign_repository import (
     DEFAULT_CAMPAIGN_CLAIM_LIMIT,
     DueCampaignClaim,
 )
-from app.modules.campaigns.services.campaign_service import (
-    BatchOutcome,
-    CampaignLease,
-    CampaignService,
-)
+from app.modules.campaigns.services.campaign_outcomes import BatchOutcome
+from app.modules.campaigns.services.campaign_sending import CampaignLease, CampaignSending
 from app.modules.channels.public import build_http_client
 from app.modules.conversations.public import MessagingService
 from app.shared.config.settings import Settings
@@ -328,7 +325,7 @@ class CampaignWorker:
                 http=http,
             )
         )
-        service = CampaignService(
+        service = CampaignSending(
             session=session,
             tenant_id=campaign.tenant_id,
             messaging=messaging,
@@ -343,8 +340,6 @@ class CampaignWorker:
             contact_cap_interval=timedelta(
                 seconds=self._settings.campaign_contact_marketing_interval_seconds
             ),
-            parameter_max_chars=self._settings.campaign_parameter_max_chars,
-            header_media_max_files=self._settings.campaign_header_media_max_files,
             header_uploads_per_minute=self._settings.campaign_header_uploads_per_minute,
         )
         return await service.dispatch_batch(campaign, now=now, lease=lease)

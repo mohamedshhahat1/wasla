@@ -27,7 +27,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.models.agent import Agent, AgentStatus
 from app.modules.agents.turn_queue import AgentJob
 from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -57,6 +56,7 @@ from app.shared.storage.storage import LocalMediaStorage
 from app.workflows.agent_turn.orchestrator import AgentOutcome
 from app.workflows.agent_turn.worker import AgentWorker, _TurnProgress
 from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
+from tests.campaigns import CampaignService
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database, as_media_reader, as_redis_client, as_whatsapp
 from tests.workspace_timezone import TEST_TIMEZONE

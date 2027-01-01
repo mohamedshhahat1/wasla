@@ -12,11 +12,11 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.campaigns.reactions import pause_for_quality_review
-from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.services.campaign_lifecycle import CampaignLifecycle
 
 __all__ = [
+    "CampaignLifecycle",
     "CampaignRecipient",
-    "CampaignService",
     "CampaignStopReason",
     "RecipientStatus",
     "pause_for_quality_review",

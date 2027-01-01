@@ -31,7 +31,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Final
 
 from app.modules.campaigns.repositories.campaign_repository import prune_create_keys
-from app.modules.campaigns.services.campaign_service import CREATE_KEY_LIFETIME
+from app.modules.campaigns.services.campaign_composition import CREATE_KEY_LIFETIME
 from app.modules.channels.repositories.whatsapp_repository import WebhookPayloadRetention
 from app.modules.channels.services.business_initiated_ledger import BusinessInitiatedLedger
 from app.modules.media.services.media_retention_service import (

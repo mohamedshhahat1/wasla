@@ -17,12 +17,11 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import select, update
 
-import app.modules.campaigns.services.campaign_service as campaign_service_module
+import app.modules.campaigns.services.campaign_eligibility as campaign_eligibility_module
 import app.modules.workspaces.services.workspace_serving as serving_module
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import Subscription, SubscriptionStatus
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
@@ -32,6 +31,7 @@ from app.modules.workspaces.services.workspace_serving import WorkspaceServing
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.workflows.workspace_lifecycle.lifecycle import WorkspaceLifecycle
+from tests.campaigns import CampaignService
 from tests.follow_ups import FollowUpService
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
@@ -322,12 +322,14 @@ async def test_follow_ups_and_campaigns_ask_the_same_predicate(
         calls.append(tenant_id)
         return WorkspaceServing.SUSPENDED
 
-    for gate in (serving_module, campaign_service_module):
+    for gate in (serving_module, campaign_eligibility_module):
         monkeypatch.setattr(gate, "workspace_serving", suspended)
     async with database.session_factory() as session:
         follow_ups = FollowUpService(session=session, tenant_id=workspace.tenant_id)
-        campaigns = CampaignService(session=session, tenant_id=workspace.tenant_id)
+        campaigns = campaign_eligibility_module.CampaignEligibility(
+            session=session, tenant_id=workspace.tenant_id
+        )
         assert await follow_ups._workspace_is_served() is False
-        assert await campaigns._unserved_reason() is CampaignStopReason.WORKSPACE_SUSPENDED
+        assert await campaigns.unserved_reason() is CampaignStopReason.WORKSPACE_SUSPENDED
 
     assert calls == [workspace.tenant_id, workspace.tenant_id]

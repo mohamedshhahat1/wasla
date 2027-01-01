@@ -28,7 +28,6 @@ from app.modules.campaigns.models.campaign import (
     CampaignStatus,
     RecipientStatus,
 )
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
@@ -37,6 +36,7 @@ from app.modules.workspaces.services.quiet_hours_settings import CampaignSetting
 from app.modules.workspaces.services.workspace_service import WorkspaceService
 from app.shared.database.session import Database
 from app.shared.text.timezones import zone
+from tests.campaigns import CampaignService
 from tests.clock_moments import next_local
 from tests.integration.campaign_harness import (
     FakeMeta,

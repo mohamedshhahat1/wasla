@@ -8,26 +8,93 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.modules.billing.public import EntitlementService
+from app.modules.campaigns.services.campaign_audience import CampaignAudience
+from app.modules.campaigns.services.campaign_composition import CampaignComposition
+from app.modules.campaigns.services.campaign_lifecycle import CampaignLifecycle
 from app.modules.campaigns.services.campaign_planner import CampaignPlanner
+from app.modules.campaigns.services.campaign_reports import CampaignReports
 from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService
-from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.services.campaign_test_sending import CampaignTestSending
 from app.modules.channels.public import MessagingLimitService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep, SettingsDep
 
 
-def get_campaign_service(
+def get_campaign_reports(
+    session: SessionDep,
+    workspace: ActiveWorkspaceDep,
+) -> CampaignReports:
+    """The active workspace's campaigns, for reading."""
+    return CampaignReports(
+        session=session,
+        tenant_id=workspace.tenant.id,
+    )
+
+
+CampaignReportsDep = Annotated[CampaignReports, Depends(get_campaign_reports)]
+
+
+def get_campaign_composition(
     settings: SettingsDep,
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
-) -> CampaignService:
-    """Workspace-scoped, and deliberately without a messaging service.
+) -> CampaignComposition:
+    """The active workspace's drafts."""
+    return CampaignComposition(
+        session=session,
+        tenant_id=workspace.tenant.id,
+        parameter_max_chars=settings.campaign_parameter_max_chars,
+        header_media_max_files=settings.campaign_header_media_max_files,
+    )
 
-    Nothing reachable over the API sends a campaign message. Composing,
+
+CampaignCompositionDep = Annotated[CampaignComposition, Depends(get_campaign_composition)]
+
+
+def get_campaign_audience(
+    settings: SettingsDep,
+    session: SessionDep,
+    workspace: ActiveWorkspaceDep,
+) -> CampaignAudience:
+    """Who the active workspace's campaigns go to."""
+    return CampaignAudience(
+        session=session,
+        tenant_id=workspace.tenant.id,
+        parameter_max_chars=settings.campaign_parameter_max_chars,
+    )
+
+
+CampaignAudienceDep = Annotated[CampaignAudience, Depends(get_campaign_audience)]
+
+
+def get_campaign_test_sending(
+    settings: SettingsDep,
+    session: SessionDep,
+    workspace: ActiveWorkspaceDep,
+) -> CampaignTestSending:
+    """A campaign's message, sent to one person the caller chose."""
+    return CampaignTestSending(
+        session=session,
+        tenant_id=workspace.tenant.id,
+        parameter_max_chars=settings.campaign_parameter_max_chars,
+    )
+
+
+CampaignTestSendingDep = Annotated[CampaignTestSending, Depends(get_campaign_test_sending)]
+
+
+def get_campaign_lifecycle(
+    settings: SettingsDep,
+    session: SessionDep,
+    workspace: ActiveWorkspaceDep,
+) -> CampaignLifecycle:
+    """Scheduling, pausing and cancelling, and deliberately nothing that sends.
+
+    Nothing reachable over the API sends a campaign to its audience. Composing,
     targeting and scheduling are all database work; the sending happens in the
     worker, where ten thousand messages cannot hold a request open.
     """
-    return CampaignService(
+    return CampaignLifecycle(
         session=session,
         tenant_id=workspace.tenant.id,
         # Scheduling is where a campaign's cost is committed, and the limit
@@ -40,12 +107,10 @@ def get_campaign_service(
         # Reads Meta's messaging limit again before a schedule, when stale
         # (LIM-01).
         limits=MessagingLimitService(session, settings=settings),
-        parameter_max_chars=settings.campaign_parameter_max_chars,
-        header_media_max_files=settings.campaign_header_media_max_files,
     )
 
 
-CampaignServiceDep = Annotated[CampaignService, Depends(get_campaign_service)]
+CampaignLifecycleDep = Annotated[CampaignLifecycle, Depends(get_campaign_lifecycle)]
 
 
 def get_campaign_segment_service(

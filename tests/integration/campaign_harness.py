@@ -45,7 +45,6 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.messaging_limit import LimitSource
@@ -75,6 +74,7 @@ from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.storage.storage import MediaStorage, build_key
 from tests.billing_fixtures import erase_ledger
+from tests.campaigns import CampaignService
 from tests.channel_plans import EVERY_CHANNEL, allow_channels
 from tests.workspace_timezone import TEST_TIMEZONE
 

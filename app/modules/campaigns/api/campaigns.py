@@ -23,7 +23,14 @@ from typing import Annotated
 from fastapi import APIRouter, File, Header, Query, Request, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 
-from app.modules.campaigns.dependencies import CampaignPlannerDep, CampaignServiceDep
+from app.modules.campaigns.dependencies import (
+    CampaignAudienceDep,
+    CampaignCompositionDep,
+    CampaignLifecycleDep,
+    CampaignPlannerDep,
+    CampaignReportsDep,
+    CampaignTestSendingDep,
+)
 from app.modules.campaigns.models.campaign import (
     MAX_CREATE_KEY_LENGTH,
     Campaign,
@@ -56,13 +63,13 @@ from app.modules.campaigns.schemas.campaign import (
     TestSendRequest,
 )
 from app.modules.campaigns.schemas.rate_card import CostEstimateRead
-from app.modules.campaigns.services.campaign_export import csv_header, csv_rows
-from app.modules.campaigns.services.campaign_planner import CampaignPlanner
-from app.modules.campaigns.services.campaign_service import (
+from app.modules.campaigns.services.campaign_composition import (
     CAMPAIGN_VERSION_REQUIRED_CODE,
     PARAMETER_SOURCE_NOT_ALLOWED_CODE,
-    CampaignService,
 )
+from app.modules.campaigns.services.campaign_export import csv_header, csv_rows
+from app.modules.campaigns.services.campaign_planner import CampaignPlanner
+from app.modules.campaigns.services.campaign_reports import CampaignReports
 from app.modules.campaigns.services.cost_estimate import CampaignCostEstimator
 from app.modules.conversations.dependencies import MessagingServiceDep
 from app.modules.conversations.schemas import MessageRead
@@ -132,7 +139,7 @@ def _version(if_match: str) -> int:
 
 
 async def _read(
-    campaigns: CampaignService,
+    reports: CampaignReports,
     campaign: Campaign,
     workspace: ActiveWorkspace,
     planner: CampaignPlanner | None = None,
@@ -141,7 +148,7 @@ async def _read(
 
     Its times in the workspace's own zone too (TZ-03), and its ETA (PG-13).
     """
-    files = await campaigns.header_media_for([campaign])
+    files = await reports.header_media_for([campaign])
     eta = await planner.eta(campaign, now=datetime.now(UTC)) if planner is not None else None
     return CampaignRead.from_model(
         campaign,
@@ -154,7 +161,7 @@ async def _read(
 @router.get("", response_model=CursorPage[CampaignRead], summary="List campaigns")
 async def list_campaigns(
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     planner: CampaignPlannerDep,
     limit: LimitQuery = 50,
     cursor: CursorQuery = None,
@@ -163,14 +170,14 @@ async def list_campaigns(
     q: Annotated[str | None, Query(max_length=MAX_SEARCH_LENGTH)] = None,
 ) -> CursorPage[CampaignRead]:
     """Newest first. `q` finds campaigns whose name contains it, ignoring case (PG-01)."""
-    page = await campaigns.list_campaigns(
+    page = await reports.list_campaigns(
         statuses=tuple(status_filter or ()),
         account_id=account_id,
         limit=limit,
         cursor=cursor,
         name_contains=(q or "").strip() or None,
     )
-    files = await campaigns.header_media_for(page.items)
+    files = await reports.header_media_for(page.items)
     now = datetime.now(UTC)
     # The ETA of the live ones only (PG-13): the rest have none to compute.
     etas = {
@@ -201,7 +208,8 @@ async def list_campaigns(
 async def create_campaign(
     payload: CampaignCreateRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    drafts: CampaignCompositionDep,
+    reports: CampaignReportsDep,
     idempotency_key: CreateKeyHeader = None,
 ) -> CampaignRead:
     """Create a draft. Nothing is sent and no audience exists yet.
@@ -221,7 +229,7 @@ async def create_campaign(
             "Wasla in a URL.",
             error_code=PARAMETER_SOURCE_NOT_ALLOWED_CODE,
         )
-    campaign = await campaigns.create(
+    campaign = await drafts.create(
         account_id=payload.account_id,
         template_id=payload.template_id,
         name=payload.name,
@@ -252,7 +260,7 @@ async def create_campaign(
         idempotency_key=idempotency_key,
         request_hash=_request_hash(payload) if idempotency_key is not None else None,
     )
-    return await _read(campaigns, campaign, workspace)
+    return await _read(reports, campaign, workspace)
 
 
 @router.patch("/{campaign_id}", response_model=CampaignRead, summary="Edit a draft")
@@ -261,7 +269,8 @@ async def update_campaign(
     payload: CampaignUpdateRequest,
     response: Response,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    drafts: CampaignCompositionDep,
+    reports: CampaignReportsDep,
     if_match: Annotated[str | None, Header(alias="If-Match", max_length=32)] = None,
 ) -> CampaignRead:
     """Change a draft's fields (PG-03). Drafts only: 409 `campaign_not_editable`.
@@ -278,13 +287,13 @@ async def update_campaign(
             "Wasla in a URL.",
             error_code=PARAMETER_SOURCE_NOT_ALLOWED_CODE,
         )
-    campaign, cleared = await campaigns.update_draft(
+    campaign, cleared = await drafts.update_draft(
         campaign_id,
         version=_version(if_match) if if_match is not None else payload.version,
         changes=payload.changes(),
         actor=workspace.user,
     )
-    read = await _read(campaigns, campaign, workspace)
+    read = await _read(reports, campaign, workspace)
     read.audience_cleared = cleared
     response.headers["ETag"] = f'"{campaign.version}"'
     return read
@@ -294,10 +303,10 @@ async def update_campaign(
 async def delete_campaign(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    drafts: CampaignCompositionDep,
 ) -> Response:
     """Delete a draft nobody was sent (PG-04); anything else is 409 `campaign_not_deletable`."""
-    await campaigns.delete_draft(campaign_id, actor=workspace.user)
+    await drafts.delete_draft(campaign_id, actor=workspace.user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -310,14 +319,15 @@ async def delete_campaign(
 async def duplicate_campaign(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    drafts: CampaignCompositionDep,
+    reports: CampaignReportsDep,
 ) -> CampaignRead:
     """A new draft with this campaign's composition and audience rules (PG-02).
 
     Never its written list, schedule or results. Validated like a create.
     """
     return await _read(
-        campaigns, await campaigns.duplicate(campaign_id, actor=workspace.user), workspace
+        reports, await drafts.duplicate(campaign_id, actor=workspace.user), workspace
     )
 
 
@@ -353,7 +363,7 @@ async def send_test(
     campaign_id: uuid.UUID,
     payload: TestSendRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    test_sends: CampaignTestSendingDep,
     messaging: MessagingServiceDep,
     storage: MediaStorageDep,
     settings: SettingsDep,
@@ -367,7 +377,7 @@ async def send_test(
     hours. At most `CAMPAIGN_TEST_SENDS_PER_DAY` per workspace in 24 hours
     (429 `test_send_limit`, `details.reset_at`). Any status but cancelled.
     """
-    message = await campaigns.send_test(
+    message = await test_sends.send_test(
         campaign_id,
         contact_id=payload.contact_id,
         actor=workspace.user,
@@ -387,7 +397,7 @@ async def send_test(
 async def campaign_activity(
     campaign_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     limit: LimitQuery = 50,
     cursor: CursorQuery = None,
 ) -> CursorPage[CampaignActivityRead]:
@@ -395,7 +405,7 @@ async def campaign_activity(
 
     Field names, counts and reasons only - never a contact or a value.
     """
-    page = await campaigns.activity(campaign_id, limit=limit, cursor=cursor)
+    page = await reports.activity(campaign_id, limit=limit, cursor=cursor)
     timezone = workspace.tenant.timezone
     return CursorPage[CampaignActivityRead](
         items=[CampaignActivityRead.from_entry(entry, timezone=timezone) for entry in page.items],
@@ -469,14 +479,14 @@ async def download_header_media(
 async def preview_audience(
     payload: AudiencePreviewRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    audience: CampaignAudienceDep,
 ) -> AudiencePreviewResponse:
     """How many people this filter reaches, without writing anything.
 
     The count is of contacts who already have a conversation on this number and
     have not opted out. There is no way to widen it.
     """
-    size = await campaigns.preview_audience(
+    size = await audience.preview_audience(
         account_id=payload.account_id,
         filters=payload.to_filter(),
         segment_id=payload.segment_id,
@@ -487,7 +497,7 @@ async def preview_audience(
 @router.get("/summary", response_model=CampaignSummaryRead, summary="KPI cards")
 async def campaigns_summary(
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     since: Annotated[datetime | None, Query(alias="from")] = None,
     until: Annotated[datetime | None, Query(alias="to")] = None,
     account_id: uuid.UUID | None = None,
@@ -507,7 +517,7 @@ async def campaigns_summary(
             )
     start = since or local_midnight(now - timedelta(days=SUMMARY_DEFAULT_DAYS), timezone)
     end = until or now
-    by_status, statistics = await campaigns.summary(since=start, until=end, account_id=account_id)
+    by_status, statistics = await reports.summary(since=start, until=end, account_id=account_id)
     return CampaignSummaryRead(
         campaigns_by_status=by_status,
         recipients={
@@ -545,7 +555,7 @@ async def campaigns_summary(
 async def campaigns_progress(
     request: Request,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     planner: CampaignPlannerDep,
     ids: Annotated[list[uuid.UUID], Query(min_length=1, max_length=MAX_PROGRESS_IDS)],
 ) -> Response:
@@ -557,7 +567,7 @@ async def campaigns_progress(
     answer that changed (RT-07). A page with an event stream open polls only
     after a `campaign.changed` hint, or every 60 s as a safety net.
     """
-    found, counts = await campaigns.progress(ids)
+    found, counts = await reports.progress(ids)
     timezone = workspace.tenant.timezone
     now = datetime.now(UTC)
     items = []
@@ -608,10 +618,10 @@ setattr(campaigns_progress, CHARGED_AFTER_ETAG, ("campaign",))
 async def get_campaign(
     campaign_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     planner: CampaignPlannerDep,
 ) -> CampaignRead:
-    return await _read(campaigns, await campaigns.get(campaign_id), workspace, planner)
+    return await _read(reports, await reports.get(campaign_id), workspace, planner)
 
 
 @router.get(
@@ -622,7 +632,7 @@ async def get_campaign(
 async def delivery_plan(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     planner: CampaignPlannerDep,
 ) -> DeliveryPlanRead:
     """The plan, recomputed now (LIM-05): days, first and last send, completion, notices.
@@ -632,7 +642,7 @@ async def delivery_plan(
     An estimate: other senders on the portfolio, a changed limit and the rate
     actually achieved all move it. A draft's plan starts now.
     """
-    campaign = await campaigns.get(campaign_id)
+    campaign = await reports.get(campaign_id)
     return DeliveryPlanRead.from_plan(await planner.plan(campaign, now=datetime.now(UTC)))
 
 
@@ -645,7 +655,7 @@ async def preview_messages(
     campaign_id: uuid.UUID,
     payload: MessagePreviewRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    audience: CampaignAudienceDep,
 ) -> MessagePreviewResponse:
     """Up to five people's own messages, rendered (PER-04), and which values fell back.
 
@@ -653,7 +663,7 @@ async def preview_messages(
     now for people of the eligible population. Anybody else is not found; nothing
     about anybody but the people asked for is returned.
     """
-    previews = await campaigns.preview_messages(campaign_id, payload.contact_ids)
+    previews = await audience.preview_messages(campaign_id, payload.contact_ids)
     return MessagePreviewResponse(
         previews=[
             MessagePreviewRead(
@@ -677,20 +687,21 @@ async def set_audience(
     campaign_id: uuid.UUID,
     payload: AudienceRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    audience: CampaignAudienceDep,
+    reports: CampaignReportsDep,
 ) -> CampaignRead:
     """Write out the recipient list.
 
     Drafts only, and the list is materialised now rather than computed at send
     time — so the campaign can answer "who was this sent to" afterwards.
     """
-    campaign = await campaigns.set_audience(
+    campaign = await audience.set_audience(
         campaign_id=campaign_id,
         filters=payload.to_filter(),
         actor=workspace.user,
         segment_id=payload.segment_id,
     )
-    return await _read(campaigns, campaign, workspace)
+    return await _read(reports, campaign, workspace)
 
 
 @router.post("/{campaign_id}/schedule", response_model=CampaignRead, summary="Send, now or later")
@@ -698,7 +709,8 @@ async def schedule_campaign(
     campaign_id: uuid.UUID,
     payload: CampaignScheduleRequest,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    lifecycle: CampaignLifecycleDep,
+    reports: CampaignReportsDep,
     planner: CampaignPlannerDep,
 ) -> CampaignRead:
     """Hand the campaign to the worker. Omitting the time means now.
@@ -710,14 +722,14 @@ async def schedule_campaign(
     the stored value is older than six hours (LIM-01); a number whose limit
     was never read is refused, 422 `messaging_limit_unknown`.
     """
-    await campaigns.refresh_messaging_limit(campaign_id)
-    campaign = await campaigns.schedule(
+    await lifecycle.refresh_messaging_limit(campaign_id)
+    campaign = await lifecycle.schedule(
         campaign_id=campaign_id,
         scheduled_at=payload.scheduled_at,
         actor=workspace.user,
         send_until=payload.send_until,
     )
-    read = await _read(campaigns, campaign, workspace, planner)
+    read = await _read(reports, campaign, workspace, planner)
     # The plan comes with the answer (LIM-05): nothing is refused because of
     # it - spreading over days is the decided behaviour - but the page shows
     # when the first and the last person will be reached, and why.
@@ -734,23 +746,23 @@ async def schedule_campaign(
 async def pause_campaign(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    lifecycle: CampaignLifecycleDep,
+    reports: CampaignReportsDep,
 ) -> CampaignRead:
     """Stop sending and keep the rest of the list. Schedule again to resume."""
-    return await _read(
-        campaigns, await campaigns.pause(campaign_id, actor=workspace.user), workspace
-    )
+    return await _read(reports, await lifecycle.pause(campaign_id, actor=workspace.user), workspace)
 
 
 @router.post("/{campaign_id}/cancel", response_model=CampaignRead, summary="Stop, finally")
 async def cancel_campaign(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    lifecycle: CampaignLifecycleDep,
+    reports: CampaignReportsDep,
 ) -> CampaignRead:
     """Finish the campaign where it stands. What has been sent stays sent."""
     return await _read(
-        campaigns, await campaigns.cancel(campaign_id, actor=workspace.user), workspace
+        reports, await lifecycle.cancel(campaign_id, actor=workspace.user), workspace
     )
 
 
@@ -758,10 +770,10 @@ async def cancel_campaign(
 async def campaign_statistics(
     campaign_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
 ) -> CampaignStatisticsRead:
     """`delivered` and `read` come from Meta's own status webhooks, not from us."""
-    return CampaignStatisticsRead.from_statistics(await campaigns.statistics(campaign_id))
+    return CampaignStatisticsRead.from_statistics(await reports.statistics(campaign_id))
 
 
 @router.get(
@@ -773,7 +785,7 @@ async def campaign_statistics(
 async def export_recipients(
     campaign_id: uuid.UUID,
     workspace: TenantAdminDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     settings: SettingsDep,
     status_filter: Annotated[RecipientStatus | None, Query(alias="status")] = None,
     reason: RecipientReason | None = None,
@@ -791,7 +803,7 @@ async def export_recipients(
     transaction is open - and the body is streamed in chunks; a list is at most
     10,000 people.
     """
-    campaign, pages = await campaigns.export_recipients(
+    campaign, pages = await reports.export_recipients(
         campaign_id,
         status=status_filter,
         reason=reason,
@@ -824,14 +836,14 @@ async def export_recipients(
 async def list_recipients(
     campaign_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
-    campaigns: CampaignServiceDep,
+    reports: CampaignReportsDep,
     status_filter: Annotated[RecipientStatus | None, Query(alias="status")] = None,
     reason: RecipientReason | None = None,
     limit: LimitQuery = 100,
     cursor: CursorQuery = None,
 ) -> RecipientListResponse:
     """Every recipient, a page at a time: follow `next_cursor` to the end (CMP-13)."""
-    page = await campaigns.list_recipients(
+    page = await reports.list_recipients(
         campaign_id, status=status_filter, reason=reason, limit=limit, cursor=cursor
     )
     return RecipientListResponse(

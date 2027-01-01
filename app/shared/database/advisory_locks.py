@@ -33,7 +33,7 @@ BUSINESS_PORTFOLIO: Final = 0x5741_5304
 # with the insert (`CampaignSegmentService`, PG-06).
 CAMPAIGN_SEGMENTS: Final = 0x5741_5305
 # A workspace's campaign test sends, counted against the daily allowance as
-# one step with the record (`CampaignService.send_test`, PG-09).
+# one step with the record (`CampaignTestSending.send_test`, PG-09).
 CAMPAIGN_TEST_SENDS: Final = 0x5741_5306
 # A workspace's recipient-list exports, counted against the hourly allowance as
 # one step with the audit entry that is the count (`export_recipients`, PG-14).

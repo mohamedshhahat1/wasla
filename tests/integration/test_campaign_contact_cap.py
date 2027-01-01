@@ -26,7 +26,6 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -41,6 +40,7 @@ from app.modules.conversations.services.messaging_service import MessagingServic
 from app.modules.workspaces.models.enums import TenantRole
 from app.shared.database.session import Database
 from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
+from tests.campaigns import CampaignService
 from tests.integration.campaign_harness import (
     BODY_ONLY,
     FakeMeta,

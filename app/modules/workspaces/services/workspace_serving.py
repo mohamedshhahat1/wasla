@@ -63,7 +63,7 @@ async def workspace_is_served(session: AsyncSession, tenant_id: uuid.UUID) -> bo
 
     Suspension and soft deletion both stop service. The one predicate
     follow-ups (`FollowUpSending.dispatch`) and campaigns
-    (`CampaignService.dispatch_batch`) are gated on.
+    (`CampaignSending.dispatch_batch`) are gated on.
     """
     return await workspace_serving(session, tenant_id) is WorkspaceServing.SERVED
 

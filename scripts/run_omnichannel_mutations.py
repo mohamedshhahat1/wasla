@@ -268,7 +268,7 @@ MUTANTS: tuple[Mutant, ...] = (
         "send a campaign through a connection other than its own",
         (
             Edit(
-                "app/modules/campaigns/services/campaign_service.py",
+                "app/modules/campaigns/services/campaign_sending.py",
                 "        if conversation.account_id != campaign.account_id or "
                 "conversation.contact_id != contact.id:\n",
                 "        if False:\n",

@@ -41,7 +41,7 @@ def _found(rule: Rule, path: str, source: str, **others: str) -> list[str]:
 
 
 LEADS = "app/modules/leads/services/lead_service.py"
-CAMPAIGNS = "app/modules/campaigns/services/campaign_service.py"
+CAMPAIGNS = "app/modules/campaigns/services/campaign_lifecycle.py"
 
 IMPORTS: list[tuple[Rule, str, str, str, str]] = [
     # rule, importing file, forbidden import, permitted import, what defines both

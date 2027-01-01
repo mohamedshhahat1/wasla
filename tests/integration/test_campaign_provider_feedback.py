@@ -32,7 +32,6 @@ from sqlalchemy import select
 from app.main import create_app
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount
@@ -43,6 +42,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.http.dependencies import get_settings_from_state
+from tests.campaigns import CampaignService
 from tests.conftest import FakeDependency
 from tests.integration.campaign_harness import (
     FakeMeta,

@@ -23,7 +23,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -47,6 +46,7 @@ from app.modules.reporting.service import AnalyticsService
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
+from tests.campaigns import CampaignService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

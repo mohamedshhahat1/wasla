@@ -34,7 +34,6 @@ from app.main import create_app
 from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientStatus
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.dependencies import get_channel_registry
 from app.modules.channels.gateway.adapter import ChannelAdapter
@@ -53,6 +52,7 @@ from app.shared.security.security import create_access_token
 from app.workflows.agent_turn.lifecycle import outcome_for, serving_state
 from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
+from tests.campaigns import CampaignService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.conftest import AllowingEntitlements, FakeDependency

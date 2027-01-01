@@ -16,7 +16,7 @@ from app.modules.campaigns.models.campaign import (
     CampaignWaitReason,
 )
 from app.modules.campaigns.repositories.campaign_repository import CampaignRepository
-from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.services.campaign_lifecycle import CampaignLifecycle
 from app.modules.channels.public import WhatsAppAccount
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_campaign_stop
@@ -71,7 +71,7 @@ async def release_quiet_waits(
 
 async def pause_for_suspended_subscription(session: AsyncSession, tenant_id: uuid.UUID) -> int:
     """Pause every live campaign of a workspace whose subscription is suspended (CMQ-11)."""
-    return await CampaignService(session=session, tenant_id=tenant_id).pause_unserved_campaigns(
+    return await CampaignLifecycle(session=session, tenant_id=tenant_id).pause_unserved_campaigns(
         reason=CampaignStopReason.SUBSCRIPTION_SUSPENDED,
         actor=None,
         actor_kind=AuditActorKind.SYSTEM,

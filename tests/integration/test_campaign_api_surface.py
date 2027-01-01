@@ -29,13 +29,14 @@ from app.modules.campaigns.repositories.campaign_repository import (
     AudienceFilter,
     CampaignRecipientRepository,
 )
-from app.modules.campaigns.services.campaign_service import NAIVE_SCHEDULE_CODE, CampaignService
+from app.modules.campaigns.services.campaign_lifecycle import NAIVE_SCHEDULE_CODE
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.services.opt_out import record_resume
 from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
+from tests.campaigns import CampaignService
 from tests.consent import consent_of
 from tests.integration.campaign_harness import (
     USER_DOMAIN,

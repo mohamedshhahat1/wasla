@@ -28,12 +28,13 @@ from app.modules.campaigns.models.campaign import (
     RecipientReason,
     RecipientStatus,
 )
-from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.services.campaign_eligibility import CampaignEligibility
 from app.modules.campaigns.worker import CampaignWorker
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.conversations.models.conversation import Conversation, MessageDeliveryState
 from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.shared.database.session import Database
+from tests.campaigns import CampaignService
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,
@@ -227,10 +228,10 @@ async def test_a_batch_that_keeps_raising_is_paused_with_a_reason(
     workspace = await seed(database, recipients=2)
     campaign_id = await compose(database, workspace)
 
-    async def broken(self: CampaignService, campaign: Campaign) -> bool:
+    async def broken(self: CampaignEligibility, campaign: Campaign) -> bool:
         raise RuntimeError("harness: a batch that cannot run")
 
-    monkeypatch.setattr(CampaignService, "_channel_in_plan", broken)
+    monkeypatch.setattr(CampaignEligibility, "channel_in_plan", broken)
     start = datetime.now(UTC)
     for index in range(4):
         await each.run_once(now=start + timedelta(minutes=10 * index))
@@ -253,16 +254,16 @@ async def test_a_batch_that_works_again_resets_the_failure_count(
     meta, each, database = world
     workspace = await seed(database, recipients=2)
     campaign_id = await compose(database, workspace, rate=1)
-    original = CampaignService._channel_in_plan
+    original = CampaignEligibility.channel_in_plan
     calls = {"n": 0}
 
-    async def flaky(self: CampaignService, campaign: Campaign) -> bool:
+    async def flaky(self: CampaignEligibility, campaign: Campaign) -> bool:
         calls["n"] += 1
         if calls["n"] <= 2:
             raise RuntimeError("harness")
         return await original(self, campaign)
 
-    monkeypatch.setattr(CampaignService, "_channel_in_plan", flaky)
+    monkeypatch.setattr(CampaignEligibility, "channel_in_plan", flaky)
     start = datetime.now(UTC)
     for index in range(3):
         await each.run_once(now=start + timedelta(minutes=10 * index))

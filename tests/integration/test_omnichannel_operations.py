@@ -35,7 +35,6 @@ from app.modules.campaigns.models.campaign import (
     RecipientStatus,
 )
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import (
     IdentityKind,
     IdentityScope,
@@ -75,6 +74,7 @@ from app.shared.observability.metrics import MetricsRegistry
 from app.shared.redis import RedisClient
 from app.workflows.inbound_messages.channel_ingestion import ChannelIngestionService
 from app.workflows.inbound_messages.recovery_worker import InboundRecoveryWorker
+from tests.campaigns import CampaignService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.fake_queue_redis import FakeQueueRedis
 from tests.fakes import as_database

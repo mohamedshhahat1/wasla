@@ -28,7 +28,6 @@ from app.modules.campaigns.repositories.campaign_repository import (
     CampaignRecipientRepository,
 )
 from app.modules.campaigns.schemas.campaign import CampaignRead
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.channels.models.whatsapp_template import (
@@ -56,6 +55,7 @@ from app.shared.exceptions import (
     TenantIsolationError,
     ValidationError,
 )
+from tests.campaigns import CampaignService
 from tests.consent import seed_opt_out
 from tests.fakes import as_messaging
 from tests.workspace_timezone import TEST_TIMEZONE

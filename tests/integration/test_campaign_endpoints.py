@@ -28,7 +28,14 @@ from app.db.models import (
     TenantStatus,
     User,
 )
-from app.modules.campaigns.dependencies import get_campaign_planner, get_campaign_service
+from app.modules.campaigns.dependencies import (
+    get_campaign_audience,
+    get_campaign_composition,
+    get_campaign_lifecycle,
+    get_campaign_planner,
+    get_campaign_reports,
+    get_campaign_test_sending,
+)
 from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignRecipient,
@@ -224,7 +231,14 @@ class StubPlanner:
 @pytest.fixture
 def campaigns(app: FastAPI) -> StubCampaigns:
     stub = StubCampaigns()
-    app.dependency_overrides[get_campaign_service] = lambda: stub
+    for part in (
+        get_campaign_reports,
+        get_campaign_composition,
+        get_campaign_audience,
+        get_campaign_test_sending,
+        get_campaign_lifecycle,
+    ):
+        app.dependency_overrides[part] = lambda: stub
     app.dependency_overrides[get_campaign_planner] = StubPlanner
     app.dependency_overrides[get_active_workspace] = lambda: _workspace(TenantRole.TENANT_ADMIN)
     return stub

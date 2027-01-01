@@ -143,7 +143,7 @@ async def test_people_still_pending_at_the_deadline_are_skipped_and_the_campaign
         workspace = await seed(database, recipients=250)
         await read_limit(database, meta, workspace.account_id)
         campaign_id = await compose(database, workspace, schedule=False)
-        from app.modules.campaigns.services.campaign_service import CampaignService
+        from tests.campaigns import CampaignService
 
         async with database.session_factory() as session:
             await CampaignService(session=session, tenant_id=workspace.tenant_id).schedule(

@@ -291,7 +291,11 @@ def _messaging_limit_only_where_tested(
     """
     if request.node.get_closest_marker("messaging_limit") is not None:
         return
-    from app.modules.campaigns.services import campaign_planner, campaign_service
+    from app.modules.campaigns.services import (
+        campaign_lifecycle,
+        campaign_planner,
+        campaign_sending,
+    )
     from app.modules.channels.providers.whatsapp.messaging_limit import (
         MessagingLimitUnreadableError,
         MetaMessagingLimitReader,
@@ -306,7 +310,7 @@ def _messaging_limit_only_where_tested(
     async def unreadable(self: Any, *, access_token: str, phone_number_id: str) -> str:
         raise MessagingLimitUnreadableError()
 
-    for reader in (messaging_limit_service, campaign_planner, campaign_service):
+    for reader in (messaging_limit_service, campaign_planner, campaign_lifecycle, campaign_sending):
         monkeypatch.setattr(reader, "limit_for_account", unlimited)
     monkeypatch.setattr(MetaMessagingLimitReader, "read", unreadable)
 

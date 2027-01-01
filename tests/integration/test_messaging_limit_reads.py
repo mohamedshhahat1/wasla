@@ -16,7 +16,6 @@ import pytest
 from sqlalchemy import select, update
 
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.models.messaging_limit import WhatsAppBusinessPortfolio
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.channels.providers.whatsapp.messaging_limit import MetaMessagingLimitReader
@@ -31,6 +30,7 @@ from app.shared.database.session import Database
 from app.shared.exceptions import ValidationError
 from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionService
 from scripts.read_messaging_limits import read_all
+from tests.campaigns import CampaignService
 from tests.channel_plans import allow_channels
 from tests.fake_ownership import FakeOwnershipVerifier
 from tests.integration.campaign_harness import (

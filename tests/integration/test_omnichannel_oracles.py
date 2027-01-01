@@ -40,7 +40,6 @@ from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepos
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.registry import ChannelRegistry
@@ -71,6 +70,7 @@ from scripts.omnichannel_invariants import (
     census,
     violations,
 )
+from tests.campaigns import CampaignService
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.workspace_timezone import TEST_TIMEZONE

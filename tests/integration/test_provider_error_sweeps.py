@@ -29,7 +29,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.campaigns.models.campaign import CampaignRecipient, CampaignStatus, RecipientStatus
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.models.channel import ChannelConnection, ConnectionHealth
@@ -38,6 +37,7 @@ from app.modules.conversations.services import messaging_service as messaging_mo
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.shared.config.settings import Settings
+from tests.campaigns import CampaignService
 from tests.follow_ups import FollowUpService
 from tests.integration.test_omnichannel_operations import (
     _campaign,

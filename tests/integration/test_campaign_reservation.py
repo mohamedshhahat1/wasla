@@ -35,13 +35,11 @@ from app.modules.campaigns.repositories.campaign_repository import (
     AudienceRepository,
     CampaignRecipientRepository,
 )
-from app.modules.campaigns.services.campaign_service import (
-    CHANNEL_NOT_IN_PLAN_CODE,
-    CampaignService,
-)
+from app.modules.campaigns.services.campaign_lifecycle import CHANNEL_NOT_IN_PLAN_CODE
 from app.shared.channel import Channel
 from app.shared.database.session import Database
 from app.shared.exceptions import PlanLimitExceededError, ValidationError
+from tests.campaigns import CampaignService
 from tests.integration.campaign_harness import (
     FakeMeta,
     Workspace,

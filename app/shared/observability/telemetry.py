@@ -1551,7 +1551,7 @@ async def record_opt_outs(by_via: Mapping[str, int]) -> None:
 
 #: The closed domains of the campaign counters. `app.shared` imports no model,
 #: so they are restated; tests hold them equal to `CampaignStopReason` and the
-#: outcomes `CampaignService` records.
+#: outcomes `CampaignSending` records.
 CAMPAIGN_SEND_OUTCOMES: Final = frozenset({"sent", "skipped", "failed", "abandoned", "deferred"})
 CAMPAIGN_STOP_REASONS: Final = frozenset(
     {

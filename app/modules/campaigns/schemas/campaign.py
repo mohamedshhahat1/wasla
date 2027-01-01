@@ -44,8 +44,8 @@ from app.modules.campaigns.rules.personalisation import (
     ParameterSource,
 )
 from app.modules.campaigns.services.campaign_activity import ActivityEntry, ActivityKind
+from app.modules.campaigns.services.campaign_audience import MAX_AUDIENCE_SIZE
 from app.modules.campaigns.services.campaign_planner import Eta
-from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.modules.leads.public import LeadStatus
 from app.modules.media.public import CampaignHeaderMedia
 from app.modules.media.schemas import HeaderMediaRead

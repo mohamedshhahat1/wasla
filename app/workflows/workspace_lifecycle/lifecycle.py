@@ -24,7 +24,7 @@ from app.modules.billing.public import (
     find_subscription,
     revoke_every_method,
 )
-from app.modules.campaigns.public import CampaignService, CampaignStopReason
+from app.modules.campaigns.public import CampaignLifecycle, CampaignStopReason
 from app.modules.follow_ups.public import FollowUpCancelling, default_settings_row
 from app.modules.identity.public import User
 from app.modules.workspaces.public import (
@@ -544,9 +544,9 @@ class WorkspaceLifecycle:
         Only what an agent scheduled. A colleague's own follow-up is their work
         and is not a decision this should take for them.
         """
-        await CampaignService(session=self._session, tenant_id=tenant_id).pause_unserved_campaigns(
-            reason=campaign_reason, actor=actor, actor_kind=actor_kind
-        )
+        await CampaignLifecycle(
+            session=self._session, tenant_id=tenant_id
+        ).pause_unserved_campaigns(reason=campaign_reason, actor=actor, actor_kind=actor_kind)
         cancelled = await FollowUpCancelling(
             session=self._session,
             tenant_id=tenant_id,

@@ -69,7 +69,6 @@ from app.modules.billing.services.topup_ledger import TopupLedger
 from app.modules.billing.services.topup_service import TopupService
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
-from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
 from app.modules.channels.models.whatsapp import WhatsAppAccount
 from app.modules.channels.models.whatsapp_template import (
@@ -93,6 +92,7 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger
+from tests.campaigns import CampaignService
 from tests.checkout import (
     APPLIED,
     DUPLICATE,
