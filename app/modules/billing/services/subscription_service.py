@@ -65,7 +65,7 @@ from app.modules.billing.rules import billing_calendar
 from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, change_timing
 from app.modules.identity.models.user import User
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailTemplate
 from app.modules.workspaces.access import find_workspace
 from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings, get_settings

@@ -67,7 +67,7 @@ from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMP
 from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailTemplate
 from app.modules.workspaces.access import find_workspace
 from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings

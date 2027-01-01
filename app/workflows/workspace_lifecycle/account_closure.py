@@ -24,7 +24,7 @@ from app.modules.identity.services.platform_authority import (
     require_surviving_platform_owner,
 )
 from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailTemplate
 from app.modules.workspaces.access import (
     active_owners,
     all_memberships_of,

@@ -18,8 +18,7 @@ from app.modules.identity.models.user import User
 from app.modules.identity.repositories.identity_repository import FederatedIdentityRepository
 from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.identity.sessions.token_store import RefreshTokenStore
-from app.modules.notifications.services.email_outbox import EmailOutbox
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,

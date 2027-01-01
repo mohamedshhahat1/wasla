@@ -26,8 +26,7 @@ from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.password_reset_repository import PasswordResetTokenRepository
 from app.modules.identity.repositories.user_repository import UserRepository
-from app.modules.notifications.services.email_outbox import EmailOutbox
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.shared.config.settings import Settings
 from app.shared.database import advisory_locks
 from app.shared.exceptions import AuthenticationError

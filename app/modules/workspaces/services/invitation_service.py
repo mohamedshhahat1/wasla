@@ -17,8 +17,7 @@ from app.modules.identity.access import (
     users_by_id,
 )
 from app.modules.identity.models.user import User
-from app.modules.notifications.services.email_outbox import EmailOutbox
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.invitation import TenantInvitation
 from app.modules.workspaces.models.membership import Membership

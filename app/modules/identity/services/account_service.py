@@ -47,8 +47,7 @@ from app.modules.identity.services.platform_authority import (
     require_platform_authority_over,
     require_surviving_platform_owner,
 )
-from app.modules.notifications.services.email_outbox import EmailOutbox
-from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.notifications.public import EmailOutbox, EmailTemplate
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
     AuthenticationError,
