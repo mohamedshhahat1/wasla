@@ -666,6 +666,8 @@ class ChannelIngestionService:
 
     async def _record_unprocessed_media(self, tenant_id: uuid.UUID, message: Message) -> None:
         """Keep a released connection's files as history, and never fetch them (MEDIA-08)."""
+        # Staged with the message a moment ago, and the next line asks the database.
+        await self._session.flush()
         files = await MediaRepository(self._session, tenant_id=tenant_id).list_for_message(
             message.id
         )
