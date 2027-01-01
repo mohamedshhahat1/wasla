@@ -206,29 +206,22 @@ export class WebSession {
   }
 
   async login(email: string, password: string, workspaceSlug?: string | null): Promise<void> {
-    const grant = await this.#post<SessionGrant>("login", {
+    await this.#open("login", {
       email,
       password,
       ...(workspaceSlug ? { workspace_slug: workspaceSlug } : {}),
     });
-    this.#adopt(grant);
   }
 
   async registerLogin(form: Record<string, string | null>): Promise<RegisterOutcome> {
-    const answer = await this.#post<SessionGrant | { status: "check_inbox" }>(
-      "register-login",
-      form,
-    );
-    if ("status" in answer) return { kind: "check_inbox" };
-    this.#adopt(answer);
-    return { kind: "signed-in" };
+    const answer = await this.#open("register-login", form);
+    return { kind: "status" in answer ? "check_inbox" : "signed-in" };
   }
 
   /** WK-01: the new token for `slug`, broadcast to every tab; the old token is forgotten. */
   async switchWorkspace(slug: string): Promise<void> {
     const bearer = await this.accessToken();
-    const grant = await this.#post<SessionGrant>("switch", { workspace_slug: slug }, bearer);
-    this.#adopt(grant);
+    await this.#open("switch", { workspace_slug: slug }, bearer);
   }
 
   /**
@@ -237,7 +230,7 @@ export class WebSession {
    * refusal left the refresh token unspent, so this is the first use of it.
    */
   async openAnotherWorkspace(): Promise<void> {
-    this.#adopt(await this.#post<SessionGrant>("refresh", {}));
+    await this.#open("refresh", {});
   }
 
   async googleAuthorizeUrl(): Promise<string> {
@@ -246,7 +239,7 @@ export class WebSession {
   }
 
   async googleCallback(code: string, state: string): Promise<void> {
-    this.#adopt(await this.#post<SessionGrant>("google/callback", { code, state }));
+    await this.#open("google/callback", { code, state });
   }
 
   /** FE-7 (SG-02): start connecting Google to the signed-in account; Google's address to go to. */
@@ -316,6 +309,19 @@ export class WebSession {
 
   close(): void {
     this.channel.close();
+  }
+
+  /** Every request that gives this browser a new session, adopted before any refresh may run. */
+  #open(
+    verb: string,
+    body: Record<string, unknown>,
+    bearer?: string,
+  ): Promise<SessionGrant | { status: "check_inbox" }> {
+    return this.coordinator.exclusively(async () => {
+      const answer = await this.#post<SessionGrant | { status: "check_inbox" }>(verb, body, bearer);
+      if (!("status" in answer)) this.#adopt(answer);
+      return answer;
+    });
   }
 
   #adopt(grant: SessionGrant): void {

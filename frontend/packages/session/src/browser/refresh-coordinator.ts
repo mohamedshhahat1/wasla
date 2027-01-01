@@ -93,6 +93,16 @@ export class RefreshCoordinator {
     return attempt;
   }
 
+  /**
+   * Runs `fn` with no refresh of any tab beside it. For what replaces the session - a sign-in, a
+   * switch: a refresh sent before it can be answered after it, and its "no session" then signed the
+   * person out of the session they had just opened, in memory and in the cookie. A refresh that
+   * waited here finds the new token and sends nothing.
+   */
+  exclusively<T>(fn: () => Promise<T>): Promise<T> {
+    return this.#locks.request(REFRESH_LOCK, fn);
+  }
+
   /** A token another call or tab obtained after `startedAt`, if one exists or is on its way. */
   async #tokenSince(seenVersion: number, startedAt: number): Promise<string | null> {
     const fresh = () =>
