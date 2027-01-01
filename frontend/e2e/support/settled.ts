@@ -4,8 +4,11 @@ import { errors, expect, type Page } from "@playwright/test";
 const STILL_FRAMES = 5;
 
 /**
- * Until nothing is part-way through appearing: no finite animation running, and every dialog, menu
- * and list fully opaque, for several frames together. One look is not enough: it can fall between
+ * Until nothing is part-way through appearing: the page itself there, by its heading or, for a
+ * conversation on a phone, which has none, by its mark (a page still asking who
+ * is signed in holds only "Loading": nothing moves on it, and its content fades in later, under the
+ * scan - Firefox, run 53192275482), no finite animation running, and every dialog, menu and list
+ * fully opaque, for several frames together. One look is not enough: it can fall between
  * a popover's mounting and its fade's first frame, and a contrast scan then measures
  * half-transparent text (WebKit, run 52809720162). A spinner repeats forever and is not waited for.
  */
@@ -16,6 +19,7 @@ export async function motionSettled(page: Page): Promise<void> {
       () =>
         page.evaluate(async (frames) => {
           const still = () =>
+            document.querySelector("h1, [data-page]") !== null &&
             document
               .getAnimations()
               .every(

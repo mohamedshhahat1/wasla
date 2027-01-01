@@ -43,17 +43,19 @@ export function navLink(page: Page, name: string): Locator {
 }
 
 /**
- * No finite animation is running: the page's blocks and a popover fade in, and a contrast scan
+ * The page itself is there (see settled.ts) and no finite animation is running: the page's blocks and a popover fade in, and a contrast scan
  * mid-fade measures half-transparent text. A spinner repeats for ever and is not waited for.
  */
 export async function still(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) =>
-          animation.playState !== "running" ||
-          animation.effect?.getComputedTiming().iterations === Infinity,
-      ),
+  await page.waitForFunction(
+    () =>
+      document.querySelector("h1, [data-page]") !== null &&
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== "running" ||
+            animation.effect?.getComputedTiming().iterations === Infinity,
+        ),
   );
 }
