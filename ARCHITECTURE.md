@@ -81,6 +81,18 @@ wasla/
 +-- .github/workflows/       CI and security pipelines
 ```
 
+**How one module uses another.** Through these files and no others; `tests/architecture` refuses the rest (rules R5 and R6).
+
+| File of the module | What it is for | Who may import it |
+| --- | --- | --- |
+| `public.py` | The names it offers, listed in `__all__`. It builds nothing. Its docstring lists the tables others may name in a read query | Any module or workflow |
+| `ports.py` | The questions it asks of modules above it; `app/bootstrap/wiring.py` connects the answers | Any module or workflow |
+| `contracts`, `gateway` (only in `channels`) | The neutral message shapes, and the way out to a provider | Any module or workflow |
+| `dependencies.py`, `schemas.py`, `rate_limits.py` | What its routes depend on and answer with | The routes, schemas and dependencies of other modules |
+| `models.py`, `rules/` | Its tables and pure rules | Other modules' files of tables, so the table registry does not load every service |
+
+A repository is used only inside its own module. What others need from it is a function in the module's `access.py`, which `public.py` re-exports. The places where a process starts (`app/api`, `app/workers`, `app/bootstrap`, `app/operations`) may import any file.
+
 ## 3. Application layers
 
 **Status: Implemented** — the layering and dependency injection are established and exercised by the health, authentication, invitation, WhatsApp and conversation subsystems.

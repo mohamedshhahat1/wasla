@@ -264,15 +264,11 @@ def r4_nothing_inside_imports_the_outer_ring(project: Project) -> list[Violation
 
 
 def r5_modules_meet_at_public(project: Project) -> list[Violation]:
-    """In force for a module from the commit that gives it a `public.py`.
-
-    A name a module's own file took through a door may be passed on inside it.
-    """
-    published = {name for name in MODULES if f"app.modules.{name}.public" in project.by_module}
+    """A name a module's own file took through a door may be passed on inside it."""
     return [
         use.violation("R5")
         for use in uses(project)
-        if use.imported.name in published
+        if use.imported.name in MODULES
         and use.importer.name != use.imported.name
         and not use.importer.is_entry
         and not use.through.startswith(f"app.modules.{use.importer.name}.")

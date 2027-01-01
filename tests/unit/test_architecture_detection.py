@@ -130,10 +130,10 @@ def test_a_module_may_not_import_any_kind_of_entry_point(folder: str) -> None:
     assert len(imports.r3_modules_know_no_entry_point(project)) == 1
 
 
-def test_public_binds_a_module_from_the_commit_that_adds_it() -> None:
+def test_a_module_is_entered_through_public_whether_or_not_it_has_one() -> None:
     service = {"app__modules__contacts__services__other": "def thing(): ...\n"}
     source = f"from {CONTACTS}.services.other import thing\nthing()\n"
-    assert _found(imports.r5_modules_meet_at_public, LEADS, source, **service) == []
+    assert len(_found(imports.r5_modules_meet_at_public, LEADS, source, **service)) == 1
 
     published = {**service, "app__modules__contacts__public": "def thing(): ...\n"}
     assert len(_found(imports.r5_modules_meet_at_public, LEADS, source, **published)) == 1
