@@ -35,7 +35,7 @@ from app.modules.audit.models import AuditAction
 from app.modules.audit.recorder import AuditTrail
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.identity.models.user import User
-from app.modules.knowledge.repository import KnowledgeBaseRepository
+from app.modules.knowledge.access import find_knowledge_base
 from app.modules.rag.retrieval.policy import KNOWLEDGE_SCOPE_KEY
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
@@ -402,9 +402,13 @@ class AgentService:
             ids = list(dict.fromkeys(uuid.UUID(str(value)) for value in raw))
         except ValueError:
             raise ValidationError("knowledge_base_ids must be knowledge base ids.") from None
-        bases = KnowledgeBaseRepository(self._session, tenant_id=self._tenant_id)
         for knowledge_base_id in ids:
-            if await bases.get_by_id(knowledge_base_id) is None:
+            if (
+                await find_knowledge_base(
+                    self._session, knowledge_base_id, tenant_id=self._tenant_id
+                )
+                is None
+            ):
                 raise ValidationError(
                     "knowledge_base_ids names a knowledge base this workspace does not have.",
                     details={"knowledge_base_id": str(knowledge_base_id)},
