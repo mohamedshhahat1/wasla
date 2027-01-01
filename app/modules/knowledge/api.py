@@ -49,9 +49,9 @@ from app.modules.knowledge.schemas import (
     SearchResponse,
     SourceLimitRead,
 )
+from app.modules.rag.access import gap_topics
 from app.modules.rag.ingestion import document_formats
 from app.modules.rag.models import DocumentSource, DocumentStatus
-from app.modules.rag.repository import KnowledgeGapRepository
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.shared.documents import limits as document_limits
 from app.shared.exceptions import NotFoundError
@@ -133,8 +133,11 @@ async def knowledge_gaps(
             "The knowledge-gap report is not enabled.",
             error_code="knowledge_gap_report_disabled",
         )
-    topics = await KnowledgeGapRepository(session, tenant_id=admin.tenant.id).topics(
-        since=datetime.now(UTC) - timedelta(days=days), limit=limit
+    topics = await gap_topics(
+        session,
+        since=datetime.now(UTC) - timedelta(days=days),
+        limit=limit,
+        tenant_id=admin.tenant.id,
     )
     return KnowledgeGapReport(
         days=days,

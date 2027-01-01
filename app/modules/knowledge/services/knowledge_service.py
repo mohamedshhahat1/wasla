@@ -47,6 +47,25 @@ from app.modules.identity.models.user import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
 from app.modules.media.models.media_purge import MediaPurgeObject
+from app.modules.rag.access import (
+    clear_chunks,
+    count_documents,
+    create_document,
+    create_generation,
+    document_page,
+    documents_in,
+    find_document_by_hash,
+    find_document_by_hash_in_workspace,
+    find_document_by_source_key,
+    generation_in_flight,
+    latest_generation,
+    lock_document,
+    next_generation_number,
+    original_file_keys,
+    query_space,
+    require_document,
+    similar_documents,
+)
 from app.modules.rag.ingestion import document_formats, pdf_structure
 from app.modules.rag.ingestion.document_indexing import (
     ClaimRefusal,
@@ -70,12 +89,6 @@ from app.modules.rag.models import (
     DocumentSource,
     DocumentStatus,
     GenerationState,
-)
-from app.modules.rag.repository import (
-    DocumentChunkRepository,
-    DocumentRepository,
-    EmbeddingSpaceRepository,
-    GenerationRepository,
 )
 from app.modules.rag.text_normalisation import for_storage
 from app.shared.database.after_commit import defer
@@ -319,9 +332,6 @@ class KnowledgeService:
         # store a document is indexed as before and has no original to re-read.
         self._storage = storage
         self._bases = KnowledgeBaseRepository(session, tenant_id=tenant_id)
-        self._documents = DocumentRepository(session, tenant_id=tenant_id)
-        self._generations = GenerationRepository(session, tenant_id=tenant_id)
-        self._chunks = DocumentChunkRepository(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
 
     async def create_knowledge_base(
@@ -389,14 +399,16 @@ class KnowledgeService:
         # Resolved first so another workspace's id answers not-found rather than
         # an empty list, which would leak that the knowledge base exists.
         await self._bases.require_by_id(knowledge_base_id)
-        documents = await self._documents.list_for_knowledge_base(
+        documents = await documents_in(
+            self._session,
             knowledge_base_id=knowledge_base_id,
             limit=limit,
+            tenant_id=self._tenant_id,
         )
         return await self._views(documents)
 
     async def get_document(self, document_id: uuid.UUID) -> DocumentView:
-        document = await self._documents.require_by_id(document_id)
+        document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
         (view,) = await self._views([document])
         return view
 
@@ -491,7 +503,9 @@ class KnowledgeService:
     ) -> tuple[DocumentView, bool]:
         await self._bases.require_by_id(knowledge_base_id)
         if supersedes_document_id is not None:
-            superseded = await self._documents.require_by_id(supersedes_document_id)
+            superseded = await require_document(
+                self._session, supersedes_document_id, tenant_id=self._tenant_id
+            )
             if superseded.knowledge_base_id != knowledge_base_id:
                 raise ValidationError(
                     "A document can only supersede one in its own knowledge base."
@@ -523,7 +537,8 @@ class KnowledgeService:
             await reserve_slot()
         try:
             async with self._session.begin_nested():
-                document = self._documents.create(
+                document = create_document(
+                    self._session,
                     knowledge_base_id=knowledge_base_id,
                     title=title.strip(),
                     content_hash=upload.digest,
@@ -532,6 +547,7 @@ class KnowledgeService:
                     media_type=media_type,
                     byte_size=upload.byte_size,
                     content=upload.text,
+                    tenant_id=self._tenant_id,
                 )
                 document.extraction_warnings = upload.warnings
                 document.source_key = key
@@ -558,8 +574,12 @@ class KnowledgeService:
             if decided is None:
                 raise
             return decided
-        generation = self._generations.create(
-            document_id=document.id, number=1, trigger=TRIGGER_SUBMITTED
+        generation = create_generation(
+            self._session,
+            document_id=document.id,
+            number=1,
+            trigger=TRIGGER_SUBMITTED,
+            tenant_id=self._tenant_id,
         )
         generation.original_object_key = upload.original_key
         await self._session.flush()
@@ -589,8 +609,11 @@ class KnowledgeService:
 
         None when the upload is new. Asked under the workspace's upload lock.
         """
-        existing = await self._documents.get_by_hash(
-            knowledge_base_id=knowledge_base_id, content_hash=upload.digest
+        existing = await find_document_by_hash(
+            self._session,
+            knowledge_base_id=knowledge_base_id,
+            content_hash=upload.digest,
+            tenant_id=self._tenant_id,
         )
         if existing is not None:
             return (
@@ -607,8 +630,11 @@ class KnowledgeService:
             )
 
         if key is not None:
-            keyed = await self._documents.get_by_source_key(
-                knowledge_base_id=knowledge_base_id, source_key=key
+            keyed = await find_document_by_source_key(
+                self._session,
+                knowledge_base_id=knowledge_base_id,
+                source_key=key,
+                tenant_id=self._tenant_id,
             )
             if keyed is not None:
                 if not replace:
@@ -632,7 +658,9 @@ class KnowledgeService:
                 )
                 return view, False
 
-        elsewhere = await self._documents.get_by_hash_in_workspace(content_hash=upload.digest)
+        elsewhere = await find_document_by_hash_in_workspace(
+            self._session, content_hash=upload.digest, tenant_id=self._tenant_id
+        )
         if elsewhere is not None:
             raise ConflictError(
                 "That exact text is already in another knowledge base of this workspace, "
@@ -660,7 +688,7 @@ class KnowledgeService:
         # Locked before its generations, in the order every other writer
         # takes them, so a resubmission cannot deadlock with a worker's
         # claim on the same document.
-        locked = await self._documents.lock(document.id)
+        locked = await lock_document(self._session, document.id, tenant_id=self._tenant_id)
         if locked is None:
             raise ConflictError("That document was removed while it was being submitted.")
         changed = self._update_metadata(
@@ -710,9 +738,11 @@ class KnowledgeService:
         )
         upload = await self._prepare(raw=raw, source=source, release=release_for_extraction)
         try:
-            document = await self._documents.lock(document_id)
+            document = await lock_document(self._session, document_id, tenant_id=self._tenant_id)
             if document is None:
-                document = await self._documents.require_by_id(document_id)
+                document = await require_document(
+                    self._session, document_id, tenant_id=self._tenant_id
+                )
             view, outcome = await self._replace(
                 document,
                 upload=upload,
@@ -751,8 +781,11 @@ class KnowledgeService:
                 REPLACEMENT_OUTCOME_METADATA_ONLY,
             )
 
-        holder = await self._documents.get_by_hash_in_workspace(
-            content_hash=upload.digest, exclude_document_id=document.id
+        holder = await find_document_by_hash_in_workspace(
+            self._session,
+            content_hash=upload.digest,
+            exclude_document_id=document.id,
+            tenant_id=self._tenant_id,
         )
         if holder is not None:
             raise ConflictError(
@@ -764,7 +797,9 @@ class KnowledgeService:
                 },
             )
 
-        outstanding = await self._generations.in_flight(document_id=document.id, lock=True)
+        outstanding = await generation_in_flight(
+            self._session, document_id=document.id, lock=True, tenant_id=self._tenant_id
+        )
         if outstanding is not None:
             # Pending: it never runs. Processing: its claim token goes, so the
             # worker holding it finds the claim gone at publish and writes
@@ -790,11 +825,15 @@ class KnowledgeService:
             extraction_warnings=upload.warnings,
             original_object_key=upload.original_key,
         )
-        generation = self._generations.create(
+        generation = create_generation(
+            self._session,
             document_id=document.id,
-            number=await self._generations.next_number(document_id=document.id),
+            number=await next_generation_number(
+                self._session, document_id=document.id, tenant_id=self._tenant_id
+            ),
             trigger=TRIGGER_REPLACED,
             snapshot=snapshot,
+            tenant_id=self._tenant_id,
         )
         if document.status is not DocumentStatus.READY:
             document.status = DocumentStatus.PENDING
@@ -975,20 +1014,24 @@ class KnowledgeService:
         """Documents newest first, every one reachable by cursor (FX-2.4, RV-13)."""
         if knowledge_base_id is not None:
             await self._bases.require_by_id(knowledge_base_id)
-        page = await self._documents.page(
+        page = await document_page(
+            self._session,
             limit=limit,
             cursor=cursor,
             knowledge_base_id=knowledge_base_id,
             title=title,
             status=status,
             source=source,
+            tenant_id=self._tenant_id,
         )
         return await self._views(page.items), page.next_cursor
 
     async def similar_documents(self, document_id: uuid.UUID) -> list[DocumentView]:
         """Likely other versions of a document - for "Replace existing?" (FX-2.4)."""
-        document = await self._documents.require_by_id(document_id)
-        return await self._views(await self._documents.similar(document))
+        document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
+        return await self._views(
+            await similar_documents(self._session, document, tenant_id=self._tenant_id)
+        )
 
     async def list_knowledge_bases_page(
         self, *, limit: int, cursor: str | None = None
@@ -1034,7 +1077,7 @@ class KnowledgeService:
         agents answer from, and a person should say so rather than discover it.
         """
         base = await self._bases.require_by_id(knowledge_base_id)
-        held = await self._documents.count_in_knowledge_base(base.id)
+        held = await count_documents(self._session, base.id, tenant_id=self._tenant_id)
         if held and not cascade:
             raise ConflictError(
                 f"That knowledge base holds {held} documents. Delete them first, "
@@ -1042,7 +1085,12 @@ class KnowledgeService:
                 error_code="knowledge_base_not_empty",
                 details={"documents": held},
             )
-        page = await self._documents.page(limit=MAX_DOCUMENTS_PER_DELETE, knowledge_base_id=base.id)
+        page = await document_page(
+            self._session,
+            limit=MAX_DOCUMENTS_PER_DELETE,
+            knowledge_base_id=base.id,
+            tenant_id=self._tenant_id,
+        )
         for document in page.items:
             await self.delete_document(document.id, actor=actor)
         if page.next_cursor is not None:
@@ -1079,9 +1127,9 @@ class KnowledgeService:
         Coalesced: if an attempt is already outstanding, that attempt *is* the
         re-index, and no second one is created.
         """
-        document = await self._documents.lock(document_id)
+        document = await lock_document(self._session, document_id, tenant_id=self._tenant_id)
         if document is None:
-            document = await self._documents.require_by_id(document_id)
+            document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
         generation = await self._request_index(document, trigger=trigger, only_after_failure=False)
         self._audit.record(
             AuditAction.KNOWLEDGE_DOCUMENT_REINDEX_REQUESTED,
@@ -1112,10 +1160,14 @@ class KnowledgeService:
         a provider call. A document already serving, when only a failure should
         start a new attempt, is left alone.
         """
-        outstanding = await self._generations.in_flight(document_id=document.id, lock=True)
+        outstanding = await generation_in_flight(
+            self._session, document_id=document.id, lock=True, tenant_id=self._tenant_id
+        )
         if outstanding is not None and outstanding.trigger == TRIGGER_SHADOW:
             if only_after_failure:
-                return await self._generations.latest(document_id=document.id)
+                return await latest_generation(
+                    self._session, document_id=document.id, tenant_id=self._tenant_id
+                )
             # A switch's shadow holds the one in-flight slot; a person asking
             # for a re-index of the served version comes first (RQ-25). The
             # builder makes the shadow again once this one publishes.
@@ -1133,14 +1185,20 @@ class KnowledgeService:
                 await self._enqueue(document.id)
             return outstanding
 
-        latest = await self._generations.latest(document_id=document.id)
+        latest = await latest_generation(
+            self._session, document_id=document.id, tenant_id=self._tenant_id
+        )
         if only_after_failure and (latest is None or latest.state is not GenerationState.FAILED):
             return latest
 
-        generation = self._generations.create(
+        generation = create_generation(
+            self._session,
             document_id=document.id,
-            number=await self._generations.next_number(document_id=document.id),
+            number=await next_generation_number(
+                self._session, document_id=document.id, tenant_id=self._tenant_id
+            ),
             trigger=trigger,
+            tenant_id=self._tenant_id,
         )
         if document.status is not DocumentStatus.READY:
             document.status = DocumentStatus.PENDING
@@ -1188,7 +1246,7 @@ class KnowledgeService:
             document_id=document_id,
             embeddings=embeddings,
         )
-        document = await self._documents.require_by_id(document_id)
+        document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
         await self._session.refresh(document)
         return IngestionResult(document=document, run=run)
 
@@ -1205,18 +1263,20 @@ class KnowledgeService:
         A worker still embedding this document finds its claim gone when it
         tries to publish, and writes nothing.
         """
-        document = await self._documents.lock(document_id)
+        document = await lock_document(self._session, document_id, tenant_id=self._tenant_id)
         if document is None:
-            document = await self._documents.require_by_id(document_id)
+            document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
         knowledge_base_id = document.knowledge_base_id
         # Its originals are owed a delete in the same transaction that removes
         # the rows naming them (RQ-23), through the purge worker's ledger.
         await _owe_deletes(
             self._session,
             tenant_id=self._tenant_id,
-            keys=await self._generations.original_keys(document_id=document.id),
+            keys=await original_file_keys(
+                self._session, document_id=document.id, tenant_id=self._tenant_id
+            ),
         )
-        await self._chunks.clear_for_document(document_id=document.id)
+        await clear_chunks(self._session, document_id=document.id, tenant_id=self._tenant_id)
         await self._session.delete(document)
         await self._session.flush()
         self._audit.record(
@@ -1254,9 +1314,7 @@ class KnowledgeService:
         # Stale against the space this workspace is queried in, which is the
         # deployment's own until the workspace has switched (RQ-25).
         space = (
-            await EmbeddingSpaceRepository(self._session, tenant_id=self._tenant_id).query_space(
-                self._space
-            )
+            await query_space(self._session, self._space, tenant_id=self._tenant_id)
             if self._space is not None
             else None
         )
