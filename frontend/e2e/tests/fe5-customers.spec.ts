@@ -415,6 +415,8 @@ test("CJ-05 / CJ-08 (member): no statistics request, no owner control", async ({
   const member = await memberOf(line.owner);
   const lead = await createLead(line.owner, { name: "Member View Test" });
   await signIn(page, context, "en", member.email);
+  // Home has its own board of leads (ADR-206): it is left, reads and all, before counting.
+  await page.goto("about:blank");
   const seen = recordRequests(context);
   const listed = answerOf(page, "GET", /\/api\/v1\/leads$/);
   await page.goto(`${WEB}/leads`);

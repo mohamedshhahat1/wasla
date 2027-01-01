@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, History, OctagonX, UserRound } from "lucide-react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -29,17 +30,43 @@ export function SettingsFrame({
   const items = [
     ...(admin
       ? [
-          { key: "workspace", href: "/settings/workspace", label: t("nav.workspace") },
-          { key: "activity", href: "/settings/activity", label: t("nav.activity") },
+          {
+            key: "workspace",
+            href: "/settings/workspace",
+            label: t("nav.workspace"),
+            icon: Building2,
+            iconName: "Building2",
+          },
+          {
+            key: "activity",
+            href: "/settings/activity",
+            label: t("nav.activity"),
+            icon: History,
+            iconName: "History",
+          },
         ]
       : []),
     ...(role === "tenant_owner"
-      ? [{ key: "close", href: "/settings/workspace/close", label: t("nav.close") }]
+      ? [
+          {
+            key: "close",
+            href: "/settings/workspace/close",
+            label: t("nav.close"),
+            icon: OctagonX,
+            iconName: "OctagonX",
+          },
+        ]
       : []),
-    { key: "account", href: "/settings/account", label: t("nav.account") },
+    {
+      key: "account",
+      href: "/settings/account",
+      label: t("nav.account"),
+      icon: UserRound,
+      iconName: "UserRound",
+    },
   ];
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start" data-settings="">
+    <div className="flex flex-col gap-5 md:flex-row md:items-start" data-settings="">
       <div className="md:w-nav md:shrink-0">
         <SettingsNav
           label={t("nav.label")}

@@ -23,6 +23,7 @@ import {
   waitForCode,
   waitForLink,
 } from "../support/fe2";
+import { openAccount } from "../support/frame";
 import { freshEmail, mailbox } from "../support/helpers";
 import { expect, test } from "../support/page-guard";
 
@@ -84,10 +85,10 @@ for (const locale of LOCALES) {
       await field(page, locale, "auth.verify.code").fill(code);
       await page.getByRole("button", { name: label(locale, "auth.verify.submit") }).click();
       await page.waitForURL(`${WEB}/`);
-      // SH-06 (FE-3): the placeholder's heading became home's.
+      // SH-06 (FE-3): the placeholder's heading became home's, a greeting by name (ADR-206).
       await expect(
-        page.getByRole("heading", { level: 1, name: label(locale, "app.home.title") }),
-      ).toBeVisible();
+        page.locator('[data-page="home"]').getByRole("heading", { level: 1 }),
+      ).toContainText("Journey");
       const placeholder = page.getByTestId("signed-in-as");
       await expect(placeholder).toContainText(email);
       await expect(placeholder).toContainText(`Journey ${slug}`);
@@ -139,7 +140,7 @@ for (const locale of LOCALES) {
       await nothingReachable(page, context);
 
       // SH-06 (FE-3): sign out lives in the shell's account menu.
-      await page.locator("[data-account-trigger]").click();
+      await openAccount(page);
       await page
         .getByRole("button", { name: label(locale, "auth.home.signOut"), exact: true })
         .click();

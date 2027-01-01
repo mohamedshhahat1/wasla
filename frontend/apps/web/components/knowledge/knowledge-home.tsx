@@ -122,13 +122,13 @@ function Disclosure({
   return (
     <Card as="section" aria-labelledby={`${id}-title`} data-disclosure={id}>
       <div className="flex flex-col gap-4">
-        <h2 id={`${id}-title`} className="m-0 text-xl font-semibold text-text">
+        <h2 id={`${id}-title`} className="m-0 text-xl font-bold text-text">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={`${id}-body`}
             onClick={() => setOpen((value) => !value)}
-            className="flex min-h-target w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent p-0 text-start text-xl font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="flex min-h-target w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent p-0 text-start text-xl font-bold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {title}
             <span aria-hidden className="text-md text-text-muted">
@@ -598,7 +598,7 @@ function KnowledgeScreen() {
   return (
     <div className="flex flex-col gap-6" data-screen="knowledge">
       {/* The page's head on the secondary band, as home's (the 30 %, VQ6-02). */}
-      <div className="rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
+      <div className="flex flex-col gap-3">
         <PageHeader
           title={t("title")}
           description={t("line")}

@@ -6,6 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { BrowserContext, Page, Response } from "@playwright/test";
 
 import { API_ORIGIN, APPS } from "../support/env";
+import { still } from "../support/frame";
 import { expect, test } from "../support/page-guard";
 
 type AppName = "web" | "console" | "marketing";
@@ -123,6 +124,7 @@ for (const screen of SCREENS) {
       expect(overflow).toBeLessThanOrEqual(0);
 
       // TE-04: axe, 0 serious / critical.
+      await still(page);
       const builder = new AxeBuilder({ page }).withTags([
         "wcag2a",
         "wcag2aa",
@@ -144,7 +146,9 @@ for (const screen of SCREENS) {
         type: "axe",
         description: JSON.stringify(axe.violations.map((v) => [v.id, v.impact, v.nodes.length])),
       });
-      expect(blocking.map((v) => `${v.id} ${v.help}`)).toEqual([]);
+      expect(
+        blocking.map((v) => `${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
+      ).toEqual([]);
 
       // AP-04: the locale cookie at most, and nothing in web storage.
       const stored = await guard.storage(page);

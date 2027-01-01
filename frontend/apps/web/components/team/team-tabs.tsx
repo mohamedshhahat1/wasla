@@ -27,6 +27,7 @@ export function TeamTabs({ current }: { current: "members" | "invitations" }) {
       label={t("tabs.label")}
       items={items}
       current={current}
+      variant="tabs"
       renderLink={({ href, children, ...rest }) => (
         <NextLink href={href} {...rest}>
           {children}

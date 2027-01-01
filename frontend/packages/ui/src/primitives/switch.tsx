@@ -8,7 +8,7 @@ import { focusRing } from "./styles";
 
 export type SwitchProps = ComponentProps<typeof SwitchPrimitive.Root>;
 
-/** The thumb moves towards the inline end when on, in both directions. */
+/** The small Tend toggle; the thumb moves towards the inline end when on, in both directions. */
 export function Switch({ className, ...props }: SwitchProps) {
   return (
     <SwitchPrimitive.Root
@@ -20,8 +20,8 @@ export function Switch({ className, ...props }: SwitchProps) {
       )}
       {...props}
     >
-      <span className="flex h-7 w-11 items-center rounded-full bg-border-strong p-1 transition-colors group-hover:bg-text-muted group-data-[state=checked]:justify-end group-data-[state=checked]:bg-primary group-data-[state=checked]:group-hover:bg-primary-hover group-disabled:bg-border">
-        <SwitchPrimitive.Thumb className="block size-5 rounded-full bg-surface shadow-sm" />
+      <span className="flex h-6 w-9 items-center rounded-full bg-border-strong p-1 transition-colors group-hover:bg-text-muted group-data-[state=checked]:justify-end group-data-[state=checked]:bg-primary group-data-[state=checked]:group-hover:bg-primary-hover group-disabled:bg-border">
+        <SwitchPrimitive.Thumb className="block size-4 rounded-full bg-surface-raised shadow-sm" />
       </span>
     </SwitchPrimitive.Root>
   );

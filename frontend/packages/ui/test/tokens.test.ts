@@ -111,6 +111,77 @@ const rolePairs: Array<[string, string, number]> = [
   ["color-info", "color-info-subtle", NON_TEXT],
   ["color-text-muted", "color-surface", NON_TEXT],
   ["color-warning", "color-surface", NON_TEXT],
+  // ADR-206 (the Tend look): the bright action blue, the sidebar's pill and card, the wells.
+  ["color-on-action", "color-action", TEXT],
+  ["color-on-action", "color-action-hover", TEXT],
+  ["color-on-side-pill", "color-side-pill", TEXT],
+  ["color-on-brand", "color-console-hover", TEXT],
+  ["color-on-brand-muted", "color-console-hover", TEXT],
+  ["color-success-on-brand", "color-console-hover", NON_TEXT],
+  ["color-text", "color-surface-raised", TEXT],
+  ["color-text-muted", "color-surface-raised", TEXT],
+  ["color-primary", "color-surface-raised", TEXT],
+  ["color-success", "color-success-subtle", TEXT],
+  ["color-focus", "color-surface-raised", NON_TEXT],
+  ["color-border-strong", "color-surface-raised", NON_TEXT],
+  ["color-primary", "color-secondary-subtle", NON_TEXT],
+  // The selected conversation row, our bubbles and the initials circles.
+  ["color-text", "color-avatar-blue", TEXT],
+  ["color-text", "color-avatar-sand", TEXT],
+  ["color-text", "color-avatar-peach", TEXT],
+  ["color-text", "color-avatar-lilac", TEXT],
+  ["color-text", "color-avatar-cyan", TEXT],
+  ["color-text-muted", "color-info-subtle", TEXT],
+  ["color-primary", "color-info-subtle", TEXT],
+];
+
+/** The dark theme's value of a token: the [data-theme="dark"] block, following var(--x). */
+const darkBlock = /:root\[data-theme="dark"\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
+function darkToken(name: string): string {
+  const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(darkBlock);
+  const value = match?.[1]?.trim() ?? token(name);
+  if (!/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error(`dark --${name} is not a #rrggbb value`);
+  return value;
+}
+
+/** ADR-206: the same pairs hold in the dark theme. */
+const darkPairs: Array<[string, string, number]> = [
+  ["color-text", "color-canvas", TEXT],
+  ["color-text", "color-surface", TEXT],
+  ["color-text", "color-surface-raised", TEXT],
+  ["color-text", "color-secondary-subtle", TEXT],
+  ["color-text-muted", "color-surface", TEXT],
+  ["color-text-muted", "color-canvas", TEXT],
+  ["color-text-muted", "color-secondary-subtle", TEXT],
+  ["color-on-primary", "color-primary", TEXT],
+  ["color-on-primary", "color-primary-hover", TEXT],
+  ["color-on-action", "color-action", TEXT],
+  ["color-primary", "color-surface", TEXT],
+  ["color-primary", "color-canvas", TEXT],
+  ["color-on-brand", "color-brand", TEXT],
+  ["color-on-brand-muted", "color-brand", TEXT],
+  ["color-on-brand", "color-console", TEXT],
+  ["color-on-brand", "color-console-hover", TEXT],
+  ["color-success-on-brand", "color-console-hover", NON_TEXT],
+  ["color-on-side-pill", "color-side-pill", TEXT],
+  ["color-danger", "color-danger-subtle", TEXT],
+  ["color-warning", "color-warning-subtle", TEXT],
+  ["color-success", "color-success-subtle", TEXT],
+  ["color-info", "color-info-subtle", TEXT],
+  ["color-danger", "color-surface", TEXT],
+  ["color-focus", "color-surface", NON_TEXT],
+  ["color-focus", "color-canvas", NON_TEXT],
+  ["color-focus-inverse", "color-brand", NON_TEXT],
+  ["color-border-strong", "color-surface", NON_TEXT],
+  ["color-border-strong", "color-canvas", NON_TEXT],
+  ["color-text", "color-info-subtle", TEXT],
+  ["color-text", "color-avatar-blue", TEXT],
+  ["color-text", "color-avatar-sand", TEXT],
+  ["color-text", "color-avatar-peach", TEXT],
+  ["color-text", "color-avatar-lilac", TEXT],
+  ["color-text", "color-avatar-cyan", TEXT],
+  ["color-text-muted", "color-info-subtle", TEXT],
+  ["color-primary", "color-info-subtle", TEXT],
 ];
 
 describe("token contrast (WCAG 1.4.3 text 4.5:1, 1.4.11 non-text 3:1)", () => {
@@ -145,6 +216,23 @@ describe("token contrast (WCAG 1.4.3 text 4.5:1, 1.4.11 non-text 3:1)", () => {
     );
     console.log(`contrast table (${table.length} pairs)\n${table.join("\n")}`);
     expect(table).toHaveLength(pairs.length + rolePairs.length);
+  });
+
+  for (const [fg, bg, min] of darkPairs) {
+    it(`dark: ${fg} on ${bg} ≥ ${min}:1`, () => {
+      expect(contrast(darkToken(fg), darkToken(bg))).toBeGreaterThanOrEqual(min);
+    });
+  }
+
+  it("the system's dark theme is the chosen dark theme, value for value", () => {
+    const system = /:not\(\[data-theme="light"\]\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    const declarations = (block: string) =>
+      block
+        .split(";")
+        .map((part) => part.trim())
+        .filter(Boolean);
+    expect(declarations(system).length).toBeGreaterThan(40);
+    expect(declarations(system)).toEqual(declarations(darkBlock));
   });
 
   it("tokens.css resets Tailwind's own theme, so only tokens are utilities", () => {

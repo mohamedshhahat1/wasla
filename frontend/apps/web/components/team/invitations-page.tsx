@@ -96,7 +96,7 @@ function InviteForm() {
 
   return (
     <Card as="section" aria-labelledby="invite-title">
-      <h2 id="invite-title" className="m-0 mb-4 text-lg font-semibold text-text">
+      <h2 id="invite-title" className="m-0 mb-4 text-lg font-bold text-text">
         {t("invite.title")}
       </h2>
       <form id={formId} noValidate className="flex max-w-form flex-col gap-4" onSubmit={submit}>
@@ -300,7 +300,7 @@ export function InvitationsPage() {
       </ScreenHead>
       <InviteForm />
       <Card as="section" aria-labelledby="open-invitations">
-        <h2 id="open-invitations" className="m-0 mb-4 text-lg font-semibold text-text">
+        <h2 id="open-invitations" className="m-0 mb-4 text-lg font-bold text-text">
           {t("openTitle")}
         </h2>
         {list}

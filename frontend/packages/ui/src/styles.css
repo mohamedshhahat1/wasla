@@ -11,9 +11,12 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-size: var(--text-md);
     line-height: var(--leading-latin);
     color: var(--color-text);
     background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* The browser's own surfaces carry the palette too (impeccable craft floor). */
@@ -30,10 +33,33 @@
     line-height: var(--leading-arabic);
   }
 
+  /* ADR-206: the canvas with two soft glows - the blue one at the top start, a cooler one at the
+     top end. They stay where they are while the page scrolls under them. */
   body {
     margin: 0;
     min-height: 100dvh;
+    font-size: var(--text-md);
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(60vmax 50vmax at 12% -10%, var(--color-glow-start), transparent 70%),
+      radial-gradient(50vmax 40vmax at 100% 0%, var(--color-glow-end), transparent 70%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  [dir="rtl"] body {
+    background-image:
+      radial-gradient(60vmax 50vmax at 88% -10%, var(--color-glow-start), transparent 70%),
+      radial-gradient(50vmax 40vmax at 0% 0%, var(--color-glow-end), transparent 70%);
+  }
+
+  /* Inputs stay at 16px on a phone so iOS Safari does not zoom the page on focus. */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   ::selection {
@@ -62,6 +88,8 @@
       --motion-fast: 0ms;
       --motion-base: 0ms;
       --motion-slow: 0ms;
+      --motion-rise: 0ms;
+      --motion-stagger: 0ms;
       --default-transition-duration: 0ms;
     }
 
@@ -203,9 +231,144 @@
     background-size: var(--spacing-7) var(--spacing-7);
   }
 
+  .wasla-split,
+  .wasla-split-start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The dashboard's two-column rows: the side column (the inbox, the usage bars) at the end or at
+     the start; the record lists' table columns. One column below the desktop width. */
+  @media (min-width: 1024px) {
+    .wasla-split {
+      grid-template-columns: minmax(0, 1fr) var(--spacing-side);
+    }
+
+    .wasla-split-start {
+      grid-template-columns: var(--spacing-side) minmax(0, 1fr);
+    }
+
+    .wasla-cols-contacts {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
+    }
+
+    .wasla-cols-leads {
+      grid-template-columns:
+        minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 0.9fr)
+        minmax(0, 0.9fr) minmax(0, 0.8fr);
+    }
+  }
+
+  /* A row of filters wider than its pane scrolls sideways without a scrollbar. */
+  .wasla-strip {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* A search field draws its own clear button, never the browser's second one. */
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* A chart's time runs left to right in every language. */
+  .wasla-ltr {
+    direction: ltr;
+  }
+
+  /* The live dot on the clock: a quiet halo of its own colour. */
+  .wasla-halo {
+    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent);
+  }
+
   /* The busy indicator: a ring drawn in CSS, turning while a submit is in flight. */
   .wasla-spinner {
     animation: wasla-spin 700ms linear infinite;
+  }
+
+  /*
+   * ADR-206: on page load the page's cards fade up one after another. The order comes from
+   * --rise-index (set by the shell's main element on its children, 0, 1, 2 ...); after the
+   * animation the card is a plain card. Under reduced motion nothing moves (CM-07).
+   */
+  .wasla-rise > * {
+    animation: wasla-rise var(--motion-rise) var(--ease-out) both;
+    animation-delay: calc(min(var(--rise-index, 0), 8) * var(--motion-stagger));
+  }
+
+  .wasla-rise > :nth-child(1) {
+    --rise-index: 0;
+  }
+  .wasla-rise > :nth-child(2) {
+    --rise-index: 1;
+  }
+  .wasla-rise > :nth-child(3) {
+    --rise-index: 2;
+  }
+  .wasla-rise > :nth-child(4) {
+    --rise-index: 3;
+  }
+  .wasla-rise > :nth-child(5) {
+    --rise-index: 4;
+  }
+  .wasla-rise > :nth-child(6) {
+    --rise-index: 5;
+  }
+  .wasla-rise > :nth-child(n + 7) {
+    --rise-index: 6;
+  }
+
+  /* An uppercase section label ("WORKSPACE", "TAGS"): small, wide-set, the muted colour. */
+  .wasla-label {
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .wasla-label {
+    letter-spacing: 0;
+  }
+
+  /* The striped fill: a closed or not-yet-finished stretch (a lunch break, the current week). */
+  .wasla-hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-text) 7%, transparent) 0 2px,
+      transparent 2px 7px
+    );
+  }
+
+  /* A conversation's quiet ground: small dots on the canvas, drawn in CSS. */
+  .wasla-dots {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-text) 9%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: var(--spacing-6) var(--spacing-6);
+  }
+
+  /* Numbers line up in tables, stats and clocks. */
+  .wasla-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Thin, quiet scrollbars inside panes. */
+  .wasla-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-text) 22%, transparent) transparent;
+  }
+
+  /* The current navigation entry's pill slides to the entry that becomes current. */
+  .wasla-nav-pill {
+    transition-property: transform;
+    transition-duration: var(--motion-slow);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+@keyframes wasla-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -323,4 +486,32 @@
   to {
     transform: translateX(-100%);
   }
+}
+
+/* Unlayered, so they win over the utilities of the field they restyle. */
+
+/* A list's filter: the select as a quiet white pill. */
+.wasla-select-pill {
+  min-height: var(--spacing-target);
+  border-color: var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-control);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The composer: one rounded well holds the tools and the field, which grows with its text. */
+.wasla-composer:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wasla-composer textarea {
+  field-sizing: content;
+  min-height: var(--spacing-target);
+  padding: 9px var(--spacing-3);
+  border: 0;
+  background: transparent;
+  outline: none;
 }

@@ -57,7 +57,7 @@ function Section({
 }) {
   return (
     <Card as="section" aria-labelledby={id}>
-      <h2 id={id} className="m-0 mb-4 text-lg font-semibold text-text">
+      <h2 id={id} className="m-0 mb-4 text-lg font-bold text-text">
         {title}
       </h2>
       <div className="flex flex-col gap-4">{children}</div>

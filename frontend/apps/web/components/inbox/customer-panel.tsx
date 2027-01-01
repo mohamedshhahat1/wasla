@@ -54,8 +54,9 @@ export function CustomerPanelBody({ conversation }: { conversation: Conversation
   return (
     <>
       <div className="flex flex-col gap-3">
-        <h3 className="m-0 text-md font-semibold text-text">{t("customer")}</h3>
+        <h3 className="m-0 text-md font-bold text-text">{t("customer")}</h3>
         <KeyValueList
+          narrow
           items={[
             {
               key: "name",
@@ -106,8 +107,9 @@ export function CustomerPanelBody({ conversation }: { conversation: Conversation
       </div>
 
       <div className="flex flex-col gap-3">
-        <h3 className="m-0 text-md font-semibold text-text">{t("conversation")}</h3>
+        <h3 className="m-0 text-md font-bold text-text">{t("conversation")}</h3>
         <KeyValueList
+          narrow
           items={[
             { key: "status", label: t("status"), value: inbox(`status.${conversation.status}`) },
             { key: "mode", label: t("mode"), value: inbox(`mode.${conversation.mode}`) },
@@ -140,7 +142,7 @@ export function CustomerPanelBody({ conversation }: { conversation: Conversation
       </div>
 
       <div className="flex flex-col gap-3" data-panel-lead="">
-        <h3 className="m-0 text-md font-semibold text-text">{t("lead")}</h3>
+        <h3 className="m-0 text-md font-bold text-text">{t("lead")}</h3>
         {!leadId ||
         (lead.isError && lead.error instanceof ApiError && lead.error.status === 404) ? (
           <>
@@ -157,6 +159,7 @@ export function CustomerPanelBody({ conversation }: { conversation: Conversation
           <>
             <PanelLead lead={lead.data} />
             <KeyValueList
+              narrow
               items={[
                 {
                   key: "status",

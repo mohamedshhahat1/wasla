@@ -81,6 +81,8 @@ interface Target {
   y: number;
   width: number;
   height: number;
+  /** The phone's bar floats over the page: what is under it depends on the scroll, not the layout. */
+  bar: boolean;
 }
 
 /** VQ-04: every visible interactive element's box. */
@@ -113,17 +115,18 @@ async function targets(page: Page): Promise<Target[]> {
           y: box.y + window.scrollY,
           width: box.width,
           height: box.height,
+          bar: element.closest("[data-nav-dock]") !== null,
         };
       });
   });
 }
 
-/** WCAG 2.5.8's spacing exception: a 24 px circle on the target's centre touches no other target. */
+/** WCAG 2.5.8's spacing exception: a 24 px circle on the target's centre touches no other target of its layer. */
 function spaced(target: Target, all: Target[]): boolean {
   const cx = target.x + target.width / 2;
   const cy = target.y + target.height / 2;
   return all.every((other) => {
-    if (other === target) return true;
+    if (other === target || other.bar !== target.bar) return true;
     const nearestX = Math.max(other.x, Math.min(cx, other.x + other.width));
     const nearestY = Math.max(other.y, Math.min(cy, other.y + other.height));
     return Math.hypot(cx - nearestX, cy - nearestY) >= 12;

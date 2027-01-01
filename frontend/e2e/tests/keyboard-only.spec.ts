@@ -39,25 +39,31 @@ type Target =
   | { field: string }
   | { planPrice: string };
 
+/** Whether the target is anywhere on the page, or the focused element itself. */
+function matches({ wanted, focused }: { wanted: Target; focused: boolean }): boolean {
+  const is = (el: Element): boolean => {
+    if ("name" in wanted) return (el.textContent ?? "").trim() === wanted.name;
+    if ("action" in wanted) return el.getAttribute("data-action") === wanted.action;
+    if ("role" in wanted) return el.getAttribute("role") === wanted.role;
+    if ("inside" in wanted) return el.closest(wanted.inside) !== null;
+    if ("field" in wanted) return el.getAttribute("data-field") === wanted.field;
+    if ("planPrice" in wanted) return el.getAttribute("data-plan-price") === wanted.planPrice;
+    return (el.getAttribute("data-row-link") ?? "").startsWith(wanted.rowLinkPrefix);
+  };
+  if (focused) return document.activeElement !== null && is(document.activeElement);
+  return [...document.querySelectorAll("a, button, input, select, textarea, [tabindex]")].some(is);
+}
+
 /**
- * Tab (or Shift+Tab) until the focused element is the target; the fact is focus. Bounded by time,
- * not by presses: 200 of them took a second and a half, on a page that was still loading.
+ * Tab (or Shift+Tab) until the focused element is the target; the fact is focus. The target is on
+ * the page first: Tab goes round a page faster than the page reads its data. Bounded by time, not
+ * by presses: 200 of them took a second and a half, on a page that was still loading.
  */
 async function tabTo(page: Page, target: Target, reverse = false): Promise<void> {
+  await page.waitForFunction(matches, { wanted: target, focused: false }, { timeout: 30_000 });
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
-    const hit = await page.evaluate((wanted) => {
-      const el = document.activeElement;
-      if (!el) return false;
-      if ("name" in wanted) return (el.textContent ?? "").trim() === wanted.name;
-      if ("action" in wanted) return el.getAttribute("data-action") === wanted.action;
-      if ("role" in wanted) return el.getAttribute("role") === wanted.role;
-      if ("inside" in wanted) return el.closest(wanted.inside) !== null;
-      if ("field" in wanted) return el.getAttribute("data-field") === wanted.field;
-      if ("planPrice" in wanted) return el.getAttribute("data-plan-price") === wanted.planPrice;
-      return (el.getAttribute("data-row-link") ?? "").startsWith(wanted.rowLinkPrefix);
-    }, target);
-    if (hit) return;
+    if (await page.evaluate(matches, { wanted: target, focused: true })) return;
     await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
   }
   throw new Error(`never reached by Tab: ${JSON.stringify(target)}`);
@@ -265,7 +271,7 @@ for (const locale of ["en", "ar"] as const) {
     await page.waitForURL(`${WEB}/`);
     await expect(page.locator('[data-page="home"]')).toBeVisible({ timeout: 30_000 });
 
-    // The navigation's Billing entry (on the phone it sits behind the menu button: by address).
+    // The navigation's Billing entry (on the phone it sits behind "More": by address).
     if (/phone/.test(test.info().project.name)) {
       await page.goto(`${WEB}/billing`);
     } else {

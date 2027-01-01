@@ -18,6 +18,8 @@ export interface SelectProps extends Omit<ComponentProps<typeof SelectPrimitive.
   options: SelectOption[];
   placeholder?: string;
   id?: string;
+  /** The quiet pill of a list's filters. */
+  pill?: boolean;
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
@@ -30,6 +32,7 @@ export function Select({
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
+  pill = false,
   ...props
 }: SelectProps) {
   return (
@@ -39,7 +42,11 @@ export function Select({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-invalid={invalid}
-        className={cn(controlBase, "inline-flex items-center justify-between gap-3 text-start")}
+        className={cn(
+          controlBase,
+          "inline-flex items-center justify-between gap-3 text-start",
+          pill && "wasla-select-pill",
+        )}
       >
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon>

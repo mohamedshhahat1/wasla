@@ -63,6 +63,7 @@ import {
 } from "../lib/inbox/view";
 import {
   Coalescer,
+  COUNTS_GAP_MS,
   FRAME_HANDLERS,
   handleFrame,
   HOME_CONVERSATIONS,
@@ -442,7 +443,10 @@ describe("TH-04 / TH-05 / CP-03: media", () => {
     });
   });
   it("the send types are the backend's canonical list", () => {
-    const backend = readFileSync(join(__dirname, "../../../../app/shared/text/media_types.py"), "utf8");
+    const backend = readFileSync(
+      join(__dirname, "../../../../app/shared/text/media_types.py"),
+      "utf8",
+    );
     for (const type of SEND_TYPES) expect(backend).toContain(`"${type}"`);
   });
   it("a download name has no path and no control character", () => {
@@ -660,11 +664,17 @@ describe("RT-01 .. RT-04: the stream's invalidation map", () => {
         { queryClient, scope, inbox: { catchUp } },
       );
     }
-    expect(queryClient.getQueryState(queryKey(scope, HOME_CONVERSATIONS))?.isInvalidated).toBe(
-      true,
-    );
+    const home = queryKey(scope, HOME_CONVERSATIONS);
+    expect(queryClient.getQueryState(home)?.isInvalidated).toBe(false);
     expect(catchUp).not.toHaveBeenCalled();
     flush();
+    // Home's conversations and the inbox's counts: five frames, one read (ADR-206).
+    expect(queryClient.getQueryState(home)?.isInvalidated).toBe(true);
+    expect(
+      invalidate.mock.calls.filter(
+        ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(home),
+      ),
+    ).toHaveLength(1);
     expect(catchUp).toHaveBeenCalledTimes(1);
     expect(catchUp).toHaveBeenCalledWith(ID);
     const lists = invalidate.mock.calls.filter(
@@ -712,6 +722,28 @@ describe("RT-01 .. RT-04: the stream's invalidation map", () => {
     );
     vi.advanceTimersByTime(LIST_GAP_MS);
     expect(reads(inboxPrefix(scope))).toBe(before + 1);
+    vi.useRealTimers();
+    setCoalescer(new Coalescer());
+  });
+  it("the counts have a gap of their own: a busy minute reads them every 2 s at most (ADR-206)", () => {
+    vi.useFakeTimers();
+    setCoalescer(new Coalescer());
+    const queryClient = new QueryClient();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const home = JSON.stringify(queryKey(scope, HOME_CONVERSATIONS));
+    const reads = () =>
+      invalidate.mock.calls.filter(([filters]) => JSON.stringify(filters?.queryKey) === home)
+        .length;
+    for (let index = 0; index < 20; index += 1) {
+      handleFrame({ type: "message.created", id: `${index}-0`, data: {} }, { queryClient, scope });
+      vi.advanceTimersByTime(500);
+      // The first one after a quiet spell does not wait for the gap.
+      if (index === 0) expect(reads()).toBe(1);
+    }
+    vi.advanceTimersByTime(COUNTS_GAP_MS);
+    // Ten seconds of messages: one read at once, then one per gap, the last message included.
+    expect(reads()).toBeGreaterThanOrEqual(5);
+    expect(reads()).toBeLessThanOrEqual(7);
     vi.useRealTimers();
     setCoalescer(new Coalescer());
   });

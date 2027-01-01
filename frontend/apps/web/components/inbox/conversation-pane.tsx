@@ -11,7 +11,15 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { ApiError, unwrap } from "@wasla/api-client";
-import { Badge, Button, DropdownMenu, EmptyState, IconButton, type MenuEntry } from "@wasla/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  DropdownMenu,
+  EmptyState,
+  IconButton,
+  type MenuEntry,
+} from "@wasla/ui";
 
 import { inTurn, showSaved } from "../../lib/edits";
 import { conversationKey } from "../../lib/inbox/keys";
@@ -278,12 +286,13 @@ export function ConversationPane({
           {onBack ? (
             <IconButton icon={ArrowLeft} iconName="ArrowLeft" label={t("back")} onClick={onBack} />
           ) : null}
+          <Avatar name={who} />
           <div className="min-w-0 flex-1">
             <h2
               id="inbox-conversation-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="m-0 truncate text-lg font-semibold text-text outline-none"
+              className="m-0 truncate text-lg font-bold text-text outline-none"
             >
               <bdi>{who}</bdi>
             </h2>

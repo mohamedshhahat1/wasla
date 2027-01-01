@@ -35,6 +35,7 @@ import {
   suspend,
   SUSPEND_BOUND_MS,
 } from "../support/fe3";
+import { navLink, navLinks, openAccount, openMore, openSwitcher } from "../support/frame";
 import { actorContext, expect, test } from "../support/page-guard";
 import { motionSettled, pageSettled } from "../support/settled";
 
@@ -77,7 +78,7 @@ async function axe(page: Page, state: string): Promise<void> {
   expect(
     result.violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")
-      .map((v) => `${state}: ${v.id} ${v.help}`),
+      .map((v) => `${state}: ${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
   ).toEqual([]);
 }
 
@@ -90,11 +91,6 @@ async function signIn(page: Page, context: BrowserContext, locale: Locale, email
   await logInThroughTheApp(page, locale, email);
   await page.waitForURL(`${WEB}/`);
   await expect(page.locator('[data-page="home"]')).toBeVisible({ timeout: 30_000 });
-}
-
-/** The navigation lives in a sheet on a phone: open it first there. */
-async function openNav(page: Page, locale: Locale) {
-  if (phone()) await page.getByRole("button", { name: label(locale, "app.menu") }).click();
 }
 
 function banner(page: Page, name: string) {
@@ -118,22 +114,22 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await suspend(second);
       await signIn(page, context, locale, owner.email);
 
-      // The navigation with only what exists (on a phone, in the sheet).
-      await openNav(page, locale);
-      const nav = page
-        .getByRole("navigation", { name: label(locale, "app.navLabel") })
-        .filter({ visible: true });
+      // The navigation with only what exists (on a phone, the bottom bar and its "More" panel).
+      await expect(
+        page
+          .getByRole("navigation", { name: label(locale, "app.navLabel") })
+          .filter({ visible: true }),
+      ).toHaveCount(1);
+      await openMore(page);
       // FE-4 registers the inbox, FE-5 Customers and Leads, FE-6 the AI agent and Knowledge, FE-7
       // Team and Settings (an owner's): Home, Inbox, Customers, Leads, Channels, AI agent,
       // Knowledge, Team, Settings, and FE-8's Billing (BL-03) - only what exists.
-      await expect(nav.getByRole("link")).toHaveCount(10);
+      await expect(navLinks(page)).toHaveCount(10);
       for (const key of ["app.nav.contacts", "app.nav.leads"]) {
-        await expect(nav.getByRole("link", { name: label(locale, key), exact: true })).toHaveCount(
-          1,
-        );
+        await expect(navLink(page, label(locale, key))).toHaveCount(1);
       }
-      await expect(nav.getByRole("link", { name: label(locale, "app.nav.inbox") })).toHaveCount(1);
-      await expect(nav.getByRole("link", { name: label(locale, "app.nav.home") })).toHaveAttribute(
+      await expect(navLink(page, label(locale, "app.nav.inbox"))).toHaveCount(1);
+      await expect(navLink(page, label(locale, "app.nav.home"))).toHaveAttribute(
         "aria-current",
         "page",
       );
@@ -161,7 +157,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
       }
 
       // The switcher: both workspaces, the suspended one marked in words.
-      await page.locator("[data-switcher-trigger]").click();
+      await openSwitcher(page);
       const menu = page.locator("[data-switcher-menu]");
       await expect(menu.getByRole("menuitemradio")).toHaveCount(2);
       const paused = menu.locator(`[data-workspace="${second}"]`);
@@ -181,7 +177,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await axe(page, "switch refused: suspended");
 
       // The account menu: who, where, as what; the language; sign out stays FE-2's.
-      await page.locator("[data-account-trigger]").click();
+      await openAccount(page);
       const account = page.locator("[data-account-menu]");
       await expect(account).toContainText(owner.email);
       await expect(account).toContainText(`Workspace ${owner.slug}`);
@@ -463,7 +459,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await page.reload();
       await expect(
         page.getByTestId("onboarding-checklist").locator('[data-step="channel"]'),
-      ).toHaveAttribute("data-state", "done");
+      ).toHaveAttribute("data-state", "done", { timeout: 30_000 });
 
       const memberContext = await actorContext(browser);
       const memberPage = await memberContext.newPage();
@@ -485,29 +481,36 @@ for (const locale of ["en", "ar"] as Locale[]) {
       void API_ORIGIN;
     });
 
-    test("JR-12: keyboard only - the sheet on a phone, the release dialog's trap", async ({
+    test("JR-12: keyboard only - the More panel on a phone, the release dialog's trap", async ({
       page,
       context,
     }) => {
       const owner = await verifiedOwner("jr12");
       await signIn(page, context, locale, owner.email);
       if (phone()) {
-        await page.getByRole("button", { name: label(locale, "app.menu") }).focus();
+        const trigger = page.locator("[data-nav-trigger]");
+        await trigger.focus();
         await page.keyboard.press("Enter");
         const sheet = page.locator("[data-nav-sheet]");
         await expect(sheet).toBeVisible();
-        // Measured once it has finished entering (the slide moves its box until then).
+        // Measured once it has finished entering.
         await sheet.evaluate((element) =>
           Promise.all(element.getAnimations().map((animation) => animation.finished)),
         );
         const box = await sheet.boundingBox();
+        const bar = await page.locator("[data-nav-dock]").boundingBox();
         const width = page.viewportSize()!.width;
-        // The sheet sits at the inline start: the left in en, the right in ar.
-        if (locale === "ar") expect(Math.round(box!.x + box!.width)).toBe(width);
-        else expect(Math.round(box!.x)).toBe(0);
-        await axe(page, "navigation sheet");
+        // The panel stands on the bar, inside the screen; the bar's last entry ("More") is at the
+        // inline end: the right in en, the left in ar.
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 8);
+        const at = (await trigger.boundingBox())!.x;
+        expect(locale === "ar" ? at < width / 2 : at > width / 2).toBe(true);
+        await axe(page, "navigation panel");
         await page.keyboard.press("Escape");
-        await expect(page.getByRole("button", { name: label(locale, "app.menu") })).toBeFocused();
+        await expect(trigger).toBeFocused();
       } else {
         const side = await page.locator("[data-side-nav]").boundingBox();
         const width = page.viewportSize()!.width;

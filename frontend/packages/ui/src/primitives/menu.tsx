@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import { DropdownMenu as MenuPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 
@@ -10,7 +10,15 @@ import { noPressWhileClosing } from "./closing";
 import { itemBase, popupSurface } from "./styles";
 
 export type MenuEntry =
-  | { type: "item"; key: string; label: ReactNode; onSelect?: () => void; disabled?: boolean }
+  | {
+      type: "item";
+      key: string;
+      label: ReactNode;
+      onSelect?: () => void;
+      disabled?: boolean;
+      icon?: LucideIcon;
+      iconName?: string;
+    }
   | { type: "separator"; key: string }
   | { type: "submenu"; key: string; label: ReactNode; items: MenuEntry[] };
 
@@ -43,6 +51,9 @@ function Entries({ items }: { items: MenuEntry[] }) {
             className={itemBase}
             {...(entry.onSelect ? { onSelect: entry.onSelect } : {})}
           >
+            {entry.icon ? (
+              <Icon icon={entry.icon} name={entry.iconName ?? "Icon"} size={16} />
+            ) : null}
             {entry.label}
           </MenuPrimitive.Item>
         );
@@ -56,6 +67,7 @@ export interface DropdownMenuProps {
   trigger: ReactNode;
   items: MenuEntry[];
   defaultOpen?: boolean;
+  align?: "start" | "end";
 }
 
 /**
@@ -63,15 +75,15 @@ export interface DropdownMenuProps {
  * trigger stays focusable inside it (axe aria-hidden-focus, serious). Non-modal keeps the
  * WAI-ARIA menu keyboard model; a click or focus outside closes the menu.
  */
-export function DropdownMenu({ trigger, items, defaultOpen }: DropdownMenuProps) {
+export function DropdownMenu({ trigger, items, defaultOpen, align = "start" }: DropdownMenuProps) {
   return (
     <MenuPrimitive.Root modal={false} {...(defaultOpen === undefined ? {} : { defaultOpen })}>
       <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
-          align="start"
-          sideOffset={4}
-          className={popupSurface}
+          align={align}
+          sideOffset={8}
+          className={cn(popupSurface, "min-w-menu")}
           {...noPressWhileClosing}
         >
           <Entries items={items} />

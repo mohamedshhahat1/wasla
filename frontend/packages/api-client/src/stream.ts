@@ -86,6 +86,11 @@ const defaultTimer: StreamTimer = {
 
 class TicketRefused extends Error {}
 
+/** Reads an answer nobody needs to its end: an unread body keeps its connection taken. */
+function discard(response: Response): void {
+  void response.text().catch(() => undefined);
+}
+
 /**
  * Opens the stream and keeps it open by itself. Returns `close()`, which stops everything (the
  * app calls it on sign-out and on a workspace switch - WK-01).
@@ -142,10 +147,12 @@ export function openEventStream(options: OpenEventStreamOptions): { close(): voi
     if (!token) throw new TicketRefused();
     let response = await ticket(token);
     if (response.status === 401) {
+      discard(response);
       token = await options.onUnauthenticated();
       if (!token) throw new TicketRefused();
       response = await ticket(token);
     }
+    if (!response.ok) discard(response);
     if (response.status === 401 || response.status === 403) throw new TicketRefused();
     if (!response.ok) throw new Error(`ticket ${response.status}`);
     const body = (await response.json()) as { ticket?: unknown };

@@ -186,7 +186,7 @@ export function ChannelsList() {
 
   return (
     <div className="flex flex-col gap-6" data-page="channels">
-      <div className="rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
+      <div className="flex flex-col gap-3">
         <PageHeader
           title={t("channels.title")}
           description={t("channels.line")}
@@ -207,7 +207,7 @@ export function ChannelsList() {
       {cap ? (
         <Card as="div" data-testid="capacity">
           <div className="flex flex-col gap-4">
-            <h2 id="capacity-title" className="m-0 text-lg font-semibold text-text">
+            <h2 id="capacity-title" className="m-0 text-lg font-bold text-text">
               {t("channels.capacity")}
             </h2>
             {cap.effective_limit !== null ? (
@@ -244,7 +244,7 @@ export function ChannelsList() {
       {cap?.reduction && !cap.reduction.resolved_at ? (
         <Card as="div" data-testid="reduction-notice">
           <div className="flex flex-col gap-3">
-            <h2 id="reduction-title" className="m-0 text-lg font-semibold text-text">
+            <h2 id="reduction-title" className="m-0 text-lg font-bold text-text">
               {t("channels.reductionTitle")}
             </h2>
             <p className="m-0 text-md text-text">
@@ -308,7 +308,7 @@ export function ChannelsList() {
       {released.length ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="released-title" className="m-0 text-lg font-semibold text-text">
+            <h2 id="released-title" className="m-0 text-lg font-bold text-text">
               {t("channels.released")}
             </h2>
             <button

@@ -109,7 +109,7 @@ function UsageScreen() {
     body = (
       <>
         <Card as="section" aria-labelledby="usage-limits">
-          <h2 id="usage-limits" className="m-0 mb-1 text-lg font-semibold text-text">
+          <h2 id="usage-limits" className="m-0 mb-1 text-lg font-bold text-text">
             {t("usage.title")}
           </h2>
           {period ? (
@@ -232,7 +232,7 @@ function CapacityScreen() {
         {capacityBody}
       </Card>
       <Card as="section" aria-labelledby="billing-topups">
-        <h2 id="billing-topups" className="m-0 mb-3 text-lg font-semibold text-text">
+        <h2 id="billing-topups" className="m-0 mb-3 text-lg font-bold text-text">
           {t("topups.title")}
         </h2>
         {topups.isError ? (
@@ -279,7 +279,7 @@ function CapacityScreen() {
       </Card>
       {owner ? (
         <Card as="section" aria-labelledby="billing-purchases">
-          <h2 id="billing-purchases" className="m-0 mb-3 text-lg font-semibold text-text">
+          <h2 id="billing-purchases" className="m-0 mb-3 text-lg font-bold text-text">
             {t("purchases.title")}
           </h2>
           {purchases.isError ? (

@@ -49,7 +49,7 @@ async function axe(page: Page, state: string): Promise<void> {
   expect(
     result.violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")
-      .map((v) => `${state}: ${v.id} ${v.help}`),
+      .map((v) => `${state}: ${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
   ).toEqual([]);
 }
 
@@ -157,7 +157,15 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await expect(row(page, open.id)).toBeVisible();
       await page.goForward();
       await expect(row(page, closed.id)).toBeVisible();
-      await page.getByRole("button", { name: label(locale, "app.inbox.status.all") }).click();
+      // Every status is one of "More filters" (ADR-206); the tabs hold the five daily views.
+      await page.locator("[data-inbox-filters]").click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: label(locale, "app.inbox.status.all"), exact: true })
+        .click();
+      await expect(page).toHaveURL(/status=all/);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       // Search by name: q never in the address bar, the history or any storage.
       await page.locator("[data-inbox-search]").fill("Laila");
       await expect(row(page, closed.id)).toBeVisible();
@@ -592,7 +600,10 @@ for (const locale of ["en", "ar"] as Locale[]) {
         timeout: ARRIVAL_BOUND_MS,
       });
       // Unread only.
-      await page.locator("[data-unread-toggle]").click();
+      await page
+        .getByRole("group", { name: label(locale, "app.inbox.look.tabs") })
+        .getByRole("button", { name: label(locale, "app.inbox.look.tabUnread") })
+        .click();
       await expect(page).toHaveURL(/unread=1/);
       await expect(row(page, conversation.id)).toBeVisible();
       expect(await kept(page)).not.toMatch(/three|Nour/);
@@ -644,15 +655,19 @@ test("IJ-10: requests only to the app and the API; a burst of frames is one refe
   await inbound(line, sender, text("first"));
   const conversation = await conversationOf(line.owner, sender);
   await expect(row(page, conversation.id)).toBeVisible({ timeout: ARRIVAL_BOUND_MS });
-  const before = seen.filter(
-    (entry) => entry.startsWith("GET") && /\/api\/v1\/conversations\?/.test(entry),
-  ).length;
+  // The list's own reads, and the one read behind the counts (ADR-206: a hundred rows).
+  const reads = (counts: boolean) =>
+    seen.filter(
+      (entry) =>
+        entry.startsWith("GET") &&
+        /\/api\/v1\/conversations\?/.test(entry) &&
+        /[?&]limit=100(&|$)/.test(entry) === counts,
+    ).length;
+  const before = { list: reads(false), counts: reads(true) };
   for (let index = 0; index < 5; index += 1) await inbound(line, sender, text(`burst ${index}`));
   await expect(row(page, conversation.id)).toContainText("burst 4", { timeout: ARRIVAL_BOUND_MS });
-  const after = seen.filter(
-    (entry) => entry.startsWith("GET") && /\/api\/v1\/conversations\?/.test(entry),
-  ).length;
-  expect(after - before).toBeLessThanOrEqual(5);
+  expect(reads(false) - before.list).toBeLessThanOrEqual(5);
+  expect(reads(true) - before.counts).toBeLessThanOrEqual(5);
   for (const entry of seen) {
     const url = entry.slice(entry.indexOf(" ") + 1);
     if (url.startsWith("blob:") || url.startsWith("data:")) continue;

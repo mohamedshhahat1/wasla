@@ -323,7 +323,7 @@ for (const { locale, dir } of DIRECTIONS) {
       const main = await box(page.locator("#main"));
       expect(rtl ? side.x > main.x : side.x < main.x).toBe(true);
     });
-    test(`AppShell ${dir}: on a phone the sheet opens with Enter, at the inline start; Escape returns focus`, async ({
+    test(`AppShell ${dir}: on a phone "More" opens with Enter, above the bottom bar; Escape returns focus`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -337,12 +337,44 @@ for (const { locale, dir } of DIRECTIONS) {
         Promise.all(element.getAnimations().map((animation) => animation.finished)),
       );
       const b = await box(sheet);
-      if (rtl) expect(Math.round(b.x + b.width)).toBe(390);
-      else expect(Math.round(b.x)).toBe(0);
+      const dock = await box(page.locator("[data-nav-dock]"));
+      const more = await box(trigger);
+      // "More" is the bar's last entry, so it sits at the inline end; its panel stays on the screen.
+      const first = await box(page.locator("[data-nav-dock]").getByRole("link").first());
+      expect(rtl ? more.x < first.x : more.x > first.x).toBe(true);
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(390);
+      expect(b.y + b.height).toBeLessThanOrEqual(dock.y + 8);
       await expect(sheet.getByRole("link").first()).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(sheet).toHaveCount(0);
       await expect(trigger).toBeFocused();
+    });
+    test(`AppShell ${dir}: on a phone the keyboard's focus never stays under the bottom bar`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openStory(page, "composites-app--shell", locale);
+      const dock = await box(page.locator("[data-nav-dock]"));
+      // A small control right behind the bar, on a page long enough to scroll.
+      await page.locator("#main").evaluate((main, y) => {
+        const field = document.createElement("input");
+        field.id = "behind";
+        field.style.cssText = `position:absolute;top:${y}px;inset-inline-start:40px;width:16px;height:16px`;
+        const room = document.createElement("div");
+        room.style.height = "2000px";
+        main.append(field, room);
+      }, dock.y + 20);
+      await page.keyboard.press("Tab");
+      await page
+        .locator("#behind")
+        .evaluate((field: HTMLElement) => field.focus({ preventScroll: true }));
+      await expect
+        .poll(async () => {
+          const field = await box(page.locator("#behind"));
+          return field.y + field.height <= dock.y;
+        })
+        .toBe(true);
     });
     test(`Dialog ${dir}: the close button sits at the inline end of the title`, async ({
       page,

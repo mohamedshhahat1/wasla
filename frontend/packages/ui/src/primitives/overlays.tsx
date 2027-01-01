@@ -35,6 +35,9 @@ export interface PopoverProps {
   /** Controlled use (FE-3: the account menu closes before its confirmation dialog opens). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  align?: "start" | "center" | "end";
+  /** `menu`: a narrow panel of entries; `notices`: a list under its own title. */
+  panel?: "text" | "menu" | "notices";
 }
 
 export function Popover({
@@ -46,6 +49,8 @@ export function Popover({
   defaultOpen,
   open,
   onOpenChange,
+  align = "start",
+  panel = "text",
 }: PopoverProps) {
   return (
     <PopoverPrimitive.Root
@@ -57,10 +62,18 @@ export function Popover({
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           side={physicalSide(side, dir)}
-          align="start"
-          sideOffset={6}
+          align={align}
+          // A menu opened from a panel's row meets the row above it: no sliver of it left to press.
+          sideOffset={panel === "menu" ? 4 : 8}
+          collisionPadding={8}
           aria-label={label}
-          className={cn(popupSurface, "max-w-prose p-5")}
+          className={cn(
+            popupSurface,
+            "wasla-scroll max-h-(--radix-popover-content-available-height) overflow-y-auto",
+            panel === "text" && "max-w-prose p-5",
+            panel === "menu" && "w-form max-w-notices p-3",
+            panel === "notices" && "w-screen max-w-notices p-3",
+          )}
           {...noPressWhileClosing}
         >
           {children}

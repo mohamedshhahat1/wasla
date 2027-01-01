@@ -173,12 +173,12 @@ function CurrentPlan({
   const tone = word === "pastDue" ? "danger" : word === "cancelling" ? "warning" : "neutral";
   return (
     <Card as="section" aria-labelledby="billing-current">
-      <h2 id="billing-current" className="m-0 mb-3 text-lg font-semibold text-text">
+      <h2 id="billing-current" className="m-0 mb-3 text-lg font-bold text-text">
         {t("current.title")}
       </h2>
       {subscription ? (
         <div className="flex flex-col gap-2" data-current-plan={subscription.plan.code}>
-          <p className="m-0 flex flex-wrap items-center gap-3 text-xl font-semibold text-text">
+          <p className="m-0 flex flex-wrap items-center gap-3 text-xl font-bold text-text">
             <bdi>{subscription.plan.name}</bdi>
             <span data-subscription-status={word}>
               <Badge tone={tone}>{status}</Badge>
@@ -227,7 +227,7 @@ function OwedPayments({ owed }: { owed: components["schemas"]["PaymentRequiredRe
   const busy = start.isPending || start.isSuccess;
   return (
     <Card as="section" aria-labelledby="billing-owed" data-owed="">
-      <h2 id="billing-owed" className="m-0 mb-3 text-lg font-semibold text-text">
+      <h2 id="billing-owed" className="m-0 mb-3 text-lg font-bold text-text">
         {t("owed.title")}
       </h2>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -311,7 +311,7 @@ function PlanList({ subscription, plans }: { subscription: Subscription | null; 
 
   return (
     <Card as="section" aria-labelledby="billing-plans">
-      <h2 id="billing-plans" className="m-0 mb-4 text-lg font-semibold text-text">
+      <h2 id="billing-plans" className="m-0 mb-4 text-lg font-bold text-text">
         {t("plans.title")}
       </h2>
       <ul
@@ -337,7 +337,7 @@ function PlanList({ subscription, plans }: { subscription: Subscription | null; 
               data-plan={plan.code}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="m-0 text-lg font-semibold text-text">
+                <h3 className="m-0 text-lg font-bold text-text">
                   <bdi>{plan.name}</bdi>
                 </h3>
                 {plan.is_custom ? <Badge tone="neutral">{t("plans.madeForYou")}</Badge> : null}
@@ -637,10 +637,10 @@ function OpenOffer({ offer }: { offer: Offer }) {
   const busy = payment.start.isPending || payment.start.isSuccess;
   return (
     <Card as="section" aria-labelledby="billing-offer" data-offer={offer.id}>
-      <h2 id="billing-offer" className="m-0 mb-3 text-lg font-semibold text-text">
+      <h2 id="billing-offer" className="m-0 mb-3 text-lg font-bold text-text">
         {t("offer.title")}
       </h2>
-      <p className="m-0 text-xl font-semibold text-text">
+      <p className="m-0 text-xl font-bold text-text">
         <bdi>{offer.name}</bdi>
       </p>
       <p className="m-0 mt-1 text-md text-text tabular-nums">
@@ -733,7 +733,7 @@ function OfferHistory({ offers }: { offers: Offer[] }) {
   if (!past.length) return null;
   return (
     <Card as="section" aria-labelledby="billing-offers-past" data-offer-history="">
-      <h2 id="billing-offers-past" className="m-0 mb-3 text-lg font-semibold text-text">
+      <h2 id="billing-offers-past" className="m-0 mb-3 text-lg font-bold text-text">
         {t("offer.past")}
       </h2>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">

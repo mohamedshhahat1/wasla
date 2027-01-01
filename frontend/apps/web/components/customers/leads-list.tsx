@@ -8,6 +8,7 @@
  * never sent and no strip is drawn.
  */
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Target, Trophy, UserRoundX, UsersRound } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -19,10 +20,12 @@ import {
   EmptyState,
   ErrorState,
   FilterBar,
-  Input,
+  Icon,
   LeadRow,
   PageHeader,
   RecordList,
+  SearchField,
+  SegmentedControl,
   Select,
   StatCard,
 } from "@wasla/ui";
@@ -195,6 +198,16 @@ export function LeadsList() {
       <Card as="div" data-leads-list="">
         <RecordList
           label={t("leads.listLabel")}
+          layout="leads"
+          columns={[
+            t("table.leadName"),
+            t("leads.statusFilter"),
+            t("facts.score"),
+            t("facts.owner"),
+            t("facts.budget"),
+            t("facts.source"),
+            t("table.lastActivity"),
+          ]}
           busy={list.isFetchingNextPage}
           footer={
             list.hasNextPage ? (
@@ -233,6 +246,7 @@ export function LeadsList() {
   }
 
   const stats = statistics.data;
+  const byStatus = stats ? (stats.by_status as Record<string, number>) : null;
   return (
     <div className="flex flex-col gap-6" data-screen="leads">
       <PageHeader
@@ -240,6 +254,7 @@ export function LeadsList() {
         description={t("leads.description")}
         actions={
           <Button variant="primary" onClick={() => setCreating(true)} data-new-lead="">
+            <Icon icon={Target} name="Target" size={16} />
             {t("create.open")}
           </Button>
         }
@@ -251,89 +266,70 @@ export function LeadsList() {
           className="grid grid-cols-2 gap-4 lg:grid-cols-4"
           data-lead-statistics=""
         >
-          <StatCard label={t("stats.total")} value={number(stats.total)} testId="stat-total" />
-          <StatCard label={t("stats.open")} value={number(stats.open_leads)} testId="stat-open" />
+          <StatCard
+            label={t("stats.total")}
+            icon={UsersRound}
+            iconName="UsersRound"
+            value={number(stats.total)}
+            testId="stat-total"
+          />
+          <StatCard
+            label={t("stats.open")}
+            icon={Target}
+            iconName="Target"
+            value={number(stats.open_leads)}
+            testId="stat-open"
+          />
           <StatCard
             label={t("stats.unassigned")}
+            icon={UserRoundX}
+            iconName="UserRoundX"
             value={number(stats.unassigned)}
             testId="stat-unassigned"
           />
           <StatCard
             label={t("stats.won")}
+            icon={Trophy}
+            iconName="Trophy"
             value={number(Number((stats.by_status as Record<string, number>).won ?? 0))}
             testId="stat-won"
           />
         </div>
       ) : null}
       <FilterBar label={t("filters")}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-1">
-            <label htmlFor={`${id}-search`} className="text-sm font-medium text-text">
-              {t("leads.searchLabel")}
-            </label>
-            <Input
-              id={`${id}-search`}
-              type="search"
-              value={typed}
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => setTyped(event.target.value)}
-              aria-describedby={termCheck.kind === "too-long" ? `${id}-search-hint` : undefined}
-              data-customers-search=""
-            />
-            {termCheck.kind === "too-long" ? (
-              <p id={`${id}-search-hint`} className="m-0 text-sm text-text-muted">
-                {t("searchTooLong", { max: number(LEAD_SEARCH_MAX) })}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor={`${id}-tag`} className="text-sm font-medium text-text">
-              {t("leads.tagLabel")}
-            </label>
-            <Input
-              id={`${id}-tag`}
-              value={typedTag}
-              autoComplete="off"
-              spellCheck={false}
-              dir="auto"
-              onChange={(event) => setTypedTag(event.target.value)}
-              aria-describedby={tagCheck.kind === "too-long" ? `${id}-tag-hint` : undefined}
-              data-leads-tag=""
-            />
-            {tagCheck.kind === "too-long" ? (
-              <p id={`${id}-tag-hint`} className="m-0 text-sm text-text-muted">
-                {t("searchTooLong", { max: number(LEAD_TAG_MAX) })}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1">
-            <span id={`${id}-status`} className="text-sm font-medium text-text">
-              {t("leads.statusFilter")}
-            </span>
-            <Select
-              aria-labelledby={`${id}-status`}
-              value={view.status ?? ANY}
-              options={[
-                { value: ANY, label: t("leads.anyStatus") },
-                ...LEAD_STATUSES.map((status) => ({
-                  value: status,
-                  label: t(`leadStatus.${status}`),
-                })),
-              ]}
-              onValueChange={(value) =>
-                go({ ...view, status: value === ANY ? null : (value as LeadsView["status"]) })
-              }
-              data-filter="status"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span id={`${id}-source`} className="text-sm font-medium text-text">
+        <SearchField
+          id={`${id}-search`}
+          label={t("leads.searchLabel")}
+          value={typed}
+          onChange={setTyped}
+          clearLabel={t("clearSearch")}
+          describedBy={termCheck.kind === "too-long" ? `${id}-search-hint` : undefined}
+          className="basis-search bg-surface shadow-sm"
+          data-customers-search=""
+        />
+        <SegmentedControl
+          raised
+          label={t("leads.statusFilter")}
+          value={view.status ?? ANY}
+          onChange={(value) =>
+            go({ ...view, status: value === ANY ? null : (value as LeadsView["status"]) })
+          }
+          options={[
+            { value: ANY, label: t("leads.anyStatus") },
+            ...LEAD_STATUSES.map((status) => ({
+              value: status,
+              label: t(`leadStatus.${status}`),
+              count: byStatus ? number(Number(byStatus[status] ?? 0)) : null,
+            })),
+          ]}
+        />
+        <div className="flex basis-full flex-wrap items-center gap-3">
+          <div className="w-menu">
+            <span id={`${id}-source`} className="sr-only">
               {t("leads.sourceFilter")}
             </span>
             <Select
+              pill
               aria-labelledby={`${id}-source`}
               value={view.source ?? ANY}
               options={[
@@ -349,11 +345,12 @@ export function LeadsList() {
               data-filter="source"
             />
           </div>
-          <div className="flex flex-col gap-1">
-            <span id={`${id}-assignee`} className="text-sm font-medium text-text">
+          <div className="w-menu">
+            <span id={`${id}-assignee`} className="sr-only">
               {t("leads.assigneeFilter")}
             </span>
             <Select
+              pill
               aria-labelledby={`${id}-assignee`}
               value={view.assignee ?? ANY}
               options={[
@@ -365,13 +362,31 @@ export function LeadsList() {
               onValueChange={(value) => go({ ...view, assignee: value === ANY ? null : value })}
             />
           </div>
-        </div>
-        {filtered ? (
-          <div className="flex justify-start">
+          <SearchField
+            id={`${id}-tag`}
+            label={t("leads.tagLabel")}
+            value={typedTag}
+            onChange={setTypedTag}
+            clearLabel={t("clearSearch")}
+            describedBy={tagCheck.kind === "too-long" ? `${id}-tag-hint` : undefined}
+            className="max-w-menu bg-surface"
+            data-leads-tag=""
+          />
+          {filtered ? (
             <Button variant="ghost" onClick={clearFilters}>
               {t("leads.clearFilters")}
             </Button>
-          </div>
+          ) : null}
+        </div>
+        {termCheck.kind === "too-long" ? (
+          <p id={`${id}-search-hint`} className="m-0 basis-full text-sm text-text-muted">
+            {t("searchTooLong", { max: number(LEAD_SEARCH_MAX) })}
+          </p>
+        ) : null}
+        {tagCheck.kind === "too-long" ? (
+          <p id={`${id}-tag-hint`} className="m-0 basis-full text-sm text-text-muted">
+            {t("searchTooLong", { max: number(LEAD_TAG_MAX) })}
+          </p>
         ) : null}
       </FilterBar>
       {body}

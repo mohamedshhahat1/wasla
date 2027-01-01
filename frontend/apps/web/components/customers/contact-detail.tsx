@@ -334,7 +334,7 @@ export function ContactDetail({ id }: { id: string }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <Card as="section" aria-labelledby={`${headingId}-who`} data-section="identities">
-            <h2 id={`${headingId}-who`} className="m-0 mb-4 text-xl font-semibold text-text">
+            <h2 id={`${headingId}-who`} className="m-0 mb-4 text-xl font-bold text-text">
               {t("contact.identities")}
             </h2>
             <IdentityList
@@ -362,7 +362,7 @@ export function ContactDetail({ id }: { id: string }) {
           </Card>
 
           <Card as="section" aria-labelledby={`${headingId}-consent`} data-section="consent">
-            <h2 id={`${headingId}-consent`} className="m-0 mb-4 text-xl font-semibold text-text">
+            <h2 id={`${headingId}-consent`} className="m-0 mb-4 text-xl font-bold text-text">
               {t("consent.title")}
             </h2>
             <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -443,7 +443,7 @@ export function ContactDetail({ id }: { id: string }) {
 
         <div className="flex flex-col gap-6">
           <Card as="section" aria-labelledby={`${headingId}-conv`} data-section="conversations">
-            <h2 id={`${headingId}-conv`} className="m-0 mb-4 text-xl font-semibold text-text">
+            <h2 id={`${headingId}-conv`} className="m-0 mb-4 text-xl font-bold text-text">
               {t("contact.conversations")}
             </h2>
             {conversationRows.length ? (
@@ -488,7 +488,7 @@ export function ContactDetail({ id }: { id: string }) {
 
           <Card as="section" aria-labelledby={`${headingId}-leads`} data-section="leads">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id={`${headingId}-leads`} className="m-0 text-xl font-semibold text-text">
+              <h2 id={`${headingId}-leads`} className="m-0 text-xl font-bold text-text">
                 {t("contact.leads")}
               </h2>
               {leads.isSuccess && !hasOpenLead ? (

@@ -8194,7 +8194,7 @@ assert the new codes. A client that switched on `not_found` for a removed member
 
 ## ADR-195 — The Transitive Licence Policy; The Blue Design Language In Three Colour Roles; Motion; The Four Design Skills (FE-RD)
 
-**Status.** Accepted, 2026-11-12 (FE-RD, frontend half; report FE_BLUE_REDESIGN.md). Follows ADR-192 (FE-1's design
+**Status.** Accepted, 2026-11-12 (FE-RD, frontend half; report FE_BLUE_REDESIGN.md). Its design rules (items 2-5) are replaced by ADR-206 (2026-11-15); its licence policy stands. Follows ADR-192 (FE-1's design
 system) and ADR-193 (FE-2); FEB-07 is ADR-194.
 
 **Context.** On 2026-11-12 the owner accepted FE-2's licence proposal (FEF-06) and asked for the existing pages and
@@ -8727,3 +8727,75 @@ data would leave for a new processor); scraping every series from every replica 
 **Consequences.** No migration and no change to the API's operations or schemas. Google sign-in can finish without a
 password, so for staff it is a weaker confirmation than the password. Nothing alerts on browser errors yet. Branch and
 tag protection and production reviewers are GitHub settings the owner still has to turn on.
+
+## ADR-206 — The Tend Look, Licensed: Greens Turned Blue, The Dark Sidebar Frame, Dark Theme, Colour Roles Re-measured
+
+**Status.** Accepted, 2026-11-15 (the owner's decisions of 2026-11-15), resumed 2026-12-31 on the code of ADR-204: tokens,
+fonts, primitives, the app frame, and Home and the inbox as the sample the owner reviews first. **Replaces ADR-195's design rules** (its palette, the 60 / 30 / 10 bands, the type and motion
+limits, the dark top band and the blue footer) and the rules of `frontend/packages/ui/DESIGN.md` written under it.
+ADR-195's licence policy (LC-01..LC-07) stands unchanged. ADR-196's shell behaviour and ADR-198's inbox keep their
+structure and draw in the new tokens.
+
+**Context.** The owner wants the customer app and the console to look exactly like the Tend admin template
+(codeandchill.store, demo `demo.codeandchill.store/tend`), with every green turned to the matching blue.
+
+**Decision.**
+
+1. *The licence.* The owner bought the Tend template licence on 2026-11-15. All of Wasla's code is written in this
+   repository; the template's CSS, JavaScript, markup, images and icons are never copied in. What is taken is the design
+   (layout, type, shape, depth, motion), read from the live demo and, for item 8, from the source of the
+   owner's local demo project (its arrangement and measurements; no code was copied). The purchase is the owner's record; no template file
+   enters `frontend/` or the licence check (`licence-policy.json` covers packages, and none is added from the template).
+2. *Colours.* Each template colour keeps its lightness and contrast and moves to Wasla's hue (OKLCH h ≈ 259; HSL
+   205-225, which `tokens.test.ts` holds). Saturated colours keep their relative chroma, near-neutrals their absolute
+   chroma. The table is in DESIGN.md: canvas #EEF1F5, cards #FBFCFD, text #0E1E39, muted #556681, primary #094AA3,
+   sidebar #0C264D, the current-entry pill #D0E2FE, charts #2F74D6 / #7CA8ED, the template's sky category → cyan
+   #08A1BB. The template's green action buttons carried white text at 3.09:1; Wasla's `action` is #1C5FC2 (6.06:1).
+   Green stays only where it means OK (status `success`; the live dot). The WhatsApp logo is drawn in white or the text
+   colour, never blue (Meta's brand rules).
+3. *Dark theme.* The template's dark values, turned blue, redefine the same roles under `[data-theme="dark"]`. In the two
+   apps the theme follows `prefers-color-scheme` until the viewer chooses with the top bar's switch; the choice lives in
+   `packages/session/src/preferences-storage.ts` (the path already allow-listed for preferences in
+   `STORAGE_ALLOW_FILES`; key `wasla.theme`, never a token) and is applied after hydration. The marketing site stays
+   light. A unit test holds the system block equal to the chosen block; every dark role pair meets WCAG.
+4. *Type.* Geist (variable) for Latin, IBM Plex Sans Arabic (400-700) for Arabic, both self-hosted OFL-1.1 (fontsource);
+   base 14px; sizes 11.5-36px; weights 400-900; uppercase section labels through one ui class (`.wasla-label`),
+   upper-cased by CSS under the page's `lang`, so Turkish gets İ. `check-files` allows `text-transform: uppercase` in the
+   ui package only; the `uppercase` utility stays banned in apps.
+5. *Shape, depth, motion.* Cards 22px, tiles 16, fields 12, the navigation entry 14, controls pills; a hairline shadow
+   plus a long soft one; the template's ease cubic-bezier(0.2, 0.8, 0.2, 1); on load the page's blocks fade up one after
+   another (520 ms, 60 ms apart). Under reduced motion every duration is 0 and nothing animates. Accessibility scans wait
+   for finite animations before they read contrast.
+6. *The frame.* The dark sidebar (248px) with the wordmark, an uppercase section label, the navigation whose current
+   entry sits on a light-blue pill that slides, and a status card at the bottom; a top bar floating on the canvas with
+   the search, the clock with the live state, the theme switch, the notices and "New"; the workspace switcher sits under
+   the wordmark and the account at the sidebar's foot; no dark top band; no blue footer (a quiet line). From 768 to
+   1023px the sidebar is a 76px icon rail; on a phone it is a floating bottom bar of four entries and "More". The
+   console keeps its own sidebar blue.
+7. *Colour roles in CI.* `tokens.roles.json` gains a `data` role (chart and category colours). The measurement keeps
+   its method (nearest token in OKLab) and its per-screen limits (dominant ≥ 45, accent ≤ 15, status ≤ 3, text / other ≤
+   25); the averages are checked per width against bands measured on the new design instead of 60 / 30 / 10, which this
+   design does not aim at. Measured again on item 8's arrangement, 2026-12-31 (en and ar; 77 screens at 1280, 73 at
+   390): 1280 72.6 / 25.3 / 1.5, 390 72.8 / 23.4 / 2.5; bands 1280 dominant 65-80, secondary 18-32, accent 1-6; 390
+   dominant 65-80, secondary 16-30, accent 1-6 (the first measurement, 2026-11-16, had 66.9 / 31.0 / 2.0 and 69.7 /
+   27.3 / 2.7). The touch-target check compares the phone's floating bar with itself only: what lies under it depends on
+   the scroll, not on the layout.
+
+8. *The template's arrangement too (the owner, 2026-12-31, second decision of the day; it replaces "Wasla's own arrangement
+   stays").* The owner reviewed the first sample and asked for the demo's interface exactly, phone and tablet included;
+   what the demo lacks and Wasla has keeps its place in the same style, and what the demo has and Wasla lacked is added.
+   Every figure is Wasla's own data; nothing is invented to fill a card. Added: a workspace-wide search (Ctrl K), a
+   "New" menu, a notices panel, the connection card, Home as "today" (greeting, four figures, the lead stages as a board
+   whose buttons move a lead, who waits for an answer, usage, a message chart, unowned leads, agents, activity - the
+   owner's and administrators' panels are never requested for a member), the inbox's figures, counted tabs and
+   waiting list, and customers and leads as tables from 1024px. The API and the permissions are unchanged. Avatars are
+   five quiet `data` tints picked from the name, hidden from screen readers because the name is beside them.
+
+**Rejected.** Copying the template's stylesheet (licence terms and our token rule); a pure hue rotation at equal chroma
+(the deep blues came out slate); keeping the template's 3.09:1 green-on-white buttons; dark mode stored in a cookie or
+applied before paint by an inline script (the CSP's nonce path for one preference is not worth it; system users never
+flash); a blue WhatsApp logo.
+
+**Consequences.** Every screen restyles through the tokens and components; the marketing site takes the new fonts and
+colours (light only). No screen opens on a grey heading band any more. The inbox's counts and waiting list come from one read of a
+hundred open conversations, refreshed at most every two seconds while messages arrive.

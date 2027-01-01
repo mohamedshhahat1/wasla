@@ -57,3 +57,12 @@ export function createBrowserSession() {
   const coordinator = new RefreshCoordinator({ holder, locks: navigator.locks, channel });
   return { holder, channel, coordinator };
 }
+export {
+  applyThemeChoice,
+  effectiveTheme,
+  readThemeChoice,
+  THEME_KEY,
+  writeThemeChoice,
+  clearThemeChoice,
+  type ThemeChoice,
+} from "../preferences-storage";

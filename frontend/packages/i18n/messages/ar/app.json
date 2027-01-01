@@ -5,6 +5,7 @@
   },
   "menu": "القائمة",
   "navLabel": "التنقل الرئيسي",
+  "navSection": "مساحة العمل",
   "nav": {
     "home": "الرئيسية",
     "channels": "القنوات",
@@ -41,7 +42,8 @@
     "openedElsewhere": "فُتحت مساحة العمل هذه في علامة تبويب أو جهاز آخر. توقفت التحديثات المباشرة هنا.",
     "reconnectHere": "أعد الاتصال هنا",
     "tooMany": "هناك نوافذ مباشرة كثيرة مفتوحة لهذا الحساب. أغلق إحداها وحاول مجددًا.",
-    "tryAgain": "حاول مجددًا"
+    "tryAgain": "حاول مجددًا",
+    "detail": "تظهر الرسائل الجديدة فور وصولها"
   },
   "gates": {
     "region": "تنبيهات مساحة العمل",
@@ -523,6 +525,21 @@
       "showOriginal": "عرض النص الأصلي",
       "revoked": "حُذفت هذه الرسالة",
       "placeholder": "وسائط من قبل الربط"
+    },
+    "look": {
+      "statUnread": "غير مقروءة",
+      "statWaiting": "بانتظار ردّنا",
+      "statMine": "لي",
+      "statOpen": "مفتوحة",
+      "tabUnread": "غير مقروءة",
+      "tabMine": "لي",
+      "tabUnassigned": "غير مسندة",
+      "tabs": "عرض",
+      "more": "فلاتر أخرى",
+      "searchPlaceholder": "ابحث بالاسم أو الرقم",
+      "pickBody": "تُرسل الردود من رقمك المتصل، وفريقك يرى الوارد نفسه.",
+      "waitingNote": "رسائل العملاء غير المقروءة، الأحدث أولًا.",
+      "arrows": "للتنقل في القائمة"
     }
   },
   "customers": {
@@ -755,6 +772,14 @@
         "tags": "الوسوم",
         "custom_fields": "تفاصيل أخرى"
       }
+    },
+    "table": {
+      "customer": "العميل",
+      "lead": "العميل المحتمل",
+      "consent": "الرسائل",
+      "lastMessage": "آخر رسالة",
+      "leadName": "العميل المحتمل",
+      "lastActivity": "آخر نشاط"
     }
   },
   "homeWarnings": {
@@ -1191,7 +1216,9 @@
     "invitedByGone": "دعاه حساب تم إغلاقه",
     "sentAt": "أُرسلت {time}",
     "billingLink": "عرض الخطط",
-    "askOwnerPlan": "اطلب من مالك مساحة العمل تغيير الخطة."
+    "askOwnerPlan": "اطلب من مالك مساحة العمل تغيير الخطة.",
+    "joinedAt": "انضم {time}",
+    "leftAt": "غادر {time}"
   },
   "settings": {
     "nav": {
@@ -1704,5 +1731,75 @@
       "PARTNER_APP_UNINSTALLED": "أُزيلت وصلة من حساب Meta الخاص بالشركة.",
       "unknown": "فصلت Meta هذا الرقم."
     }
+  },
+  "theme": {
+    "dark": "المظهر الداكن",
+    "label": "المظهر",
+    "lightChoice": "فاتح",
+    "darkChoice": "داكن",
+    "systemChoice": "حسب النظام"
+  },
+  "frame": {
+    "connected": "واتساب متصل",
+    "notConnected": "لا يوجد رقم متصل",
+    "connectHint": "اربط واتساب للبدء",
+    "numbers": "{count, plural, zero {لا أرقام} one {رقم واحد} two {رقمان} few {# أرقام} many {# رقمًا} other {# رقم}}",
+    "notices": "الإشعارات",
+    "openInbox": "فتح الوارد",
+    "nothingWaiting": "لا شيء ينتظر. كل الرسائل مقروءة.",
+    "loading": "جارٍ التحميل…",
+    "loadError": "تعذّر التحميل.",
+    "new": "جديد",
+    "newLead": "عميل محتمل جديد",
+    "newInvite": "دعوة زميل",
+    "newChannel": "ربط قناة",
+    "newAgent": "وكيل ذكاء اصطناعي",
+    "newKnowledge": "إضافة معرفة",
+    "more": "المزيد",
+    "search": "ابحث عن عميل أو محادثة أو صفحة…",
+    "searchTitle": "بحث",
+    "searching": "جارٍ البحث…",
+    "searchEmpty": "لا توجد نتائج.",
+    "pages": "الصفحات",
+    "conversations": "المحادثات"
+  },
+  "dash": {
+    "morning": "صباح الخير، <name></name>",
+    "afternoon": "مساء الخير، <name></name>",
+    "evening": "مساء الخير، <name></name>",
+    "unread": "رسائل غير مقروءة",
+    "unreadIn": "{count, plural, zero {لا محادثات} one {محادثة واحدة} two {محادثتان} few {# محادثات} many {# محادثة} other {# محادثة}}",
+    "allRead": "كلها مقروءة",
+    "mine": "مسندة إليك",
+    "openLeads": "عملاء محتملون مفتوحون",
+    "board": "مراحل العملاء المحتملين",
+    "boardLink": "فتح العملاء المحتملين",
+    "boardEmpty": "لا أحد هنا",
+    "boardMore": "+{count} آخرون",
+    "boardAll": "عرض الكل",
+    "moveFailed": "تعذّر نقل العميل المحتمل. حاول مرة أخرى.",
+    "whatsapp": "بانتظار ردّنا",
+    "waitingCount": "{count} غير مقروءة",
+    "waitingNone": "لا شيء ينتظر ردّك.",
+    "usageTitle": "الاستخدام هذه الفترة",
+    "usageLine": "رسالة مستلمة",
+    "chart": "الرسائل",
+    "chartLine": "رسالة في آخر {days} يومًا",
+    "range": "الفترة",
+    "days14": "أسبوعان",
+    "days30": "30 يومًا",
+    "day": "اليوم",
+    "received": "مستلمة",
+    "sent": "مرسلة",
+    "ownerless": "عملاء محتملون بلا مسؤول",
+    "ownerlessNone": "لكل عميل محتمل مفتوح مسؤول.",
+    "agents": "وكلاء الذكاء الاصطناعي",
+    "agentsNone": "لا يوجد وكيل بعد.",
+    "answers": "يردّ على العملاء",
+    "activity": "نشاط الفريق",
+    "activityLink": "فتح سجل النشاط",
+    "activityNone": "لا شيء بعد.",
+    "open": "فتح",
+    "totalLeads": "من {count} إجمالًا"
   }
 }

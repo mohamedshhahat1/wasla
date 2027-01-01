@@ -45,7 +45,7 @@ export function LanguageSwitcher({
             form.submit();
           });
       }}
-      className="flex flex-wrap gap-1 rounded-lg bg-surface p-1"
+      className="flex flex-wrap gap-1 rounded-full border border-border bg-surface-raised p-1 shadow-sm"
     >
       <input type="hidden" name="next" value={pathname} />
       {LOCALES.map((locale) => (

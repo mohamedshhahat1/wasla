@@ -1,20 +1,13 @@
 {
-  "_comment": "Every colour token in tokens.css has exactly one role (PA-03). The raw scale is 'scale': it is read only by the role tokens. measure-colour-roles.mjs classifies pixels by these roles.",
-  "scale": [
-    "color-blue-50",
-    "color-blue-100",
-    "color-blue-200",
-    "color-blue-300",
-    "color-blue-400",
-    "color-blue-500",
-    "color-blue-600",
-    "color-blue-700",
-    "color-blue-800",
-    "color-blue-900",
-    "color-blue-950",
-    "color-white"
+  "_comment": "Every colour token in tokens.css has exactly one role (PA-03, ADR-206). measure-colour-roles.mjs classifies the pixels of a screenshot by these roles; 'data' is chart series and categories.",
+  "dominant": [
+    "color-canvas",
+    "color-glow-start",
+    "color-glow-end",
+    "color-surface",
+    "color-surface-raised",
+    "color-surface-sunken"
   ],
-  "dominant": ["color-surface", "color-surface-raised", "color-canvas", "color-surface-sunken"],
   "secondary": [
     "color-secondary-subtle",
     "color-border",
@@ -22,6 +15,7 @@
     "color-brand",
     "color-console",
     "color-console-hover",
+    "color-side-pill",
     "color-selection",
     "color-info-subtle"
   ],
@@ -29,6 +23,8 @@
     "color-primary",
     "color-primary-hover",
     "color-primary-pressed",
+    "color-action",
+    "color-action-hover",
     "color-focus",
     "color-focus-inverse",
     "color-info"
@@ -36,10 +32,13 @@
   "text": [
     "color-text",
     "color-text-muted",
+    "color-text-faint",
     "color-text-inverse",
     "color-on-brand",
     "color-on-brand-muted",
+    "color-on-side-pill",
     "color-on-primary",
+    "color-on-action",
     "color-scrim"
   ],
   "status": [
@@ -48,6 +47,22 @@
     "color-warning",
     "color-warning-subtle",
     "color-success",
+    "color-success-on-brand",
     "color-success-subtle"
+  ],
+  "data": [
+    "color-chart-1",
+    "color-chart-2",
+    "color-data-cyan",
+    "color-data-lilac",
+    "color-data-apricot",
+    "color-data-coral",
+    "color-data-sand",
+    "color-data-tick",
+    "color-avatar-blue",
+    "color-avatar-sand",
+    "color-avatar-peach",
+    "color-avatar-lilac",
+    "color-avatar-cyan"
   ]
 }

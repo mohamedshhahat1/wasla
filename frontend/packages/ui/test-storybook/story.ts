@@ -32,4 +32,14 @@ export async function openStory(page: Page, id: string, locale: Locale): Promise
     locale === "ar" ? "rtl" : "ltr",
   );
   await page.evaluate(() => document.fonts.ready);
+  // ADR-206: the shell's blocks fade up on load; scans and screenshots read the settled page.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  );
 }

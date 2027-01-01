@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { messagesFor } from "@wasla/i18n";
 
 import { AccountPage } from "../components/account/account-page";
+import { LeadBoard } from "../components/app/home-panels";
 import { VerifyForm } from "../components/auth/verify-form";
 import { PlanPage } from "../components/billing/plan-page";
 import { LeadDetail } from "../components/customers/lead-detail";
@@ -130,6 +131,22 @@ const LEAD = {
 };
 
 describe("pressed twice before the page could say it was busy", () => {
+  it("moves a lead on Home's board once, and names the stage the board shows (LD-03)", async () => {
+    const MOVE = "POST /api/v1/leads/{lead_id}/status";
+    const bodies: unknown[] = [];
+    api.routes["GET /api/v1/leads"] = ({ query }) =>
+      page((query["status"] as string[])[0] === "new" ? [LEAD] : []);
+    api.routes[MOVE] = ({ body }) => {
+      bodies.push(body);
+      return { ...LEAD, status: "contacted", next_statuses: ["qualified"] };
+    };
+    api.hold(MOVE);
+    await open(<LeadBoard />);
+    await pressTwice(() => button(/: Test Lead$/));
+    await api.landLatestFirst();
+    expect(bodies).toEqual([{ status: "contacted", expected_status: "new" }]);
+  });
+
   it("adds a note once", async () => {
     const ADD = "POST /api/v1/leads/{lead_id}/notes";
     api.routes["GET /api/v1/leads/{lead_id}"] = () => LEAD;

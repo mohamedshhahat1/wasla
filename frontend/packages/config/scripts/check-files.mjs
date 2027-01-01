@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The checks ESLint cannot make because the files are not JavaScript (WSP-04):
- *   CSS   no physical left/right properties, no text-transform: uppercase, and - in the apps -
+ *   CSS   no physical left/right properties, no text-transform: uppercase outside the ui package
+ *         (ADR-206: its one section-label class), and - in the apps -
  *         no raw colours or sizes (tokens.css in packages/ui is the only place raw values live)
  *   env   no secret-looking name under NEXT_PUBLIC_ / PUBLIC_ in any .env* file
  *
@@ -78,7 +79,7 @@ export function checkFiles(kind, dirs) {
         for (const [pattern, label] of PHYSICAL_CSS) {
           if (pattern.test(css)) findings.push(`${shown}: ${label} (logical properties only)`);
         }
-        if (UPPERCASE_CSS.test(css))
+        if (kind !== "ui" && UPPERCASE_CSS.test(css))
           findings.push(`${shown}: text-transform: uppercase (Turkish casing)`);
         if (kind === "app") {
           for (const [pattern, label] of RAW_CSS) {

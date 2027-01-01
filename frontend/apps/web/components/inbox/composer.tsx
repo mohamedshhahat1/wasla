@@ -318,7 +318,8 @@ export function ConversationComposer({
             </label>
             <Textarea
               id={fieldId}
-              rows={2}
+              rows={1}
+              placeholder={t("label")}
               value={text}
               data-composer-field=""
               className="max-h-media resize-none"
@@ -381,23 +382,25 @@ export function ConversationComposer({
               onClick={() => fileInput.current?.click()}
             />
             {conversation.reply_policy.templates ? (
-              <Button variant="ghost" onClick={() => setTemplatesOpen(true)}>
-                <FileText aria-hidden="true" size={16} />
-                {t("template")}
-              </Button>
+              <IconButton
+                icon={FileText}
+                iconName="FileText"
+                label={t("template")}
+                onClick={() => setTemplatesOpen(true)}
+              />
             ) : null}
           </>
         }
         primary={
-          <Button
-            variant="primary"
+          <IconButton
+            tone="action"
+            icon={SendHorizontal}
+            iconName="SendHorizontal"
+            label={t("send")}
             onClick={submit}
             disabled={(!text.trim() && !file) || tooLong}
             data-send=""
-          >
-            <SendHorizontal aria-hidden="true" size={16} className="wasla-flip-rtl" />
-            {t("send")}
-          </Button>
+          />
         }
       />
       <TemplateDialog

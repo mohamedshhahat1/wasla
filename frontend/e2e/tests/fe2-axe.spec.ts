@@ -19,6 +19,7 @@ import {
   useLocale,
   verifiedOwner,
 } from "../support/fe2";
+import { openAccount } from "../support/frame";
 import { freshEmail } from "../support/helpers";
 import { expect, test } from "../support/page-guard";
 
@@ -35,6 +36,17 @@ const FIREFOX_SKIP = ["label", "label-title-only"];
 async function axe(page: Page, state: string): Promise<void> {
   // The page has settled (its <title> is set) before the scan: under load axe could run mid-render.
   await expect(page).toHaveTitle(/\S/);
+  // ADR-206: blocks fade up on load and popovers fade in; a contrast scan mid-fade would measure
+  // half-transparent text. Wait for every finite animation (the busy ring repeats and is not).
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  );
   const builder = new AxeBuilder({ page }).withTags([
     "wcag2a",
     "wcag2aa",
@@ -52,7 +64,9 @@ async function axe(page: Page, state: string): Promise<void> {
     type: `axe ${state}`,
     description: JSON.stringify(result.violations.map((v) => [v.id, v.impact, v.nodes.length])),
   });
-  expect(blocking.map((v) => `${state}: ${v.id} ${v.help}`)).toEqual([]);
+  expect(
+    blocking.map((v) => `${state}: ${v.id} ${v.help} ${v.nodes.map((n) => n.html).join(" ")}`),
+  ).toEqual([]);
 }
 
 for (const locale of ["en", "ar"] as Locale[]) {
@@ -112,7 +126,7 @@ for (const locale of ["en", "ar"] as Locale[]) {
       await axe(page, "placeholder");
 
       // SH-06 (FE-3): sign out everywhere lives in the shell's account menu.
-      await page.locator("[data-account-trigger]").click();
+      await openAccount(page);
       await page
         .getByRole("button", { name: label(locale, "auth.home.signOutEverywhere") })
         .click();

@@ -5,6 +5,7 @@
   },
   "menu": "Menu",
   "navLabel": "Main",
+  "navSection": "Workspace",
   "nav": {
     "home": "Home",
     "channels": "Channels",
@@ -41,7 +42,8 @@
     "openedElsewhere": "This workspace was opened in another tab or device. Live updates stopped here.",
     "reconnectHere": "Reconnect here",
     "tooMany": "Too many live windows are open for this account. Close one and try again.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "detail": "New messages appear as they arrive"
   },
   "gates": {
     "region": "Workspace notices",
@@ -523,6 +525,21 @@
       "showOriginal": "Show the original",
       "revoked": "This message was deleted",
       "placeholder": "Media from before the connection"
+    },
+    "look": {
+      "statUnread": "Unread",
+      "statWaiting": "Waiting on us",
+      "statMine": "Mine",
+      "statOpen": "Open",
+      "tabUnread": "Unread",
+      "tabMine": "Mine",
+      "tabUnassigned": "Unassigned",
+      "tabs": "Show",
+      "more": "More filters",
+      "searchPlaceholder": "Search name or number",
+      "pickBody": "Replies go out from your connected number. Your team sees the same inbox.",
+      "waitingNote": "Unread messages from customers, the newest first.",
+      "arrows": "move through the list"
     }
   },
   "customers": {
@@ -755,6 +772,14 @@
         "tags": "the tags",
         "custom_fields": "other details"
       }
+    },
+    "table": {
+      "customer": "Customer",
+      "lead": "Lead",
+      "consent": "Messages",
+      "lastMessage": "Last message",
+      "leadName": "Lead",
+      "lastActivity": "Last activity"
     }
   },
   "homeWarnings": {
@@ -1191,7 +1216,9 @@
     "invitedByGone": "Invited by an account that was closed",
     "sentAt": "Sent {time}",
     "billingLink": "See plans",
-    "askOwnerPlan": "Ask the workspace owner to change the plan."
+    "askOwnerPlan": "Ask the workspace owner to change the plan.",
+    "joinedAt": "Joined {time}",
+    "leftAt": "Left {time}"
   },
   "settings": {
     "nav": {
@@ -1704,5 +1731,75 @@
       "PARTNER_APP_UNINSTALLED": "Wasla was removed from the business's Meta account.",
       "unknown": "Meta disconnected this number."
     }
+  },
+  "theme": {
+    "dark": "Dark theme",
+    "label": "Theme",
+    "lightChoice": "Light",
+    "darkChoice": "Dark",
+    "systemChoice": "Match system"
+  },
+  "frame": {
+    "connected": "WhatsApp connected",
+    "notConnected": "No number connected",
+    "connectHint": "Connect WhatsApp to start",
+    "numbers": "{count, plural, one {# number} other {# numbers}}",
+    "notices": "Notifications",
+    "openInbox": "Open inbox",
+    "nothingWaiting": "Nothing is waiting. Every message has been read.",
+    "loading": "Loading…",
+    "loadError": "This could not be loaded.",
+    "new": "New",
+    "newLead": "New lead",
+    "newInvite": "Invite a teammate",
+    "newChannel": "Connect a channel",
+    "newAgent": "AI agent",
+    "newKnowledge": "Add knowledge",
+    "more": "More",
+    "search": "Search customers, conversations, pages…",
+    "searchTitle": "Search",
+    "searching": "Searching…",
+    "searchEmpty": "Nothing matches.",
+    "pages": "Pages",
+    "conversations": "Conversations"
+  },
+  "dash": {
+    "morning": "Good morning, <name></name>",
+    "afternoon": "Good afternoon, <name></name>",
+    "evening": "Good evening, <name></name>",
+    "unread": "Unread messages",
+    "unreadIn": "{count, plural, one {# conversation} other {# conversations}}",
+    "allRead": "all read",
+    "mine": "Assigned to you",
+    "openLeads": "Open leads",
+    "board": "Lead stages",
+    "boardLink": "Open leads",
+    "boardEmpty": "Nobody here",
+    "boardMore": "+{count} more",
+    "boardAll": "See all",
+    "moveFailed": "The lead could not be moved. Try again.",
+    "whatsapp": "Waiting on us",
+    "waitingCount": "{count} unread",
+    "waitingNone": "You are all caught up.",
+    "usageTitle": "Usage this period",
+    "usageLine": "messages received",
+    "chart": "Messages",
+    "chartLine": "messages in the last {days} days",
+    "range": "Period",
+    "days14": "2 weeks",
+    "days30": "30 days",
+    "day": "Day",
+    "received": "Received",
+    "sent": "Sent",
+    "ownerless": "Leads without an owner",
+    "ownerlessNone": "Every open lead has an owner.",
+    "agents": "AI agents",
+    "agentsNone": "No agent yet.",
+    "answers": "Answers customers",
+    "activity": "Team activity",
+    "activityLink": "Open the activity log",
+    "activityNone": "Nothing yet.",
+    "open": "Open",
+    "totalLeads": "of {count} in all"
   }
 }

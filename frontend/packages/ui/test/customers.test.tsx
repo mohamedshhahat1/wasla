@@ -77,7 +77,7 @@ describe("customer text is never markup (M-T34, M-T35)", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("a record panel is a section on the secondary surface that carries its marker", () => {
+  it("a record panel is a card of its own that carries its marker", () => {
     const { container } = render(
       <RecordPanel data-section="score">
         <p>Score</p>
@@ -85,7 +85,8 @@ describe("customer text is never markup (M-T34, M-T35)", () => {
     );
     const panel = container.querySelector("section[data-record-panel]");
     expect(panel?.getAttribute("data-section")).toBe("score");
-    expect(panel?.className).toContain("bg-secondary-subtle");
+    expect(panel?.className).toContain("bg-surface");
+    expect(panel?.className).toContain("border-border");
   });
 
   it("a note renders as text with its line breaks kept and dir=auto", () => {

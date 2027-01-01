@@ -37,40 +37,35 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export const ColourRoles: Story = {
   render: () => (
     <div className="flex flex-col gap-8 bg-surface p-5">
-      <h1 className="m-0 text-2xl font-semibold text-text">60 / 30 / 10</h1>
-      <div
-        className="flex h-16 w-full overflow-hidden rounded-lg border border-border"
-        aria-hidden="true"
-      >
-        <span className="w-3/5 bg-canvas" />
-        <span className="w-1/5 bg-secondary-subtle" />
-        <span className="w-1/10 bg-brand" />
-        <span className="w-1/10 bg-primary" />
-      </div>
-      <Group title="Dominant - about 60 %">
-        <Swatch name="surface" className="bg-surface" note="cards, forms, dialogs" />
-        <Swatch name="canvas" className="bg-canvas" note="the page behind cards" />
+      <h1 className="m-0 text-2xl font-bold tracking-tight text-text">Colour roles (ADR-206)</h1>
+      <Group title="Dominant - the canvas and the cards">
+        <Swatch name="canvas" className="bg-canvas" note="the page" />
+        <Swatch name="glow-start" className="bg-glow-start" note="the top glow" />
+        <Swatch name="surface" className="bg-surface" note="cards" />
+        <Swatch name="surface-raised" className="bg-surface-raised" note="menus, fields, pills" />
       </Group>
-      <Group title="Secondary - about 30 %">
-        <Swatch
-          name="secondary-subtle"
-          className="bg-secondary-subtle"
-          note="panels, chips, hover"
-        />
+      <Group title="Secondary - structure">
+        <Swatch name="brand" className="bg-brand" note="the sidebar" />
+        <Swatch name="console" className="bg-console" note="the console's sidebar" />
+        <Swatch name="side-pill" className="bg-side-pill" note="the current entry" />
+        <Swatch name="secondary-subtle" className="bg-secondary-subtle" note="wells" />
         <Swatch name="border-strong" className="bg-border-strong" note="field boundaries (3:1)" />
-        <Swatch name="brand" className="bg-brand" note="the brand panel and bands" />
-        <Swatch name="console" className="bg-console" note="the console's own band" />
       </Group>
-      <Group title="Accent - about 10 %">
+      <Group title="Accent - actions">
         <Swatch name="primary" className="bg-primary" note="the one main action" />
-        <Swatch name="primary-hover" className="bg-primary-hover" note="hover" />
-        <Swatch name="primary-pressed" className="bg-primary-pressed" note="pressed" />
+        <Swatch name="action" className="bg-action" note="messaging actions, counts" />
         <Swatch name="focus" className="bg-focus" note="the focus ring" />
       </Group>
-      <Group title="Status - for a status only">
+      <Group title="Data - charts and categories, always labelled">
+        <Swatch name="chart-1" className="bg-chart-1" note="the main series" />
+        <Swatch name="chart-2" className="bg-chart-2" note="the second series" />
+        <Swatch name="data-cyan" className="bg-data-cyan" note="a category" />
+        <Swatch name="data-apricot" className="bg-data-apricot" note="a category" />
+      </Group>
+      <Group title="Status - for a status only (green means OK)">
         <Swatch name="danger" className="bg-danger" note="errors, destructive actions" />
         <Swatch name="warning" className="bg-warning" note="warnings" />
-        <Swatch name="success" className="bg-success" note="success" />
+        <Swatch name="success" className="bg-success" note="OK: confirmed, connected" />
         <Swatch name="info" className="bg-info" note="information is blue" />
       </Group>
     </div>
@@ -103,7 +98,7 @@ export const TypeScale: Story = {
 export const SpaceRadiusElevation: Story = {
   render: () => (
     <div className="flex flex-col gap-8 bg-canvas p-5">
-      <h1 className="m-0 text-2xl font-semibold text-text">Space, radius, elevation</h1>
+      <h1 className="m-0 text-2xl font-bold tracking-tight text-text">Space, radius, elevation</h1>
       <div className="flex flex-wrap items-end gap-3" aria-hidden="true">
         {[
           "size-1",
@@ -122,16 +117,16 @@ export const SpaceRadiusElevation: Story = {
       </div>
       <div className="flex flex-wrap gap-5">
         <span className="flex size-12 items-center justify-center rounded-sm border border-border bg-surface text-sm text-text">
-          6
-        </span>
-        <span className="flex size-12 items-center justify-center rounded-md border border-border bg-surface text-sm text-text">
           8
         </span>
-        <span className="flex size-12 items-center justify-center rounded-lg border border-border bg-surface text-sm text-text">
+        <span className="flex size-12 items-center justify-center rounded-md border border-border bg-surface text-sm text-text">
           12
         </span>
-        <span className="flex size-12 items-center justify-center rounded-xl border border-border bg-surface text-sm text-text">
+        <span className="flex size-12 items-center justify-center rounded-lg border border-border bg-surface text-sm text-text">
           16
+        </span>
+        <span className="flex size-12 items-center justify-center rounded-xl border border-border bg-surface text-sm text-text">
+          22
         </span>
       </div>
       <div className="flex flex-wrap gap-5">
@@ -152,7 +147,7 @@ export const SpaceRadiusElevation: Story = {
 export const Motion: Story = {
   render: (_, ctx) => (
     <div className="flex flex-col gap-4 bg-surface p-5">
-      <h1 className="m-0 text-2xl font-semibold text-text">Motion</h1>
+      <h1 className="m-0 text-2xl font-bold tracking-tight text-text">Motion</h1>
       <p className="m-0 max-w-prose text-md text-text-muted">
         Press 120 ms, exits and hovers 150 ms, popovers and menus 200 ms, dialogs 240 ms, a strong
         ease-out; nothing over 300 ms. Under reduced motion everything is still: press the button.

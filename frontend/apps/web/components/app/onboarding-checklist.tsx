@@ -87,7 +87,7 @@ export function OnboardingChecklist() {
     return (
       <Card as="div" data-testid="onboarding-checklist" data-loading="">
         <div className="flex flex-col gap-2">
-          <h2 className="m-0 text-xl font-semibold text-text">{t("checklist.title")}</h2>
+          <h2 className="m-0 text-lg font-bold text-text">{t("checklist.title")}</h2>
           <p role="status" className="m-0 text-sm text-text-muted">
             {t("home.loading")}
           </p>
@@ -125,7 +125,7 @@ export function OnboardingChecklist() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 id="checklist-title" className="m-0 text-xl font-semibold text-text">
+            <h2 id="checklist-title" className="m-0 text-lg font-bold text-text">
               {t("checklist.title")}
             </h2>
             <p className="m-0 text-sm text-text-muted">
@@ -145,6 +145,7 @@ export function OnboardingChecklist() {
         </div>
         <div id="checklist-steps" hidden={collapsed}>
           <Checklist
+            columns
             items={items}
             stateLabels={{
               done: t("checklist.done"),

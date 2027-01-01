@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Inbox, Mail, RadioTower, Target, UserRound } from "lucide-react";
 import NextLink from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { ApiError, queryKey, unwrap } from "@wasla/api-client";
-import { Banner, Button, buttonClasses, Card, Meter, PageHeader, StatCard } from "@wasla/ui";
+import { queryKey, unwrap } from "@wasla/api-client";
+import { Banner, Button, buttonClasses, Icon, PageHeader, StatCard } from "@wasla/ui";
 
 import { answeringAgent, noAnsweringAgent } from "../../lib/ai/agent-status";
 import { canManageChannels } from "../../lib/channels";
@@ -14,63 +15,26 @@ import { allowanceExhausted } from "../../lib/gates";
 import { agentHref } from "../../lib/knowledge/view";
 import { HOME_CONVERSATIONS } from "../../lib/stream-handlers";
 import { useAgents } from "../ai/agents-list";
+import { LeadCreateDialog } from "../customers/lead-create-dialog";
+import { useMinuteClock } from "../customers/shared";
 import { useSession } from "../session-provider";
+import { CardBody } from "./card-body";
 import { CoexistenceWarnings } from "./coexistence-warnings";
+import {
+  ActivityPanel,
+  AgentsPanel,
+  LeadBoard,
+  MessagesPanel,
+  OwnerlessPanel,
+  UsagePanel,
+  WaitingPanel,
+} from "./home-panels";
 import { OnboardingChecklist } from "./onboarding-checklist";
+import { useUnreadSummary } from "./waiting";
 import { useWorkspace } from "./workspace-context";
 
 /** The page size home reads: one page, never a count endpoint (HM-01). */
 export const HOME_PAGE_SIZE = 20;
-
-/** A card's own loading, error and content; one card failing never blanks the page (HM-01). */
-export function CardBody({
-  query,
-  children,
-  framed = false,
-}: {
-  query: { isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown };
-  children: () => ReactNode;
-  /** A card of its own (the stat cards): loading and errors keep the card's frame. */
-  framed?: boolean;
-}) {
-  const t = useTranslations("app");
-  const frame = (content: ReactNode) =>
-    framed ? (
-      <div className="flex flex-col justify-center rounded-xl border border-border bg-surface p-5 shadow-sm">
-        {content}
-      </div>
-    ) : (
-      content
-    );
-  if (query.isPending) {
-    return frame(
-      <p role="status" className="m-0 text-sm text-text-muted">
-        {t("home.loading")}
-      </p>,
-    );
-  }
-  if (query.isError) {
-    const requestId = query.error instanceof ApiError ? query.error.requestId : null;
-    return frame(
-      <div className="flex flex-col items-start gap-2" data-card-error="">
-        <p className="m-0 text-sm text-text">{t("home.cardError")}</p>
-        {requestId ? (
-          <p className="m-0 text-xs text-text-muted">
-            {t("home.reference")} <bdi>{requestId}</bdi>
-          </p>
-        ) : null}
-        <Button variant="secondary" onClick={() => void query.refetch()}>
-          {t("home.retry")}
-        </Button>
-      </div>,
-    );
-  }
-  return <>{children()}</>;
-}
-
-function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="m-0 text-lg font-semibold text-text">{children}</h2>;
-}
 
 /**
  * HM6-01 / HM6-02: until an ACTIVE default agent exists, every member is told nobody answers
@@ -136,14 +100,23 @@ function AnswerWarnings({ manager }: { manager: boolean }) {
   );
 }
 
-/** APP-HOME (HM-01, HM-02). */
+/** The time of day the greeting speaks of, in the viewer's own time zone. */
+function greetingAt(now: Date): "morning" | "afternoon" | "evening" {
+  const hour = now.getHours();
+  return hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+}
+
+/** APP-HOME (HM-01, HM-02), laid out as the template's "Today" (ADR-206). */
 export function Home() {
   const t = useTranslations("app");
   const auth = useTranslations("auth");
+  const locale = useLocale();
   const format = useFormatter();
   const { session, profile } = useSession();
   const { scope, role, workspaceName, allowance } = useWorkspace();
   const manager = canManageChannels(role);
+  const [creating, setCreating] = useState(false);
+  const now = new Date(useMinuteClock());
 
   const conversations = useQuery({
     queryKey: queryKey(scope, HOME_CONVERSATIONS),
@@ -156,194 +129,175 @@ export function Home() {
     queryKey: queryKey(scope, "channel-connections"),
     queryFn: () => unwrap(session.api.GET("/api/v1/channel-connections")),
   });
+  const mine = useQuery({
+    queryKey: [...queryKey(scope, HOME_CONVERSATIONS), "mine"],
+    queryFn: () =>
+      unwrap(
+        session.api.GET("/api/v1/conversations", {
+          params: { query: { assigned_to: "me", limit: HOME_PAGE_SIZE } },
+        }),
+      ),
+    enabled: !manager,
+  });
   const leads = useQuery({
     queryKey: queryKey(scope, "lead-statistics"),
     queryFn: () => unwrap(session.api.GET("/api/v1/leads/statistics")),
     enabled: manager,
   });
-  const usage = useQuery({
-    queryKey: queryKey(scope, "usage"),
-    queryFn: () => unwrap(session.api.GET("/api/v1/usage")),
-    enabled: manager,
-  });
+  const unread = useUnreadSummary();
 
   const number = (value: number) => format.number(value, { numberingSystem: "latn" });
-  const signedInAs = profile ? (
-    <p className="m-0 text-sm text-text-muted" data-testid="signed-in-as">
-      {auth.rich("home.signedInAs", {
-        name: () => <bdi>{profile.full_name || profile.email}</bdi>,
-        email: () => <bdi>{profile.email}</bdi>,
-        workspace: () => <bdi data-testid="active-workspace">{workspaceName}</bdi>,
-        role: () => <span data-testid="active-role">{role ? auth(`roles.${role}`) : ""}</span>,
-      })}
-    </p>
-  ) : null;
+  const pageCount = (page: { items: unknown[]; next_cursor?: string | null }) =>
+    page.next_cursor
+      ? t("home.conversationsMore", { count: number(page.items.length) })
+      : number(page.items.length);
+  const firstName = (profile?.full_name ?? "").trim().split(/\s+/)[0] || profile?.email || "";
+  const today = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(now);
 
   return (
-    <div className="flex flex-col gap-6" data-testid="signed-in" data-page="home">
-      <div className="flex flex-col gap-3 rounded-xl bg-secondary-subtle px-6 py-7 sm:px-8">
-        <PageHeader
-          title={t("home.title")}
-          description={t.rich("home.line", { workspace: () => <bdi>{workspaceName}</bdi> })}
-        />
-        {signedInAs}
-      </div>
+    <div className="flex flex-col gap-5" data-testid="signed-in" data-page="home">
+      <PageHeader
+        eyebrow={
+          <>
+            {today} · <bdi data-testid="active-workspace">{workspaceName}</bdi>
+            {/* Who is signed in and as what, for screen readers: the account's row shows it. */}
+            <span className="sr-only" data-testid="signed-in-as">
+              {profile
+                ? auth.rich("home.signedInAs", {
+                    name: () => <bdi>{profile.full_name || profile.email}</bdi>,
+                    email: () => <bdi>{profile.email}</bdi>,
+                    workspace: () => <bdi>{workspaceName}</bdi>,
+                    role: () => (
+                      <span data-testid="active-role">{role ? auth(`roles.${role}`) : ""}</span>
+                    ),
+                  })
+                : null}
+            </span>
+          </>
+        }
+        title={t.rich(`dash.${greetingAt(now)}`, { name: () => <bdi>{firstName}</bdi> })}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setCreating(true)}>
+              <Icon icon={Target} name="Target" size={16} />
+              {t("frame.newLead")}
+            </Button>
+            <NextLink href="/inbox" className={buttonClasses("action")}>
+              <Icon icon={Inbox} name="Inbox" size={16} />
+              {t("frame.openInbox")}
+            </NextLink>
+          </>
+        }
+      />
+      {creating ? <LeadCreateDialog open onOpenChange={setCreating} /> : null}
 
       <AnswerWarnings manager={manager} />
       <CoexistenceWarnings manager={manager} />
+      {!manager && allowanceExhausted(allowance) ? (
+        <p
+          className="m-0 rounded-lg border border-border bg-info-subtle px-4 py-3 text-sm text-text"
+          data-testid="home-ai-paused"
+        >
+          {t("gates.allowance.member")}
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+        <CardBody query={unread} framed>
+          {() => (
+            <StatCard
+              testId="home-unread"
+              label={t("dash.unread")}
+              icon={Mail}
+              iconName="Mail"
+              value={number(unread.data!.unread_messages)}
+              sub={
+                unread.data!.unread_conversations > 0
+                  ? t("dash.unreadIn", { count: unread.data!.unread_conversations })
+                  : t("dash.allRead")
+              }
+            />
+          )}
+        </CardBody>
+        <CardBody query={conversations} framed>
+          {() => (
+            <StatCard
+              testId={
+                conversations.data!.items.length ? "home-conversations" : "home-conversations-empty"
+              }
+              label={t("home.conversations")}
+              icon={Inbox}
+              iconName="Inbox"
+              value={pageCount(conversations.data!)}
+            />
+          )}
+        </CardBody>
+        {manager ? (
+          <CardBody query={leads} framed>
+            {() => (
+              <StatCard
+                testId="home-leads"
+                label={t("dash.openLeads")}
+                icon={Target}
+                iconName="Target"
+                value={number(leads.data!.open_leads)}
+                sub={t("dash.totalLeads", { count: number(leads.data!.total) })}
+              />
+            )}
+          </CardBody>
+        ) : (
+          <CardBody query={mine} framed>
+            {() => (
+              <StatCard
+                testId="home-mine"
+                label={t("dash.mine")}
+                icon={UserRound}
+                iconName="UserRound"
+                value={pageCount(mine.data!)}
+              />
+            )}
+          </CardBody>
+        )}
+        <CardBody query={connections} framed>
+          {() => (
+            <StatCard
+              testId="home-channels"
+              label={t("home.channels")}
+              icon={RadioTower}
+              iconName="RadioTower"
+              value={number(connections.data!.filter((row) => row.status === "active").length)}
+              sub={
+                <NextLink href="/channels" className="text-primary">
+                  {t("home.channelsLink")}
+                </NextLink>
+              }
+            />
+          )}
+        </CardBody>
+      </div>
 
       {manager ? <OnboardingChecklist /> : null}
 
-      <div className="flex flex-col gap-4">
-        <h2 id="home-today" className="sr-only">
-          {t("home.title")}
-        </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <CardBody query={conversations} framed>
-            {() => {
-              const page = conversations.data!;
-              const count = page.items.length;
-              const more = Boolean(page.next_cursor);
-              return count === 0 ? (
-                <Card as="div" data-testid="home-conversations-empty">
-                  <p className="m-0 text-sm text-text-muted">{t("home.conversations")}</p>
-                  <p className="m-0 mt-2 text-md text-text">{t("home.conversationsNone")}</p>
-                  <NextLink
-                    href="/inbox"
-                    className="mt-2 inline-block text-primary underline underline-offset-4"
-                  >
-                    {t("home.conversationsLink")}
-                  </NextLink>
-                </Card>
-              ) : (
-                <StatCard
-                  testId="home-conversations"
-                  label={t("home.conversations")}
-                  value={
-                    more ? t("home.conversationsMore", { count: number(count) }) : number(count)
-                  }
-                  sub={
-                    <NextLink href="/inbox" className="text-primary underline underline-offset-4">
-                      {t("home.conversationsLink")}
-                    </NextLink>
-                  }
-                />
-              );
-            }}
-          </CardBody>
-          <CardBody query={connections} framed>
-            {() => {
-              const active = connections.data!.filter((row) => row.status === "active").length;
-              return (
-                <StatCard
-                  testId="home-channels"
-                  label={t("home.channels")}
-                  value={number(active)}
-                  sub={
-                    <NextLink
-                      href="/channels"
-                      className="text-primary underline underline-offset-4"
-                    >
-                      {t("home.channelsLink")}
-                    </NextLink>
-                  }
-                />
-              );
-            }}
-          </CardBody>
-        </div>
-        {!manager && allowanceExhausted(allowance) ? (
-          <p
-            className="m-0 rounded-lg border border-border bg-info-subtle px-4 py-3 text-sm text-text"
-            data-testid="home-ai-paused"
-          >
-            {t("gates.allowance.member")}
-          </p>
-        ) : null}
+      <div className="wasla-split grid items-start gap-5">
+        <LeadBoard />
+        <WaitingPanel />
       </div>
-
       {manager ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card as="div" data-testid="home-leads">
-            <div className="flex flex-col gap-4">
-              <SectionTitle>
-                <span id="home-leads">{t("home.leads")}</span>
-              </SectionTitle>
-              <CardBody query={leads}>
-                {() => (
-                  <dl className="m-0 grid grid-cols-3 gap-4">
-                    {(
-                      [
-                        ["leadsOpen", leads.data!.open_leads],
-                        ["leadsUnassigned", leads.data!.unassigned],
-                        ["leadsTotal", leads.data!.total],
-                      ] as const
-                    ).map(([key, value]) => (
-                      <div key={key} className="flex flex-col gap-1">
-                        <dt className="text-sm text-text-muted">{t(`home.${key}`)}</dt>
-                        <dd className="m-0 text-2xl font-semibold text-text">
-                          <bdi>{number(value)}</bdi>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </CardBody>
-            </div>
-          </Card>
-          <Card as="div" data-testid="home-usage">
-            <div className="flex flex-col gap-4">
-              <SectionTitle>
-                <span id="home-usage">{t("home.usage")}</span>
-              </SectionTitle>
-              <CardBody query={usage}>
-                {() => {
-                  const counters = usage.data!.counters;
-                  const limit = allowance?.limit ?? null;
-                  const used =
-                    limit !== null && allowance
-                      ? Math.max(0, limit - (allowance.remaining ?? 0))
-                      : null;
-                  return (
-                    <div className="flex flex-col gap-4">
-                      <dl className="m-0 grid grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-1">
-                          <dt className="text-sm text-text-muted">{t("home.usageMessagesIn")}</dt>
-                          <dd className="m-0 text-2xl font-semibold text-text">
-                            <bdi>{number(counters.messages_received)}</bdi>
-                          </dd>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <dt className="text-sm text-text-muted">{t("home.usageMessagesOut")}</dt>
-                          <dd className="m-0 text-2xl font-semibold text-text">
-                            <bdi>{number(counters.messages_sent)}</bdi>
-                          </dd>
-                        </div>
-                      </dl>
-                      {limit !== null && used !== null ? (
-                        <Meter
-                          label={t("home.aiTurns")}
-                          value={used}
-                          max={limit}
-                          valueText={t("home.aiTurnsValue", {
-                            used: number(used),
-                            limit: number(limit),
-                          })}
-                          over={allowanceExhausted(allowance)}
-                          overLabel={t("home.aiOver")}
-                        />
-                      ) : (
-                        <p className="m-0 text-sm text-text-muted">
-                          {t("home.aiTurnsUnlimited", { used: number(counters.ai_turns) })}
-                        </p>
-                      )}
-                    </div>
-                  );
-                }}
-              </CardBody>
-            </div>
-          </Card>
-        </div>
+        <>
+          <div className="wasla-split-start grid gap-5">
+            <UsagePanel />
+            <MessagesPanel />
+          </div>
+          <div className="grid gap-5 lg:grid-cols-3">
+            <OwnerlessPanel />
+            <AgentsPanel />
+            <ActivityPanel />
+          </div>
+        </>
       ) : null}
     </div>
   );

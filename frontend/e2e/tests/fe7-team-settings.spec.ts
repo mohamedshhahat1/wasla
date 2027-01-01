@@ -29,6 +29,7 @@ import {
 } from "../support/fe2";
 import { login, memberOf, recordRequests, REVOKE_BOUND_MS, suspend } from "../support/fe3";
 import { call } from "../support/fe6";
+import { navLink, openMore } from "../support/frame";
 import { freshEmail, mailbox } from "../support/helpers";
 import { actorContext, expect, test } from "../support/page-guard";
 import { motionSettled } from "../support/settled";
@@ -173,12 +174,9 @@ test("TJ-02: J3 through the screens - invited, limited, removed, told at once", 
   const memberPage = await memberContext.newPage();
   const requests = recordRequests(memberContext);
   await signIn(memberPage, memberContext, "en", email);
-  if (!test.info().project.name.includes("phone")) {
-    // On a phone the navigation sits behind the menu button; FE-3's JR-02 covers it there.
-    const nav = memberPage.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link", { name: label("en", "app.nav.team") })).toBeVisible();
-    await expect(nav.getByRole("link", { name: label("en", "app.nav.settings") })).toHaveCount(0);
-  }
+  await openMore(memberPage);
+  await expect(navLink(memberPage, label("en", "app.nav.team"))).toBeVisible();
+  await expect(navLink(memberPage, label("en", "app.nav.settings"))).toHaveCount(0);
   await memberPage.goto(`${WEB}/team`);
   await expect(memberPage.locator("[data-members-list] li")).toHaveCount(2, { timeout: BOUND });
   for (const action of ["remove", "make-owner", "reinstate"]) {
@@ -377,12 +375,12 @@ test("TJ-06: a sign-in opens the last-used workspace, never a suspended one (FEB
   await newWorkspace(owner, c);
   await switchTo(owner, c);
   await signIn(page, context, "en", owner.email);
-  await expect(page.locator("[data-app-bar]")).toContainText(`Workspace ${c}`);
+  await expect(page.getByTestId("active-workspace")).toHaveText(`Workspace ${c}`);
 
   await suspend(c);
   await context.clearCookies();
   await signIn(page, context, "en", owner.email);
-  await expect(page.locator("[data-app-bar]")).toContainText(`Workspace ${owner.slug}`);
+  await expect(page.getByTestId("active-workspace")).toHaveText(`Workspace ${owner.slug}`);
 });
 
 test("TJ-07: the account's language reaches the page and its e-mails (FEB-09)", async ({
