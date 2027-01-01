@@ -12,11 +12,7 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from app.modules.reporting.platform.platform_analytics import (
-    PlatformOverview,
-    WorkspacePage,
-    WorkspaceRow,
-)
+from app.modules.reporting.public import PlatformOverview, WorkspacePage, WorkspaceRow
 from app.modules.usage.public import UsageSummary
 from app.modules.usage.schemas import UsageCounters, UsageSummaryRead, WindowRead
 from app.modules.workspaces.public import Tenant, TenantStatus

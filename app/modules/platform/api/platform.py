@@ -67,7 +67,7 @@ from app.modules.identity.dependencies import (
 from app.modules.identity.schemas.auth import AccountStateResponse
 from app.modules.platform.schemas.platform import PlatformOverviewRead, WorkspacePageRead
 from app.modules.reporting.dependencies import PlatformAnalyticsServiceDep
-from app.modules.reporting.platform.platform_analytics import DEFAULT_PAGE, MAX_PAGE
+from app.modules.reporting.public import DEFAULT_WORKSPACE_PAGE, MAX_WORKSPACE_PAGE
 from app.modules.workspaces.dependencies import WorkspaceServiceDep
 from app.modules.workspaces.public import TenantStatus
 from app.modules.workspaces.schemas.workspace import OwnershipRepairRequest, WorkspaceSuspendRequest
@@ -86,7 +86,7 @@ SinceQuery = Annotated[datetime | None, Query(description="Start of the window, 
 UntilQuery = Annotated[datetime | None, Query(description="End of the window, exclusive (UTC)")]
 # NUL refused with a 422 before it reaches SQL (SEC-04), as on `/leads`.
 SearchQuery = Annotated[StorableText | None, Query(min_length=1, max_length=200)]
-LimitQuery = Annotated[int, Query(ge=1, le=MAX_PAGE)]
+LimitQuery = Annotated[int, Query(ge=1, le=MAX_WORKSPACE_PAGE)]
 OffsetQuery = Annotated[int, Query(ge=0)]
 
 
@@ -113,7 +113,7 @@ async def platform_tenants(
     until: UntilQuery = None,
     search: SearchQuery = None,
     status: TenantStatus | None = None,
-    limit: LimitQuery = DEFAULT_PAGE,
+    limit: LimitQuery = DEFAULT_WORKSPACE_PAGE,
     offset: OffsetQuery = 0,
 ) -> WorkspacePageRead:
     """Workspaces and what each consumed, searchable by name or address.
