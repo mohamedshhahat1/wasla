@@ -12,7 +12,6 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
@@ -158,30 +157,7 @@ class AccountClosure:
         # fact survives.
         previous_platform_role = target.platform_role
 
-        statement = (
-            update(User)
-            .where(User.id == user_id, User.deleted_at.is_(None))
-            .values(
-                deleted_at=datetime.now(UTC),
-                is_active=False,
-                token_version=User.token_version + 1,
-                # A tombstone holds no authority, so it should not be recorded
-                # as holding a role (§7 of the remediation brief). The history
-                # is not lost - the role it held goes into the audit entry
-                # below, which is where a question about who used to have
-                # authority belongs. Every query here filters on lifecycle
-                # anyway, so this is the second lock on the same door: it makes
-                # the *data* true rather than only the readers careful, and it
-                # keeps tombstones written before this change readable.
-                platform_role=None,
-            )
-            .returning(User)
-        )
-        result = await self._session.execute(
-            statement,
-            execution_options={"synchronize_session": False},
-        )
-        user = result.scalar_one_or_none()
+        user = await self._accounts.tombstone(user_id)
         if user is None:
             raise NotFoundError("No account matches that identifier.")
 
@@ -516,9 +492,7 @@ class AccountClosure:
         # out.
         await self._withdraw_memberships(user, actor=user)
 
-        user.deleted_at = datetime.now(UTC)
-        user.is_active = False
-        version = self._accounts.bump(user)
+        version = self._accounts.close(user)
         await self._session.flush()
 
         self._audit.record(

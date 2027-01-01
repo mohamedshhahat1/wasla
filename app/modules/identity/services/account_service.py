@@ -36,6 +36,7 @@ it commits with the change or not at all - and it is addressed to the row's own
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -116,6 +117,16 @@ class AccountService:
         """
         user.token_version += 1
         return user.token_version
+
+    async def tombstone(self, user_id: uuid.UUID) -> User | None:
+        """End somebody's account for good; None if it already ended."""
+        return await self._users.tombstone(user_id, at=datetime.now(UTC))
+
+    def close(self, user: User) -> int:
+        """End the holder's own account for good. Returns the version that ends its tokens."""
+        user.deleted_at = datetime.now(UTC)
+        user.is_active = False
+        return self.bump(user)
 
     async def notify(self, user: User, template: EmailTemplate, *, version: int) -> None:
         """Queue the notice for a security change on this account.

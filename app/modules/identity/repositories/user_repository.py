@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import ScalarSelect, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -111,6 +112,36 @@ class UserRepository(BaseRepository[User]):
                 is_active=True,
             )
         )
+
+    async def tombstone(self, user_id: uuid.UUID, *, at: datetime) -> User | None:
+        """End an account for good, in one statement; None if it already ended.
+
+        One statement, so a deletion cannot leave an active account or keep
+        credentials minted before it.
+        """
+        statement = (
+            update(User)
+            .where(User.id == user_id, User.deleted_at.is_(None))
+            .values(
+                deleted_at=at,
+                is_active=False,
+                token_version=User.token_version + 1,
+                # A tombstone holds no authority, so it should not be recorded
+                # as holding a role (§7 of the remediation brief). The history
+                # is not lost - the role it held goes into the audit entry the
+                # closure writes, which is where a question about who used to
+                # have authority belongs. Every query here filters on lifecycle
+                # anyway, so this is the second lock on the same door: it makes
+                # the *data* true rather than only the readers careful, and it
+                # keeps tombstones written before this change readable.
+                platform_role=None,
+            )
+            .returning(User)
+        )
+        result = await self.session.execute(
+            statement, execution_options={"synchronize_session": False}
+        )
+        return result.scalar_one_or_none()
 
 
 def full_name_of(user_id: InstrumentedAttribute[uuid.UUID | None]) -> ScalarSelect[str | None]:
