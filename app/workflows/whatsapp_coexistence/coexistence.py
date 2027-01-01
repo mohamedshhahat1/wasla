@@ -69,7 +69,12 @@ from app.modules.channels.public import (
     stop_automation,
     store_channel_event,
 )
-from app.modules.contacts.public import ContactIdentityService, find_identity, require_contact
+from app.modules.contacts.public import (
+    ContactIdentityService,
+    find_identity,
+    name_if_unnamed,
+    require_contact,
+)
 from app.modules.conversations.public import ConversationProjectionService, ProjectionOutcome
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
@@ -544,9 +549,8 @@ class CoexistenceProjector:
             contact = await require_contact(
                 self._session, resolved.contact.id, tenant_id=account.tenant_id
             )
-            if name is not None and contact.name is None and contact.display_name is None:
-                # A member's name and Meta's profile name both win (CT-05).
-                contact.display_name = name
+            if name is not None:
+                name_if_unnamed(contact, name)
             tally.contacts_applied += 1
         if not waiting:
             return True

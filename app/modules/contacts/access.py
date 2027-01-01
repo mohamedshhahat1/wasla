@@ -81,12 +81,19 @@ def marketing_refused(
     return refused(tenant_id, contact_id, channel)
 
 
+def name_if_unnamed(contact: Contact, name: str) -> None:
+    """Give a contact its first name. A member's own and the profile's both win (CT-05)."""
+    if contact.name is None and contact.display_name is None:
+        contact.display_name = name
+
+
 __all__ = [
     "accepts_marketing",
     "find_consent",
     "find_contact",
     "find_identity",
     "marketing_refused",
+    "name_if_unnamed",
     "require_contact",
     "require_identity",
 ]

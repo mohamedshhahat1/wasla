@@ -14,6 +14,7 @@ from app.modules.contacts.access import (
     find_contact,
     find_identity,
     marketing_refused,
+    name_if_unnamed,
     require_contact,
     require_identity,
 )
@@ -47,6 +48,7 @@ __all__ = [
     "find_identity",
     "is_stop_request",
     "marketing_refused",
+    "name_if_unnamed",
     "push_contact_cap",
     "record_opt_out",
     "record_resume",

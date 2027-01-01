@@ -127,7 +127,6 @@
   "app/workflows/inbound_messages/delivery_feedback.py::_pause_for_quality_review | workflows/inbound_messages -> campaigns | sets campaigns.status": 1,
   "app/workflows/inbound_messages/delivery_feedback.py::_pause_for_quality_review | workflows/inbound_messages -> campaigns | sets campaigns.status_reason": 1,
   "app/workflows/inbound_messages/delivery_feedback.py::_pause_for_quality_review | workflows/inbound_messages -> campaigns | sets campaigns.waiting_reason": 1,
-  "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._contacts | workflows/whatsapp_coexistence -> contacts | sets contacts.display_name": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._history | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.history_declined_at": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._progress | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.history_completed_at": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._progress | workflows/whatsapp_coexistence -> channels | sets whatsapp_accounts.history_phase_max": 1,
