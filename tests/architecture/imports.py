@@ -93,6 +93,10 @@ EXTRA_PUBLIC: Final = {"channels": ("contracts", "gateway")}
 #: And what one module's outer ring may import of another's: what its routes
 #: depend on, and the shapes they answer with (section 6.3). Never its routes.
 OUTER_PUBLIC: Final = ("dependencies", "rate_limits", "schemas")
+#: A file of tables may name another module's tables and pure rules where they
+#: are defined. `app.db.models` imports every one of them for Alembic and the
+#: smallest operator command, and `public` would bring the services along.
+TABLE_PUBLIC: Final = ("models", "rules")
 
 #: R13: what a pure rule has no business holding. A file of ours that imports a
 #: network library is a network client, and counts as one.
@@ -283,6 +287,7 @@ def _is_door(use: Use) -> bool:
         *PUBLIC_NAMES,
         *EXTRA_PUBLIC.get(owner, ()),
         *(OUTER_PUBLIC if use.importer.is_outer else ()),
+        *(TABLE_PUBLIC if use.importer.layer == "model" else ()),
     )
     inside = use.through.removeprefix(f"app.modules.{owner}.").split(".")[0]
     return inside in doors

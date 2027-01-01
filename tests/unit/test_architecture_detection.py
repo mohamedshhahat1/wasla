@@ -182,6 +182,27 @@ def test_only_the_outer_ring_may_use_anothers_outer_ring(
     assert len(_found(rule, LEADS, source, **files)) == from_inside
 
 
+@pytest.mark.parametrize(
+    ("importer", "door", "count"),
+    [
+        ("models/lead", "models", 0),
+        ("models/lead", "rules", 0),
+        ("models/lead", "services", 1),
+        ("services/lead_service", "models", 1),
+    ],
+)
+def test_only_a_file_of_tables_may_name_anothers_tables_directly(
+    importer: str, door: str, count: int
+) -> None:
+    files = {
+        f"app__modules__contacts__{door}__other": "def thing(): ...\n",
+        "app__modules__contacts__public": "",
+    }
+    source = f"from {CONTACTS}.{door}.other import thing\nthing()\n"
+    path = f"app/modules/leads/{importer}.py"
+    assert len(_found(imports.r5_modules_meet_at_public, path, source, **files)) == count
+
+
 def test_an_api_folder_inside_admin_is_an_api() -> None:
     assert Ownership.load().of_file("app/modules/billing/admin/api/billing.py").is_outer
     assert not Ownership.load().of_file("app/modules/billing/admin/topup_admin.py").is_outer
