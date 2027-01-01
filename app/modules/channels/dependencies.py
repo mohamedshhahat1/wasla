@@ -6,6 +6,8 @@ from typing import Annotated
 
 from fastapi import Depends
 
+# The workspace's capacity picture, which billing's routes show too.
+from app.modules.channels.api.capacity_view import read_channel_capacity as read_channel_capacity
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.channels.providers.whatsapp.onboarding import MetaOnboardingClient
 from app.modules.channels.providers.whatsapp.ownership import MetaOwnershipVerifier

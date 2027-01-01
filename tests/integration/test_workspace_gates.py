@@ -30,9 +30,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
 from app.main import create_app
+from app.modules.billing.api import gates_view
 from app.modules.billing.dependencies import get_entitlement_service
 from app.modules.billing.models.billing import SubscriptionStatus
-from app.modules.channels.capacity import view as channel_capacity_view
+from app.modules.channels.dependencies import read_channel_capacity
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
@@ -500,13 +501,12 @@ async def test_over_limit_comes_from_the_capacity_view(
     tenant = await _workspace(db_session)
     await _join(db_session, user, tenant)
     await _subscribed(db_session, tenant)
-    real = channel_capacity_view.read_channel_capacity
 
     async def over(session: AsyncSession, tenant_id: uuid.UUID, settings: Settings) -> Any:
-        view: ChannelCapacityRead = await real(session, tenant_id, settings)
+        view: ChannelCapacityRead = await read_channel_capacity(session, tenant_id, settings)
         return view.model_copy(update={"over_limit": True})
 
-    monkeypatch.setattr(channel_capacity_view, "read_channel_capacity", over)
+    monkeypatch.setattr(gates_view, "read_channel_capacity", over)
 
     body = (await http.get(GATES, headers=_bearer(settings_used, user, tenant.id))).json()
 

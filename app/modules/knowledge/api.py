@@ -28,11 +28,13 @@ from typing import Annotated
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 
 from app.modules.agents.dependencies import KnowledgePreviewDep
+from app.modules.agents.services.knowledge_preview import KnowledgePreview
 from app.modules.billing.dependencies import EntitlementServiceDep
 from app.modules.billing.models.billing import LimitKey
 from app.modules.knowledge.dependencies import KnowledgeServiceDep, KnowledgeSettingsDep
 from app.modules.knowledge.schemas import (
     MAX_DOCUMENT_TITLE_LENGTH,
+    CandidateRead,
     DocumentCreateRequest,
     DocumentRead,
     DocumentReplaceRequest,
@@ -45,6 +47,7 @@ from app.modules.knowledge.schemas import (
     KnowledgeLimitsRead,
     KnowledgeSettingsRead,
     KnowledgeSettingsUpdate,
+    PassageRead,
     SearchRequest,
     SearchResponse,
     SourceLimitRead,
@@ -95,6 +98,52 @@ async def read_knowledge_limits(
     )
 
 
+def search_response(preview: KnowledgePreview) -> SearchResponse:
+    """The preview as the route answers it."""
+    found = preview.found
+    passages = [
+        PassageRead(
+            source=index,
+            document_id=passage.document_id,
+            document_title=passage.document_title,
+            section=passage.heading_path,
+            content=passage.content,
+            distance=round(passage.distance, 4),
+            channels=list(passage.channels),
+            chunk_ordinals=list(passage.ordinals),
+            updated_at=passage.updated_at,
+        )
+        for index, passage in enumerate(found.passages, start=1)
+    ]
+    diagnostics = found.diagnostics
+    return SearchResponse(
+        passages=passages,
+        is_empty=found.is_empty,
+        match=found.match,
+        best_distance=(
+            round(diagnostics.best_distance, 4)
+            if diagnostics and diagnostics.best_distance is not None
+            else None
+        ),
+        candidates=dict(diagnostics.candidates) if diagnostics else {},
+        dropped=dict(diagnostics.dropped) if diagnostics else {},
+        rerank=diagnostics.rerank if diagnostics else "disabled",
+        decisions=[
+            CandidateRead(
+                document_id=decision.document_id,
+                document_title=decision.document_title,
+                chunk_ordinal=decision.ordinal,
+                distance=round(decision.distance, 4),
+                channels=list(decision.channels),
+                outcome=decision.outcome,
+            )
+            for decision in (diagnostics.decisions if diagnostics else ())
+        ],
+        duplicate_version_warnings=list(preview.duplicate_version_warnings),
+        model_context=found.as_context(),
+    )
+
+
 @router.post("/search", response_model=SearchResponse)
 async def preview_search(
     body: SearchRequest,
@@ -110,7 +159,14 @@ async def preview_search(
     knowledge write: the preview reads every knowledge base of the workspace.
     Metered like a search: it costs an embedding call.
     """
-    return await preview.search(body)
+    return search_response(
+        await preview.search(
+            query=body.query,
+            alternate_query=body.alternate_query,
+            top_k=body.top_k,
+            knowledge_base_id=body.knowledge_base_id,
+        )
+    )
 
 
 @router.get("/gaps", response_model=KnowledgeGapReport)

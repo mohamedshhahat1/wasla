@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter
 
-from app.modules.channels.capacity import view as channel_capacity_view
+from app.modules.channels.api import capacity_view as channel_capacity_view
 from app.modules.channels.schemas.channel_capacity import (
     ChannelCapacityRead,
     ChannelCapacitySelection,

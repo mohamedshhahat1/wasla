@@ -36,6 +36,10 @@ from app.shared.text.text import StorableText
 #: The `error_code` of a name that is empty once trimmed (send null to clear it).
 CONTACT_NAME_INVALID = "contact_name_invalid"
 
+#: The picker's largest page and longest search (PG-07).
+MAX_PICKER_PAGE = 50
+MAX_PICKER_SEARCH = 100
+
 
 class ContactIdentityRead(BaseModel):
     """One way a channel addresses this person: a phone number, a business-scoped id."""

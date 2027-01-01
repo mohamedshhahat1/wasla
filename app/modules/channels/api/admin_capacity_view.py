@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.capacity.view import capacity_reductions
+from app.modules.channels.api.capacity_view import capacity_reductions
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,

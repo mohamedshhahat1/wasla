@@ -26,8 +26,8 @@ from fastapi import APIRouter, Depends, Query
 
 from app.modules.audit.dependencies import PlatformAccessAuditDep
 from app.modules.billing.schemas.platform_billing import MAX_PAGE, Page
+from app.modules.channels.api import capacity_view as channel_capacity_view
 from app.modules.channels.api.admin_capacity_view import CapacityReductionQueue
-from app.modules.channels.capacity import view as channel_capacity_view
 from app.modules.channels.dependencies import ChannelRegistryDep
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.models.channel_capacity import (

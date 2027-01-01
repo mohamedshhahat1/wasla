@@ -44,7 +44,7 @@ from app.modules.billing.schemas.topup import (
 )
 from app.modules.billing.services.custom_plan_offer_service import offer_read
 from app.modules.identity.dependencies import PlatformOwnerDep, PlatformStaffDep
-from app.modules.platform.api.tenant_billing_summary import TenantBillingSummaryBuilder
+from app.modules.platform.dependencies import SummariesDep
 from app.modules.platform.schemas.billing_summary import PlatformTenantBillingSummary
 from app.shared.channel import Channel
 from app.shared.http.dependencies import SessionDep, SettingsDep
@@ -65,10 +65,6 @@ def get_topups(session: SessionDep, settings: SettingsDep) -> TopupAdmin:
     return TopupAdmin(session, settings=settings)
 
 
-def get_summaries(session: SessionDep, settings: SettingsDep) -> TenantBillingSummaryBuilder:
-    return TenantBillingSummaryBuilder(session, settings=settings)
-
-
 def get_offers(session: SessionDep) -> PlatformCustomPlanOffers:
     return PlatformCustomPlanOffers(session)
 
@@ -76,7 +72,6 @@ def get_offers(session: SessionDep) -> PlatformCustomPlanOffers:
 CustomPlansDep = Annotated[CustomPlanAdmin, Depends(get_custom_plans)]
 OffersDep = Annotated[PlatformCustomPlanOffers, Depends(get_offers)]
 TopupsDep = Annotated[TopupAdmin, Depends(get_topups)]
-SummariesDep = Annotated[TenantBillingSummaryBuilder, Depends(get_summaries)]
 
 
 def _scope(result: object) -> dict[str, Any]:

@@ -20,10 +20,13 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
+from app.modules.agents.services.knowledge_preview import KnowledgePreview
 from app.modules.knowledge.dependencies import get_knowledge_service
 from app.modules.knowledge.models import KnowledgeBase
+from app.modules.knowledge.schemas import SearchRequest
 from app.modules.knowledge.services.knowledge_service import DocumentView
 from app.modules.rag.models import Document, DocumentSource, DocumentStatus
+from app.modules.rag.retrieval.retrieval_service import Retrieval
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
 from app.shared.exceptions import TenantIsolationError
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -515,13 +518,13 @@ async def test_mutations_carry_the_acting_user_into_the_service(
 
 class StubPreview:
     def __init__(self) -> None:
-        self.requests: list[Any] = []
+        self.requests: list[dict[str, Any]] = []
 
-    async def search(self, request: Any) -> Any:
-        from app.modules.knowledge.schemas import SearchResponse
-
+    async def search(self, **request: Any) -> KnowledgePreview:
         self.requests.append(request)
-        return SearchResponse(passages=[], is_empty=True, model_context="none")
+        return KnowledgePreview(
+            found=Retrieval(passages=(), query=""), duplicate_version_warnings=()
+        )
 
 
 class StubSwitches:
@@ -564,7 +567,12 @@ async def test_an_admin_can_preview_a_search(
     assert response.status_code == 200
     assert response.json()["is_empty"] is True
     (request,) = preview.requests
-    assert request.query == "premium price"
+    assert request == {
+        "query": "premium price",
+        "alternate_query": "premium price",
+        "top_k": SearchRequest(query="premium price").top_k,
+        "knowledge_base_id": None,
+    }
 
 
 async def test_a_member_cannot_preview_a_search(

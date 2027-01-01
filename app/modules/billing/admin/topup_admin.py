@@ -74,7 +74,6 @@ from app.modules.billing.services.topup_ledger import (
     purchase_state,
     validity_window,
 )
-from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
@@ -662,13 +661,11 @@ class TopupAdmin:
             },
         )
         await record_grant_withdrawal(key.value)
-        return GrantWithdrawalResult(
-            purchase=await self.read_purchase(purchase),
-            effective_limit_before=effective_before,
-            effective_limit_after=effective_after,
-            reduction=(
-                CapacityReductionRead.from_model(reduction) if reduction is not None else None
-            ),
+        return GrantWithdrawalResult.of(
+            await self.read_purchase(purchase),
+            before=effective_before,
+            after=effective_after,
+            reduction=reduction,
         )
 
     # --------------------------------------------------------------- helpers

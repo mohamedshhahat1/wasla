@@ -51,7 +51,7 @@ CEILINGS: Final[Mapping[str, int]] = {
     "R1": 0,
     "R2": 0,
     "R3": 0,
-    "R4": 79,
+    "R4": 68,
     "R5": 0,
     "R6": 0,
     "R7": 117,

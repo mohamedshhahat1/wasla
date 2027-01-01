@@ -57,7 +57,6 @@ from app.modules.workspaces.services.quiet_hours_settings import (
     CampaignSettings,
     CampaignSettingsService,
 )
-from app.shared.exceptions import ValidationError
 from app.shared.http.dependencies import SessionDep
 from app.shared.http.route import CommittingRoute
 from app.shared.text.timezones import format_offset, offset_of, parse_wall_time, resolve_wall_time
@@ -177,16 +176,6 @@ async def update_campaign_settings(
         quiet_hours_end=_clock(payload.quiet_hours_end),
     )
     return _settings_read(settings)
-
-
-def _settings_version(if_match: str) -> int:
-    raw = if_match.strip().removeprefix("W/").strip('"')
-    if not raw.isdigit():
-        raise ValidationError(
-            'If-Match carries the settings\' version, for example "3".',
-            error_code="follow_up_settings_version_required",
-        )
-    return int(raw)
 
 
 @router.get(

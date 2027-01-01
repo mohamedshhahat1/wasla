@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
-from app.modules.conversations.api import CursorQuery, LimitQuery
 from app.modules.conversations.dependencies import InboxServiceDep
 from app.modules.follow_ups.dependencies import FollowUpServiceDep
 from app.modules.follow_ups.schemas import FollowUpHistoryRead, FollowUpStateRead
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
+from app.shared.database.pagination import MAX_CURSOR_LENGTH
 from app.shared.http.dependencies import SessionDep
 from app.shared.http.pagination import CursorPage
 from app.shared.http.route import CommittingRoute
+
+LimitQuery = Annotated[int, Query(ge=1, le=100)]
+CursorQuery = Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)]
 
 router = APIRouter(route_class=CommittingRoute, prefix="/conversations", tags=["conversations"])
 

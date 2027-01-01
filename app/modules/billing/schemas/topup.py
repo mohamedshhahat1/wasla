@@ -36,6 +36,7 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     TopupValidity,
 )
+from app.modules.billing.ports import CapacityReduction
 from app.modules.billing.schemas.billing import EntitlementRead, SubscriptionRead
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferRead
 from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
@@ -442,6 +443,22 @@ class GrantWithdrawalResult(BaseModel):
     effective_limit_before: int | None
     effective_limit_after: int | None
     reduction: CapacityReductionRead | None
+
+    @classmethod
+    def of(
+        cls,
+        purchase: PlatformTopupPurchaseRead,
+        *,
+        before: int | None,
+        after: int | None,
+        reduction: CapacityReduction | None,
+    ) -> GrantWithdrawalResult:
+        return cls(
+            purchase=purchase,
+            effective_limit_before=before,
+            effective_limit_after=after,
+            reduction=CapacityReductionRead.from_model(reduction) if reduction else None,
+        )
 
 
 # ------------------------------------------------------------------ summary

@@ -13,7 +13,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.modules.channels.capacity import view as channel_capacity_view
+from app.modules.channels.api import capacity_view as channel_capacity_view
 from app.modules.channels.schemas.channel_connection import ChannelConnectionRead
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.channel import Channel

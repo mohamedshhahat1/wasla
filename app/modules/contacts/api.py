@@ -37,6 +37,7 @@ from fastapi import APIRouter, Query
 from app.modules.contacts.dependencies import ConsentServiceDep, ContactServiceDep
 from app.modules.contacts.schemas import (
     CONTACT_NAME_INVALID,
+    MAX_PICKER_PAGE,
     ConsentEventRead,
     ContactOptOutRead,
     ContactRead,
@@ -51,10 +52,6 @@ from app.shared.http.pagination import CursorPage
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, prefix="/contacts", tags=["contacts"])
-
-#: The picker's largest page and longest search (PG-07).
-MAX_PICKER_PAGE = 50
-MAX_PICKER_SEARCH = 100
 
 
 @router.get("/{contact_id}", response_model=ContactRead, summary="Read a contact")

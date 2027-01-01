@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi import APIRouter, status
 
 from app.modules.identity.dependencies import VerifiedUserDep
-from app.modules.workspaces.api.workspaces import _read
 from app.modules.workspaces.dependencies import TenantOwnerDep
 from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.modules.workspaces.schemas.workspace import (
@@ -71,7 +70,7 @@ async def create_workspace(
         timezone=payload.timezone,
     )
     return WorkspaceCreatedResponse(
-        workspace=_read(created.tenant),
+        workspace=WorkspaceRead.from_tenant(created.tenant),
         role=created.membership.role,
     )
 
@@ -118,4 +117,4 @@ async def delete_workspace(
         actor=workspace.user,
         confirmation=payload.confirmation,
     )
-    return _read(tenant)
+    return WorkspaceRead.from_tenant(tenant)

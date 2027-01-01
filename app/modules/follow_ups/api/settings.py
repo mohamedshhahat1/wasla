@@ -12,7 +12,6 @@ from app.modules.follow_ups.services.follow_up_settings_service import (
     Step,
     clean_guidance,
 )
-from app.modules.workspaces.api.workspaces import _settings_version
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.modules.workspaces.rate_limits import WorkspaceRateLimit
 from app.modules.workspaces.schemas.workspace import (
@@ -26,6 +25,16 @@ from app.shared.http.dependencies import SessionDep
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
+
+
+def _settings_version(if_match: str) -> int:
+    raw = if_match.strip().removeprefix("W/").strip('"')
+    if not raw.isdigit():
+        raise ValidationError(
+            'If-Match carries the settings\' version, for example "3".',
+            error_code="follow_up_settings_version_required",
+        )
+    return int(raw)
 
 
 def _follow_up_settings_read(

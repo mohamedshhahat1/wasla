@@ -15,6 +15,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.modules.agents.services.knowledge_preview import KnowledgePreviewService
+from app.modules.knowledge.api import search_response
 from app.modules.knowledge.schemas import SearchRequest
 from app.modules.knowledge.services.knowledge_service import KnowledgeService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
@@ -48,7 +49,14 @@ async def _preview(
             http=http,
             embeddings=as_embeddings(FakeEmbeddings()),
         )
-        return await service.search(request)
+        return search_response(
+            await service.search(
+                query=request.query,
+                alternate_query=request.alternate_query,
+                top_k=request.top_k,
+                knowledge_base_id=request.knowledge_base_id,
+            )
+        )
 
 
 async def test_the_preview_shows_what_the_model_would_read_and_why(indexing: Indexing) -> None:

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from app.modules.campaigns.repositories.contact_picker_repository import PickedContact
 from app.modules.campaigns.services.contact_picker import ContactPicker
-from app.modules.contacts.api import MAX_PICKER_PAGE, MAX_PICKER_SEARCH
+from app.modules.contacts.schemas import MAX_PICKER_PAGE, MAX_PICKER_SEARCH
 from app.modules.leads.models import LeadStatus
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
