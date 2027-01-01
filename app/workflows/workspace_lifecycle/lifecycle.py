@@ -27,8 +27,7 @@ from app.modules.billing.public import (
 )
 from app.modules.campaigns.models.campaign import CampaignStopReason
 from app.modules.campaigns.services.campaign_service import CampaignService
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
-from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
+from app.modules.follow_ups.public import FollowUpService, default_settings_row
 from app.modules.identity.public import User
 from app.modules.workspaces.public import (
     WORKSPACE_DELETED,

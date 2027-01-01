@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.billing.public import bootstrap_default_subscription
-from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
+from app.modules.follow_ups.public import default_settings_row
 from app.modules.identity.public import (
     AccountService,
     AuthenticatedSession,

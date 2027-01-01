@@ -47,8 +47,13 @@ from app.modules.analytics.public import AnalyticsSource
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
 from app.modules.conversations.public import InboxService
-from app.modules.follow_ups.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
-from app.modules.follow_ups.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
+from app.modules.follow_ups.public import (
+    MAX_BODY_LENGTH,
+    MAX_FOLLOW_UP_DELAY,
+    MAX_REASON_LENGTH,
+    MIN_FOLLOW_UP_DELAY,
+    FollowUpService,
+)
 from app.modules.leads.public import (
     LEAD_MAX_BUDGET,
     LEAD_MAX_EMAIL_LENGTH,
@@ -504,8 +509,8 @@ RECORD_LEAD_DEFINITION: Final = ToolDefinition(
 
 # Expressed in minutes because that is the unit the model reasons in when a
 # customer says "next week"; the service takes a timedelta.
-MIN_FOLLOW_UP_MINUTES: Final = int(MIN_DELAY.total_seconds() // 60)
-MAX_FOLLOW_UP_MINUTES: Final = int(MAX_DELAY.total_seconds() // 60)
+MIN_FOLLOW_UP_MINUTES: Final = int(MIN_FOLLOW_UP_DELAY.total_seconds() // 60)
+MAX_FOLLOW_UP_MINUTES: Final = int(MAX_FOLLOW_UP_DELAY.total_seconds() // 60)
 
 
 async def _schedule_follow_up(context: ToolContext, arguments: dict[str, Any]) -> str:

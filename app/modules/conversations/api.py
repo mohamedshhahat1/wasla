@@ -51,8 +51,8 @@ from app.modules.conversations.schemas import (
 )
 from app.modules.conversations.services.inbox_service import InboxService, InboxStatus
 from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.follow_ups.public import SequenceService
 from app.modules.follow_ups.schemas import FollowUpStateRead
-from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.dependencies import MediaServiceDep
 from app.modules.media.public import media_purge_reason
 from app.modules.realtime.streams import open_streams

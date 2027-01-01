@@ -88,9 +88,7 @@ from app.modules.conversations.public import (
     find_contact_conversation,
     find_outbound_message,
 )
-from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
-from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.modules.follow_ups.public import FollowUpService, SequenceEndReason, SequenceService
 from app.modules.media.public import (
     MediaJob,
     MediaQueue,
