@@ -471,7 +471,7 @@ async def test_an_invoice_that_cannot_be_issued_does_not_stop_the_roll_over(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A billing problem must not become a customer whose plan never renews."""
-    from app.modules.billing import worker as worker_module
+    from app.modules.billing.services import renewal_service
 
     tenant = await _tenant(db_session)
     plan = await _plan(db_session)
@@ -489,7 +489,7 @@ async def test_an_invoice_that_cannot_be_issued_does_not_stop_the_roll_over(
         async def issue_for_period(self, **kwargs: object) -> None:
             raise RuntimeError("the invoice service is having a day")
 
-    monkeypatch.setattr(worker_module, "InvoiceService", BrokenInvoices)
+    monkeypatch.setattr(renewal_service, "InvoiceService", BrokenInvoices)
 
     handled = await _worker(db_session).run_once(now=NOW)
 

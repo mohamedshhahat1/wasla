@@ -43,6 +43,7 @@ from app.modules.billing.models.billing import (
 from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
 from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.rules import billing_calendar
+from app.modules.billing.services import renewal_service
 from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
 from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
@@ -252,7 +253,7 @@ async def test_ten_usage_workers_open_the_right_cycle_once_and_charge_nothing(
             moved.append(at)
         return original(subscription, at)
 
-    monkeypatch.setattr(worker_module, "current_usage_period", counting)
+    monkeypatch.setattr(renewal_service, "current_usage_period", counting)
     # Months behind: stored April, now mid-September.
     moment = datetime(2025, 9, 14, 12, 0, tzinfo=UTC)
     await asyncio.gather(

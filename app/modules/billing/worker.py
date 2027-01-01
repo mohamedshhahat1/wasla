@@ -20,8 +20,10 @@ monthly usage cycles; when one ends mid-term, `_advance_usage` opens the cycle
 the clock is in - catching up any number of missed months in one step - and
 issues no invoice, attempts no charge and leaves the billing term alone.
 
-The rules themselves are in `roll_over`, which is a pure function over a row.
-This module is the query, the loop and the commit, and nothing else.
+The rules themselves are in the services: `Renewals` for a term or a cycle that
+ended, `Dunning` for a bill nobody paid, `expire_topups` and `CapacityNotices`
+for capacity coming to an end. This module is when, which rows, the loop and the
+commit, and nothing else.
 """
 
 from __future__ import annotations
@@ -30,45 +32,26 @@ import asyncio
 import uuid
 from collections.abc import Awaitable
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from typing import Final, Protocol
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing import ports
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
-from app.modules.billing.entitlements.channel_fit import needs_reduction
-from app.modules.billing.entitlements.entitlement_service import EntitlementService
-from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
-    LimitKey,
-    PlanPrice,
-    PlanVersion,
-    ScheduledChangeSource,
-    Subscription,
     SubscriptionStatus,
 )
-from app.modules.billing.models.topup import TopupSource, TopupStatus
 from app.modules.billing.providers import build_checkout_provider
 from app.modules.billing.providers.checkout import RecurringProvider
 from app.modules.billing.repositories.billing_repository import (
-    PlanVersionMigrationRepository,
     PlatformSubscriptionRepository,
 )
 from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
-from app.modules.billing.repositories.topup_repository import PlatformTopupPurchaseRepository
-from app.modules.billing.rules.billing_calendar import current_usage_period
-from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
-from app.modules.billing.services.invoice_service import InvoiceService
+from app.modules.billing.services.capacity_notices import CapacityNotices, reductions_for
+from app.modules.billing.services.dunning_service import Dunning
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
 from app.modules.billing.services.payment_token_service import PaymentTokenProtector
 from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMPTS, RecurringService
-from app.modules.billing.services.settlement_service import InvoiceSettlement
-from app.modules.billing.services.subscription_service import roll_over
-from app.modules.billing.services.topup_ledger import move as move_topup
-from app.modules.notifications.public import EmailTemplate
-from app.modules.workspaces.public import OwnerNotices, find_workspace
+from app.modules.billing.services.renewal_service import Renewals, advance_usage_cycle
+from app.modules.billing.services.topup_expiry import expire_topups
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
@@ -79,10 +62,6 @@ from app.shared.observability.telemetry import (
 )
 
 logger = get_logger(__name__)
-
-# A top-up paid for and not granted this long is worth an alert: it is always
-# an open incident, and one sitting for an hour means nobody has picked it up.
-TOPUP_STUCK_AFTER: Final = timedelta(hours=1)
 
 # Ten minutes. A period boundary is a date, not an instant, and sweeping harder
 # would be querying constantly to learn nothing.
@@ -118,10 +97,6 @@ GRACE_DAYS: Final = 7
 SUSPEND_AFTER_DAYS: Final = 30
 
 
-# How far ahead of an automatic fallback its owners are warned (ENT-14).
-CAPACITY_WARNING_AHEAD: Final = timedelta(hours=48)
-
-
 class BillingWorker:
     """Polls for subscriptions whose period has ended and advances them."""
 
@@ -149,8 +124,6 @@ class BillingWorker:
             if suspend_after_days is not None
             else settings.billing_suspend_after_days
         )
-        # How long a workspace has to choose its connections (ENT-14).
-        self._grace = timedelta(days=settings.channel_capacity_grace_days)
         self._running = False
         # Set by stop(), so shutdown does not wait out a ten-minute interval.
         self._stopping = asyncio.Event()
@@ -296,15 +269,7 @@ class BillingWorker:
         Re-claimed by id under `SKIP LOCKED`, with the predicate re-asked: a
         billing roll or another worker that got here first has already moved
         the row, and acting on it again would be the duplicate this protocol
-        exists to prevent. The new cycle is computed directly from the anchor
-        (`current_usage_period`), so a worker that was down for three months
-        lands on the right one in a single write.
-
-        **Nothing about money happens here**: no invoice, no payment attempt,
-        no change to the billing term. The usage counters need no reset - they
-        are sums over `usage_events` inside the cycle - so moving the window is
-        the whole of it. Usage top-ups bought for the old cycle expire at its
-        end by their own clock.
+        exists to prevent.
         """
         async with self._database.session() as session:
             subscription = await PlatformSubscriptionRepository(session).claim_usage_by_id(
@@ -312,23 +277,7 @@ class BillingWorker:
             )
             if subscription is None:
                 return 0
-            before = subscription.usage_period_start, subscription.usage_period_end
-            opened = current_usage_period(subscription, now)
-            if opened == before:  # pragma: no cover - the claim says it is due
-                return 0
-            subscription.usage_period_start, subscription.usage_period_end = opened
-            logger.info(
-                "billing.usage_period_advanced",
-                extra={
-                    "event": "billing.usage_period_advanced",
-                    "tenant_id": str(subscription.tenant_id),
-                    "subscription_id": str(subscription.id),
-                    "usage_period_start": opened[0].isoformat(),
-                    "usage_period_end": opened[1].isoformat(),
-                    "billing_period_end": subscription.current_period_end.isoformat(),
-                },
-            )
-            return 1
+            return int(advance_usage_cycle(subscription, now=now))
 
     async def _advance_batch(self, *, now: datetime) -> int:
         """Claim a batch of due subscriptions, one transaction each."""
@@ -362,92 +311,7 @@ class BillingWorker:
                 # Taken by another worker, or no longer due - a previous batch
                 # in this same pass may already have rolled it.
                 return 0
-
-            catalog = PlanCatalog(session)
-            current = await catalog.pinned_version(subscription, at=now)
-            current_price = (
-                await catalog.pinned_price(subscription, version=current)
-                if current is not None
-                else None
-            )
-            if current is None:
-                # RESTRICT on the foreign keys makes this unreachable, and it is
-                # logged rather than crashed on: one impossible row must not
-                # strand every other workspace's renewal behind it.
-                logger.warning(
-                    "billing.plan_missing_for_subscription",
-                    extra={"subscription_id": str(subscription.id)},
-                )
-                return 0
-
-            previous = subscription.status
-            ended_start = subscription.current_period_start
-            # Read before the change is applied, which clears it.
-            change_source = subscription.scheduled_change_source
-            switch_now, bill_at = await self._next_terms(
-                session, subscription, current=current, current_price=current_price
-            )
-            # The term that opens is as long as the price it is billed at: a
-            # yearly renewal opens a year even while its version is adopted
-            # only once paid.
-            billed = bill_at or switch_now or (current, current_price)
-            await roll_over(
-                subscription,
-                plan=current,
-                price=current_price,
-                now=now,
-                next_version=switch_now[0] if switch_now is not None else None,
-                next_price=switch_now[1] if switch_now is not None else None,
-                term_price=billed[1],
-            )
-            if not subscription.is_terminal:
-                if switch_now is not None:
-                    self._record_applied_change(
-                        session, subscription, version=switch_now[0], price=switch_now[1]
-                    )
-                    # A change that takes capacity or channel types away is a
-                    # capacity boundary (ENT-14): fit, apply the owner's
-                    # pre-selection, or open the grace.
-                    await self._reductions(session, subscription.tenant_id).boundary(
-                        cause=(
-                            CapacityReductionCause.DOWNGRADE
-                            if change_source is ScheduledChangeSource.DOWNGRADE
-                            else CapacityReductionCause.MIGRATION
-                        ),
-                        now=now,
-                    )
-                # Billed *after* the roll and for the term that has just
-                # opened: advance billing (BILL-03). The bounds now describe the
-                # new term, and the terms are the version and price it is
-                # billed at: a pending migration's target, else a change just
-                # applied, else unchanged.
-                await self._invoice(
-                    session,
-                    subscription=subscription,
-                    version=billed[0],
-                    price=billed[1],
-                    now=now,
-                    usage_since=ended_start,
-                )
-            if (
-                previous is SubscriptionStatus.TRIALING
-                and subscription.status is SubscriptionStatus.EXPIRED
-            ):
-                # The one transition nobody chose, so the owners are the last to
-                # know unless they are told. Queued on this transaction, so the
-                # notice and the expiry commit together (ADR-042). Only a
-                # *priced* trial can expire now: a free plan never does.
-                await self._notify_trial_expired(session, subscription=subscription)
-            logger.info(
-                "billing.subscription_advanced",
-                extra={
-                    "event": "billing.subscription_advanced",
-                    "tenant_id": str(subscription.tenant_id),
-                    "from_status": previous.value,
-                    "status": subscription.status.value,
-                },
-            )
-            return 1
+            return int(await Renewals(session, self._settings).advance(subscription, now=now))
 
     async def _release_expired_holds(self, *, now: datetime) -> int:
         """Release one batch of AI turn holds older than the TTL; nothing is charged.
@@ -473,74 +337,26 @@ class BillingWorker:
         """Mark one batch of granted top-ups past `expires_at` as expired.
 
         `SKIP LOCKED`, one transaction for the batch: a row another worker holds
-        is that worker's to record. Deletes nothing - a capacity the workspace
-        still uses beyond its plan simply leaves it over its limit. Also counts
-        paid-but-ungranted purchases older than an hour, for the stuck alert.
-
-        A channel slot under refund review keeps its status - the operator's
-        decision is still owed - and only its end is recorded, so its
-        workspace's capacity boundary is judged like any other's (ENT-15).
+        is that worker's to record. Channel slots ending are a capacity boundary
+        for their workspace (ENT-15), judged once the expiry has committed.
         """
         async with self._database.session() as session:
-            purchases = PlatformTopupPurchaseRepository(session)
-            expired = await purchases.claim_expired(now=now, limit=self._claim_limit)
-            for purchase in expired:
-                if purchase.status is not TopupStatus.REFUND_REVIEW:
-                    move_topup(purchase, TopupStatus.EXPIRED)
-                purchase.ended_at = purchase.expires_at
-                AuditTrail(session, tenant_id=purchase.tenant_id).record(
-                    AuditAction.BILLING_TOPUP_EXPIRED,
-                    actor=None,
-                    actor_kind=AuditActorKind.SYSTEM,
-                    target_type="topup_purchase",
-                    target_id=purchase.id,
-                    target_label=purchase.product_code,
-                    meta={
-                        "entitlement_key": purchase.entitlement_key.value,
-                        "quantity": purchase.quantity,
-                        "source": purchase.source.value,
-                        "expires_at": purchase.expires_at.isoformat(),
-                        "status": purchase.status.value,
-                    },
-                )
-            keys = [purchase.entitlement_key.value for purchase in expired]
-            # Channel slots ending are a capacity boundary for their workspace
-            # (ENT-15), judged once the expiry has committed.
-            boundaries: dict[uuid.UUID, CapacityReductionCause] = {}
-            for purchase in expired:
-                if purchase.entitlement_key.limit_key is LimitKey.CHANNEL_CONNECTIONS:
-                    boundaries.setdefault(
-                        purchase.tenant_id,
-                        (
-                            CapacityReductionCause.GRANT_EXPIRED
-                            if purchase.source is TopupSource.PLATFORM_GRANT
-                            else CapacityReductionCause.TOPUP_EXPIRED
-                        ),
-                    )
-            stuck = (
-                await purchases.stuck(paid_before=now - TOPUP_STUCK_AFTER) if not expired else {}
-            )
-        for tenant_id, cause in boundaries.items():
+            ended = await expire_topups(session, now=now, limit=self._claim_limit)
+        for tenant_id, cause in ended.boundaries.items():
             async with self._database.session() as session:
-                await self._reductions(session, tenant_id).boundary(cause=cause, now=now)
-        for key in keys:
+                await reductions_for(session, self._settings, tenant_id=tenant_id).boundary(
+                    cause=cause, now=now
+                )
+        for key in ended.keys:
             await record_topup_purchase(key, "expired")
-        for entitlement, count in stuck.items():
+        for entitlement, count in ended.stuck.items():
             await record_topup_purchase(entitlement.value, "stuck", amount=count)
-        if keys:
+        if ended.keys:
             logger.info(
                 "billing.topups_expired",
-                extra={"event": "billing.topups_expired", "count": len(keys)},
+                extra={"event": "billing.topups_expired", "count": len(ended.keys)},
             )
-        return len(keys)
-
-    def _reductions(self, session: AsyncSession, tenant_id: uuid.UUID) -> ports.CapacityReductions:
-        return ports.capacity_reductions()(
-            session,
-            tenant_id=tenant_id,
-            default_plan_code=self._settings.default_plan_code,
-            grace=self._grace,
-        )
+        return len(ended.keys)
 
     async def _resolve_reductions(self, *, now: datetime) -> int:
         """Apply the automatic fallback to reductions whose grace has ended (ENT-14).
@@ -555,81 +371,19 @@ class BillingWorker:
         handled = 0
         for reduction_id, tenant_id in due:
             async with self._database.session() as session:
-                resolved = await self._reductions(session, tenant_id).resolve_automatically(
-                    reduction_id, now=now
-                )
+                resolved = await reductions_for(
+                    session, self._settings, tenant_id=tenant_id
+                ).resolve_automatically(reduction_id, now=now)
             if resolved is not None:
                 handled += 1
         return handled
 
     async def _notify_capacity(self, *, now: datetime) -> int:
-        """Tell owners about capacity coming down: ahead, at the boundary, and 48 h before.
-
-        Through the email outbox, once per event and owner whatever the number
-        of passes: a scheduled change their connections will not fit, a grace
-        that began, and the warning before the automatic fallback (ENT-14).
-        """
-        sent = 0
+        """Tell owners about capacity coming down, in one transaction (ENT-14)."""
         async with self._database.session() as session:
-            notices = OwnerNotices(session, self._settings)
-            for notice in await ports.claim_reduction_notices()(
-                session, now=now, warn_ahead=CAPACITY_WARNING_AHEAD, limit=self._claim_limit
-            ):
-                tenant = await find_workspace(session, notice.tenant_id)
-                context = {
-                    "workspace_name": tenant.name if tenant is not None else "your workspace",
-                    "grace_ends_at": notice.grace_ends_at.date().isoformat(),
-                }
-                if notice.nearly_over:
-                    template = EmailTemplate.CHANNEL_CAPACITY_REDUCTION_WARNING
-                    prefix = f"capacity-reduction-warning:{notice.reduction_id}"
-                else:
-                    template = EmailTemplate.CHANNEL_CAPACITY_REDUCTION_STARTED
-                    prefix = f"capacity-reduction-started:{notice.reduction_id}"
-                    context |= {"capacity": str(notice.capacity), "active": str(notice.active)}
-                await notices.enqueue(
-                    tenant_id=notice.tenant_id,
-                    template=template,
-                    idempotency_prefix=prefix,
-                    context=context,
-                )
-                sent += 1
-            sent += await self._notify_scheduled_misfits(session, notices)
-        return sent
-
-    async def _notify_scheduled_misfits(self, session: AsyncSession, notices: OwnerNotices) -> int:
-        """Owners whose scheduled change will not hold their connections, told once per change."""
-        sent = 0
-        scheduled = await PlatformSubscriptionRepository(session).with_scheduled_change(
-            limit=self._claim_limit
-        )
-        for subscription in scheduled:
-            entitlements = EntitlementService(
-                session,
-                tenant_id=subscription.tenant_id,
-                default_plan_code=self._settings.default_plan_code,
+            return await CapacityNotices(session, self._settings).enqueue_due(
+                now=now, limit=self._claim_limit
             )
-            ahead = await entitlements.scheduled_channel_capacity()
-            active = await entitlements.active_connections()
-            if ahead is None or not needs_reduction(ahead, active):
-                continue
-            tenant = await find_workspace(session, subscription.tenant_id)
-            queued = await notices.enqueue(
-                tenant_id=subscription.tenant_id,
-                template=EmailTemplate.CHANNEL_CAPACITY_SCHEDULED,
-                idempotency_prefix=(
-                    f"capacity-scheduled:{subscription.id}:{subscription.scheduled_plan_version_id}"
-                ),
-                context={
-                    "workspace_name": tenant.name if tenant is not None else "your workspace",
-                    "effective_at": subscription.current_period_end.date().isoformat(),
-                    "capacity": str(ahead.total) if ahead.total is not None else "unlimited",
-                    "active": str(sum(active.values())),
-                    "grace_days": str(self._grace.days),
-                },
-            )
-            sent += 1 if queued else 0
-        return sent
 
     async def _expire_offers(self, *, now: datetime) -> int:
         """Mark one batch of open custom plan offers past `expires_at` as expired."""
@@ -846,7 +600,7 @@ class BillingWorker:
         serves the customer (`SERVING_STATUSES` includes it) and is the
         conversation to have before cutting anybody off; a first failed card
         should not end a relationship. When the invoice is paid, the callback
-        puts the subscription back to `ACTIVE` - see `CheckoutService._settle`,
+        puts the subscription back to `ACTIVE` - see `InvoiceSettlement.settle`,
         which is the only thing that does.
 
         Grace runs from `issued_at`, so somebody has the configured number of
@@ -970,11 +724,9 @@ class BillingWorker:
     ) -> int:
         """One transition, its audit row and its notice, in one transaction.
 
-        Everything is staged on this session - the status, the audit row and the
-        outbox row - so a suspension and the message telling somebody about it
-        commit together or not at all (ADR-042). What changed is only that the
-        transaction is per workspace rather than per sweep, so one workspace's
-        failure no longer takes the pass with it.
+        `Dunning` stages all three on this session, so they commit together or
+        not at all (ADR-042). The transaction is per workspace rather than per
+        sweep, so one workspace's failure does not take the pass with it.
 
         The pair is claimed again by id. The batch's locks ended with the
         batch's transaction, and `require` is re-checked by the claim itself -
@@ -992,299 +744,13 @@ class BillingWorker:
             if claimed is None:
                 return 0
             invoice, subscription = claimed
-
-            subscription.status = become
-            if become is SubscriptionStatus.SUSPENDED:
-                # `ended_at` is deliberately left alone. It records a
-                # subscription that finished, and this one has not: it is
-                # waiting for a payment that lifts it
-                # (`CheckoutService._settle`).
-                action = AuditAction.SUBSCRIPTION_SUSPENDED
-                template = EmailTemplate.SUBSCRIPTION_SUSPENDED
-                prefix = f"subscription-suspended:{invoice.id}"
-                meta: dict[str, object] = {
-                    "invoice_id": str(invoice.id),
-                    "outstanding": str(invoice.outstanding),
-                    "currency": invoice.currency,
-                    "unpaid_days": self._suspend_after_days,
-                }
-                tenant = await find_workspace(session, subscription.tenant_id)
-                # Service is withheld pending payment (ADR-061), and that
-                # includes broadcasting to the workspace's customers (CMQ-11):
-                # its live campaigns are paused in this transaction, with the
-                # reason. Settling the invoice does not resume them - an admin
-                # reschedules. `past_due`, the grace, leaves them sending.
-                await ports.pause_campaigns()(session, subscription.tenant_id)
-                context = {
-                    "workspace_name": tenant.name if tenant is not None else "your workspace",
-                    "amount_due": f"{invoice.outstanding:.2f}",
-                    "currency": invoice.currency,
-                }
-            else:
-                action = AuditAction.SUBSCRIPTION_PAST_DUE
-                # The same template as the bill itself: a past-due notice is
-                # that bill again, said louder.
-                template = EmailTemplate.INVOICE_ISSUED
-                prefix = f"invoice-overdue:{invoice.id}"
-                meta = {
-                    "invoice_id": str(invoice.id),
-                    "outstanding": str(invoice.outstanding),
-                    "currency": invoice.currency,
-                }
-                context = {
-                    "amount_due": f"{invoice.outstanding:.2f}",
-                    "currency": invoice.currency,
-                    "period_start": invoice.period_start.date().isoformat(),
-                    "period_end": invoice.period_end.date().isoformat(),
-                }
-
-            AuditTrail(session, tenant_id=subscription.tenant_id).record(
-                action,
-                actor=None,
-                actor_kind=AuditActorKind.SYSTEM,
-                target_type="subscription",
-                target_id=subscription.id,
-                meta=meta,
-            )
-            # Keyed to the invoice, so a workspace that stays behind is told
-            # once about this bill rather than once every sweep.
-            await OwnerNotices(session, self._settings).enqueue(
-                tenant_id=subscription.tenant_id,
-                template=template,
-                idempotency_prefix=prefix,
-                context=context,
-            )
-            logger.warning(
-                (
-                    "billing.subscription_suspended"
-                    if become is SubscriptionStatus.SUSPENDED
-                    else "billing.subscription_past_due"
-                ),
-                extra={
-                    "event": (
-                        "billing.subscription_suspended"
-                        if become is SubscriptionStatus.SUSPENDED
-                        else "billing.subscription_past_due"
-                    ),
-                    "tenant_id": str(subscription.tenant_id),
-                    "invoice_id": str(invoice.id),
-                    "outstanding": str(invoice.outstanding),
-                },
+            await Dunning(session, self._settings).move_on(
+                invoice,
+                subscription,
+                become=become,
+                unpaid_days=self._suspend_after_days,
             )
             return 1
-
-    async def _next_terms(
-        self,
-        session: AsyncSession,
-        subscription: Subscription,
-        *,
-        current: PlanVersion,
-        current_price: PlanPrice | None,
-    ) -> tuple[
-        tuple[PlanVersion, PlanPrice | None] | None,
-        tuple[PlanVersion, PlanPrice | None] | None,
-    ]:
-        """What the opening term runs on, and what it is billed at.
-
-        Returns `(switch_now, bill_at)`: the version and price the subscription
-        moves to at the boundary, if any, and the version and price the renewal
-        invoice charges, if different from the current ones. Three sources, one
-        of them at most:
-
-        - **A change the customer scheduled** - a lower tier, or a shorter
-          term such as yearly to monthly - or an operator change that bills no
-          more: applied at the boundary, at the exact price pinned when it was
-          scheduled (ADR-116). A price retired since is still honoured; what
-          was agreed does not change under the customer.
-        - **A migration**, or an operator change that bills more: *billed* at
-          the boundary and adopted only when that renewal is paid
-          (`InvoiceSettlement.adopt_renewal_version`). Entitlements never move
-          ahead of the money behind them (spec: scheduled version migration).
-        - **A cohort migration** out of the current version that nobody has
-          scheduled on this row individually: treated exactly as the above,
-          at the target version's price on the *same term* the subscriber
-          holds. A target that does not sell that term leaves the subscriber
-          where they are and says so - a monthly subscriber is never silently
-          moved to a yearly bill.
-        """
-        catalog = PlanCatalog(session)
-        target: PlanVersion | None = None
-        target_price: PlanPrice | None = None
-        source = subscription.scheduled_change_source
-        if subscription.scheduled_plan_version_id is not None:
-            target = await catalog.get_version(subscription.scheduled_plan_version_id)
-            target_price = await catalog.get_price(subscription.scheduled_plan_price_id)
-        if target is None:
-            migration = await PlanVersionMigrationRepository(session).live_from(current.id)
-            if migration is not None:
-                target = await catalog.get_version(migration.to_version_id)
-                source = ScheduledChangeSource.MIGRATION
-                if target is not None and not target.is_free:
-                    target_price = (
-                        await catalog.price_for_term(
-                            target,
-                            interval=current_price.billing_interval,
-                            interval_count=current_price.interval_count,
-                        )
-                        if current_price is not None
-                        else await catalog.default_price(target)
-                    )
-                    if target_price is None:
-                        logger.warning(
-                            "billing.migration_term_unavailable",
-                            extra={
-                                "event": "billing.migration_term_unavailable",
-                                "tenant_id": str(subscription.tenant_id),
-                                "subscription_id": str(subscription.id),
-                                "to_version_id": str(target.id),
-                            },
-                        )
-                        return None, None
-        if target is None or (
-            target.id == current.id
-            and (target_price.id if target_price else None)
-            == (current_price.id if current_price else None)
-        ):
-            return None, None
-        billed = target_price.amount if target_price is not None else Decimal("0.00")
-        held = current_price.amount if current_price is not None else Decimal("0.00")
-        if source is ScheduledChangeSource.DOWNGRADE or (
-            source is ScheduledChangeSource.OPERATOR and billed <= held
-        ):
-            return (target, target_price), None
-        return None, (target, target_price)
-
-    @staticmethod
-    def _record_applied_change(
-        session: AsyncSession,
-        subscription: Subscription,
-        *,
-        version: PlanVersion,
-        price: PlanPrice | None,
-    ) -> None:
-        """The audit row for a scheduled change taking effect at the boundary."""
-        subscription.clear_scheduled_change()
-        AuditTrail(session, tenant_id=subscription.tenant_id).record(
-            AuditAction.SUBSCRIPTION_PLAN_CHANGED,
-            actor=None,
-            actor_kind=AuditActorKind.SYSTEM,
-            target_type="subscription",
-            target_id=subscription.id,
-            meta={
-                "to_version_id": str(version.id),
-                "to_price_id": str(price.id) if price is not None else None,
-                "billing_interval": price.billing_interval.value if price is not None else None,
-                "reason": "scheduled_change_applied",
-                "effective_at": subscription.current_period_start.isoformat(),
-            },
-        )
-
-    async def _invoice(
-        self,
-        session: AsyncSession,
-        *,
-        subscription: Subscription,
-        version: PlanVersion,
-        price: PlanPrice | None,
-        now: datetime,
-        usage_since: datetime | None = None,
-    ) -> None:
-        """Bill the period that has just opened, in advance.
-
-        A trial is not invoiced. Nobody agreed to pay for it.
-
-        A free renewal is issued already paid - "you were on Starter and used
-        this much" is still worth a record - and, being paid, it lets the
-        subscription adopt the version it was issued for at once.
-
-        Failures are contained. An invoice that could not be issued is worth a
-        loud log and a retry on the next sweep; letting it escape would stop the
-        subscription rolling over at all.
-        """
-        if subscription.status is SubscriptionStatus.TRIALING:
-            return
-
-        plan_code = await self._plan_code(session, version)
-        service = InvoiceService(session, tenant_id=subscription.tenant_id)
-        try:
-            async with session.begin_nested():
-                invoice, created = await service.issue_for_period(
-                    subscription=subscription,
-                    plan=version,
-                    price=price,
-                    plan_code=plan_code,
-                    period_start=subscription.current_period_start,
-                    period_end=subscription.current_period_end,
-                    now=now,
-                    usage_since=usage_since,
-                )
-                if created and invoice.status.value == "paid":
-                    await InvoiceSettlement(
-                        session, tenant_id=subscription.tenant_id
-                    ).adopt_renewal_version(invoice, subscription=subscription, now=now)
-        except Exception:
-            logger.exception(
-                "billing.invoice_failed",
-                extra={"subscription_id": str(subscription.id)},
-            )
-            return
-        if created:
-            from app.shared.observability.telemetry import record_billing_renewal
-
-            await record_billing_renewal("invoiced")
-
-        if created:
-            # Keyed to the invoice row, so a sweep that runs twice over the
-            # same period notifies once. No payment link: the template says so
-            # and means it, because a bill with a link in it is the shape every
-            # invoice-phishing email takes.
-            await OwnerNotices(session, self._settings).enqueue(
-                tenant_id=subscription.tenant_id,
-                template=EmailTemplate.INVOICE_ISSUED,
-                idempotency_prefix=f"invoice-issued:{invoice.id}",
-                context={
-                    # Numeric(12, 2) already, so it is formatted rather than
-                    # scaled: money is never divided on its way into a notice.
-                    "amount_due": f"{invoice.amount_due:.2f}",
-                    "currency": invoice.currency,
-                    "period_start": invoice.period_start.date().isoformat(),
-                    "period_end": invoice.period_end.date().isoformat(),
-                },
-            )
-            logger.info(
-                "billing.invoice_issued_by_sweep",
-                extra={
-                    "event": "billing.invoice_issued_by_sweep",
-                    "tenant_id": str(subscription.tenant_id),
-                    "invoice_id": str(invoice.id),
-                },
-            )
-
-    @staticmethod
-    async def _plan_code(session: AsyncSession, version: PlanVersion) -> str:
-        from app.modules.billing.repositories.billing_repository import PlanRepository
-
-        plan = await PlanRepository(session).get_by_id(version.plan_id)
-        return plan.code if plan is not None else "unknown"
-
-    async def _notify_trial_expired(
-        self,
-        session: AsyncSession,
-        *,
-        subscription: Subscription,
-    ) -> None:
-        """Tell a workspace's owners that its trial has ended.
-
-        Keyed to the subscription rather than the moment: a trial expires
-        once, so a sweep replayed against the same row must not send twice.
-        """
-        tenant = await find_workspace(session, subscription.tenant_id)
-        await OwnerNotices(session, self._settings).enqueue(
-            tenant_id=subscription.tenant_id,
-            template=EmailTemplate.TRIAL_EXPIRED,
-            idempotency_prefix=f"trial-expired:{subscription.id}",
-            context={"workspace_name": tenant.name if tenant is not None else "your workspace"},
-        )
 
 
 __all__ = ["CLAIM_LIMIT", "POLL_SECONDS", "BillingWorker"]
