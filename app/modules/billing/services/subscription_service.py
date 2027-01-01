@@ -67,7 +67,7 @@ from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
 from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, change_timing
 from app.modules.identity.models.user import User
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.access import find_workspace
 from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings, get_settings
 from app.shared.exceptions import (
@@ -169,7 +169,6 @@ class SubscriptionService:
         self._subscriptions = SubscriptionRepository(session, tenant_id=tenant_id)
         self._plans = PlanRepository(session)
         self._catalog = PlanCatalog(session)
-        self._tenants = TenantRepository(session)
         # Every operation here changes what the workspace pays, which is the
         # definition of an action somebody is asked about later.
         self._audit = AuditTrail(session, tenant_id=tenant_id)
@@ -187,7 +186,7 @@ class SubscriptionService:
         from a request would be a tenant-controlled string in somebody's
         inbox.
         """
-        tenant = await self._tenants.get_by_id(self._tenant_id)
+        tenant = await find_workspace(self._session, self._tenant_id)
         return tenant.name if tenant is not None else "your workspace"
 
     async def get(self) -> Subscription | None:

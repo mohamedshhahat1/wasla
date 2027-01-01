@@ -31,9 +31,9 @@ from app.modules.campaigns.services.campaign_service import CampaignService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.services.follow_up_settings_service import default_settings_row
 from app.modules.identity.models.user import User
+from app.modules.workspaces.access import find_active_membership, workspace_members
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole, TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.services.workspace_service import (
     WORKSPACE_DELETED,
     WorkspaceCreation,
@@ -300,8 +300,9 @@ class WorkspaceLifecycle:
                 error_code=WORKSPACE_CONFIRMATION_INVALID,
             )
 
-        memberships = MembershipRepository(self._session, tenant_id=tenant.id)
-        actor_membership = await memberships.get_for_user(actor.id)
+        actor_membership = await find_active_membership(
+            self._session, actor.id, tenant_id=tenant.id
+        )
         if actor_membership is None or actor_membership.role is not TenantRole.TENANT_OWNER:
             raise PermissionDeniedError("Only a workspace owner can delete it.")
 
@@ -323,7 +324,9 @@ class WorkspaceLifecycle:
         tenant.purge_due_at = moment + timedelta(
             days=self._settings.workspace_deletion_retention_days
         )
-        for membership in await memberships.list_members(include_revoked=False):
+        for membership in await workspace_members(
+            self._session, include_revoked=False, tenant_id=tenant.id
+        ):
             membership.status = MembershipStatus.REVOKED
             membership.revoked_at = moment
             membership.revoked_by_id = actor.id

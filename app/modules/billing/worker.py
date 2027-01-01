@@ -69,7 +69,7 @@ from app.modules.billing.services.settlement_service import InvoiceSettlement
 from app.modules.billing.services.subscription_service import roll_over
 from app.modules.billing.services.topup_ledger import move as move_topup
 from app.modules.notifications.services.email_templates import EmailTemplate
-from app.modules.workspaces.repositories.tenant_repository import TenantRepository
+from app.modules.workspaces.access import find_workspace
 from app.modules.workspaces.services.owner_notices import OwnerNotices
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
@@ -574,11 +574,10 @@ class BillingWorker:
         sent = 0
         async with self._database.session() as session:
             notices = OwnerNotices(session, self._settings)
-            tenants = TenantRepository(session)
             for notice in await ports.claim_reduction_notices()(
                 session, now=now, warn_ahead=CAPACITY_WARNING_AHEAD, limit=self._claim_limit
             ):
-                tenant = await tenants.get_by_id(notice.tenant_id)
+                tenant = await find_workspace(session, notice.tenant_id)
                 context = {
                     "workspace_name": tenant.name if tenant is not None else "your workspace",
                     "grace_ends_at": notice.grace_ends_at.date().isoformat(),
@@ -597,12 +596,10 @@ class BillingWorker:
                     context=context,
                 )
                 sent += 1
-            sent += await self._notify_scheduled_misfits(session, notices, tenants)
+            sent += await self._notify_scheduled_misfits(session, notices)
         return sent
 
-    async def _notify_scheduled_misfits(
-        self, session: AsyncSession, notices: OwnerNotices, tenants: TenantRepository
-    ) -> int:
+    async def _notify_scheduled_misfits(self, session: AsyncSession, notices: OwnerNotices) -> int:
         """Owners whose scheduled change will not hold their connections, told once per change."""
         sent = 0
         scheduled = await PlatformSubscriptionRepository(session).with_scheduled_change(
@@ -618,7 +615,7 @@ class BillingWorker:
             active = await entitlements.active_connections()
             if ahead is None or not needs_reduction(ahead, active):
                 continue
-            tenant = await tenants.get_by_id(subscription.tenant_id)
+            tenant = await find_workspace(session, subscription.tenant_id)
             queued = await notices.enqueue(
                 tenant_id=subscription.tenant_id,
                 template=EmailTemplate.CHANNEL_CAPACITY_SCHEDULED,
@@ -1013,7 +1010,7 @@ class BillingWorker:
                     "currency": invoice.currency,
                     "unpaid_days": self._suspend_after_days,
                 }
-                tenant = await TenantRepository(session).get_by_id(subscription.tenant_id)
+                tenant = await find_workspace(session, subscription.tenant_id)
                 # Service is withheld pending payment (ADR-061), and that
                 # includes broadcasting to the workspace's customers (CMQ-11):
                 # its live campaigns are paused in this transaction, with the
@@ -1283,7 +1280,7 @@ class BillingWorker:
         Keyed to the subscription rather than the moment: a trial expires
         once, so a sweep replayed against the same row must not send twice.
         """
-        tenant = await TenantRepository(session).get_by_id(subscription.tenant_id)
+        tenant = await find_workspace(session, subscription.tenant_id)
         await OwnerNotices(session, self._settings).enqueue(
             tenant_id=subscription.tenant_id,
             template=EmailTemplate.TRIAL_EXPIRED,

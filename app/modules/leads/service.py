@@ -69,7 +69,7 @@ from app.modules.leads.repository import (
 )
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.access import hold_active_membership
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, TenantIsolationError, ValidationError
 from app.shared.observability.logging import get_logger
@@ -185,7 +185,6 @@ class LeadService:
         self._activities = LeadActivityRepository(session, tenant_id=tenant_id)
         self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
-        self._memberships = MembershipRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
@@ -285,7 +284,7 @@ class LeadService:
                 # row as well, through the three-column key on `leads`.
                 raise ValidationError("That conversation is with a different customer.")
         if assigned_to_id is not None:
-            await self._memberships.hold_active_for_user(assigned_to_id)
+            await hold_active_membership(self._session, assigned_to_id, tenant_id=self._tenant_id)
 
         fields = _validated(
             {
@@ -519,7 +518,9 @@ class LeadService:
         """
         if assigned_to_id is not None:
             try:
-                await self._memberships.hold_active_for_user(assigned_to_id)
+                await hold_active_membership(
+                    self._session, assigned_to_id, tenant_id=self._tenant_id
+                )
             except TenantIsolationError as error:
                 # The same 404 and sentence as ever, with a code of its own
                 # (EC5-02): the picker re-reads its members instead of the

@@ -26,13 +26,14 @@ from app.modules.identity.services.platform_authority import (
 )
 from app.modules.identity.sessions.reauth import ReauthProofStore, ReauthPurpose
 from app.modules.notifications.services.email_templates import EmailTemplate
+from app.modules.workspaces.access import (
+    active_owners,
+    all_memberships_of,
+    lock_workspace,
+    owned_live_workspaces,
+)
 from app.modules.workspaces.models.enums import MembershipStatus, TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.repositories.membership_repository import (
-    MembershipRepository,
-    UserMembershipRepository,
-)
-from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,
@@ -396,16 +397,13 @@ class AccountClosure:
         closed at once queue rather than deadlocking on the workspaces they
         share.
         """
-        tenants = UserMembershipRepository(self._session)
-        owned = await tenants.list_owned_live_workspaces(user.id)
+        owned = await owned_live_workspaces(self._session, user.id)
         stranded: list[Tenant] = []
         for _, tenant in sorted(owned, key=lambda row: row[1].id):
-            locked = await TenantRepository(self._session).lock(tenant.id)
+            locked = await lock_workspace(self._session, tenant.id)
             if locked is None or locked.deleted_at is not None:
                 continue
-            owners = await MembershipRepository(
-                self._session, tenant_id=tenant.id
-            ).list_active_owners()
+            owners = await active_owners(self._session, tenant_id=tenant.id)
             if len(owners) <= 1:
                 stranded.append(locked)
         return stranded
@@ -436,18 +434,15 @@ class AccountClosure:
         order so two deletions touching the same workspaces queue rather than
         deadlock.
         """
-        memberships = UserMembershipRepository(self._session)
-        owned = await memberships.list_owned_live_workspaces(user.id)
+        owned = await owned_live_workspaces(self._session, user.id)
         moment = datetime.now(UTC)
         orphaned: list[str] = []
 
         for _, tenant in sorted(owned, key=lambda row: row[1].id):
-            locked = await TenantRepository(self._session).lock(tenant.id)
+            locked = await lock_workspace(self._session, tenant.id)
             if locked is None or locked.deleted_at is not None:
                 continue
-            owners = await MembershipRepository(
-                self._session, tenant_id=tenant.id
-            ).list_active_owners()
+            owners = await active_owners(self._session, tenant_id=tenant.id)
             # Under the lock, and the lock is held until this request commits -
             # so a concurrent transfer or invitation either lands before this
             # count and is seen by it, or waits and sees the suspension.
@@ -479,7 +474,7 @@ class AccountClosure:
                 )
 
         withdrawn: list[uuid.UUID] = []
-        for membership in await memberships.list_all_for_user(user.id):
+        for membership in await all_memberships_of(self._session, user.id):
             if membership.status is MembershipStatus.ACTIVE:
                 membership.status = MembershipStatus.REVOKED
                 membership.revoked_at = moment

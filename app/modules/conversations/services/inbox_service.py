@@ -72,7 +72,7 @@ from app.modules.conversations.repositories.read_state_repository import (
 from app.modules.identity.models.user import User
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.repositories.media_repository import MediaRepository
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
+from app.modules.workspaces.access import hold_active_membership
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate
 from app.shared.exceptions import ConflictError, ValidationError
@@ -235,7 +235,6 @@ class InboxService:
         self._participants = ParticipantRepository(session, tenant_id=tenant_id)
         self._media = MediaRepository(session, tenant_id=tenant_id)
         self._reads = ReadStateRepository(session, tenant_id=tenant_id)
-        self._memberships = MembershipRepository(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
 
@@ -453,7 +452,7 @@ class InboxService:
         # First, and share-locked: the taker becomes the owner, so the same
         # rule applies as to any assignment - it cannot land on somebody whose
         # removal is committing at this moment (CRM-11).
-        await self._memberships.hold_active_for_user(actor.id)
+        await hold_active_membership(self._session, actor.id, tenant_id=self._tenant_id)
         return await self._to_human(
             conversation_id,
             reason=reason,
@@ -638,7 +637,7 @@ class InboxService:
         workspace or somebody whose removal is committing right now (CRM-11).
         """
         if assigned_to_id is not None:
-            await self._memberships.hold_active_for_user(assigned_to_id)
+            await hold_active_membership(self._session, assigned_to_id, tenant_id=self._tenant_id)
         conversation = await self._conversations.lock_by_id(conversation_id)
 
         current = conversation.assigned_to_id

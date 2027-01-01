@@ -123,8 +123,8 @@ from app.modules.leads.repository import LeadRepository
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
+from app.modules.workspaces.access import find_active_membership
 from app.modules.workspaces.models.tenant import Tenant
-from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.rules.quiet_hours import QuietHours
 from app.modules.workspaces.services import workspace_serving as serving
 from app.shared.config.settings import Settings, get_settings
@@ -243,7 +243,6 @@ class FollowUpService:
         self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._templates = WhatsAppTemplateRepository(session, tenant_id=tenant_id)
         self._leads = LeadRepository(session, tenant_id=tenant_id)
-        self._memberships = MembershipRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
 
@@ -1335,7 +1334,12 @@ class FollowUpService:
         """
         if follow_up.created_by_id is None:
             return True
-        return await self._memberships.get_for_user(follow_up.created_by_id) is not None
+        return (
+            await find_active_membership(
+                self._session, follow_up.created_by_id, tenant_id=self._tenant_id
+            )
+            is not None
+        )
 
     def _record_sent(
         self,

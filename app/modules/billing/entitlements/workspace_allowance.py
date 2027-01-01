@@ -78,7 +78,7 @@ from app.modules.billing.repositories.billing_repository import (
     SubscriptionRepository,
 )
 from app.modules.identity.models.user import User
-from app.modules.workspaces.repositories.membership_repository import UserMembershipRepository
+from app.modules.workspaces.access import owned_live_workspaces
 from app.shared.config.settings import Settings, get_settings
 from app.shared.observability.logging import get_logger
 
@@ -110,7 +110,6 @@ class WorkspaceEntitlementService:
         self._session = session
         self._settings = settings if settings is not None else get_settings()
         self._plans = PlanRepository(session)
-        self._memberships = UserMembershipRepository(session)
 
     async def allowance(self, *, user: User) -> WorkspaceAllowance:
         """What this account is entitled to, and what it is using.
@@ -120,7 +119,7 @@ class WorkspaceEntitlementService:
         transaction with the count taken afterwards - see the note there about
         why the count alone is not what stops a concurrent bypass.
         """
-        owned = await self._memberships.list_owned_live_workspaces(user.id)
+        owned = await owned_live_workspaces(self._session, user.id)
         plans = await self._plans_for(owned_tenant_ids=[tenant.id for _, tenant in owned])
 
         limit = self._most_generous(plans)
