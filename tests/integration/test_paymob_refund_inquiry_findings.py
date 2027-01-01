@@ -274,10 +274,13 @@ async def test_r1_r2_r8_r9_a_second_partial_refund_on_the_same_parent_completes_
     tenant_id = tenant.id
     staff = await _staff(db_session)
 
-    await _operator_refund(db_session, tenant, paymob, payment, "30.00", staff=staff, now=T0)
+    # After the payment, not at the same instant: the events are read back in
+    # the order they were received, and a tie has none.
+    first = T0 + timedelta(minutes=1)
+    await _operator_refund(db_session, tenant, paymob, payment, "30.00", staff=staff, now=first)
     assert _requested(payment) == Decimal("30.00")
     outcome = await _deliver(
-        db_session, tenant_id, paymob, _parent(payment, refunded_cents=3000), now=T0
+        db_session, tenant_id, paymob, _parent(payment, refunded_cents=3000), now=first
     )
     await _fresh(db_session, invoice, payment)
     assert outcome == APPLIED
