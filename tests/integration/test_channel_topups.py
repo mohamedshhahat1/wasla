@@ -559,6 +559,7 @@ async def test_a_platform_grant_of_typed_slots_is_never_a_sale(db_session: Async
         actor=staff,
         now=now,
     )
+    await db_session.flush()
 
     assert (read.source, read.channel_type, read.amount) == (
         TopupSource.PLATFORM_GRANT,
@@ -728,6 +729,7 @@ async def test_staff_state_a_products_channel_and_plans_and_every_change_is_audi
         ),
         actor=staff,
     )
+    await db_session.flush()
     assert (updated.channel_type, updated.eligible_plan_codes) == (None, [])
     entries = list(
         await db_session.scalars(

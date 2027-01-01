@@ -104,6 +104,7 @@ def app(settings: Settings, db_session: AsyncSession, storage: MediaStorage) -> 
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements

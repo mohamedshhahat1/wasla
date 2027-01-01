@@ -202,6 +202,7 @@ def app(reauth_settings: Settings, db_session: AsyncSession, infra: _Infra) -> I
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     application.dependency_overrides[get_entitlement_service] = AllowingEntitlements
@@ -357,6 +358,7 @@ async def test_re_authentication_is_audited_without_the_proof(
     token = await service.complete_reauth(
         user=user, code="a-code", state="a-state", binding=BROWSER_SECRET
     )
+    await db_session.flush()
 
     rows = await db_session.execute(
         select(AuditLog).where(AuditLog.action == AuditAction.ACCOUNT_REAUTHENTICATED)

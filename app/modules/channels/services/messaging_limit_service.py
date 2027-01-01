@@ -262,10 +262,12 @@ class MessagingLimitService:
         unknown one stays unknown, so the number stays closed (LIM-01).
         """
         portfolio = await self._portfolio_for_waba(account.waba_id)
+        joined = account.portfolio_id != portfolio.id
         account.portfolio_id = portfolio.id
-        if value is not None:
-            await self._record(portfolio, value, source=source, at=at or datetime.now(UTC))
-        await self._session.flush()
+        changed = value is not None and await self._record(
+            portfolio, value, source=source, at=at or datetime.now(UTC)
+        )
+        await self._wake_campaigns(portfolio, changed=changed, joined=joined)
         return portfolio
 
     async def _record(
@@ -275,11 +277,12 @@ class MessagingLimitService:
         *,
         source: LimitSource,
         at: datetime,
-    ) -> None:
+    ) -> bool:
+        """Stage Meta's value on the portfolio. True when the limit is a new one."""
         if portfolio.checked_at is not None and at < portfolio.checked_at:
             # An older answer arriving late - a webhook delivered out of
             # order - never overwrites a newer one.
-            return
+            return False
         reading = interpret(value)
         stated = str(value)[:40]
         changed = portfolio.checked_at is None or reading.limit != portfolio.messaging_limit
@@ -300,11 +303,6 @@ class MessagingLimitService:
         portfolio.recognised = reading.recognised
         portfolio.source = source.value
         portfolio.checked_at = at
-        if changed:
-            # A new limit takes effect at the next batch (LIM-01): a campaign
-            # waiting for the old one's window, or for any limit at all, asks
-            # again now rather than at the moment the old figure gave it.
-            await ports.release_limit_waits()(self._session, portfolio.id)
         if not reading.recognised:
             logger.error(
                 "whatsapp.messaging_limit_unrecognised",
@@ -315,6 +313,23 @@ class MessagingLimitService:
                 },
             )
             await record_messaging_limit_unknown()
+        return changed
+
+    async def _wake_campaigns(
+        self, portfolio: WhatsAppBusinessPortfolio, *, changed: bool, joined: bool
+    ) -> None:
+        """Write the limit and the link, then let what waited for them ask again.
+
+        Written first, because a campaign is found through its number's link to
+        the portfolio, and a link that is only staged finds nobody. A number that
+        has just `joined` may have campaigns waiting however old the limit is.
+        """
+        await self._session.flush()
+        if changed or joined:
+            # A new limit takes effect at the next batch (LIM-01): a campaign
+            # waiting for the old one's window, or for any limit at all, asks
+            # again now rather than at the moment the old figure gave it.
+            await ports.release_limit_waits()(self._session, portfolio.id)
 
     # ------------------------------------------------------------------ webhooks
 
@@ -328,13 +343,13 @@ class MessagingLimitService:
         applied = 0
         for event in events:
             portfolio = await self._portfolio_for_waba(event.waba_id)
-            await self._record(
+            changed = await self._record(
                 portfolio,
                 event.value,
                 source=LimitSource.WEBHOOK,
                 at=event.at or datetime.now(UTC),
             )
-            await self._session.execute(
+            linked = await self._session.execute(
                 update(WhatsAppAccount)
                 .where(
                     WhatsAppAccount.waba_id == event.waba_id,
@@ -343,8 +358,12 @@ class MessagingLimitService:
                 .values(portfolio_id=portfolio.id)
                 .execution_options(synchronize_session=False)
             )
+            await self._wake_campaigns(
+                portfolio,
+                changed=changed,
+                joined=bool(linked.rowcount),  # type: ignore[attr-defined]
+            )
             applied += 1
-        await self._session.flush()
         return applied
 
     async def apply_account_alerts(self, alerts: list[AccountAlertEvent]) -> int:

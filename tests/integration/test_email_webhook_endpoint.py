@@ -68,6 +68,7 @@ def app(webhook_settings: Settings, db_session: AsyncSession) -> Iterator[FastAP
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     try:
@@ -505,6 +506,7 @@ async def test_the_endpoint_refuses_everything_when_no_secret_is_configured(
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
+        await db_session.flush()  # the route commits here
 
     application.dependency_overrides[get_session] = _session
     async with AsyncClient(

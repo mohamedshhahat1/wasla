@@ -383,9 +383,8 @@ MUTANTS: tuple[Mutant, ...] = (
         ),
         (
             f"{LIVE}::test_a_text_message_hands_off_a_turn_naming_that_message",
-            # The test above cannot see this alone: its session flushes by
-            # itself, so the message gets its id anyway. The application's own
-            # session does not, and this one runs on that.
+            # The same fault where the owner would meet it: on the application's
+            # own sessions, from the webhook to the agent worker's claim.
             f"{LIVE}::test_a_live_text_turn_is_claimed_rather_than_dead_lettered",
         ),
     ),

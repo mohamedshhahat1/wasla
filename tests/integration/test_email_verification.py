@@ -110,6 +110,7 @@ async def _issue(session: AsyncSession, user: User, **kwargs: object) -> str:
     """
     service = _service(session, **kwargs)
     await service.request(user=user)
+    await session.flush()
     challenge = await _live(session, user)
     assert challenge is not None
     row = await _queued(session, challenge.id)
@@ -128,10 +129,9 @@ async def _challenges(
     session: AsyncSession,
     user: User,
 ) -> list[EmailVerificationChallenge]:
-    statement = (
-        select(EmailVerificationChallenge)
-        .where(EmailVerificationChallenge.user_id == user.id)
-        .order_by(EmailVerificationChallenge.created_at)
+    """All of them, in no order: every one a test writes shares its `created_at`."""
+    statement = select(EmailVerificationChallenge).where(
+        EmailVerificationChallenge.user_id == user.id
     )
     return list((await session.execute(statement)).scalars())
 
@@ -308,7 +308,10 @@ async def test_an_expired_challenge_is_left_alone_rather_than_deleted(
 
     rows = await _challenges(db_session, user)
     assert len(rows) == 2
-    assert rows[0].superseded_at is not None
+    # The expired one by name, not as the first row: both were written in this
+    # test's one transaction and share its `now()`, so neither comes first.
+    assert challenge in rows
+    assert challenge.superseded_at is not None
 
 
 # ------------------------------------------------------------------ attempts

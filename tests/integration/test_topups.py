@@ -385,6 +385,7 @@ class _Handle:
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
         yield self._session
+        await self._session.flush()  # `Database.session` commits here
 
 
 # ------------------------------------------------------------------ grants
@@ -416,6 +417,7 @@ async def test_a_platform_grant_adds_allowance_and_is_never_a_sale(
         actor=staff,
         now=now,
     )
+    await db_session.flush()
     assert read.source is TopupSource.PLATFORM_GRANT
     assert (read.invoice_id, read.payment_id, read.amount) == (None, None, "0.00")
     assert await db_session.scalar(select(func.count()).select_from(Payment)) == payments_before

@@ -161,6 +161,7 @@ class SessionHandle:
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:
         yield self._session
+        await self._session.flush()  # `Database.session` commits here
 
 
 def _worker(
@@ -693,7 +694,8 @@ async def test_a_permanent_intention_refusal_stops_automatic_collection(
 async def test_the_first_abandonment_backs_off_fifteen_minutes_without_autoflush(
     db_session: AsyncSession,
 ) -> None:
-    """BILL-16. Production sessions do not autoflush; the backoff must not depend on it."""
+    """BILL-16. Production sessions do not autoflush, nor does this one: the backoff
+    must not depend on it."""
     tenant, owner = await _workspace(db_session)
     await _buy(db_session, tenant, owner, Paymob(), "pro", now=T0, transaction=700_160_001)
     db_session.add(
@@ -719,16 +721,12 @@ async def test_the_first_abandonment_backs_off_fifteen_minutes_without_autoflush
     )
     assert renewal is not None
 
-    db_session.sync_session.autoflush = False
-    try:
-        outcome = await RecurringService(
-            db_session,
-            tenant_id=tenant.id,
-            provider=Paymob(intention_status=503).provider(),
-            payment_tokens=PROTECTOR,
-        ).collect(renewal, subscription=subscription, now=renewal_at)
-    finally:
-        db_session.sync_session.autoflush = True
+    outcome = await RecurringService(
+        db_session,
+        tenant_id=tenant.id,
+        provider=Paymob(intention_status=503).provider(),
+        payment_tokens=PROTECTOR,
+    ).collect(renewal, subscription=subscription, now=renewal_at)
 
     assert outcome.reason == "not_sent"
     assert renewal.next_collection_at == renewal_at + timedelta(minutes=15)
@@ -1002,6 +1000,7 @@ async def test_voiding_an_overdue_renewal_needs_an_explicit_policy(
         await service.void(renewal.id, reason="written off")
 
     await service.void(renewal.id, reason="goodwill waiver", subscription_policy="waive")
+    await db_session.flush()
     assert renewal.status is InvoiceStatus.VOID
     assert subscription.status is SubscriptionStatus.ACTIVE
     waiver = await db_session.scalar(

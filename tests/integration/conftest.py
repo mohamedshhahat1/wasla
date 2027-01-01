@@ -332,16 +332,25 @@ async def db_connection(engine: AsyncEngine) -> AsyncIterator[AsyncConnection]:
 
 @pytest_asyncio.fixture
 async def db_session(db_connection: AsyncConnection) -> AsyncIterator[AsyncSession]:
-    """A session bound to the test's transaction.
+    """A session bound to the test's transaction, configured as the application's are.
 
     ``join_transaction_mode="create_savepoint"`` turns any ``commit()`` inside
     the test into a savepoint release, so the outer rollback still undoes it.
     ``expire_on_commit=False`` matches the application's own sessionmaker, so a
     test reads attributes off a flushed object the same way a service does.
+
+    ``autoflush=False`` matches it too, and is what lets a missing flush fail
+    here. With SQLAlchemy's default this session wrote every staged row at the
+    next SELECT, and the application's does not: code that looked for a row it
+    had only staged found it in every test and not in a deployment, which is
+    how one repeated message stopped the whole history import
+    (`test_history_import_worker.py`). A test that reads back what the
+    application writes at its commit flushes where that commit would be.
     """
     session = AsyncSession(
         bind=db_connection,
         expire_on_commit=False,
+        autoflush=False,
         join_transaction_mode="create_savepoint",
     )
     try:

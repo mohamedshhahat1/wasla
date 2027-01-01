@@ -168,6 +168,7 @@ def _status(account: WhatsAppAccount, wamid: str, status: str, *, at: datetime) 
 
 async def _ingest(session: AsyncSession, payload: dict[str, Any]) -> None:
     await WhatsAppIngestionService(session=session).ingest(payload)
+    await session.flush()
 
 
 async def _sent(

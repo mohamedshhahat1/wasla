@@ -1118,6 +1118,7 @@ async def test_yearly_to_monthly_waits_for_the_end_of_the_paid_year(
     await service.request_plan(
         plan_price_id=prices["business_monthly"].id, actor=owner, now=T0 + timedelta(days=30)
     )
+    await db_session.flush()
     subscription = await _subscription(db_session, tenant)
     assert subscription.scheduled_plan_price_id == prices["business_monthly"].id
     assert subscription.scheduled_change_source is ScheduledChangeSource.DOWNGRADE
@@ -1172,6 +1173,7 @@ async def test_the_upgrade_and_downgrade_matrix_is_enforced_by_the_services(
         await SubscriptionService(db_session, tenant_id=tenant.id).request_plan(
             plan_price_id=prices[target].id, actor=owner, now=later
         )
+        await db_session.flush()
         subscription = await _subscription(db_session, tenant)
         assert subscription.plan_price_id == prices[held].id
         assert (subscription.scheduled_plan_version_id, subscription.scheduled_plan_price_id) == (
@@ -1200,6 +1202,7 @@ async def test_cancelling_an_annual_subscription_ends_with_the_year_not_the_mont
     await SubscriptionService(db_session, tenant_id=tenant.id).cancel(
         now=T0 + timedelta(days=3), actor=owner
     )
+    await db_session.flush()
     subscription = await _subscription(db_session, tenant)
     boundary = subscription.current_period_end
     worker = _worker(db_session, monkeypatch, paymob.provider())
@@ -1615,6 +1618,7 @@ async def test_a_complimentary_yearly_assignment_moves_no_money(
         actor=staff,
         now=T0,
     )
+    await db_session.flush()
     assert changed.billing_interval is BillingInterval.YEARLY
     assert changed.current_period_end == _year(T0)
     assert changed.usage_period_end == T0.replace(month=11)
