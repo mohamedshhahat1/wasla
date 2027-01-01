@@ -40,7 +40,7 @@ from app.modules.billing.schemas.platform_billing import (
     PlatformSubscriptionRead,
     TimelineEntry,
 )
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
+from app.modules.channels.public import ChannelCapacityReductions
 from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
 from app.modules.platform.schemas.billing_summary import (
     SUMMARY_RECENT,

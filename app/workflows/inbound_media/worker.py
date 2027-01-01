@@ -54,10 +54,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.access import record_owed_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
-from app.modules.channels.providers.whatsapp.client import WhatsAppClient
-from app.modules.channels.providers.whatsapp.client import (
-    build_http_client as build_whatsapp_client,
-)
+from app.modules.channels.public import WhatsAppClient
+from app.modules.channels.public import build_http_client as build_whatsapp_client
 from app.modules.media.access import count_unresolved_media, require_media
 from app.modules.media.models.media import MessageMedia
 from app.modules.media.services.media_reader import MediaReader

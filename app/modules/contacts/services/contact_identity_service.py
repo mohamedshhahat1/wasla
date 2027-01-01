@@ -41,7 +41,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.channels.contracts import IdentityKind, IdentitySource
 from app.modules.channels.gateway.adapter import IdentityScopeRef
 from app.modules.channels.gateway.inbound import Identifier
-from app.modules.channels.models.channel import ChannelConnection
+from app.modules.channels.public import ChannelConnection
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.contacts.repositories.contact_repository import (
     CONTACT_IDENTITY_CONSTRAINT,

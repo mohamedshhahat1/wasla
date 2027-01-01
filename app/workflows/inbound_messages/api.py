@@ -23,7 +23,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.exc import DBAPIError
 
 from app.modules.agents.turn_queue import AgentQueue
-from app.modules.channels.providers.meta.signature import SIGNATURE_HEADER, verify_signature
+from app.modules.channels.public import SIGNATURE_HEADER, verify_signature
 from app.modules.media.workers.media_queue import MediaQueue
 from app.shared.config.settings import Settings, webhook_signing_secret
 from app.shared.database.errors import is_data_exception

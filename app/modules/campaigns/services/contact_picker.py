@@ -16,7 +16,7 @@ from app.modules.campaigns.repositories.contact_picker_repository import (
     ContactPickerRepository,
     PickedContact,
 )
-from app.modules.channels.access import require_whatsapp_account
+from app.modules.channels.public import require_whatsapp_account
 from app.shared.database.pagination import Cursor, Page
 from app.shared.exceptions import ValidationError
 

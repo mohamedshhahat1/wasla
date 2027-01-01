@@ -46,15 +46,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.services.owed_turns import owe_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.public import AnalyticsSource
-from app.modules.channels.access import (
-    connection_holders,
-    connection_owner_at,
-    live_connection,
-    mark_event_failed,
-    mark_event_processed,
-    mark_event_unprocessed,
-    store_channel_event,
-)
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityScopeRef
 from app.modules.channels.gateway.inbound import (
@@ -63,11 +54,19 @@ from app.modules.channels.gateway.inbound import (
     InboundKind,
     ParsedDelivery,
 )
-from app.modules.channels.models.channel import ChannelConnection
-from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
-from app.modules.channels.rules.connection_resolution import (
+from app.modules.channels.public import (
     UNKNOWN_CONNECTION,
+    ChannelConnection,
+    ChannelEvent,
+    ChannelEventKind,
     ConnectionResolution,
+    connection_holders,
+    connection_owner_at,
+    live_connection,
+    mark_event_failed,
+    mark_event_processed,
+    mark_event_unprocessed,
+    store_channel_event,
 )
 from app.modules.contacts.access import find_identity
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia

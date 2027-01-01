@@ -13,7 +13,7 @@ from datetime import datetime
 
 from sqlalchemy import ColumnElement, and_, exists, func, or_, select
 
-from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventState
+from app.modules.channels.public import ChannelEvent, ChannelEventState
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.media.models.media import UNRESOLVED_MEDIA_STATUSES, MessageMedia
 from app.shared.database.repository import BaseRepository, TenantScopedRepository

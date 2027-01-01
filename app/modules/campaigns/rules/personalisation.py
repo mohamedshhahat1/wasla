@@ -32,7 +32,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Final
 
-from app.modules.channels.models.whatsapp_template import PLACEHOLDER
+from app.modules.channels.public import PLACEHOLDER
 from app.modules.leads.models import LeadStatus
 from app.shared.text.one_line import one_line
 

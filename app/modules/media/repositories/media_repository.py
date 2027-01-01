@@ -15,7 +15,7 @@ from sqlalchemy import ColumnElement, ScalarSelect, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.contracts import MediaLocatorKind
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.public import ChannelConnection, ConnectionStatus
 from app.modules.media import ports
 from app.modules.media.models.header_files import CampaignHeaderMedia
 from app.modules.media.models.media import (

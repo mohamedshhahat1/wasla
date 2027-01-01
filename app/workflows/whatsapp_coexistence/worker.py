@@ -24,11 +24,7 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.modules.channels.providers.whatsapp.onboarding import (
-    MetaOnboardingClient,
-    OnboardingClient,
-)
-from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.public import CredentialService, MetaOnboardingClient, OnboardingClient
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

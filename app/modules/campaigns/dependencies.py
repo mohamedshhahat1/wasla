@@ -11,7 +11,7 @@ from app.modules.billing.public import EntitlementService
 from app.modules.campaigns.services.campaign_planner import CampaignPlanner
 from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService
 from app.modules.campaigns.services.campaign_service import CampaignService
-from app.modules.channels.services.messaging_limit_service import MessagingLimitService
+from app.modules.channels.public import MessagingLimitService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep, SettingsDep
 

@@ -27,10 +27,10 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.access import find_template_by_name
-from app.modules.channels.rules.template_parameters import (
+from app.modules.channels.public import (
     FILE_HEADER_FORMATS,
     HeaderFileParameter,
+    find_template_by_name,
     header_file_component,
     parameter_spec,
 )

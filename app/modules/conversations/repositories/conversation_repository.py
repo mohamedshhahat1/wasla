@@ -16,7 +16,7 @@ from sqlalchemy.orm.attributes import set_committed_value
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.gateway.inbound import ReplyAction
 from app.modules.channels.gateway.policy import CHANNEL_DISPLAY_NAMES
-from app.modules.channels.models.channel import ChannelConnection
+from app.modules.channels.public import ChannelConnection
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import (
     Conversation,

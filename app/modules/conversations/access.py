@@ -11,7 +11,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.models.channel import ChannelConnection
+from app.modules.channels.public import ChannelConnection
 from app.modules.conversations.models.conversation import (
     Conversation,
     Message,

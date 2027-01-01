@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable, Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.providers.whatsapp.payload import AccountUpdateEvent, CoexistenceDelivery
+from app.modules.channels.public import AccountUpdateEvent, CoexistenceDelivery
 from app.shared.ports import Port
 
 #: Capture a number's history and contacts as received (HI-01, CT-01).

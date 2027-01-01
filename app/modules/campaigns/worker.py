@@ -46,7 +46,7 @@ from app.modules.campaigns.services.campaign_service import (
     CampaignLease,
     CampaignService,
 )
-from app.modules.channels.providers.whatsapp.client import build_http_client
+from app.modules.channels.public import build_http_client
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database

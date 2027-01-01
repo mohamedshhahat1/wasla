@@ -91,13 +91,6 @@ from app.modules.campaigns.rules.personalisation import (
 )
 from app.modules.campaigns.services.campaign_activity import ActivityEntry, activity_entry
 from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService, narrowed
-from app.modules.channels.access import (
-    find_template,
-    find_whatsapp_account,
-    require_connection,
-    require_template,
-    require_whatsapp_account,
-)
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import (
     ProviderAuthError,
@@ -106,28 +99,32 @@ from app.modules.channels.gateway.outcomes import (
 )
 from app.modules.channels.gateway.registry import PAUSED_RECHECK, ChannelPausedError
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
-from app.modules.channels.models.whatsapp_template import PLACEHOLDER, TemplateStatus
-from app.modules.channels.providers.whatsapp.client import (
+from app.modules.channels.public import (
+    FILE_HEADER_FORMATS,
+    LIMIT_UNKNOWN_CODE,
     MARKETING_OPTED_OUT_CODE,
     PAIR_RATE_LIMIT_CODE,
-    TEMPLATE_WITHDRAWN_CODES,
-    MediaUploadRefusedError,
-)
-from app.modules.channels.rules.template_parameters import (
-    FILE_HEADER_FORMATS,
+    PLACEHOLDER,
     TEMPLATE_PARAMETER_CODES,
+    TEMPLATE_WITHDRAWN_CODES,
     CampaignParameters,
     HeaderFileParameter,
-    parameter_spec,
-    send_components,
-)
-from app.modules.channels.rules.template_parameters import refusal as parameter_refusal
-from app.modules.channels.services import messaging_limit_service as portfolio_limits
-from app.modules.channels.services.business_initiated_ledger import (
+    MediaUploadRefusedError,
+    MessagingLimitService,
     MessagingLimitUnknownError,
     PortfolioLimitReachedError,
+    TemplateStatus,
+    find_template,
+    find_whatsapp_account,
+    limit_for_account,
+    parameter_refusal,
+    parameter_spec,
+    refusal_reason_for,
+    require_connection,
+    require_template,
+    require_whatsapp_account,
+    send_components,
 )
-from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.contacts.access import accepts_marketing, find_contact, require_contact
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.services import contact_cap
@@ -344,7 +341,7 @@ class CampaignService:
         provider_unreachable_pause: timedelta | None = None,
         storage: MediaStorage | None = None,
         header_media_refresh: timedelta | None = None,
-        limits: portfolio_limits.MessagingLimitService | None = None,
+        limits: MessagingLimitService | None = None,
         contact_cap_interval: timedelta | None = None,
         parameter_max_chars: int | None = None,
         header_media_max_files: int = DEFAULT_HEADER_MEDIA_MAX_FILES,
@@ -1652,7 +1649,7 @@ class CampaignService:
         except MessagingLimitUnknownError as error:
             raise ValidationError(
                 "This number's WhatsApp messaging limit has not been read yet.",
-                error_code=portfolio_limits.LIMIT_UNKNOWN_CODE,
+                error_code=LIMIT_UNKNOWN_CODE,
             ) from error
         record.message_id = message.id
         self._audit.record(
@@ -1753,14 +1750,14 @@ class CampaignService:
         pending = await self._recipients.pending_count(campaign.id)
         if pending == 0:
             raise ValidationError("This campaign has nobody left to send to.")
-        if not (await portfolio_limits.limit_for_account(self._session, campaign.account_id)).known:
+        if not (await limit_for_account(self._session, campaign.account_id)).known:
             # **Never against a limit nobody has read** (LIM-01): Meta's
             # messaging limit for this number's portfolio could not be read
             # yet. Refused, and read again at the next attempt.
             raise ValidationError(
                 "WhatsApp's messaging limit for this number could not be read yet. "
                 "Try again in a moment.",
-                error_code=portfolio_limits.LIMIT_UNKNOWN_CODE,
+                error_code=LIMIT_UNKNOWN_CODE,
             )
         if campaign.header_media_id is not None:
             # A header file retention has removed since composition (HM-07):
@@ -2053,7 +2050,7 @@ class CampaignService:
             return await self._wait(
                 campaign, CampaignWaitReason.QUIET_HOURS, until=quiet.reopens_after(moment)
             )
-        if not (await portfolio_limits.limit_for_account(self._session, campaign.account_id)).known:
+        if not (await limit_for_account(self._session, campaign.account_id)).known:
             # **Fail closed** (LIM-01): nobody has read Meta's messaging limit
             # for this number's portfolio - a number connected before 0110,
             # say, before the deploy step read it. Nothing is sent against an

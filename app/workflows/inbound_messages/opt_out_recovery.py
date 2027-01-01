@@ -35,10 +35,13 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.access import template_marks_opt_out
 from app.modules.channels.contracts import MessageOrigin
-from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
-from app.modules.channels.providers.whatsapp.payload import reply_action
+from app.modules.channels.public import (
+    ChannelEvent,
+    ChannelEventKind,
+    reply_action,
+    template_marks_opt_out,
+)
 from app.modules.contacts.access import find_consent
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact

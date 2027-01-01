@@ -32,13 +32,14 @@ from app.modules.campaigns.rules.delivery_plan import (
     confidence,
     plan,
 )
-from app.modules.channels.models.business_initiated import BusinessInitiatedSend
-from app.modules.channels.models.whatsapp import WhatsAppAccount
-from app.modules.channels.services import messaging_limit_service as portfolio_limits
-from app.modules.channels.services.business_initiated_ledger import (
-    WINDOW,
+from app.modules.channels.public import (
+    BUSINESS_INITIATED_WINDOW,
+    BusinessInitiatedSend,
+    PortfolioLimit,
+    WhatsAppAccount,
+    business_initiated_window_open,
     campaign_budget,
-    window_open,
+    limit_for_account,
 )
 from app.modules.contacts.models.contact import Contact, ContactIdentity
 from app.modules.conversations.models.conversation import Conversation
@@ -99,9 +100,9 @@ class CampaignPlanner:
 
     async def _portfolio(
         self, account_id: uuid.UUID, *, at: datetime
-    ) -> tuple[portfolio_limits.PortfolioLimit, dict[str, datetime], bool]:
+    ) -> tuple[PortfolioLimit, dict[str, datetime], bool]:
         """The limit, each counted person's last send in the window, and whether it is shared."""
-        limit = await portfolio_limits.limit_for_account(self._session, account_id)
+        limit = await limit_for_account(self._session, account_id)
         if limit.portfolio_id is None:
             return limit, {}, False
         rows = (
@@ -109,7 +110,7 @@ class CampaignPlanner:
                 select(BusinessInitiatedSend.recipient, func.max(BusinessInitiatedSend.sent_at))
                 .where(
                     BusinessInitiatedSend.portfolio_id == limit.portfolio_id,
-                    BusinessInitiatedSend.sent_at > at - WINDOW,
+                    BusinessInitiatedSend.sent_at > at - BUSINESS_INITIATED_WINDOW,
                 )
                 .group_by(BusinessInitiatedSend.recipient)
             )
@@ -192,7 +193,7 @@ class CampaignPlanner:
         for not_before, last_inbound_at, identity, last_marketing in await self._pending(campaign):
             recipients.append(
                 PlannedRecipient(
-                    window_open=window_open(last_inbound_at, at=now),
+                    window_open=business_initiated_window_open(last_inbound_at, at=now),
                     counted=identity is not None and identity in counted,
                     not_before=not_before,
                     # Their next marketing message, once a day (FREQ-01).

@@ -65,15 +65,16 @@ from app.modules.agents.services.owed_turns import (
 )
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.public import AnalyticsSource
-from app.modules.channels.access import (
+from app.modules.channels.contracts import MessageKind, MessageOrigin
+from app.modules.channels.public import (
+    ChannelEvent,
+    ChannelEventKind,
     claim_unprocessed_events,
     find_connection,
     mark_event_failed,
     mark_event_processed,
     mark_event_unprocessed,
 )
-from app.modules.channels.contracts import MessageKind, MessageOrigin
-from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.conversations.access import find_provider_message
 from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
 from app.modules.conversations.services.inbox_service import InboxService

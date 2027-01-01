@@ -35,7 +35,7 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
-from app.modules.channels.providers.whatsapp.client import build_http_client
+from app.modules.channels.public import build_http_client
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.repository import DEFAULT_CLAIM_LIMIT, DueFollowUpClaim
 from app.modules.follow_ups.services.follow_up_service import FollowUpService

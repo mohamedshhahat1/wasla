@@ -44,13 +44,13 @@ from app.modules.campaigns.models.campaign import (
     CampaignStatus,
     CampaignStopReason,
 )
-from app.modules.channels.access import find_template_by_name
 from app.modules.channels.contracts import MessageOrigin
-from app.modules.channels.models.whatsapp_template import TemplateCategory
-from app.modules.channels.providers.whatsapp.client import MARKETING_OPTED_OUT_CODE
-from app.modules.channels.services.template_service import (
+from app.modules.channels.public import (
+    MARKETING_OPTED_OUT_CODE,
     STATUS_WEBHOOK,
     TEMPLATE_WITHDRAWN,
+    TemplateCategory,
+    find_template_by_name,
     withdraw_template,
 )
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia

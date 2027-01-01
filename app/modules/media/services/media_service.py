@@ -75,9 +75,7 @@ from app.modules.channels.gateway.registry import (
     ChannelUnavailableError,
     default_registry,
 )
-from app.modules.channels.providers.whatsapp.adapter import WhatsAppMediaFetcher
-from app.modules.channels.providers.whatsapp.client import WhatsAppClient
-from app.modules.channels.services.credential_service import CredentialService
+from app.modules.channels.public import CredentialService, WhatsAppClient, WhatsAppMediaFetcher
 from app.modules.identity.public import User
 from app.modules.media.models.media import (
     MAX_TRANSCRIPT_LENGTH,

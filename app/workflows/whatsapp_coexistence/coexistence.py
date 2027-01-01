@@ -39,45 +39,36 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.channels.access import (
-    mark_event_processed,
-    require_connection,
-    store_channel_event,
-)
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageStatus
 from app.modules.channels.gateway.inbound import Identifier
-from app.modules.channels.models.channel import (
+from app.modules.channels.public import (
+    HISTORY_FIELD,
+    MAX_PHONE_LENGTH,
+    MESSAGE_KINDS,
+    SYNC_CONTACTS,
+    SYNC_HISTORY,
+    AccountUpdateEvent,
     ChannelConnection,
-    ConnectionDisabledReason,
-    ConnectionHealth,
-)
-from app.modules.channels.models.channel_event import (
     ChannelEvent,
     ChannelEventKind,
     ChannelEventState,
-)
-from app.modules.channels.models.whatsapp import (
+    CoexistenceDelivery,
+    ConnectionDisabledReason,
+    ConnectionHealth,
+    CredentialService,
+    OnboardingClient,
     OnboardingMode,
+    OnboardingStepError,
     WhatsAppAccount,
     WhatsAppAccountStatus,
-)
-from app.modules.channels.providers.whatsapp.adapter import MESSAGE_KINDS, WhatsAppAdapter
-from app.modules.channels.providers.whatsapp.onboarding import (
-    SYNC_CONTACTS,
-    SYNC_HISTORY,
-    OnboardingClient,
-    OnboardingStepError,
-)
-from app.modules.channels.providers.whatsapp.payload import (
-    HISTORY_FIELD,
-    MAX_PHONE_LENGTH,
-    AccountUpdateEvent,
-    CoexistenceDelivery,
+    WhatsAppAdapter,
+    announce_onboarding,
+    mark_event_processed,
     message_text,
+    require_connection,
+    stop_automation,
+    store_channel_event,
 )
-from app.modules.channels.services.channel_connection_service import stop_automation
-from app.modules.channels.services.credential_service import CredentialService
-from app.modules.channels.services.whatsapp_onboarding_service import announce_onboarding
 from app.modules.contacts.access import find_identity, require_contact
 from app.modules.contacts.services.contact_identity_service import ContactIdentityService
 from app.modules.conversations.services.projection_service import (

@@ -46,12 +46,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing.public import EntitlementService, LimitKey
-from app.modules.channels.access import (
-    find_template_by_name,
-    record_connection_health,
-    require_connection,
-    take_send_allowance,
-)
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import (
     ChannelSender,
@@ -95,21 +89,26 @@ from app.modules.channels.gateway.throughput import (
     ConnectionThrottledError,
     ProviderThrottledError,
 )
-from app.modules.channels.models.business_initiated import LedgerSource
-from app.modules.channels.models.channel import ChannelConnection, ConnectionHealth
-from app.modules.channels.models.whatsapp_template import TemplateCategory
-from app.modules.channels.providers.whatsapp.client import TemplateWithdrawnError, build_http_client
-from app.modules.channels.providers.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
-from app.modules.channels.services.business_initiated_ledger import (
+from app.modules.channels.public import (
     PORTFOLIO_LIMIT_REACHED_CODE,
-    BusinessInitiatedLedger,
-    Enforcement,
-    PortfolioLimitReachedError,
-)
-from app.modules.channels.services.credential_service import CredentialService
-from app.modules.channels.services.template_service import (
     SEND_WRITEBACK,
+    SERVICE_WINDOW,
+    WHATSAPP_TEXT_MAX_CHARS,
+    BusinessInitiatedLedger,
+    ChannelConnection,
+    ConnectionHealth,
+    CredentialService,
+    Enforcement,
+    LedgerSource,
+    PortfolioLimitReachedError,
+    TemplateCategory,
+    TemplateWithdrawnError,
+    build_http_client,
+    find_template_by_name,
+    record_connection_health,
     refusal_reason_for,
+    require_connection,
+    take_send_allowance,
     withdraw_template,
 )
 from app.modules.contacts.access import accepts_marketing, require_identity

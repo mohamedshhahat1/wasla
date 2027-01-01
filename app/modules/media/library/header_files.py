@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.billing.public import EntitlementService, LimitKey
 from app.modules.channels.gateway.policy import PolicyRefusalError, require_sendable_media
-from app.modules.channels.providers.whatsapp.policy import WhatsAppChannelPolicy
+from app.modules.channels.public import WhatsAppChannelPolicy
 from app.modules.identity.public import User
 from app.modules.media.models.header_files import CampaignHeaderMedia, HeaderMediaKind
 from app.modules.media.models.media import MediaStorageState

@@ -47,7 +47,7 @@ from app.modules.agents.models.tool_execution import ToolExecutionReason
 from app.modules.billing.public import EntitlementService
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
+from app.modules.channels.public import ChannelConnection, ConnectionStatus
 from app.modules.conversations.models.conversation import (
     Conversation,
     ConversationMode,

@@ -61,7 +61,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.access import answering_agent
 from app.modules.agents.rules.memory import build_window
 from app.modules.billing.public import CHANNEL_NOT_IN_PLAN_DETAIL, EntitlementService
-from app.modules.channels.access import find_template_by_name
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.gateway.policy import (
@@ -79,8 +78,11 @@ from app.modules.channels.gateway.registry import (
     default_registry,
 )
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
-from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
-from app.modules.channels.services.template_service import refusal_reason_for
+from app.modules.channels.public import (
+    PortfolioLimitReachedError,
+    find_template_by_name,
+    refusal_reason_for,
+)
 from app.modules.contacts.access import accepts_marketing
 from app.modules.conversations.access import (
     conversation_messages,

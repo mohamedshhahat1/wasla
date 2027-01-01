@@ -16,7 +16,7 @@ from app.modules.campaigns.models.campaign import (
     CampaignWaitReason,
 )
 from app.modules.campaigns.services.campaign_service import CampaignService
-from app.modules.channels.models.whatsapp import WhatsAppAccount
+from app.modules.channels.public import WhatsAppAccount
 
 
 async def release_limit_waits(session: AsyncSession, portfolio_id: uuid.UUID) -> int:
