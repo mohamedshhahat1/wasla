@@ -133,16 +133,15 @@ from app.modules.contacts.public import (
     push_contact_cap,
     require_contact,
 )
-from app.modules.conversations.access import (
+from app.modules.conversations.public import (
+    Message,
+    MessageDeliveryState,
+    MessagingService,
+    TemplateRefusedError,
     find_contact_conversation,
     find_conversation,
     message_delivery_state,
     open_conversation,
-)
-from app.modules.conversations.models.conversation import Message, MessageDeliveryState
-from app.modules.conversations.services.messaging_service import (
-    MessagingService,
-    TemplateRefusedError,
     safe_upload_filename,
 )
 from app.modules.identity.public import User

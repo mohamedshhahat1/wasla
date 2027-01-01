@@ -32,7 +32,7 @@ from app.modules.campaigns.models.campaign import (
 )
 from app.modules.channels.contracts import MessageStatus
 from app.modules.contacts.public import Contact, marketing_refused
-from app.modules.conversations.models.conversation import Conversation, Message
+from app.modules.conversations.public import Conversation, Message
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.database.pagination import Cursor
 from app.shared.database.repository import BaseRepository, TenantScopedRepository, escape_like

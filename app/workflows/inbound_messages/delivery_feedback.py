@@ -54,8 +54,7 @@ from app.modules.channels.public import (
     withdraw_template,
 )
 from app.modules.contacts.public import OptOutSource, OptOutVia, push_contact_cap, record_opt_out
-from app.modules.conversations.access import find_conversation
-from app.modules.conversations.models.conversation import Message
+from app.modules.conversations.public import Message, find_conversation
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_campaign_stop, record_opt_outs

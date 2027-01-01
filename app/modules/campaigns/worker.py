@@ -47,7 +47,7 @@ from app.modules.campaigns.services.campaign_service import (
     CampaignService,
 )
 from app.modules.channels.public import build_http_client
-from app.modules.conversations.services.messaging_service import MessagingService
+from app.modules.conversations.public import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger

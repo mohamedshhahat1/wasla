@@ -22,7 +22,7 @@ from app.modules.analytics.public import (
     AnalyticsSource,
     EventCount,
 )
-from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.conversations.public import SentimentLabel
 from app.modules.leads.models import LeadStatus
 from app.modules.reporting.repositories.metrics_repository import (
     CampaignMetrics,

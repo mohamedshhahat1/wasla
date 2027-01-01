@@ -75,9 +75,12 @@ from app.modules.channels.public import (
     mark_event_processed,
     mark_event_unprocessed,
 )
-from app.modules.conversations.access import find_provider_message
-from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
-from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.conversations.public import (
+    ConversationStatus,
+    InboxService,
+    MessageDirection,
+    find_provider_message,
+)
 from app.modules.media.public import (
     MediaJob,
     MediaQueue,

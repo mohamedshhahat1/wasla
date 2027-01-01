@@ -48,7 +48,7 @@ from app.modules.agents.tool_names import (
 from app.modules.analytics.public import AnalyticsSource
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
-from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.conversations.public import InboxService
 from app.modules.follow_ups.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
 from app.modules.follow_ups.services.follow_up_service import MAX_DELAY, MIN_DELAY, FollowUpService
 from app.modules.leads.models import ActorKind

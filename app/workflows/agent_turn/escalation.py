@@ -27,14 +27,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.access import record_sentiment_reading, sentiment_reading_for
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.modules.analytics.public import AnalyticsRecorder, AnalyticsSource
-from app.modules.conversations.access import latest_inbound_message, require_conversation
-from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
-from app.modules.conversations.models.mood import (
+from app.modules.conversations.public import (
+    Conversation,
+    ConversationMode,
+    InboxService,
+    Message,
     SentimentLabel,
     is_at_least,
+    latest_inbound_message,
     raised_priority,
+    require_conversation,
 )
-from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.media.public import first_media_of
 from app.modules.usage.public import AI_PURPOSE_SENTIMENT, UsageRecorder
 from app.shared.database.session import released

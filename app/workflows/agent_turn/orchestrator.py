@@ -60,12 +60,13 @@ from app.modules.agents.tool_names import (
 )
 from app.modules.channels.gateway.policy import ChannelPolicy
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
-from app.modules.conversations.access import conversation_messages, require_conversation
-from app.modules.conversations.models.conversation import (
+from app.modules.conversations.public import (
     Conversation,
     ConversationMode,
     Message,
     MessageDirection,
+    conversation_messages,
+    require_conversation,
 )
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.public import media_by_message

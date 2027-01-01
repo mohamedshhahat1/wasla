@@ -48,11 +48,7 @@ from app.modules.billing.public import EntitlementService
 from app.modules.channels.gateway.policy import ChannelState
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
 from app.modules.channels.public import ChannelConnection, ConnectionStatus
-from app.modules.conversations.models.conversation import (
-    Conversation,
-    ConversationMode,
-    ConversationStatus,
-)
+from app.modules.conversations.public import Conversation, ConversationMode, ConversationStatus
 from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.channel import Channel
 

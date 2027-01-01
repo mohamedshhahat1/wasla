@@ -50,8 +50,7 @@ from app.modules.contacts.public import (
     is_stop_request,
     record_opt_out,
 )
-from app.modules.conversations.access import find_provider_message
-from app.modules.conversations.models.conversation import Conversation, MessageDirection
+from app.modules.conversations.public import Conversation, MessageDirection, find_provider_message
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 

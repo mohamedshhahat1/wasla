@@ -78,14 +78,16 @@ from app.modules.contacts.public import (
     record_opt_out,
     record_resume,
 )
-from app.modules.conversations.access import find_contact_conversation, find_outbound_message
-from app.modules.conversations.models.conversation import Conversation, Message
-from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.conversations.services.projection_service import (
+from app.modules.conversations.public import (
     DEFAULT_WATERMARK_TOLERANCE,
+    Conversation,
     ConversationProjectionService,
     EchoKind,
+    InboxService,
+    Message,
     ProjectionOutcome,
+    find_contact_conversation,
+    find_outbound_message,
 )
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService

@@ -25,7 +25,7 @@ from app.modules.agents.models.agent_turn import (
 )
 from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
 from app.modules.channels.contracts import MessageOrigin
-from app.modules.conversations.models.conversation import Message, MessageDirection
+from app.modules.conversations.public import Message, MessageDirection
 from app.shared.database.repository import BaseRepository, TenantScopedRepository
 from app.shared.exceptions import NotFoundError
 from app.shared.observability.logging import get_logger

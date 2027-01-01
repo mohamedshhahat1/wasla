@@ -79,15 +79,16 @@ from app.modules.billing.public import EntitlementService
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.gateway.policy import ChannelCapabilities
 from app.modules.channels.gateway.registry import ChannelRegistry, default_registry
-from app.modules.conversations.access import (
+from app.modules.conversations.public import (
+    InboxService,
+    Message,
+    MessageDeliveryState,
+    MessagingService,
     disclosure_marks,
     latest_inbound_message,
     record_disclosure,
     require_conversation,
 )
-from app.modules.conversations.models.conversation import Message, MessageDeliveryState
-from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
 from app.modules.rag.public import (
     EMBEDDING_DIMENSIONS,

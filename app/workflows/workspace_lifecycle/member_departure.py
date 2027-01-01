@@ -36,7 +36,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.conversations.public import InboxService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.public import User
 from app.modules.leads.service import LeadService

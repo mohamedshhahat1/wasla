@@ -84,18 +84,16 @@ from app.modules.channels.public import (
     refusal_reason_for,
 )
 from app.modules.contacts.public import accepts_marketing
-from app.modules.conversations.access import (
-    conversation_messages,
-    lock_conversation,
-    require_conversation,
-)
-from app.modules.conversations.models.conversation import (
+from app.modules.conversations.public import (
     Conversation,
     ConversationMode,
     ConversationStatus,
     Message,
+    MessagingService,
+    conversation_messages,
+    lock_conversation,
+    require_conversation,
 )
-from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import (
     MAX_ATTEMPTS,
     MAX_BODY_LENGTH,

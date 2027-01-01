@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.public import Conversation
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import ActorKind
 from app.shared.database.pagination import Cursor

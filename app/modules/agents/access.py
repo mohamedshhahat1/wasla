@@ -27,7 +27,7 @@ from app.modules.agents.repositories.agent_turn_repository import (
 )
 from app.modules.agents.repositories.sentiment_repository import SentimentRepository
 from app.modules.agents.repositories.tool_execution_repository import ToolExecutionRepository
-from app.modules.conversations.models.mood import SentimentLabel
+from app.modules.conversations.public import SentimentLabel
 
 
 async def answering_agent(session: AsyncSession, *, tenant_id: uuid.UUID) -> Agent | None:

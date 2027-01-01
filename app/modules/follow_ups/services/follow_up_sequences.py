@@ -42,7 +42,7 @@ from app.modules.channels.gateway.registry import (
     default_registry,
 )
 from app.modules.contacts.public import accepts_marketing
-from app.modules.conversations.models.conversation import (
+from app.modules.conversations.public import (
     Conversation,
     ConversationMode,
     ConversationStatus,

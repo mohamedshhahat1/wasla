@@ -70,10 +70,7 @@ from app.modules.channels.public import (
     store_channel_event,
 )
 from app.modules.contacts.public import ContactIdentityService, find_identity, require_contact
-from app.modules.conversations.services.projection_service import (
-    ConversationProjectionService,
-    ProjectionOutcome,
-)
+from app.modules.conversations.public import ConversationProjectionService, ProjectionOutcome
 from app.shared.channel import Channel
 from app.shared.observability.logging import get_logger
 

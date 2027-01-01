@@ -9,7 +9,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.gateway.registry import ChannelRegistry
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.public import Conversation
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpDeferReason, FollowUpStatus
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService

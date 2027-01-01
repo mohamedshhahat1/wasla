@@ -42,7 +42,7 @@ from app.modules.channels.public import (
     limit_for_account,
 )
 from app.modules.contacts.public import Contact, ContactIdentity
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.public import Conversation
 from app.modules.workspaces.public import QuietHours, Tenant
 
 #: How far back the observed send rate is measured (PG-13).

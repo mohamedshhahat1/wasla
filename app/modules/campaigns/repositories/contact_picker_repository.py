@@ -27,7 +27,7 @@ from app.modules.contacts.public import (
     marketing_refused,
     shown_name,
 )
-from app.modules.conversations.models.conversation import Conversation
+from app.modules.conversations.public import Conversation
 from app.modules.leads.models import Lead, LeadStatus
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
