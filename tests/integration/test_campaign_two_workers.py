@@ -18,7 +18,9 @@ import asyncio
 import uuid
 
 import pytest
+from sqlalchemy import select
 
+from app.modules.campaigns.models.campaign import CampaignRecipient, RecipientStatus
 from app.shared.database.session import Database
 from tests.integration.campaign_harness import (
     FakeMeta,
@@ -297,3 +299,55 @@ async def test_a_worker_between_its_checks_and_its_send_is_not_overtaken(
         await erase(db_a)
         await db_a.dispose()
         await db_b.dispose()
+
+
+async def test_a_person_finished_since_the_batch_was_claimed_is_not_sent(
+    prepared_database: str,
+) -> None:
+    """`take` re-reads the row: the batch's own snapshot of it is never trusted.
+
+    The batch's row locks end at its first send commit, so while Meta answers
+    for the first person the rest are snapshots. Here the last person is
+    finished elsewhere in that moment; the campaign and its lease stay this
+    worker's, so only the per-recipient claim can notice.
+    """
+    meta = FakeMeta(latency=0.01)
+    each, database = worker(prepared_database, meta, name="a")
+    finished: list[uuid.UUID] = []
+    try:
+        await quiesce(database)
+        workspace = await seed(database, recipients=3)
+        campaign = await compose(database, workspace)
+
+        async def on_request(payload: dict[str, object], n: int) -> None:
+            if n != 1:
+                return
+            async with database.session_factory() as session:
+                row = (
+                    await session.execute(
+                        select(CampaignRecipient)
+                        .where(
+                            CampaignRecipient.campaign_id == campaign,
+                            CampaignRecipient.status == RecipientStatus.PENDING,
+                            CampaignRecipient.message_id.is_(None),
+                        )
+                        .limit(1)
+                    )
+                ).scalar_one()
+                row.status = RecipientStatus.SKIPPED
+                finished.append(row.id)
+                await session.commit()
+
+        meta.on_request = on_request
+        await _drain(each)
+
+        assert len(finished) == 1
+        assert len(meta.requests) == 2
+        async with database.session_factory() as session:
+            row = await session.get_one(CampaignRecipient, finished[0])
+            assert row.status is RecipientStatus.SKIPPED
+            assert row.message_id is None
+    finally:
+        await quiesce(database)
+        await erase(database)
+        await database.dispose()
