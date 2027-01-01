@@ -9,7 +9,10 @@ export const onPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 76
 /** Opens the phone's "More" panel when it is closed; nothing to do on a wider screen. */
 export async function openMore(page: Page): Promise<void> {
   if (!onPhone(page)) return;
-  const panel = page.locator("[data-nav-sheet]");
+  // A link pressed in it a moment ago closed it, and it stays on the page while it fades: that one
+  // is neither open nor gone.
+  await expect(page.locator('[data-nav-sheet][data-state="closed"]')).toHaveCount(0);
+  const panel = page.locator('[data-nav-sheet][data-state="open"]');
   if ((await panel.count()) === 0) await page.locator("[data-nav-trigger]").click();
   await expect(panel).toBeVisible();
 }
