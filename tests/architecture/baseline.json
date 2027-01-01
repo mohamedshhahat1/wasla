@@ -151,7 +151,6 @@
   "app/modules/campaigns/repositories/campaign_repository.py | campaigns -> contacts | app.modules.contacts.repositories.consent_repository:refused": 1,
   "app/modules/campaigns/repositories/contact_picker_repository.py | campaigns -> contacts | app.modules.contacts.repositories.consent_repository:refused": 1,
   "app/modules/campaigns/services/campaign_segment_service.py | campaigns -> channels | app.modules.channels.repositories.whatsapp_repository:WhatsAppAccountRepository": 1,
-  "app/modules/campaigns/services/campaign_service.py | campaigns -> audit | app.modules.audit.repository:AuditLogRepository": 1,
   "app/modules/campaigns/services/campaign_service.py | campaigns -> channels | app.modules.channels.repositories.channel_repository:ChannelConnectionRepository": 1,
   "app/modules/campaigns/services/campaign_service.py | campaigns -> channels | app.modules.channels.repositories.template_repository:WhatsAppTemplateRepository": 1,
   "app/modules/campaigns/services/campaign_service.py | campaigns -> channels | app.modules.channels.repositories.whatsapp_repository:WhatsAppAccountRepository": 1,

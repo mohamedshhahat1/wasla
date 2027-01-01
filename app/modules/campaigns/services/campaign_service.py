@@ -40,9 +40,9 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
+from app.modules.audit.access import campaign_activity
 from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.audit.recorder import AuditTrail
-from app.modules.audit.repository import AuditLogRepository
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,
@@ -446,10 +446,12 @@ class CampaignService:
         """A campaign's activity, newest first (PG-05); another workspace's is not found."""
         campaign = await self._campaigns.require_by_id(campaign_id)
         after = Cursor.decode(cursor) if cursor else None
-        rows = await AuditLogRepository(self._session, tenant_id=self._tenant_id).campaign_activity(
+        rows = await campaign_activity(
+            self._session,
             campaign.id,
             limit=limit,
             before=(after.sort_value, after.id) if after and after.sort_value else None,
+            tenant_id=self._tenant_id,
         )
         # Paged on the trail's rows, then shown: an entry the page does not
         # show never ends a page early.
