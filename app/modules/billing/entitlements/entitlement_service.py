@@ -79,8 +79,8 @@ from app.modules.billing.repositories.billing_repository import (
 from app.modules.billing.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.rag.models import Document
+from app.modules.usage.access import usage_totals
 from app.modules.usage.models import UsageEvent, UsageEventType
-from app.modules.usage.repository import UsageEventRepository
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import InvitationStatus, MembershipStatus
 from app.modules.workspaces.models.invitation import TenantInvitation
@@ -281,7 +281,6 @@ class EntitlementService:
         self._subscriptions = SubscriptionRepository(session, tenant_id=tenant_id)
         self._plans = PlanRepository(session)
         self._catalog = PlanCatalog(session)
-        self._usage = UsageEventRepository(session, tenant_id=tenant_id)
         self._topups = TopupPurchaseRepository(session, tenant_id=tenant_id)
         # Resolved at most once per request: every check needs the same plan,
         # and a page rendering five of them should not read it five times.
@@ -963,7 +962,9 @@ class EntitlementService:
             return 0
 
         since, until = _period(subscription, self._clock())
-        totals = await self._usage.totals(since=since, until=until, event_types=meters)
+        totals = await usage_totals(
+            self._session, since=since, until=until, event_types=meters, tenant_id=self._tenant_id
+        )
         return sum(total.quantity for total in totals)
 
 

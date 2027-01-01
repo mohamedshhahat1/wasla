@@ -143,9 +143,7 @@
  "R5": {},
  "R6": {
   "app/modules/agents/services/agent_service.py | agents -> knowledge | app.modules.knowledge.repository:KnowledgeBaseRepository": 1,
-  "app/modules/billing/entitlements/entitlement_service.py | billing -> usage | app.modules.usage.repository:UsageEventRepository": 1,
   "app/modules/billing/entitlements/workspace_allowance.py | billing -> workspaces | app.modules.workspaces.repositories.membership_repository:UserMembershipRepository": 1,
-  "app/modules/billing/services/invoice_service.py | billing -> usage | app.modules.usage.repository:UsageEventRepository": 1,
   "app/modules/billing/services/subscription_service.py | billing -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/modules/billing/worker.py | billing -> workspaces | app.modules.workspaces.repositories.tenant_repository:TenantRepository": 1,
   "app/modules/campaigns/repositories/campaign_repository.py | campaigns -> contacts | app.modules.contacts.repositories.consent_repository:refused": 1,
@@ -189,7 +187,6 @@
   "app/modules/leads/service.py | leads -> conversations | app.modules.conversations.repositories.conversation_repository:ConversationRepository": 1,
   "app/modules/leads/service.py | leads -> workspaces | app.modules.workspaces.repositories.membership_repository:MembershipRepository": 1,
   "app/modules/media/library/template_headers.py | media -> channels | app.modules.channels.repositories.template_repository:WhatsAppTemplateRepository": 1,
-  "app/modules/reporting/platform/platform_usage.py | reporting -> usage | app.modules.usage.repository:PlatformUsageRepository": 1,
   "app/modules/workspaces/services/invitation_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,
   "app/modules/workspaces/services/membership_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,
   "app/modules/workspaces/services/workspace_service.py | workspaces -> identity | app.modules.identity.repositories.user_repository:UserRepository": 1,

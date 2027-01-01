@@ -52,8 +52,8 @@ from app.modules.billing.providers.base import PaymentProvider
 from app.modules.billing.providers.paymob import PAYMOB_PROVIDER
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.modules.identity.models.user import User
+from app.modules.usage.access import usage_totals
 from app.modules.usage.models import UsageEventType
-from app.modules.usage.repository import UsageEventRepository
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
 
@@ -102,7 +102,6 @@ class InvoiceService:
         self._provider = provider
         self._invoices = InvoiceRepository(session, tenant_id=tenant_id)
         self._payments = PaymentRepository(session, tenant_id=tenant_id)
-        self._usage = UsageEventRepository(session, tenant_id=tenant_id)
 
     async def issue_for_period(
         self,
@@ -214,10 +213,12 @@ class InvoiceService:
 
         if period_end <= period_start:
             return lines
-        totals = await self._usage.totals(
+        totals = await usage_totals(
+            self._session,
             since=period_start,
             until=period_end,
             event_types=BILLED_METERS,
+            tenant_id=self._tenant_id,
         )
         lines.extend(
             {

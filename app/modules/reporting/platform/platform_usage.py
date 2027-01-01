@@ -13,7 +13,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.usage.repository import PlatformUsageRepository
+from app.modules.usage.access import platform_usage_totals, usage_by_workspace
 from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window, summarise
 from app.modules.usage.totals import TenantUsageTotal, UsageTotal
 
@@ -32,7 +32,7 @@ class PlatformUsageService:
     """Reads usage across the platform."""
 
     def __init__(self, session: AsyncSession) -> None:
-        self._usage = PlatformUsageRepository(session)
+        self._session = session
 
     async def totals(
         self,
@@ -42,7 +42,7 @@ class PlatformUsageService:
     ) -> UsageSummary:
         """Every meter, summed over every workspace."""
         window = resolve_window(since=since, until=until)
-        totals = await self._usage.totals(since=window.since, until=window.until)
+        totals = await platform_usage_totals(self._session, since=window.since, until=window.until)
         return summarise(totals, window=window)
 
     async def by_tenant(
@@ -64,7 +64,8 @@ class PlatformUsageService:
         if not tenant_ids:
             return {}
 
-        rows = await self._usage.by_tenant(
+        rows = await usage_by_workspace(
+            self._session,
             since=window.since,
             until=window.until,
             tenant_ids=list(tenant_ids),
