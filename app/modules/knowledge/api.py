@@ -52,9 +52,18 @@ from app.modules.knowledge.schemas import (
     SearchResponse,
     SourceLimitRead,
 )
-from app.modules.rag.access import gap_topics
-from app.modules.rag.ingestion import document_formats
-from app.modules.rag.models import DocumentSource, DocumentStatus
+from app.modules.rag.public import (
+    DOCUMENT_MEDIA_TYPES,
+    MAX_TEXT_UPLOAD_BYTES,
+    DocumentSource,
+    DocumentStatus,
+    UploadTooLargeError,
+    gap_topics,
+    max_upload_bytes,
+    upload_as_submission,
+    upload_extensions,
+    upload_source,
+)
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantAdminDep
 from app.shared.documents import limits as document_limits
 from app.shared.exceptions import NotFoundError
@@ -85,9 +94,9 @@ async def read_knowledge_limits(
         sources=[
             SourceLimitRead(
                 source=source,
-                extensions=list(document_formats.upload_extensions(source)),
-                media_types=[document_formats.MEDIA_TYPES[source]],
-                max_bytes=document_formats.max_upload_bytes(source),
+                extensions=list(upload_extensions(source)),
+                media_types=[DOCUMENT_MEDIA_TYPES[source]],
+                max_bytes=max_upload_bytes(source),
             )
             for source in DocumentSource
         ],
@@ -467,8 +476,8 @@ async def _read_upload(file: UploadFile) -> bytes:
     total = 0
     while chunk := await file.read(UPLOAD_CHUNK_BYTES):
         total += len(chunk)
-        if total > document_formats.MAX_TEXT_UPLOAD_BYTES:
-            raise document_formats.UploadTooLargeError()
+        if total > MAX_TEXT_UPLOAD_BYTES:
+            raise UploadTooLargeError()
         chunks.append(chunk)
     return b"".join(chunks)
 
@@ -503,8 +512,8 @@ async def upload_document(
     a row, column, cell, archive or time limit with `422
     document_limit_exceeded` - never truncated.
     """
-    chosen = document_formats.upload_source(source, file.filename)
-    raw = document_formats.upload_as_submission(await _read_upload(file), source=chosen)
+    chosen = upload_source(source, file.filename)
+    raw = upload_as_submission(await _read_upload(file), source=chosen)
 
     async def reserve_slot() -> object:
         return await entitlements.reserve_or_refuse(LimitKey.KNOWLEDGE_DOCUMENTS)
@@ -515,7 +524,7 @@ async def upload_document(
         raw=raw,
         source=chosen,
         filename=file.filename,
-        media_type=document_formats.MEDIA_TYPES[chosen],
+        media_type=DOCUMENT_MEDIA_TYPES[chosen],
         actor=admin.user,
         source_key=source_key,
         replace=replace,
@@ -544,15 +553,15 @@ async def upload_document_content(
     ] = None,
 ) -> DocumentSubmission:
     """`PUT /documents/{id}/content` as a multipart file (RQ-22): replaces, never duplicates."""
-    chosen = document_formats.upload_source(source, file.filename)
-    raw = document_formats.upload_as_submission(await _read_upload(file), source=chosen)
+    chosen = upload_source(source, file.filename)
+    raw = upload_as_submission(await _read_upload(file), source=chosen)
     document, outcome = await knowledge.replace_content(
         document_id,
         raw=raw,
         source=chosen,
         title=title,
         filename=file.filename,
-        media_type=document_formats.MEDIA_TYPES[chosen],
+        media_type=DOCUMENT_MEDIA_TYPES[chosen],
         actor=admin.user,
         release_for_extraction=True,
     )

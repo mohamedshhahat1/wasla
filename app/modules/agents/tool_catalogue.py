@@ -12,10 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.models.tool_execution import ToolExecutionReason
 from app.modules.channels.gateway.policy import ChannelPolicy
-from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
-from app.modules.rag.retrieval.policy import RetrievalPolicy
-from app.modules.rag.retrieval.rerank import LlmReranker
-from app.modules.rag.retrieval.retrieval_service import Retrieval
+from app.modules.rag.public import LlmReranker, QueryEmbeddingCache, Retrieval, RetrievalPolicy
 from app.shared.observability.logging import get_logger
 from app.shared.openai.embeddings import EmbeddingsClient
 from app.shared.openai.types import ToolSpec

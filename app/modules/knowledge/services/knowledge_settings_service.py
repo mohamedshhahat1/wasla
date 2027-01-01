@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.identity.public import User
-from app.modules.rag.retrieval.policy import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve
+from app.modules.rag.public import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve_policy
 from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
@@ -38,7 +38,7 @@ class KnowledgeSettingsService:
         return dict(value or {})
 
     async def switches(self) -> KnowledgeSwitches:
-        return resolve(
+        return resolve_policy(
             self._settings,
             await self.overrides(),
             embedding_model=self._settings.openai_embedding_model,

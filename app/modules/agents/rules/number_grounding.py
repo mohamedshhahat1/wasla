@@ -31,7 +31,7 @@ from decimal import Decimal, InvalidOperation
 from itertools import combinations_with_replacement
 from typing import Final
 
-from app.modules.rag.text_normalisation import for_matching
+from app.modules.rag.public import text_for_matching
 
 CURRENCY: Final = "currency"
 PERCENT: Final = "percent"
@@ -99,7 +99,7 @@ class GroundingCheck:
 
 def quoted_numbers(reply: str) -> list[QuotedNumber]:
     """Every currency amount and percentage in a reply, once each."""
-    text = for_matching(reply)
+    text = text_for_matching(reply)
     found: dict[tuple[Decimal, str], QuotedNumber] = {}
     for pattern, kind in (
         (_AMOUNT_AFTER, CURRENCY),
@@ -117,7 +117,7 @@ def source_numbers(texts: Iterable[str]) -> set[Decimal]:
     """Every number in the given texts, as values."""
     values: set[Decimal] = set()
     for text in texts:
-        for match in _ANY_NUMBER.finditer(for_matching(text)):
+        for match in _ANY_NUMBER.finditer(text_for_matching(text)):
             value = _value(match.group(1))
             if value is not None:
                 values.add(value)

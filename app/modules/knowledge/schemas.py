@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.services.knowledge_service import MAX_DOCUMENT_CHARACTERS, DocumentView
-from app.modules.rag.models import (
+from app.modules.rag.public import (
     DocumentIndexGeneration,
     DocumentSource,
     DocumentStatus,

@@ -35,7 +35,7 @@ from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.identity.public import User
 from app.modules.knowledge.access import find_knowledge_base
-from app.modules.rag.retrieval.policy import KNOWLEDGE_SCOPE_KEY
+from app.modules.rag.public import KNOWLEDGE_SCOPE_KEY
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger

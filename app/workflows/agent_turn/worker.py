@@ -89,10 +89,12 @@ from app.modules.conversations.models.conversation import Message, MessageDelive
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
-from app.modules.rag.embeddings.embedding_spaces import next_space_client
-from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
-from app.modules.rag.models import EMBEDDING_DIMENSIONS
-from app.modules.rag.retrieval.rerank import LlmReranker
+from app.modules.rag.public import (
+    EMBEDDING_DIMENSIONS,
+    LlmReranker,
+    QueryEmbeddingCache,
+    next_space_client,
+)
 from app.modules.usage.public import AI_PURPOSE_AGENT, UsageRecorder
 from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings

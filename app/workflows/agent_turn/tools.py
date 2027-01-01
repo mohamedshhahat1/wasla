@@ -61,7 +61,7 @@ from app.modules.leads.service import (
     ExtractedLead,
     LeadService,
 )
-from app.modules.rag.retrieval.retrieval_service import (
+from app.modules.rag.public import (
     DEFAULT_TOP_K,
     MAX_QUERY_CHARACTERS,
     MAX_TOP_K,

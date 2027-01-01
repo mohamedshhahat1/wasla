@@ -20,7 +20,7 @@ from app.modules.agents.models.agent import (
 )
 from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
 from app.modules.conversations.models.mood import SentimentLabel
-from app.modules.rag.models import Document, DocumentStatus
+from app.modules.rag.public import Document, DocumentStatus
 from app.shared.database.repository import TenantScopedRepository
 from app.shared.exceptions import ConflictError
 

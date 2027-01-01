@@ -45,11 +45,15 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.modules.knowledge.models import KnowledgeBase
-from app.modules.rag.ingestion.generation_terms import TRIGGER_REINDEX
-from app.modules.rag.ingestion.pdf_structure import warnings_for
-from app.modules.rag.ingestion.queue import IngestionQueue
-from app.modules.rag.models import Document, DocumentSource, DocumentStatus
-from app.modules.rag.text_normalisation import for_storage
+from app.modules.rag.public import (
+    TRIGGER_REINDEX,
+    Document,
+    DocumentSource,
+    DocumentStatus,
+    IngestionQueue,
+    extraction_warnings_for,
+    text_for_storage,
+)
 from app.modules.workspaces.public import Tenant, TenantStatus
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
@@ -89,9 +93,9 @@ class ReindexReport:
 
 
 def content_digest(text: str) -> str:
-    from app.modules.rag.ingestion.identity import content_hash
+    from app.modules.rag.public import document_content_hash
 
-    return content_hash(text)
+    return document_content_hash(text)
 
 
 async def backfill_normalised_content(
@@ -123,9 +127,9 @@ async def _backfill_one(
         if document is None or document.content is None:
             return
         report.examined += 1
-        text = for_storage(document.content)
+        text = text_for_storage(document.content)
         digest = content_digest(text)
-        warnings = warnings_for(text) if document.source is DocumentSource.PDF else {}
+        warnings = extraction_warnings_for(text) if document.source is DocumentSource.PDF else {}
         if warnings and not document.extraction_warnings:
             report.reupload.append(document.id)
         if text == document.content and digest == document.content_hash:
@@ -166,7 +170,7 @@ async def backfill_source_keys(
     database: Database, *, batch: int = BATCH, dry_run: bool = False
 ) -> SourceKeyReport:
     """Key every keyless document by its filename where that key is unique (RQ-07)."""
-    from app.modules.rag.ingestion.identity import derive_source_key
+    from app.modules.rag.public import derive_source_key
 
     report = SourceKeyReport()
     after: uuid.UUID | None = None

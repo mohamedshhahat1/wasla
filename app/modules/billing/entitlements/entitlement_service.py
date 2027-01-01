@@ -78,7 +78,7 @@ from app.modules.billing.repositories.billing_repository import (
 )
 from app.modules.billing.repositories.topup_repository import ActiveTotal, TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
-from app.modules.rag.models import Document
+from app.modules.rag.public import Document
 from app.modules.usage.public import UsageEvent, UsageEventType, UsageRecorder, usage_totals
 from app.modules.workspaces.public import (
     InvitationStatus,

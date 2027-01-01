@@ -46,13 +46,35 @@ from app.modules.identity.public import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
 from app.modules.media.models.media_purge import MediaPurgeObject
-from app.modules.rag.access import (
+from app.modules.rag.public import (
+    BINARY_SOURCES,
+    DOCUMENT_MEDIA_TYPES,
+    TRIGGER_REINDEX,
+    TRIGGER_REPLACED,
+    TRIGGER_RESUBMITTED,
+    TRIGGER_SHADOW,
+    TRIGGER_SUBMITTED,
+    ClaimRefusal,
+    Document,
+    DocumentIndexGeneration,
+    DocumentSource,
+    DocumentStatus,
+    GenerationState,
+    IndexingRun,
+    IngestionJob,
+    IngestionQueue,
+    Snapshot,
     clear_chunks,
     count_documents,
     create_document,
     create_generation,
+    derive_source_key,
+    document_content_hash,
     document_page,
+    document_refusal_code,
     documents_in,
+    extract_bounded,
+    extract_csv,
     find_document_by_hash,
     find_document_by_hash_in_workspace,
     find_document_by_source_key,
@@ -61,35 +83,14 @@ from app.modules.rag.access import (
     lock_document,
     next_generation_number,
     original_file_keys,
+    pdf_structure,
     query_space,
     require_document,
-    similar_documents,
-)
-from app.modules.rag.ingestion import document_formats, pdf_structure
-from app.modules.rag.ingestion.document_indexing import (
-    ClaimRefusal,
-    IndexingRun,
     run_indexing,
     session_units,
+    similar_documents,
+    text_for_storage,
 )
-from app.modules.rag.ingestion.generation_terms import (
-    TRIGGER_REINDEX,
-    TRIGGER_REPLACED,
-    TRIGGER_RESUBMITTED,
-    TRIGGER_SHADOW,
-    TRIGGER_SUBMITTED,
-    Snapshot,
-)
-from app.modules.rag.ingestion.identity import content_hash, derive_source_key
-from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
-from app.modules.rag.models import (
-    Document,
-    DocumentIndexGeneration,
-    DocumentSource,
-    DocumentStatus,
-    GenerationState,
-)
-from app.modules.rag.text_normalisation import for_storage
 from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released
@@ -188,7 +189,7 @@ class Extracted:
 
 def decoded_bytes(*, raw: str, source: DocumentSource) -> bytes:
     """The file a submission carries: a binary format's decoded bytes, a text's UTF-8 (RV-17)."""
-    if source in document_formats.BINARY_SOURCES:
+    if source in BINARY_SOURCES:
         try:
             return base64.b64decode(raw, validate=True)
         except (ValueError, binascii.Error) as error:
@@ -226,7 +227,7 @@ async def extract(*, raw: str, source: DocumentSource) -> Extracted:
     try:
         return await _extract(raw=raw, source=source)
     except ValidationError as error:
-        await record_format_refusal(str(source), document_formats.refusal_code(error))
+        await record_format_refusal(str(source), document_refusal_code(error))
         raise
 
 
@@ -234,7 +235,7 @@ async def _extract(*, raw: str, source: DocumentSource) -> Extracted:
     if source is DocumentSource.PDF:
         content = decoded_bytes(raw=raw, source=source)
         pages = await extraction.extract_pdf_pages_bounded(content)
-        structured = pdf_structure.structure(pages)
+        structured = pdf_structure(pages)
         if not structured.text:
             raise ValidationError(
                 "No text could be read from this PDF. It may be a scan, "
@@ -244,14 +245,14 @@ async def _extract(*, raw: str, source: DocumentSource) -> Extracted:
 
     if source in (DocumentSource.XLSX, DocumentSource.DOCX, DocumentSource.HTML):
         content = decoded_bytes(raw=raw, source=source)
-        text, warnings = await document_formats.extract_bounded(content, source=source)
+        text, warnings = await extract_bounded(content, source=source)
         _refuse_unstorable(text, field="content")
-        return Extracted(text=for_storage(text), warnings=warnings or None)
+        return Extracted(text=text_for_storage(text), warnings=warnings or None)
 
     _refuse_unstorable(raw, field="content")
     if source is DocumentSource.CSV:
-        return Extracted(text=for_storage(document_formats.extract_csv(raw)))
-    return Extracted(text=for_storage(raw))
+        return Extracted(text=text_for_storage(extract_csv(raw)))
+    return Extracted(text=text_for_storage(raw))
 
 
 # A failed generation that a newer replacement ended before it ran (RQ-06, D2).
@@ -930,13 +931,13 @@ class KnowledgeService:
             raise ValidationError("That document has no text to index.")
         key: str | None = None
         if self._storage is not None:
-            mime = document_formats.MEDIA_TYPES[source]
+            mime = DOCUMENT_MEDIA_TYPES[source]
             candidate = build_key(tenant_id=self._tenant_id, mime_type=mime)
             if await write_object(self._storage, key=candidate, data=original, mime_type=mime):
                 key = candidate
         return Upload(
             text=text,
-            digest=content_hash(text),
+            digest=document_content_hash(text),
             warnings=extracted.warnings,
             byte_size=len(original),
             original_key=key,

@@ -69,11 +69,15 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.access import media_by_message
-from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
-from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
-from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
-from app.modules.rag.retrieval.rerank import LlmReranker
-from app.modules.rag.retrieval.retrieval_service import MAX_QUERY_CHARACTERS
+from app.modules.rag.public import (
+    MATCH_PARTIAL,
+    MATCH_STRONG,
+    MAX_QUERY_CHARACTERS,
+    KnowledgeSwitches,
+    LlmReranker,
+    QueryEmbeddingCache,
+    knowledge_scope,
+)
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger
@@ -1023,7 +1027,7 @@ class AgentOrchestrator:
         if not execution.succeeded or len(context.searches) == searched:
             await record_preretrieval("refused")
             return None
-        if context.searches[-1].match not in (STRONG, PARTIAL):
+        if context.searches[-1].match not in (MATCH_STRONG, MATCH_PARTIAL):
             # Ran, and too weak to put in front of the model; the model may
             # still search, and this one does not count against its two.
             self._tools.searches = max(0, self._tools.searches - 1)
