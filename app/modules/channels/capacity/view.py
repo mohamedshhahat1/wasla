@@ -19,10 +19,10 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.billing.access import find_subscription
 from app.modules.billing.entitlements.channel_fit import needs_reduction
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
-from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.schemas.billing import ChannelCapacityBreakdown
 from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.channels.schemas.channel_capacity import (
@@ -65,7 +65,7 @@ async def read_channel_capacity(
     capacity = await entitlements.channel_capacity(at=now)
     reductions = capacity_reductions(session, tenant_id, settings, now)
     open_reduction = await reductions.open_reduction()
-    subscription = await SubscriptionRepository(session, tenant_id=tenant_id).get()
+    subscription = await find_subscription(session, tenant_id=tenant_id)
     ahead = await entitlements.scheduled_channel_capacity()
     preview = await reductions.fallback_preview(now=now)
     return ChannelCapacityRead(

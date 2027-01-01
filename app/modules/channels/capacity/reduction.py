@@ -38,11 +38,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.access import find_subscription
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity, needs_reduction
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.entitlements.entitlement_terms import ordered
 from app.modules.billing.models.billing import LimitKey, Subscription
-from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.channels.models.channel import ChannelConnection, ConnectionDisabledReason
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
@@ -163,7 +163,6 @@ class ChannelCapacityReductions:
         )
         self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
         self._reductions = ChannelCapacityReductionRepository(session, tenant_id=tenant_id)
-        self._subscriptions = SubscriptionRepository(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
 
     # ----------------------------------------------------------------- reads
@@ -362,7 +361,7 @@ class ChannelCapacityReductions:
         await hold_limit_lock(
             self._session, tenant_id=self._tenant_id, key=LimitKey.CHANNEL_CONNECTIONS
         )
-        subscription = await self._subscriptions.get()
+        subscription = await find_subscription(self._session, tenant_id=self._tenant_id)
         if subscription is None or not subscription.is_serving:
             raise ConflictError(
                 "This workspace's subscription is not active. Settle it first; nothing is "
@@ -498,7 +497,9 @@ class ChannelCapacityReductions:
         )
 
     async def _serving(self) -> bool:
-        subscription: Subscription | None = await self._subscriptions.get()
+        subscription: Subscription | None = await find_subscription(
+            self._session, tenant_id=self._tenant_id
+        )
         return subscription is not None and subscription.is_serving
 
     async def _apply_preselection(

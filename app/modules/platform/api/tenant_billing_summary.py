@@ -14,14 +14,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditLog
+from app.modules.billing.access import active_topups, find_subscription
 from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import TOPUP_LIMITS, LimitKey, Plan, PlanPrice, PlanVersion
 from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentStatus
 from app.modules.billing.models.invoice import Invoice, Payment
-from app.modules.billing.repositories.billing_repository import SubscriptionRepository
-from app.modules.billing.repositories.topup_repository import TopupPurchaseRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.schemas.billing import entitlement_reads
 from app.modules.billing.schemas.platform_billing import (
@@ -67,7 +66,7 @@ class TenantBillingSummaryBuilder:
         tenant = await self._session.get(Tenant, tenant_id)
         if tenant is None:
             raise NotFoundError("No such workspace.")
-        subscription = await SubscriptionRepository(self._session, tenant_id=tenant.id).get()
+        subscription = await find_subscription(self._session, tenant_id=tenant.id)
         catalog = PlanCatalog(self._session)
 
         plan: Plan | None = None
@@ -129,7 +128,7 @@ class TenantBillingSummaryBuilder:
             clock=lambda: moment,
         ).latest()
         admin = TopupAdmin(self._session, settings=self._settings)
-        active = await TopupPurchaseRepository(self._session, tenant_id=tenant.id).active(at=moment)
+        active = await active_topups(self._session, at=moment, tenant_id=tenant.id)
 
         renews = (
             subscription is not None

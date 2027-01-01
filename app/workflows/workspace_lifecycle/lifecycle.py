@@ -18,10 +18,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.billing.access import active_payment_methods, find_subscription
 from app.modules.billing.entitlements.workspace_allowance import WorkspaceEntitlementService
 from app.modules.billing.models.payment_method import PaymentMethodStatus
-from app.modules.billing.repositories.billing_repository import SubscriptionRepository
-from app.modules.billing.repositories.payment_method_repository import PaymentMethodRepository
 from app.modules.billing.services.subscription_service import (
     SubscriptionService,
     bootstrap_default_subscription,
@@ -413,8 +412,7 @@ class WorkspaceLifecycle:
             "payment_methods_revoked": 0,
         }
 
-        subscriptions = SubscriptionRepository(self._session, tenant_id=tenant.id)
-        subscription = await subscriptions.get()
+        subscription = await find_subscription(self._session, tenant_id=tenant.id)
         if subscription is not None and not subscription.is_terminal:
             # `SubscriptionService.cancel` refuses a terminal subscription, and
             # refusing here would mean a workspace whose plan had already
@@ -429,9 +427,7 @@ class WorkspaceLifecycle:
             summary["subscription_status_was"] = subscription.status.value
 
         revoked = 0
-        for method in await PaymentMethodRepository(
-            self._session, tenant_id=tenant.id
-        ).list_active():
+        for method in await active_payment_methods(self._session, tenant_id=tenant.id):
             method.status = PaymentMethodStatus.REVOKED
             method.revoked_at = now
             method.is_default = False

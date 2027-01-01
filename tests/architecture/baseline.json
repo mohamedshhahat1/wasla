@@ -156,8 +156,6 @@
   "app/modules/campaigns/services/campaign_service.py | campaigns -> media | app.modules.media.repositories.header_files:CampaignHeaderMediaRepository": 1,
   "app/modules/campaigns/services/contact_picker.py | campaigns -> channels | app.modules.channels.repositories.whatsapp_repository:WhatsAppAccountRepository": 1,
   "app/modules/campaigns/services/cost_estimate.py | campaigns -> contacts | app.modules.contacts.repositories.consent_repository:refused": 1,
-  "app/modules/channels/capacity/reduction.py | channels -> billing | app.modules.billing.repositories.billing_repository:SubscriptionRepository": 1,
-  "app/modules/channels/capacity/view.py | channels -> billing | app.modules.billing.repositories.billing_repository:SubscriptionRepository": 1,
   "app/modules/conversations/services/inbox_service.py | conversations -> media | app.modules.media.repositories.media_repository:MediaRepository": 1,
   "app/modules/conversations/services/messaging_service.py | conversations -> channels | app.modules.channels.repositories.channel_repository:ChannelConnectionRepository": 1,
   "app/modules/conversations/services/messaging_service.py | conversations -> channels | app.modules.channels.repositories.template_repository:WhatsAppTemplateRepository": 1,
@@ -216,8 +214,6 @@
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> channels | app.modules.channels.repositories.channel_repository:ChannelConnectionRepository": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> contacts | app.modules.contacts.repositories.contact_repository:ContactRepository": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py | workflows/whatsapp_coexistence -> contacts | app.modules.contacts.repositories.identity_repository:ContactIdentityRepository": 1,
-  "app/workflows/workspace_lifecycle/lifecycle.py | workflows/workspace_lifecycle -> billing | app.modules.billing.repositories.billing_repository:SubscriptionRepository": 1,
-  "app/workflows/workspace_lifecycle/lifecycle.py | workflows/workspace_lifecycle -> billing | app.modules.billing.repositories.payment_method_repository:PaymentMethodRepository": 1,
   "app/workflows/workspace_lifecycle/purge_worker.py | workflows/workspace_lifecycle -> media | app.modules.media.repositories.media_purge_repository:MediaPurgeLedger": 1
  },
  "R7": {
