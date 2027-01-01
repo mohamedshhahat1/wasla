@@ -57,10 +57,16 @@ from typing import Final
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.access import (
+    claim_turn,
+    complete_turn,
+    engage_turn,
+    find_agent,
+    release_turn_claim,
+    turn_id_for,
+)
 from app.modules.agents.models.agent import Agent
 from app.modules.agents.models.agent_turn import AITurnReleaseReason, TurnOutcome
-from app.modules.agents.repositories.agent_repository import AgentRepository
-from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
 from app.modules.agents.rules.disclosure import compose, disclosure_due, disclosure_for
 from app.modules.agents.rules.reply import fallback_reply, prepare_channel_reply
 from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
@@ -454,12 +460,13 @@ class AgentWorker:
             )
 
         async with self._database.session() as claim:
-            turns = AgentTurnRepository(claim, tenant_id=job.tenant_id)
             try:
-                owned = await turns.claim(
+                owned = await claim_turn(
+                    claim,
                     conversation_id=job.conversation_id,
                     trigger_message_id=job.trigger_message_id,
                     worker_id=self._queue.worker_id,
+                    tenant_id=job.tenant_id,
                 )
             except TriggerNotAnswerableError:
                 # Not a customer's message in this conversation: there is no
@@ -467,7 +474,11 @@ class AgentWorker:
                 # nothing charged, engaged or sent (OMNI-005).
                 return None
             turn_id = (
-                await turns.id_for(trigger_message_id=job.trigger_message_id) if owned else None
+                await turn_id_for(
+                    claim, trigger_message_id=job.trigger_message_id, tenant_id=job.tenant_id
+                )
+                if owned
+                else None
             )
         if not owned:
             logger.info(
@@ -510,8 +521,11 @@ class AgentWorker:
             if not is_retryable(error):
                 raise
             async with self._database.session() as giving_back:
-                await AgentTurnRepository(giving_back, tenant_id=job.tenant_id).release_claim(
-                    trigger_message_id=trigger_message_id, worker_id=self._queue.worker_id
+                await release_turn_claim(
+                    giving_back,
+                    trigger_message_id=trigger_message_id,
+                    worker_id=self._queue.worker_id,
+                    tenant_id=job.tenant_id,
                 )
             logger.warning(
                 "agent.turn_hold_contended",
@@ -537,8 +551,11 @@ class AgentWorker:
             allowance = await entitlements.hold_ai_turn()
             if not allowance.allowed:
                 return _Reservation.REFUSED
-            engaged = await AgentTurnRepository(reservation, tenant_id=job.tenant_id).engage(
-                trigger_message_id=trigger_message_id, hold=True
+            engaged = await engage_turn(
+                reservation,
+                trigger_message_id=trigger_message_id,
+                hold=True,
+                tenant_id=job.tenant_id,
             )
             if not engaged:
                 await reservation.rollback()
@@ -695,9 +712,11 @@ class AgentWorker:
                 source=AnalyticsSource.SYSTEM,
             )
             if job.trigger_message_id is not None:
-                await AgentTurnRepository(blocked, tenant_id=job.tenant_id).complete(
+                await complete_turn(
+                    blocked,
                     trigger_message_id=job.trigger_message_id,
                     outcome=TurnOutcome.QUOTA_BLOCKED,
+                    tenant_id=job.tenant_id,
                 )
         logger.warning(
             "billing.ai_allowance_exhausted",
@@ -737,10 +756,12 @@ class AgentWorker:
         if job.trigger_message_id is None:
             return
         async with self._database.session() as marking:
-            await AgentTurnRepository(marking, tenant_id=job.tenant_id).complete(
+            await complete_turn(
+                marking,
                 trigger_message_id=job.trigger_message_id,
                 outcome=outcome,
                 provider_response_id=response_id,
+                tenant_id=job.tenant_id,
             )
 
     def _reply_key(self, job: AgentJob) -> str | None:
@@ -759,9 +780,7 @@ class AgentWorker:
         async with self._database.session() as session:
             agent: Agent | None = None
             if job.agent_id is not None:
-                agent = await AgentRepository(session, tenant_id=job.tenant_id).get_by_id(
-                    job.agent_id
-                )
+                agent = await find_agent(session, job.agent_id, tenant_id=job.tenant_id)
                 if agent is None:
                     # Retired, or from another workspace. The workspace default
                     # still applies, so the customer is not left unanswered.

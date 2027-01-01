@@ -33,7 +33,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.access import record_owed_turn
 from app.modules.agents.turn_queue import AgentJob
 from app.modules.media.access import count_unresolved_media
 from app.modules.media.models.media import MediaStatus, MessageMedia
@@ -145,8 +145,11 @@ class MediaRecoveryService:
         # Owed in the transaction that made the file terminal, as the worker
         # does: the caller's enqueue after the commit may be refused, and the
         # turn must outlive that.
-        await AgentTurnRepository(self._session, tenant_id=tenant_id).owe(
-            conversation_id=conversation_id, trigger_message_id=trigger
+        await record_owed_turn(
+            self._session,
+            conversation_id=conversation_id,
+            trigger_message_id=trigger,
+            tenant_id=tenant_id,
         )
         return AgentJob(
             tenant_id=tenant_id,

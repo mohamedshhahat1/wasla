@@ -25,6 +25,15 @@ from typing import Any, Final
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.agents.access import (
+    answering_agent,
+    authorize_tool_execution,
+    begin_tool_execution,
+    find_tool_grant,
+    settle_tool_execution,
+    start_tool_execution,
+    tool_grants_of,
+)
 from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent
 from app.modules.agents.models.agent_turn import TurnOutcome
 from app.modules.agents.models.tool_execution import ToolExecution as ToolExecutionRecord
@@ -33,8 +42,6 @@ from app.modules.agents.models.tool_execution import (
     ToolExecutionState,
     meta_for,
 )
-from app.modules.agents.repositories.agent_repository import AgentRepository, AgentToolRepository
-from app.modules.agents.repositories.tool_execution_repository import ToolExecutionRepository
 from app.modules.agents.rules import number_grounding
 from app.modules.agents.rules.memory import build_window
 from app.modules.agents.rules.tool_outcome import terminal_values
@@ -422,11 +429,7 @@ async def plan_turn(
         )
         return TurnPlan(agent=None, refusal=TurnOutcome.SUPPRESSED_HUMAN)
 
-    resolved = (
-        agent
-        if agent is not None
-        else await AgentRepository(session, tenant_id=tenant_id).get_answering_default()
-    )
+    resolved = agent if agent is not None else await answering_agent(session, tenant_id=tenant_id)
     if resolved is None:
         logger.warning(
             "agent.no_active_default",
@@ -488,8 +491,6 @@ class AgentOrchestrator:
         self._output_ceiling = max(1, output_ceiling)
         self._registry = registry if registry is not None else build_default_registry()
         self._max_rounds = max(1, max_rounds)
-        self._grants = AgentToolRepository(session, tenant_id=tenant_id)
-        self._executions = ToolExecutionRepository(session, tenant_id=tenant_id)
         # The turn this orchestrator is running, so every tool call it executes
         # is recoverable from the customer's message afterwards (TOOL-12). Both
         # are optional because a unit test may drive the loop with no turn row
@@ -628,7 +629,9 @@ class AgentOrchestrator:
             # Nothing was ever said, so there is nothing to answer.
             return _nothing(agent_id=resolved.id, outcome=TurnOutcome.NOTHING_TO_ANSWER)
 
-        grants = await self._grants.list_for_agent(agent_id=resolved.id, enabled_only=True)
+        grants = await tool_grants_of(
+            self._session, agent_id=resolved.id, enabled_only=True, tenant_id=self._tenant_id
+        )
         # Kept as a set as well as a spec list, because these are two different
         # questions and only one of them was being asked. `specs` decides what
         # the model is *offered*; `granted` decides what it is allowed to
@@ -1249,7 +1252,8 @@ class AgentOrchestrator:
            the two this method was originally written to expect.
         """
         started = perf_counter()
-        record = self._executions.start(
+        record = start_tool_execution(
+            self._session,
             conversation_id=context.conversation_id,
             tool_name=call.name,
             round_number=round_number,
@@ -1261,6 +1265,7 @@ class AgentOrchestrator:
             # Names, never values. Tool arguments are where a customer's name,
             # a handoff sentence and a follow-up body live (ADR-052).
             argument_fields=meta_for(call.arguments),
+            tenant_id=self._tenant_id,
         )
         execution = await self._gated(
             call,
@@ -1396,7 +1401,7 @@ class AgentOrchestrator:
             logger.info("agent.tool_rejected", extra={"tool": call.name})
             return await self._refuse(record, error.reason, str(error))
 
-        ToolExecutionRepository.authorize(record)
+        authorize_tool_execution(record)
         return await self._invoke(definition, context, arguments, record=record)
 
     async def _grant_refusal(self, agent: Agent | None, name: str) -> ToolExecutionReason | None:
@@ -1414,7 +1419,13 @@ class AgentOrchestrator:
         """
         if agent is None:
             return ToolExecutionReason.NOT_GRANTED
-        grant = await self._grants.get(agent_id=agent.id, name=name, populate_existing=True)
+        grant = await find_tool_grant(
+            self._session,
+            agent_id=agent.id,
+            name=name,
+            populate_existing=True,
+            tenant_id=self._tenant_id,
+        )
         if grant is None:
             return ToolExecutionReason.NOT_GRANTED
         if not grant.enabled:
@@ -1453,7 +1464,7 @@ class AgentOrchestrator:
         `asyncio.CancelledError` is a `BaseException` and is deliberately not
         caught: a worker shutting down is not a tool that failed.
         """
-        ToolExecutionRepository.begin(record)
+        begin_tool_execution(record)
         await self._flush(record)
         try:
             if definition.releases_session:
@@ -1573,7 +1584,7 @@ class AgentOrchestrator:
         questions after something went wrong, and "the transaction was broken,
         so nothing was written" is exactly the answer it must not give.
         """
-        ToolExecutionRepository.settle(record, state=state, reason=reason)
+        settle_tool_execution(record, state=state, reason=reason)
         await self._flush(record)
 
     async def _flush(self, record: ToolExecutionRecord) -> None:

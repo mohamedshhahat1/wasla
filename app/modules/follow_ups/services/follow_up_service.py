@@ -58,7 +58,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.repositories.agent_repository import AgentRepository
+from app.modules.agents.access import answering_agent
 from app.modules.agents.rules.memory import build_window
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
@@ -1118,9 +1118,7 @@ class FollowUpService:
                     "Wasla cannot operate this conversation's channel.",
                 )
             )
-        agent = await AgentRepository(
-            self._session, tenant_id=self._tenant_id
-        ).get_answering_default()
+        agent = await answering_agent(self._session, tenant_id=self._tenant_id)
         if agent is None:
             return StepPreparation(
                 outcome=await self._skip_step(

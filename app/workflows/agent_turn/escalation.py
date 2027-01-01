@@ -24,7 +24,7 @@ from typing import Final
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.repositories.sentiment_repository import SentimentRepository
+from app.modules.agents.access import record_sentiment_reading, sentiment_reading_for
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
 from app.modules.analytics.models import AnalyticsSource
 from app.modules.analytics.recorder import AnalyticsRecorder
@@ -108,7 +108,6 @@ class SentimentService:
         # provider must still answer customers, and a test exercising the rules
         # should not have to stand one up.
         self._analyzer = analyzer
-        self._readings = SentimentRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
 
@@ -186,7 +185,7 @@ class SentimentService:
         if message is None:
             return SentimentOutcome()
 
-        stored = await self._readings.get_for_message(message.id)
+        stored = await sentiment_reading_for(self._session, message.id, tenant_id=self._tenant_id)
         if stored is not None:
             # Already judged on an earlier attempt. Re-applying would be a no-op
             # at best, and at worst would re-escalate a conversation a colleague
@@ -296,7 +295,8 @@ class SentimentService:
         the first (AI-04).
         """
         escalated = self._should_escalate(reading, threshold=threshold)
-        stored, created = await self._readings.record(
+        stored, created = await record_sentiment_reading(
+            self._session,
             message_id=message.id,
             conversation_id=conversation_id,
             label=reading.label,
@@ -305,6 +305,7 @@ class SentimentService:
             confidence=reading.confidence,
             escalated=escalated,
             model=reading.model,
+            tenant_id=self._tenant_id,
         )
         if not created:
             logger.info(

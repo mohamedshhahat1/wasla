@@ -142,17 +142,7 @@
  },
  "R5": {},
  "R6": {
-  "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> agents | app.modules.agents.repositories.agent_repository:AgentRepository": 1,
-  "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> leads | app.modules.leads.repository:LeadRepository": 1,
-  "app/workflows/agent_turn/escalation.py | workflows/agent_turn -> agents | app.modules.agents.repositories.sentiment_repository:SentimentRepository": 1,
-  "app/workflows/agent_turn/orchestrator.py | workflows/agent_turn -> agents | app.modules.agents.repositories.agent_repository:AgentRepository": 1,
-  "app/workflows/agent_turn/orchestrator.py | workflows/agent_turn -> agents | app.modules.agents.repositories.agent_repository:AgentToolRepository": 1,
-  "app/workflows/agent_turn/orchestrator.py | workflows/agent_turn -> agents | app.modules.agents.repositories.tool_execution_repository:ToolExecutionRepository": 1,
-  "app/workflows/agent_turn/worker.py | workflows/agent_turn -> agents | app.modules.agents.repositories.agent_repository:AgentRepository": 1,
-  "app/workflows/agent_turn/worker.py | workflows/agent_turn -> agents | app.modules.agents.repositories.agent_turn_repository:AgentTurnRepository": 1,
-  "app/workflows/inbound_media/recovery.py | workflows/inbound_media -> agents | app.modules.agents.repositories.agent_turn_repository:AgentTurnRepository": 1,
-  "app/workflows/inbound_media/recovery_worker.py | workflows/inbound_media -> agents | app.modules.agents.repositories.agent_turn_repository:OwedReleaseSweep": 1,
-  "app/workflows/inbound_media/worker.py | workflows/inbound_media -> agents | app.modules.agents.repositories.agent_turn_repository:AgentTurnRepository": 1
+  "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> leads | app.modules.leads.repository:LeadRepository": 1
  },
  "R7": {
   "app/modules/agents/services/ai_turn_charge.py::AITurnCharge._record_charge | agents -> usage | inserts usage_events": 1,

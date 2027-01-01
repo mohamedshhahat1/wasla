@@ -52,7 +52,7 @@ from collections.abc import Callable
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
+from app.modules.agents.access import record_owed_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.channels.providers.whatsapp.client import (
@@ -463,8 +463,11 @@ class MediaWorker:
         # Redis that refuses the job after the commit then delays the reply
         # rather than losing it, because `MediaRecoveryWorker` republishes any
         # owed turn no agent worker has taken up.
-        await AgentTurnRepository(session, tenant_id=job.tenant_id).owe(
-            conversation_id=media.conversation_id, trigger_message_id=media.message_id
+        await record_owed_turn(
+            session,
+            conversation_id=media.conversation_id,
+            trigger_message_id=media.message_id,
+            tenant_id=job.tenant_id,
         )
         return AgentJob(
             tenant_id=job.tenant_id,

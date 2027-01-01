@@ -273,13 +273,6 @@ def _asks(answer: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]
     return ask
 
 
-def _returns[T](instance: T) -> Callable[..., T]:
-    def build(*args: object, **kwargs: object) -> T:
-        return instance
-
-    return build
-
-
 async def _found(context: ToolContext, arguments: dict[str, Any]) -> str:
     return "found it"
 
@@ -392,18 +385,15 @@ def _build(
     # Stored conversations get their channel from the column default; one built
     # in memory has none until it is said.
     subject.channel = subject.channel or Channel.WHATSAPP
-    fakes = {
-        "AgentRepository": FakeAgents(agent),
-        "AgentToolRepository": FakeGrants(grants),
-    }
     said = messages if messages is not None else [_inbound("hello")]
     answers: dict[str, Callable[..., Awaitable[Any]]] = {
+        "answering_agent": FakeAgents(agent).get_answering_default,
+        "tool_grants_of": FakeGrants(grants).list_for_agent,
+        "find_tool_grant": FakeGrants(grants).get,
         "require_conversation": FakeConversations(subject).require_by_id,
         "conversation_messages": FakeMessages(said).list_for_conversation,
         "media_by_message": FakeMedia(attachments).map_all_for_messages,
     }
-    for name, fake in fakes.items():
-        monkeypatch.setattr(orchestrator_module, name, _returns(fake))
     for name, answer in answers.items():
         monkeypatch.setattr(orchestrator_module, name, _asks(answer))
 

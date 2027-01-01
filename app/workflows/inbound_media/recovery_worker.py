@@ -25,7 +25,7 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.modules.agents.repositories.agent_turn_repository import OwedReleaseSweep
+from app.modules.agents.access import claim_owed_releases
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.media.workers.media_queue import MediaQueue
@@ -130,8 +130,8 @@ class MediaRecoveryWorker:
         stamped, found again one horizon later.
         """
         async with self._database.session() as session:
-            owed = await OwedReleaseSweep(session).claim_owed(
-                published_before=moment - release_horizon(self._settings), now=moment
+            owed = await claim_owed_releases(
+                session, published_before=moment - release_horizon(self._settings), now=moment
             )
             jobs = [
                 AgentJob(
