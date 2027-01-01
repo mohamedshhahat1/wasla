@@ -41,12 +41,12 @@ from app.modules.billing.models.invoice import (
 )
 from app.modules.billing.providers.checkout import CallbackEvent
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
-from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.errors import sqlstate
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import price_terms
+from tests.checkout import APPLIED, CheckoutService
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE
 

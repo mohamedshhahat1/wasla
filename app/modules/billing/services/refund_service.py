@@ -20,11 +20,11 @@ The amount is the operator's decision within bounds the database already
 knows: positive, and no more than what is left of the payment. A partial
 refund is a goodwill credit - the customer keeps the period - and a full one
 withdraws what the payment bought once the provider confirms it (see
-`CheckoutService._apply_reversal`).
+`CheckoutCallback._apply_reversal`).
 
 **A refund is requested here and confirmed elsewhere.** This records that the
 provider accepted the reversal; it does not mark the money returned. That
-happens in `CheckoutService.apply`, when a signed callback says the reversal
+happens in `CheckoutCallback.apply`, when a signed callback says the reversal
 went through - the same path a refund issued from the provider's own dashboard
 arrives on, which is why there is only one place that writes `refunded_amount`.
 Telling a customer their money is back because an API call returned 200 would be

@@ -292,7 +292,7 @@ SERVING_STATUSES: Final[frozenset[SubscriptionStatus]] = frozenset(
 # set means, and it is why `SUSPENDED` belongs in it: the sweep opens no new
 # period, raises no further invoice and attempts no further collection against
 # one. It is not a claim that the row can never move again - a settled payment
-# lifts a suspension, which is the one recovery `CheckoutService._settle`
+# lifts a suspension, which is the one recovery `InvoiceSettlement.settle`
 # permits and the one the other two members deliberately refuse.
 TERMINAL_SUBSCRIPTION_STATUSES: Final[frozenset[SubscriptionStatus]] = frozenset(
     {

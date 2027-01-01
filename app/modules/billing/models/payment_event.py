@@ -100,7 +100,7 @@ class PaymentEvent(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("payments.id", ondelete="RESTRICT"),
         nullable=True,
     )
-    # What this system decided, in one word - see `checkout_service`'s outcome
+    # What this system decided, in one word - see `checkout_callback`'s outcome
     # vocabulary. Deliberately a short category rather than a message: it is
     # read by filtering, and a free-text field becomes a place somebody stores
     # a payload.

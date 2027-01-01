@@ -3,7 +3,7 @@
 Unauthenticated by necessity - a payment processor cannot hold a credential of
 ours - so the single thing this endpoint trusts is the HMAC over the transaction
 it was sent. Everything after verification treats the payload as data rather
-than instruction, and `CheckoutService.apply` states exactly what a callback is
+than instruction, and `CheckoutCallback.apply` states exactly what a callback is
 allowed to change.
 
 **The customer's browser is not a party to this.** Paymob also redirects the
@@ -50,7 +50,7 @@ from app.modules.billing.providers.checkout import (
 )
 from app.modules.billing.providers.paymob import callback_type
 from app.modules.billing.services.billing_incident_service import raise_incident
-from app.modules.billing.services.checkout_service import CheckoutService
+from app.modules.billing.services.checkout_callback import CheckoutCallback
 from app.modules.billing.services.payment_method_service import remember_saved_method
 from app.shared.config.settings import Settings
 from app.shared.exceptions import DependencyUnavailableError, PermissionDeniedError
@@ -157,7 +157,7 @@ async def receive_payment_callback(
         await record_billing_callback("unmatched")
         return {"status": "received"}
 
-    service = CheckoutService(
+    service = CheckoutCallback(
         session,
         tenant_id=tenant_id,
         provider=provider,

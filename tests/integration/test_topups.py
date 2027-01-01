@@ -58,12 +58,6 @@ from app.modules.billing.schemas.topup import (
     TopupProductUpdate,
     TopupRefundReview,
 )
-from app.modules.billing.services.checkout_service import (
-    APPLIED,
-    DECLINED,
-    DUPLICATE,
-    CheckoutService,
-)
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.recurring_service import MAX_COLLECTION_ATTEMPTS
 from app.modules.billing.services.subscription_service import SubscriptionService
@@ -76,6 +70,12 @@ from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, NotFoundError
+from tests.checkout import (
+    APPLIED,
+    DECLINED,
+    DUPLICATE,
+    CheckoutService,
+)
 from tests.fakes import as_database
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.topup_harness import (

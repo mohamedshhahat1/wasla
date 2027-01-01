@@ -1,7 +1,7 @@
 """Custom plan offers as a workspace sees them: read, accept and pay, decline.
 
 The customer half of ADR-114. Accepting an offer is an ordinary hosted checkout
-- `CheckoutService.start_offer`, the same Paymob intention, signed callback and
+- `CheckoutStart.start_offer`, the same Paymob intention, signed callback and
 `InvoiceSettlement` as any plan purchase - against a `CHECKOUT` invoice pinned
 to the offered version and naming the offer. Nothing about the plan changes
 when the owner clicks "Accept & Pay"; it changes when the provider confirms the
@@ -51,7 +51,7 @@ from app.modules.billing.schemas.custom_plan import (
     OfferLimitRead,
     OfferPeriodRead,
 )
-from app.modules.billing.services.checkout_service import CheckoutService, StartedCheckout
+from app.modules.billing.services.checkout_start import CheckoutStart, StartedCheckout
 from app.modules.identity.public import User
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
@@ -143,7 +143,7 @@ class CustomPlanOfferService:
         session: AsyncSession,
         *,
         tenant_id: uuid.UUID,
-        checkout: CheckoutService | None = None,
+        checkout: CheckoutStart | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self._session = session

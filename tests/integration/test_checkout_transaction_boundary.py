@@ -49,7 +49,6 @@ from app.modules.billing.providers.checkout import CheckoutRequest, CheckoutSess
 from app.modules.billing.providers.paymob import PaymobProvider
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
 from app.modules.billing.schemas.platform_billing import PlanCreate
-from app.modules.billing.services.checkout_service import CheckoutService
 from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
@@ -57,6 +56,7 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms
+from tests.checkout import CheckoutService
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE
 

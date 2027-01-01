@@ -65,12 +65,6 @@ from app.modules.billing.schemas.topup import (
     TopupProductUpdate,
     TopupRefundReview,
 )
-from app.modules.billing.services.checkout_service import (
-    APPLIED,
-    DECLINED,
-    DUPLICATE,
-    CheckoutService,
-)
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_service import TopupService
 from app.modules.channels.capacity.guard import ChannelCapacityExceededError, ChannelCapacityGuard
@@ -91,6 +85,12 @@ from app.shared.exceptions import (
     ValidationError,
 )
 from tests.channel_fakes import SyntheticAdapter
+from tests.checkout import (
+    APPLIED,
+    DECLINED,
+    DUPLICATE,
+    CheckoutService,
+)
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.topup_harness import (
     Paymob,

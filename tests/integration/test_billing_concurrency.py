@@ -51,15 +51,15 @@ from app.modules.billing.models.invoice import (
 )
 from app.modules.billing.models.payment_event import PaymentEvent
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
-from app.modules.billing.services.checkout_service import (
+from app.modules.workspaces.models.tenant import Tenant
+from app.shared.exceptions import ConflictError
+from tests.billing_fixtures import erase_ledger
+from tests.checkout import (
     APPLIED,
     DUPLICATE,
     CheckoutService,
     StartedCheckout,
 )
-from app.modules.workspaces.models.tenant import Tenant
-from app.shared.exceptions import ConflictError
-from tests.billing_fixtures import erase_ledger
 from tests.paymob_orders import order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE
 

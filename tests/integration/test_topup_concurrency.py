@@ -65,12 +65,6 @@ from app.modules.billing.schemas.platform_billing import (
     SubscriptionChangePlan,
 )
 from app.modules.billing.schemas.topup import TopupGrantCreate
-from app.modules.billing.services.checkout_service import (
-    APPLIED,
-    DUPLICATE,
-    REFUSED,
-    CheckoutService,
-)
 from app.modules.billing.services.topup_ledger import TopupLedger
 from app.modules.billing.services.topup_service import TopupService
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus
@@ -99,6 +93,12 @@ from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError, PlanLimitExceededError
 from tests.billing_fixtures import erase_ledger
+from tests.checkout import (
+    APPLIED,
+    DUPLICATE,
+    REFUSED,
+    CheckoutService,
+)
 from tests.integration.topup_harness import Paymob, apply, callback
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -32,13 +32,13 @@ from app.modules.billing.models.topup import (
     TopupValidity,
 )
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
-from app.modules.billing.services.checkout_service import CheckoutService
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_service import StartedTopupCheckout, TopupService
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from tests.billing_fixtures import add_owner
+from tests.checkout import CheckoutService
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import CARD_INTEGRATION_ID, MOTO_INTEGRATION_ID, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE

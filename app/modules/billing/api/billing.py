@@ -22,7 +22,7 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.billing.dependencies import (
-    CheckoutServiceDep,
+    CheckoutStartDep,
     CustomPlanOfferServiceDep,
     EntitlementServiceDep,
     PaymentMethodServiceDep,
@@ -265,7 +265,7 @@ async def resume_subscription(
 async def start_checkout(
     payload: CheckoutRequestPayload,
     workspace: TenantOwnerDep,
-    checkout: CheckoutServiceDep,
+    checkout: CheckoutStartDep,
 ) -> CheckoutStarted:
     """Open a payment page for a plan. Owners only.
 
@@ -307,7 +307,7 @@ async def start_checkout(
 async def read_payment(
     payment_id: uuid.UUID,
     workspace: TenantOwnerDep,
-    checkout: CheckoutServiceDep,
+    checkout: CheckoutStartDep,
 ) -> PaymentRead:
     """Where one payment attempt has got to. Owners only.
 

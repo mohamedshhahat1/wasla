@@ -42,7 +42,6 @@ from app.modules.billing.schemas.platform_billing import (
     PlanVersionCreate,
     SubscriptionChangePlan,
 )
-from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
 from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.subscription_service import SubscriptionService
@@ -52,6 +51,7 @@ from app.modules.identity.models.user import User
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.exceptions import CustomPlanNotAvailableError, ValidationError
+from tests.checkout import APPLIED, CheckoutService
 from tests.fakes import as_database
 from tests.integration.topup_harness import (
     GIB,

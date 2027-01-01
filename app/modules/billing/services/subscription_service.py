@@ -807,7 +807,7 @@ class SubscriptionService:
             # workspace was on. This is the join between them.
             #
             # A **priced** plan is now reached only through `POST
-            # /billing/checkout`, and applied only by `CheckoutService._settle`
+            # /billing/checkout`, and applied only by `InvoiceSettlement.settle`
             # when a verified callback says the invoice is paid. A **free**
             # plan is unaffected: downgrading to the default plan, and every
             # deployment whose catalogue is free, works exactly as before.

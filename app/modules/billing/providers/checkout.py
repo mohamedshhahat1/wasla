@@ -20,7 +20,7 @@ So this is a separate protocol rather than three more methods on the first one.
 **Nothing here is Paymob.** The names are the ones the billing domain already
 uses - an amount, a currency, a reference, an outcome - and a service above this
 module cannot tell which processor is behind it. That is the whole point of the
-boundary: `CheckoutService` asks for a checkout, and the day a second provider
+boundary: `CheckoutStart` asks for a checkout, and the day a second provider
 is added it changes which object is constructed and nothing else (ADR-031).
 """
 
@@ -148,7 +148,7 @@ class CallbackEvent:
     - so an id of the parent and the state alone made every refund after the
     first a "duplicate" of it. With the total in the id, a replay of one
     cumulative state is still a duplicate of itself and a larger total is a
-    new event; `CheckoutService` applies only the difference from what it
+    new event; `CheckoutCallback` applies only the difference from what it
     already recorded, so a late, smaller total changes nothing.
 
     `parent_transaction_id` is documented as present on a refund or a void: it
@@ -421,7 +421,7 @@ class ChargeInquiry:
     by two routes, so they are translated by one function and applied by one
     settlement path - which is what makes a callback and a reconciler racing
     for the same payment settle it exactly once rather than twice. See
-    `CheckoutService.apply`, whose `payment_events` insert decides the race.
+    `CheckoutCallback.apply`, whose `payment_events` insert decides the race.
     """
 
     verdict: InquiryVerdict

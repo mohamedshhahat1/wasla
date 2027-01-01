@@ -1,7 +1,7 @@
 """One settlement engine: money arriving against an invoice, whoever reports it.
 
 Three routes report money, and before this module they did not agree (BILL-10,
-BILL-20). A verified provider callback settled through `CheckoutService._settle`,
+BILL-20). A verified provider callback settled through `CheckoutCallback.apply`,
 which restored a suspended workspace and granted a purchased plan; a platform
 operator recording a bank transfer went through `InvoiceService._settle`, which
 did neither, skipped the invoice transition table, and could pay an invoice that

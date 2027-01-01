@@ -36,7 +36,11 @@ from app.modules.billing.providers.checkout import CallbackEvent
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
 from app.modules.billing.repositories.billing_repository import SubscriptionRepository
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
-from app.modules.billing.services.checkout_service import (
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
+from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
+from tests.billing_fixtures import renewal_invoice
+from tests.checkout import (
     APPLIED,
     DECLINED,
     DUPLICATE,
@@ -47,10 +51,6 @@ from app.modules.billing.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
-from tests.billing_fixtures import renewal_invoice
 from tests.fakes import as_table
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for, order_from_request
@@ -1046,7 +1046,7 @@ def test_the_client_secret_is_not_a_field_on_anything_persisted() -> None:
     """
     from dataclasses import fields
 
-    from app.modules.billing.services.checkout_service import StartedCheckout
+    from tests.checkout import StartedCheckout
 
     names = {field.name for field in fields(StartedCheckout)}
     assert not {name for name in names if "secret" in name}

@@ -46,18 +46,18 @@ from app.modules.billing.providers.paymob import (
     hmac_signature,
     token_hmac_signature,
 )
-from app.modules.billing.services.checkout_service import (
+from app.modules.billing.services.payment_method_service import (
+    PaymentMethodService,
+    remember_saved_method,
+)
+from app.modules.workspaces.models.tenant import Tenant
+from tests.checkout import (
     APPLIED,
     DECLINED,
     DUPLICATE,
     NO_CHANGE,
     CheckoutService,
 )
-from app.modules.billing.services.payment_method_service import (
-    PaymentMethodService,
-    remember_saved_method,
-)
-from app.modules.workspaces.models.tenant import Tenant
 from tests.fakes import as_table
 from tests.payment_tokens import PROTECTOR, SETTINGS
 from tests.paymob_orders import MOTO_INTEGRATION_ID, order_for

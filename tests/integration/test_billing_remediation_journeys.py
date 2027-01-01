@@ -46,12 +46,6 @@ from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
 from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
 from app.modules.billing.schemas.platform_billing import PlanMigrationCreate, PlanVersionCreate
-from app.modules.billing.services.checkout_service import (
-    APPLIED,
-    DUPLICATE,
-    MISMATCHED,
-    CheckoutService,
-)
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.recurring_service import (
     MAX_COLLECTION_ATTEMPTS,
@@ -66,6 +60,12 @@ from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from tests.billing_fixtures import add_owner
+from tests.checkout import (
+    APPLIED,
+    DUPLICATE,
+    MISMATCHED,
+    CheckoutService,
+)
 from tests.fakes import as_database
 from tests.integration.plan_catalogue import own_plan
 from tests.payment_tokens import ENCRYPTION_KEY, FINGERPRINT_KEY, PROTECTOR, saved_card

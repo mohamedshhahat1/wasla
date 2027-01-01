@@ -14,7 +14,7 @@ from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import LimitKey
 from app.modules.billing.providers import build_checkout_provider
 from app.modules.billing.repositories.billing_repository import PlanRepository
-from app.modules.billing.services.checkout_service import CheckoutService
+from app.modules.billing.services.checkout_start import CheckoutStart
 from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.payment_method_service import PaymentMethodService
@@ -91,11 +91,11 @@ def get_invoice_service(session: SessionDep, workspace: ActiveWorkspaceDep) -> I
 InvoiceServiceDep = Annotated[InvoiceService, Depends(get_invoice_service)]
 
 
-def get_checkout_service(
+def get_checkout_start(
     settings: SettingsDep,
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
-) -> CheckoutService:
+) -> CheckoutStart:
     """Workspace-scoped, and built with whatever provider is configured.
 
     Unlike `get_invoice_service` this one *does* carry a provider, because
@@ -110,21 +110,20 @@ def get_checkout_service(
     dependency failing to resolve - a workspace reading its invoices should not
     404 because nobody configured Paymob.
     """
-    return CheckoutService(
+    return CheckoutStart(
         session,
         tenant_id=workspace.tenant.id,
         provider=build_checkout_provider(settings),
-        default_plan_code=settings.default_plan_code,
     )
 
 
-CheckoutServiceDep = Annotated[CheckoutService, Depends(get_checkout_service)]
+CheckoutStartDep = Annotated[CheckoutStart, Depends(get_checkout_start)]
 
 
 def get_topup_service(
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
-    checkout: CheckoutServiceDep,
+    checkout: CheckoutStartDep,
     settings: SettingsDep,
 ) -> TopupService:
     """Workspace-scoped top-ups (ADR-113), buying through the one checkout path."""
@@ -142,7 +141,7 @@ TopupServiceDep = Annotated[TopupService, Depends(get_topup_service)]
 def get_custom_plan_offer_service(
     session: SessionDep,
     workspace: ActiveWorkspaceDep,
-    checkout: CheckoutServiceDep,
+    checkout: CheckoutStartDep,
 ) -> CustomPlanOfferService:
     """Workspace-scoped custom plan offers (ADR-114), paid through the one checkout path."""
     return CustomPlanOfferService(session, tenant_id=workspace.tenant.id, checkout=checkout)
@@ -160,7 +159,7 @@ def get_refund_service(
 ) -> RefundService:
     """Workspace-scoped reversals, built with whatever provider is configured.
 
-    Same shape as `get_checkout_service` and for the same reason: the provider
+    Same shape as `get_checkout_start` and for the same reason: the provider
     is optional, and the service refuses rather than the dependency failing to
     resolve. A deployment billing manually has payments that no processor took,
     and asking to reverse one answers a conflict that says so.

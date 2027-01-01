@@ -77,7 +77,7 @@ from app.modules.billing.schemas.platform_billing import (
     SubscriptionResume,
     TimelineEntry,
 )
-from app.modules.billing.services.checkout_service import invoice_lines
+from app.modules.billing.services.checkout_start import invoice_lines
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
 from app.modules.billing.services.refund_service import RefundService

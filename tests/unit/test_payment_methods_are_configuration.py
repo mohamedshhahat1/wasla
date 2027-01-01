@@ -318,7 +318,8 @@ def test_the_provider_is_built_from_settings_alone() -> None:
 # of these grows an opinion about payment methods, changing methods stops being
 # a configuration change.
 DOMAIN_MODULES = [
-    "app/modules/billing/services/checkout_service.py",
+    "app/modules/billing/services/checkout_start.py",
+    "app/modules/billing/services/checkout_callback.py",
     "app/modules/billing/services/refund_service.py",
     "app/modules/billing/services/invoice_service.py",
     "app/modules/billing/services/subscription_service.py",
@@ -377,18 +378,16 @@ def test_the_billing_domain_does_not_name_a_payment_method(module: str) -> None:
 def test_the_checkout_service_never_sees_an_integration_id() -> None:
     """It cannot branch on what it is not given.
 
-    `CheckoutService` builds a `CheckoutRequest`, which carries an amount, a
+    `CheckoutStart` builds a `CheckoutRequest`, which carries an amount, a
     currency, a reference and a description. There is no field on it for a
     payment method, and that absence is the architectural guarantee.
     """
-    from app.modules.billing.services import checkout_service
+    from app.modules.billing.services import checkout_callback, checkout_start
 
-    source = checkout_service.__file__ and Path(checkout_service.__file__).read_text(
-        encoding="utf-8"
-    )
-
-    assert "integration_id" not in _code_only(source)
-    assert "payment_method" not in _code_only(source)
+    for half in (checkout_start, checkout_callback):
+        source = Path(str(half.__file__)).read_text(encoding="utf-8")
+        assert "integration_id" not in _code_only(source)
+        assert "payment_method" not in _code_only(source)
 
 
 def test_the_checkout_request_has_no_payment_method_field() -> None:
@@ -436,9 +435,9 @@ def test_the_paymob_adapter_is_the_only_module_that_names_payment_methods() -> N
     say a method that requires an extra intention field - lands in the adapter
     rather than leaking into the domain.
     """
-    import app.modules.billing.services.checkout_service as service
+    import app.modules.billing.services.checkout_start as service
 
-    signature = inspect.signature(service.CheckoutService.start)
+    signature = inspect.signature(service.CheckoutStart.start)
 
     # `plan_price_id` names what is bought (ADR-116), never how it is paid.
     assert set(signature.parameters) == {

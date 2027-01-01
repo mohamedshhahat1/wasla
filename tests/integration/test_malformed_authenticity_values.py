@@ -102,7 +102,7 @@ def downstream(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Refus
         spy.calls.append("remember_saved_method")
 
     monkeypatch.setattr(email_route, "EmailEventService", _Service)
-    monkeypatch.setattr(payment_route, "CheckoutService", _Service)
+    monkeypatch.setattr(payment_route, "CheckoutCallback", _Service)
     monkeypatch.setattr(payment_route, "remember_saved_method", _remember)
     yield spy
     app.dependency_overrides.clear()

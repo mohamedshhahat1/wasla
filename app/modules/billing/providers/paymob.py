@@ -3,7 +3,7 @@
 Two things happen here and nothing else: an intention is created so a customer
 can be sent somewhere to pay, and a callback that arrives later is
 authenticated and translated into the billing domain's vocabulary. No database,
-no subscription, no plan - `CheckoutService` owns all of that, and this module
+no subscription, no plan - the checkout services own all of that, and this module
 could not reach it if it wanted to.
 
 Everything below follows the current official documentation

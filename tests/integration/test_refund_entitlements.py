@@ -48,9 +48,9 @@ from app.modules.billing.models.invoice import (
     PaymentStatus,
 )
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
-from app.modules.billing.services.checkout_service import APPLIED, DUPLICATE, CheckoutService
 from app.modules.workspaces.models.tenant import Tenant
 from tests.billing_fixtures import pin
+from tests.checkout import APPLIED, DUPLICATE, CheckoutService
 from tests.integration.plan_catalogue import own_plan
 from tests.paymob_orders import order_for
 from tests.workspace_timezone import TEST_TIMEZONE

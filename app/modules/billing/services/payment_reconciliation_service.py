@@ -15,7 +15,7 @@ invisible.
 
 A signed callback and a lookup by reference are Paymob describing one
 transaction by two routes. So they are translated by one function - `_event` in
-the Paymob client - and applied by one path, `CheckoutService.apply`, whose
+the Paymob client - and applied by one path, `CheckoutCallback.apply`, whose
 `payment_events` insert is claimed under `UNIQUE(provider, provider_event_id)`.
 
 That is the whole answer to the callback-versus-reconciler race, and it is a
@@ -79,7 +79,8 @@ from app.modules.billing.providers.checkout import (
 )
 from app.modules.billing.repositories.invoice_repository import PlatformPaymentRepository
 from app.modules.billing.services.billing_incident_service import raise_incident
-from app.modules.billing.services.checkout_service import APPLIED, DECLINED, CheckoutService
+from app.modules.billing.services.checkout_callback import CheckoutCallback
+from app.modules.billing.services.settlement_service import APPLIED, DECLINED
 from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_hosted_reconciliation
@@ -172,7 +173,7 @@ class PaymentReconciler:
     Not tenant-scoped, in the same shape as `MediaUploadReconciler` and for the
     same reason: this is a platform sweep and nothing reachable from a request
     constructs it. Every settlement it performs still goes through a
-    tenant-scoped `CheckoutService` built from the workspace on the row, so a
+    tenant-scoped `CheckoutCallback` built from the workspace on the row, so a
     reconciled payment can only ever affect the workspace that owns it.
     """
 
@@ -351,7 +352,7 @@ class PaymentReconciler:
     ) -> Verdict:
         """Apply a provider answer through the ordinary settlement path.
 
-        `CheckoutService.apply` and nothing else, because a lookup and a
+        `CheckoutCallback.apply` and nothing else, because a lookup and a
         callback are the same fact and must not be able to mean different
         things. Its `payment_events` insert decides the race with a callback
         that may be arriving this second: identical event ids, one unique
@@ -361,7 +362,7 @@ class PaymentReconciler:
         there first and the invoice is already settled, which is precisely the
         outcome this exists to reach.
         """
-        service = CheckoutService(
+        service = CheckoutCallback(
             self._session,
             tenant_id=tenant_id,
             provider=self._provider,
@@ -474,7 +475,7 @@ class PaymentReconciler:
         for nothing (BILL-09). The same lease protocol as the automatic path,
         and the same settlement path as a callback - an inquiry's answer is
         translated by the function that reads callbacks and applied by
-        `CheckoutService.apply`, so the two cannot settle one payment twice.
+        `CheckoutCallback.apply`, so the two cannot settle one payment twice.
 
         Nothing here can charge anybody. The worst it does is ask.
         """
@@ -524,7 +525,7 @@ class PaymentReconciler:
         if inquiry.verdict is InquiryVerdict.NOT_FOUND or inquiry.event is None:
             return "not_found"
 
-        service = CheckoutService(
+        service = CheckoutCallback(
             self._session,
             tenant_id=tenant_id,
             provider=self._provider,
@@ -715,7 +716,7 @@ class PaymentReconciler:
         if not answer.event.is_reversal or answer.event.reversal_child:
             return "not_refunded"
 
-        service = CheckoutService(
+        service = CheckoutCallback(
             self._session,
             tenant_id=tenant_id,
             provider=self._provider,

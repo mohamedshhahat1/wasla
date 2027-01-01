@@ -332,12 +332,12 @@ first), and a key the plan leaves unlimited. Then, in one transaction:
 1. a `TOPUP` invoice for the price, `plan_version_id` null, never `issued_at`
    (so never dunned), with the snapshot in its lines;
 2. the frozen `TopupPurchase`, `pending`;
-3. a hosted page from the same `CheckoutService.open_page` every plan checkout
+3. a hosted page from the same `CheckoutStart.open_page` every plan checkout
    uses - the same Paymob intention, order binding and test/live mode.
 
 The same idempotency key again answers `409` naming the purchase already opened;
 its unique constraint makes four simultaneous requests open one page and call
-Paymob once. The signed callback is applied by the same `CheckoutService.apply`
+Paymob once. The signed callback is applied by the same `CheckoutCallback.apply`
 and `InvoiceSettlement` as any payment: the invoice becomes paid, and
 `TopupLedger` locks the purchase and grants it exactly once. A replayed callback
 is a duplicate before it gets that far; a second successful transaction on the
@@ -918,7 +918,7 @@ Paying settles an invoice; it does not resubscribe, revive or extend anything.
 | `active` | unchanged |
 | `cancelled` / `expired` | unchanged — paying is not a request to resubscribe, and reviving would undo a deliberate decision |
 
-The recoverable set is closed at those two, in `CheckoutService`, rather than
+The recoverable set is closed at those two, in `CheckoutStart`, rather than
 expressed as "any status that is not active" - so a sixth status added later
 cannot silently become revivable by a payment.
 
@@ -1009,7 +1009,7 @@ opaque token that is quoted to the provider.
 `tests/unit/test_payment_methods_are_configuration.py` holds that boundary
 open. It asserts the configured list reaches the intention request untouched,
 that two providers differing only in configuration produce requests differing
-only in `payment_methods`, that no module between `CheckoutService` and the
+only in `payment_methods`, that no module between `CheckoutStart` and the
 adapter names a payment method in code, and that no integration id is hardcoded
 anywhere in `app/`.
 

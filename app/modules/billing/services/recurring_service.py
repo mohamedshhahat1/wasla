@@ -19,7 +19,7 @@ this could otherwise take money it should not:
    that keeps trying as one to look at.
 
 The charge itself settles nothing. Like every other payment here, the outcome
-arrives on a signed callback, and `CheckoutService.apply` decides what it
+arrives on a signed callback, and `CheckoutCallback.apply` decides what it
 means - so an automatic renewal and a customer paying a link converge on
 exactly the same settlement path.
 

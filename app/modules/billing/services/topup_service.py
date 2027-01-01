@@ -1,7 +1,7 @@
 """Top-ups as a workspace sees them: what it may buy, buying it, and what it holds.
 
 The customer half of ADR-113. Buying a top-up is an ordinary hosted checkout -
-the same `CheckoutService.open_page`, the same Paymob intention, the same signed
+the same `CheckoutStart.open_page`, the same Paymob intention, the same signed
 callback and `InvoiceSettlement` - against a `TOPUP` invoice. What makes it a
 top-up is the `TopupPurchase` written beside the invoice, which freezes exactly
 what the customer was shown and is granted by `TopupLedger` when the money is
@@ -43,7 +43,7 @@ from app.modules.billing.repositories.topup_repository import (
     TopupProductRepository,
     TopupPurchaseRepository,
 )
-from app.modules.billing.services.checkout_service import CheckoutService
+from app.modules.billing.services.checkout_start import CheckoutStart
 from app.modules.billing.services.topup_ledger import validity_window
 from app.modules.identity.public import User
 from app.shared.channel import Channel
@@ -92,7 +92,7 @@ class TopupService:
         session: AsyncSession,
         *,
         tenant_id: uuid.UUID,
-        checkout: CheckoutService | None = None,
+        checkout: CheckoutStart | None = None,
         clock: Callable[[], datetime] | None = None,
         default_plan_code: str | None = None,
     ) -> None:

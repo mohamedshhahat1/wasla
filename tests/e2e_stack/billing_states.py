@@ -94,7 +94,7 @@ async def saved_card(
 async def refunded(session: AsyncSession, slug: str) -> dict[str, object]:
     """A paid checkout whose one payment the platform then refunded in full.
 
-    The rows ``CheckoutService._apply_reversal`` leaves: the payment stays applied with
+    The rows ``CheckoutCallback._apply_reversal`` leaves: the payment stays applied with
     all of it returned, so the invoice holds nothing, and an operator's full refund voids
     it. A checkout is never issued, and one no longer paid has no ``paid_at``.
     """

@@ -137,8 +137,8 @@
  "R9": {},
  "R10": {
   "app/modules/billing/admin/billing_operations.py::PlatformBillingOperations.run_reconciliation | commit()": 1,
-  "app/modules/billing/services/checkout_service.py::CheckoutService._release_unopened | commit()": 1,
-  "app/modules/billing/services/checkout_service.py::CheckoutService.open_page | released()": 1,
+  "app/modules/billing/services/checkout_start.py::CheckoutStart._release_unopened | commit()": 1,
+  "app/modules/billing/services/checkout_start.py::CheckoutStart.open_page | released()": 1,
   "app/modules/billing/services/payment_reconciliation_service.py::PaymentReconciler._absent | commit()": 2,
   "app/modules/billing/services/payment_reconciliation_service.py::PaymentReconciler._apply | commit()": 1,
   "app/modules/billing/services/payment_reconciliation_service.py::PaymentReconciler._settle_one | commit()": 1,

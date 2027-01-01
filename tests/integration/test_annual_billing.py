@@ -81,12 +81,6 @@ from app.modules.billing.schemas.platform_billing import (
     PriceSpec,
     SubscriptionChangePlan,
 )
-from app.modules.billing.services.checkout_service import (
-    APPLIED,
-    DUPLICATE,
-    CheckoutService,
-    StartedCheckout,
-)
 from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.billing.services.topup_service import TopupService
@@ -102,6 +96,12 @@ from app.shared.channel import Channel
 from app.shared.exceptions import ConflictError, PaymentRequiredError, ValidationError
 from app.shared.security.security import TokenClaims, TokenType
 from tests.billing_fixtures import add_owner
+from tests.checkout import (
+    APPLIED,
+    DUPLICATE,
+    CheckoutService,
+    StartedCheckout,
+)
 from tests.integration.annual_billing_oracle import ledger_violations, oracle_entitlement
 from tests.integration.plan_catalogue import own_plan
 from tests.integration.test_billing_remediation_journeys import (

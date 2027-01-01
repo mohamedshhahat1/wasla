@@ -81,7 +81,6 @@ from app.modules.billing.providers.checkout import ChargeInquiry, InquiryVerdict
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
 from app.modules.billing.schemas.platform_billing import ManualPaymentCreate, PlanCreate
-from app.modules.billing.services.checkout_service import APPLIED, REFUSED, CheckoutService
 from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
 from app.modules.billing.services.settlement_service import InvoiceSettlement
@@ -94,6 +93,7 @@ from app.shared.config.settings import Settings
 from app.shared.database.errors import sqlstate
 from app.shared.exceptions import WaslaError
 from tests.billing_fixtures import add_owner, erase_ledger, price_terms
+from tests.checkout import APPLIED, REFUSED, CheckoutService
 from tests.paymob_orders import CARD_INTEGRATION_ID, order_for, order_from_request
 from tests.workspace_timezone import TEST_TIMEZONE
 

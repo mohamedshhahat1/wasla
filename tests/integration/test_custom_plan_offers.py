@@ -69,7 +69,14 @@ from app.modules.billing.schemas.platform_billing import (
     PlanVersionCreate,
     SubscriptionChangePlan,
 )
-from app.modules.billing.services.checkout_service import (
+from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
+from app.modules.billing.services.topup_service import TopupService
+from app.modules.identity.models.enums import PlatformRole
+from app.modules.identity.models.user import User
+from app.modules.workspaces.models.tenant import Tenant
+from app.shared.channel import Channel
+from app.shared.exceptions import ConflictError, ValidationError
+from tests.checkout import (
     APPLIED,
     DECLINED,
     DUPLICATE,
@@ -78,13 +85,6 @@ from app.modules.billing.services.checkout_service import (
     CheckoutService,
     StartedCheckout,
 )
-from app.modules.billing.services.custom_plan_offer_service import CustomPlanOfferService
-from app.modules.billing.services.topup_service import TopupService
-from app.modules.identity.models.enums import PlatformRole
-from app.modules.identity.models.user import User
-from app.modules.workspaces.models.tenant import Tenant
-from app.shared.channel import Channel
-from app.shared.exceptions import ConflictError, ValidationError
 from tests.integration.test_billing_remediation_journeys import (
     HMAC_SECRET,
     Paymob,

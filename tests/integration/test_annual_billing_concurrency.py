@@ -44,11 +44,11 @@ from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceS
 from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.rules import billing_calendar
 from app.modules.billing.services import renewal_service
-from app.modules.billing.services.checkout_service import APPLIED, CheckoutService
 from app.modules.billing.worker import BillingWorker
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.tenant import Tenant
 from tests.billing_fixtures import add_owner, erase_ledger
+from tests.checkout import APPLIED, CheckoutService
 from tests.fakes import as_database
 from tests.integration.test_billing_remediation_journeys import Paymob, _callback
 from tests.integration.test_billing_sweep_concurrency import (  # noqa: F401
