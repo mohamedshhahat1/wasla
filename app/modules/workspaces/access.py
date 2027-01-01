@@ -6,9 +6,12 @@ The repositories stay private: what is not here, nobody else can do.
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.repositories.membership_repository import (
@@ -68,6 +71,43 @@ async def all_memberships_of(session: AsyncSession, user_id: uuid.UUID) -> list[
     return await UserMembershipRepository(session).list_all_for_user(user_id)
 
 
+def suspend_service(workspace: Tenant) -> None:
+    """Stop serving a workspace, reversibly."""
+    workspace.status = TenantStatus.SUSPENDED
+
+
+def resume_service(workspace: Tenant) -> None:
+    """Serve a suspended workspace again."""
+    workspace.status = TenantStatus.ACTIVE
+
+
+def tombstone_workspace(workspace: Tenant, *, at: datetime, purge_due_at: datetime) -> None:
+    """End a workspace. Its data is erased once `purge_due_at` has passed."""
+    workspace.deleted_at = at
+    workspace.purge_due_at = purge_due_at
+
+
+async def override_knowledge_settings(
+    session: AsyncSession, tenant_id: uuid.UUID, changes: dict[str, Any]
+) -> bool:
+    """Merge the workspace's own retrieval switches, under its row lock.
+
+    None clears a switch back to the deployment's. False if there is no such
+    workspace.
+    """
+    workspace = await TenantRepository(session).lock(tenant_id)
+    if workspace is None:
+        return False
+    current = dict(workspace.knowledge_settings or {})
+    for name, value in changes.items():
+        if value is None:
+            current.pop(name, None)
+        else:
+            current[name] = value
+    workspace.knowledge_settings = current or None
+    return True
+
+
 __all__ = [
     "active_owners",
     "all_memberships_of",
@@ -75,6 +115,10 @@ __all__ = [
     "find_workspace",
     "hold_active_membership",
     "lock_workspace",
+    "override_knowledge_settings",
     "owned_live_workspaces",
+    "resume_service",
+    "suspend_service",
+    "tombstone_workspace",
     "workspace_members",
 ]

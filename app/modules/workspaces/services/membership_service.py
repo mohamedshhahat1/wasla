@@ -72,6 +72,13 @@ class MemberView:
     user: User
 
 
+def revoke_membership(membership: Membership, *, at: datetime, by_id: uuid.UUID) -> None:
+    """End a membership, keeping who ended it and when."""
+    membership.status = MembershipStatus.REVOKED
+    membership.revoked_at = at
+    membership.revoked_by_id = by_id
+
+
 class MembershipService:
     """Listing, revoking and reinstating workspace membership.
 
@@ -171,9 +178,7 @@ class MembershipService:
                     error_code=LAST_WORKSPACE_OWNER,
                 )
 
-        membership.status = MembershipStatus.REVOKED
-        membership.revoked_at = datetime.now(UTC)
-        membership.revoked_by_id = actor.id
+        revoke_membership(membership, at=datetime.now(UTC), by_id=actor.id)
         # Flushed first: the UPDATE is what locks the membership row, and an
         # assignment to this person share-locks it, so from here on nothing
         # new can be handed to them and the release below sees everything that

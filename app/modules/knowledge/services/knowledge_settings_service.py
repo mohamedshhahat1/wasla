@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.identity.public import User
 from app.modules.rag.public import WORKSPACE_SWITCHES, KnowledgeSwitches, resolve_policy
-from app.modules.workspaces.public import Tenant
+from app.modules.workspaces.public import Tenant, override_knowledge_settings
 from app.shared.config.settings import Settings
 from app.shared.exceptions import ValidationError
 
@@ -62,18 +62,8 @@ class KnowledgeSettingsService:
         unknown = sorted(set(changes) - set(WORKSPACE_SWITCHES))
         if unknown:
             raise ValidationError("Unknown knowledge settings.", details={"unknown": unknown})
-        tenant = await self._session.scalar(
-            select(Tenant).where(Tenant.id == self._tenant_id).with_for_update()
-        )
-        if tenant is None:
+        if not await override_knowledge_settings(self._session, self._tenant_id, changes):
             raise ValidationError("This workspace does not exist.")
-        current = dict(tenant.knowledge_settings or {})
-        for name, value in changes.items():
-            if value is None:
-                current.pop(name, None)
-            else:
-                current[name] = value
-        tenant.knowledge_settings = current or None
         await self._session.flush()
         self._audit.record(
             AuditAction.KNOWLEDGE_SETTINGS_UPDATED,

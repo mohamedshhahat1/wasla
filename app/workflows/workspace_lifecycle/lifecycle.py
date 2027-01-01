@@ -29,13 +29,16 @@ from app.modules.follow_ups.public import FollowUpService, default_settings_row
 from app.modules.identity.public import User
 from app.modules.workspaces.public import (
     WORKSPACE_DELETED,
-    MembershipStatus,
     Tenant,
     TenantRole,
     TenantStatus,
     WorkspaceCreation,
     WorkspaceService,
     find_active_membership,
+    resume_service,
+    revoke_membership,
+    suspend_service,
+    tombstone_workspace,
     workspace_members,
 )
 from app.shared.config.settings import Settings
@@ -315,20 +318,16 @@ class WorkspaceLifecycle:
         # renewing.
         billing = await self._wind_down_billing(tenant=tenant, actor=actor, now=moment)
 
-        tenant.deleted_at = moment
         # Stamped now rather than computed at purge time, so the retention a
         # customer was promised on the day they left is the one they get, and
         # an operator shortening the setting cannot retroactively erase data
         # sooner than it was due.
-        tenant.purge_due_at = moment + timedelta(
-            days=self._settings.workspace_deletion_retention_days
-        )
+        retention = timedelta(days=self._settings.workspace_deletion_retention_days)
+        tombstone_workspace(tenant, at=moment, purge_due_at=moment + retention)
         for membership in await workspace_members(
             self._session, include_revoked=False, tenant_id=tenant.id
         ):
-            membership.status = MembershipStatus.REVOKED
-            membership.revoked_at = moment
-            membership.revoked_by_id = actor.id
+            revoke_membership(membership, at=moment, by_id=actor.id)
         await self._stop_automated_messages(
             tenant_id=tenant.id,
             reason="The workspace was deleted.",
@@ -484,7 +483,7 @@ class WorkspaceLifecycle:
                 error_code=WORKSPACE_ALREADY_SUSPENDED,
             )
 
-        tenant.status = TenantStatus.SUSPENDED
+        suspend_service(tenant)
         await self._stop_automated_messages(
             tenant_id=tenant.id,
             reason="The workspace was suspended.",
@@ -607,7 +606,7 @@ class WorkspaceLifecycle:
                 error_code=WORKSPACE_ORPHANED,
             )
 
-        tenant.status = TenantStatus.ACTIVE
+        resume_service(tenant)
         await self._session.flush()
 
         AuditTrail(self._session, tenant_id=tenant.id).record(

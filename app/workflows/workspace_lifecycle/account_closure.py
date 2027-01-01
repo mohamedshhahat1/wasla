@@ -33,6 +33,8 @@ from app.modules.workspaces.public import (
     all_memberships_of,
     lock_workspace,
     owned_live_workspaces,
+    revoke_membership,
+    suspend_service,
 )
 from app.shared.config.settings import Settings
 from app.shared.exceptions import (
@@ -435,7 +437,7 @@ class AccountClosure:
                 # colleagues still in it - it is refusing to serve a workspace
                 # that has become unadministrable, and it is reversible the
                 # moment ownership is repaired.
-                locked.status = TenantStatus.SUSPENDED
+                suspend_service(locked)
                 AuditTrail(self._session, tenant_id=locked.id).record(
                     AuditAction.WORKSPACE_SUSPENDED,
                     actor=actor,
@@ -453,9 +455,7 @@ class AccountClosure:
         withdrawn: list[uuid.UUID] = []
         for membership in await all_memberships_of(self._session, user.id):
             if membership.status is MembershipStatus.ACTIVE:
-                membership.status = MembershipStatus.REVOKED
-                membership.revoked_at = moment
-                membership.revoked_by_id = user.id
+                revoke_membership(membership, at=moment, by_id=user.id)
                 withdrawn.append(membership.tenant_id)
         await self._session.flush()
         # A closed account leaves every workspace it was in, and its open work
