@@ -55,7 +55,7 @@ from app.modules.follow_ups.public import SequenceService
 from app.modules.follow_ups.schemas import FollowUpStateRead
 from app.modules.media.dependencies import MediaServiceDep
 from app.modules.media.public import media_purge_reason
-from app.modules.realtime.streams import open_streams
+from app.modules.realtime.public import open_streams
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.channel import Channel
 from app.shared.database.pagination import MAX_CURSOR_LENGTH
