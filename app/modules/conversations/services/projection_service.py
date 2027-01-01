@@ -46,7 +46,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
     provider_reported_failure,
 )
-from app.modules.media.access import record_media
+from app.modules.media.public import record_media
 from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.shared.observability.logging import get_logger
 

@@ -85,9 +85,14 @@ from app.modules.conversations.services.projection_service import (
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
-from app.modules.media.access import media_of_message
-from app.modules.media.rules.media_outcomes import MediaReason, status_for, text_for
-from app.modules.media.workers.media_queue import MediaJob, MediaQueue
+from app.modules.media.public import (
+    MediaJob,
+    MediaQueue,
+    MediaReason,
+    media_of_message,
+    media_status_for,
+    media_text_for,
+)
 from app.shared.database.errors import is_data_exception
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import (
@@ -675,8 +680,8 @@ class ChannelIngestionService:
         for media in files:
             if media.is_resolved:
                 continue
-            media.status = status_for(MediaReason.CHANNEL_UNAVAILABLE)
-            media.last_error = text_for(MediaReason.CHANNEL_UNAVAILABLE)
+            media.status = media_status_for(MediaReason.CHANNEL_UNAVAILABLE)
+            media.last_error = media_text_for(MediaReason.CHANNEL_UNAVAILABLE)
             media.processed_at = datetime.now(UTC)
 
     async def _record_opt_out(

@@ -27,8 +27,7 @@ from typing import Final
 
 from app.modules.agents.access import claim_owed_releases
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
-from app.modules.media.rules.media_horizons import release_horizon
-from app.modules.media.workers.media_queue import MediaQueue
+from app.modules.media.public import MediaQueue, media_release_horizon
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
@@ -131,7 +130,7 @@ class MediaRecoveryWorker:
         """
         async with self._database.session() as session:
             owed = await claim_owed_releases(
-                session, published_before=moment - release_horizon(self._settings), now=moment
+                session, published_before=moment - media_release_horizon(self._settings), now=moment
             )
             jobs = [
                 AgentJob(

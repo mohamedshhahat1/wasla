@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import ColumnElement, exists, or_
 
 from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient, CampaignStatus
-from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.public import CampaignHeaderMedia
 
 # The campaigns whose header file retention must keep (HM-07): anything that
 # may still send. A completed, cancelled or failed campaign's file follows

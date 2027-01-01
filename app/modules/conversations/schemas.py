@@ -46,7 +46,7 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.models.mood import ConversationPriority, SentimentLabel
 from app.modules.follow_ups.schemas import FollowUpStateRead
-from app.modules.media.models.media import (
+from app.modules.media.public import (
     UNRESOLVED_MEDIA_STATUSES,
     MediaStatus,
     MediaStorageState,

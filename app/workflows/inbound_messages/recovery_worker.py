@@ -78,10 +78,13 @@ from app.modules.channels.public import (
 from app.modules.conversations.access import find_provider_message
 from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
 from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.media.access import media_of_message
-from app.modules.media.models.media import MediaStatus
-from app.modules.media.rules.media_horizons import release_horizon
-from app.modules.media.workers.media_queue import MediaJob, MediaQueue
+from app.modules.media.public import (
+    MediaJob,
+    MediaQueue,
+    MediaStatus,
+    media_of_message,
+    media_release_horizon,
+)
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.exceptions import NotFoundError
@@ -258,7 +261,7 @@ class InboundRecoveryWorker:
         job is merely queued, and one envelope too many is still one turn.
         """
         moment = now or datetime.now(UTC)
-        horizon = release_horizon(self._settings)
+        horizon = media_release_horizon(self._settings)
         async with self._database.session() as session:
             lost = await take_lost_turns(
                 session, published_before=moment - horizon, now=moment, limit=self._batch_limit

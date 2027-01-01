@@ -49,7 +49,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.modules.media.access import (
+from app.modules.media.public import (
     due_media_purges,
     outstanding_media_purges,
     record_refused_media_purge,

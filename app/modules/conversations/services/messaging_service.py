@@ -126,10 +126,14 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.identity.public import User
-from app.modules.media.access import first_media_of, record_media
-from app.modules.media.library.template_headers import TemplateHeaderMediaService
-from app.modules.media.models.media import MediaStatus, MediaStorageState
-from app.modules.media.services.media_service import content_hash as media_content_hash
+from app.modules.media.public import (
+    MediaStatus,
+    MediaStorageState,
+    TemplateHeaderMediaService,
+    first_media_of,
+    media_content_hash,
+    record_media,
+)
 from app.modules.usage.public import UsageRecorder
 from app.modules.workspaces.public import Tenant, TenantRole
 from app.shared.channel import Channel

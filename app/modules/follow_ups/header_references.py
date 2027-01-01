@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import ColumnElement, exists
 
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.public import CampaignHeaderMedia
 
 
 def named_by_pending_follow_up() -> ColumnElement[bool]:

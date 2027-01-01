@@ -33,7 +33,7 @@ from app.modules.channels.public import (
     coexistence_deliveries,
     template_status_events,
 )
-from app.modules.media.workers.media_queue import MediaQueue
+from app.modules.media.public import MediaQueue
 from app.shared.config.settings import get_settings
 from app.workflows.inbound_messages import ports
 from app.workflows.inbound_messages.channel_ingestion import (

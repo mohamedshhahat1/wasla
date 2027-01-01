@@ -143,15 +143,15 @@ from app.modules.conversations.services.messaging_service import (
 )
 from app.modules.identity.public import User
 from app.modules.leads.models import Lead, LeadStatus
-from app.modules.media.access import find_header_file, header_files_by_id, require_header_file
-from app.modules.media.library.header_files import (
-    CampaignHeaderMediaService,
-    HeaderMediaUnavailableError,
-)
-from app.modules.media.models.header_files import (
+from app.modules.media.public import (
     CampaignHeaderMedia,
+    CampaignHeaderMediaService,
     HeaderMediaKind,
+    HeaderMediaUnavailableError,
     TemplateHeaderUpload,
+    find_header_file,
+    header_files_by_id,
+    require_header_file,
 )
 from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.modules.workspaces.public import (

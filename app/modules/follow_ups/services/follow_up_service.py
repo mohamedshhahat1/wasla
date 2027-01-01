@@ -119,7 +119,7 @@ from app.modules.follow_ups.services.follow_up_writer import (
 )
 from app.modules.leads.access import find_lead
 from app.modules.leads.models import ActorKind
-from app.modules.media.library.template_headers import TemplateHeaderMediaService
+from app.modules.media.public import TemplateHeaderMediaService
 from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.modules.workspaces.public import (
     QuietHours,

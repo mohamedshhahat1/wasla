@@ -68,8 +68,7 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadStateRepository,
 )
 from app.modules.identity.public import User
-from app.modules.media.access import media_by_message
-from app.modules.media.models.media import MessageMedia
+from app.modules.media.public import MessageMedia, media_by_message
 from app.modules.workspaces.public import hold_active_membership
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate

@@ -56,11 +56,16 @@ from app.modules.agents.access import record_owed_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.channels.public import WhatsAppClient
 from app.modules.channels.public import build_http_client as build_whatsapp_client
-from app.modules.media.access import count_unresolved_media, require_media
-from app.modules.media.models.media import MessageMedia
-from app.modules.media.services.media_reader import MediaReader
-from app.modules.media.services.media_service import MediaService
-from app.modules.media.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
+from app.modules.media.public import (
+    MEDIA_BLOCK_SECONDS,
+    MediaJob,
+    MediaQueue,
+    MediaReader,
+    MediaService,
+    MessageMedia,
+    count_unresolved_media,
+    require_media,
+)
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.jobs.dispatch import (
@@ -156,7 +161,7 @@ class MediaWorker:
     def stop(self) -> None:
         self._running = False
 
-    async def run_once(self, *, wait_seconds: int = BLOCK_SECONDS) -> bool:
+    async def run_once(self, *, wait_seconds: int = MEDIA_BLOCK_SECONDS) -> bool:
         """Handle at most one job. Returns whether there was one.
 
         Nothing raised by a single job escapes this method. A worker that dies

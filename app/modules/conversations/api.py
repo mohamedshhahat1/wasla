@@ -54,7 +54,7 @@ from app.modules.conversations.services.messaging_service import MessagingServic
 from app.modules.follow_ups.schemas import FollowUpStateRead
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.media.dependencies import MediaServiceDep
-from app.modules.media.services.media_retention_service import purge_reason
+from app.modules.media.public import media_purge_reason
 from app.modules.realtime.streams import open_streams
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.channel import Channel
@@ -591,7 +591,7 @@ async def download_media(
         # the id names something real.
         raise NotFoundError()
 
-    reason = purge_reason(media)
+    reason = media_purge_reason(media)
     if reason is not None:
         # Retention removed the file. Said plainly rather than left to fail as a
         # storage error, because "this was deleted on purpose" and "the store is

@@ -68,7 +68,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-from app.modules.media.access import media_by_message
+from app.modules.media.public import media_by_message
 from app.modules.rag.public import (
     MATCH_PARTIAL,
     MATCH_STRONG,

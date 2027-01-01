@@ -47,7 +47,7 @@ from app.modules.campaigns.services.campaign_activity import ActivityEntry, Acti
 from app.modules.campaigns.services.campaign_planner import Eta
 from app.modules.campaigns.services.campaign_service import MAX_AUDIENCE_SIZE
 from app.modules.leads.models import LeadStatus
-from app.modules.media.models.header_files import CampaignHeaderMedia
+from app.modules.media.public import CampaignHeaderMedia
 from app.modules.media.schemas import HeaderMediaRead
 from app.shared.http.payload import _Payload
 from app.shared.text.text import StorableText

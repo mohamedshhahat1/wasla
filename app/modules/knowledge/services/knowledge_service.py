@@ -44,7 +44,7 @@ from app.modules.billing.public import LimitKey, hold_limit_lock
 from app.modules.identity.public import User
 from app.modules.knowledge.models import KnowledgeBase
 from app.modules.knowledge.repository import KnowledgeBaseRepository
-from app.modules.media.models.media_purge import MediaPurgeObject
+from app.modules.media.public import MediaPurgeObject
 from app.modules.rag.public import (
     BINARY_SOURCES,
     DOCUMENT_MEDIA_TYPES,

@@ -35,7 +35,7 @@ from app.modules.conversations.models.mood import (
     raised_priority,
 )
 from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.media.access import first_media_of
+from app.modules.media.public import first_media_of
 from app.modules.usage.public import AI_PURPOSE_SENTIMENT, UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError
