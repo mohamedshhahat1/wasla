@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.modules.billing.admin.platform_billing import PlatformBillingService
+from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.entitlements.entitlement_service import Entitlement, EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import LimitKey
@@ -22,6 +23,11 @@ from app.modules.billing.services.subscription_service import SubscriptionServic
 from app.modules.billing.services.topup_service import TopupService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
 from app.shared.http.dependencies import SessionDep, SettingsDep
+
+
+def get_topup_admin(session: SessionDep, settings: SettingsDep) -> TopupAdmin:
+    """Top-ups as platform staff manage them, across workspaces."""
+    return TopupAdmin(session, settings=settings)
 
 
 def get_plan_repository(session: SessionDep) -> PlanRepository:

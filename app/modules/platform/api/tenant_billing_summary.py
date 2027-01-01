@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditLog
 from app.modules.billing.access import active_topups, find_subscription
-from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.dependencies import get_topup_admin
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import TOPUP_LIMITS, LimitKey, Plan, PlanPrice, PlanVersion
@@ -127,7 +127,7 @@ class TenantBillingSummaryBuilder:
             default_plan_code=self._settings.default_plan_code,
             clock=lambda: moment,
         ).latest()
-        admin = TopupAdmin(self._session, settings=self._settings)
+        admin = get_topup_admin(self._session, self._settings)
         active = await active_topups(self._session, at=moment, tenant_id=tenant.id)
 
         renews = (

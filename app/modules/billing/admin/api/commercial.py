@@ -20,6 +20,7 @@ from app.modules.audit.dependencies import PlatformAccessAuditDep
 from app.modules.billing.admin.custom_plan_admin import CustomPlanAdmin
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
 from app.modules.billing.admin.topup_admin import TopupAdmin
+from app.modules.billing.dependencies import get_topup_admin
 from app.modules.billing.models.topup import TopupEntitlement, TopupScope, TopupSource, TopupStatus
 from app.modules.billing.schemas.custom_plan import (
     CustomPlanCreate,
@@ -61,17 +62,13 @@ def get_custom_plans(session: SessionDep, settings: SettingsDep) -> CustomPlanAd
     return CustomPlanAdmin(session, settings=settings)
 
 
-def get_topups(session: SessionDep, settings: SettingsDep) -> TopupAdmin:
-    return TopupAdmin(session, settings=settings)
-
-
 def get_offers(session: SessionDep) -> PlatformCustomPlanOffers:
     return PlatformCustomPlanOffers(session)
 
 
 CustomPlansDep = Annotated[CustomPlanAdmin, Depends(get_custom_plans)]
 OffersDep = Annotated[PlatformCustomPlanOffers, Depends(get_offers)]
-TopupsDep = Annotated[TopupAdmin, Depends(get_topups)]
+TopupsDep = Annotated[TopupAdmin, Depends(get_topup_admin)]
 
 
 def _scope(result: object) -> dict[str, Any]:

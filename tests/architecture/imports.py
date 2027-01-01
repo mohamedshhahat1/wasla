@@ -92,7 +92,7 @@ PUBLIC_NAMES: Final = ("public", "ports")
 EXTRA_PUBLIC: Final = {"channels": ("contracts", "gateway")}
 #: And what one module's outer ring may import of another's: what its routes
 #: depend on, and the shapes they answer with (section 6.3). Never its routes.
-OUTER_PUBLIC: Final = ("dependencies", "schemas")
+OUTER_PUBLIC: Final = ("dependencies", "rate_limits", "schemas")
 
 #: R13: what a pure rule has no business holding. A file of ours that imports a
 #: network library is a network client, and counts as one.
@@ -260,7 +260,10 @@ def r4_nothing_inside_imports_the_outer_ring(project: Project) -> list[Violation
 
 
 def r5_modules_meet_at_public(project: Project) -> list[Violation]:
-    """In force for a module from the commit that gives it a `public.py`."""
+    """In force for a module from the commit that gives it a `public.py`.
+
+    A name a module's own file took through a door may be passed on inside it.
+    """
     published = {name for name in MODULES if f"app.modules.{name}.public" in project.by_module}
     return [
         use.violation("R5")
@@ -268,6 +271,7 @@ def r5_modules_meet_at_public(project: Project) -> list[Violation]:
         if use.imported.name in published
         and use.importer.name != use.imported.name
         and not use.importer.is_entry
+        and not use.through.startswith(f"app.modules.{use.importer.name}.")
         and not _is_door(use)
     ]
 

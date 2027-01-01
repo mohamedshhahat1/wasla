@@ -154,10 +154,20 @@ def test_public_may_re_export_what_it_does_not_define() -> None:
     around = f"from {CONTACTS}.services.other import thing\nthing()\n"
     assert len(_found(rule, LEADS, around, **files)) == 1
 
+    own = {**files, "app__modules__leads__models": f"from {CONTACTS}.public import thing\n"}
+    onward = "from app.modules.leads.models import thing\nthing()\n"
+    assert _found(rule, LEADS, onward, **own) == []
+
 
 @pytest.mark.parametrize(
     ("door", "from_a_route", "from_inside"),
-    [("dependencies", 0, 1), ("schemas", 0, 1), ("api", 1, 1), ("services", 1, 1)],
+    [
+        ("dependencies", 0, 1),
+        ("rate_limits", 0, 1),
+        ("schemas", 0, 1),
+        ("api", 1, 1),
+        ("services", 1, 1),
+    ],
 )
 def test_only_the_outer_ring_may_use_anothers_outer_ring(
     door: str, from_a_route: int, from_inside: int

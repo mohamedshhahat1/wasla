@@ -56,6 +56,7 @@ _FOLDER_LAYERS: Final = {
     "dependencies": "dependencies",
     "header_references": "repository",
     "models": "model",
+    "rate_limits": "dependencies",  # A limit a route declares, like any other.
     "repositories": "repository",
     "repository": "repository",
     "rules": "rule",

@@ -67,10 +67,7 @@
   "app/modules/billing/services/custom_plan_offer_service.py | billing -> billing | app.modules.billing.schemas.custom_plan:CUSTOM_PLAN_KEYS": 1,
   "app/modules/billing/services/custom_plan_offer_service.py | billing -> billing | app.modules.billing.schemas.custom_plan:CustomPlanOfferRead": 1,
   "app/modules/billing/services/custom_plan_offer_service.py | billing -> billing | app.modules.billing.schemas.custom_plan:OfferLimitRead": 1,
-  "app/modules/billing/services/custom_plan_offer_service.py | billing -> billing | app.modules.billing.schemas.custom_plan:OfferPeriodRead": 1,
-  "app/modules/workspaces/rate_limits.py | workspaces -> workspaces | app.modules.workspaces.dependencies:ActiveWorkspace": 1,
-  "app/modules/workspaces/rate_limits.py | workspaces -> workspaces | app.modules.workspaces.dependencies:ActiveWorkspaceDep": 1,
-  "app/modules/workspaces/rate_limits.py | workspaces -> workspaces | app.modules.workspaces.dependencies:WorkspaceMembershipDep": 1
+  "app/modules/billing/services/custom_plan_offer_service.py | billing -> billing | app.modules.billing.schemas.custom_plan:OfferPeriodRead": 1
  },
  "R5": {},
  "R6": {},
