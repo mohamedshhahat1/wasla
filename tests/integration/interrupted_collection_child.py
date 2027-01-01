@@ -37,6 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 import app.db.models  # noqa: F401 - registers every table
+from app.bootstrap.wiring import install as install_ports
 from app.modules.billing.models.billing import Subscription
 from app.modules.billing.models.invoice import Invoice, InvoiceStatus
 from app.modules.billing.providers.checkout import SavedMethodCharge, SavedPaymentMethod
@@ -82,6 +83,7 @@ class ReportingProvider:
 async def _main() -> None:
     tenant_id = uuid.UUID(os.environ["WASLA_CHILD_TENANT_ID"])
     port = int(os.environ["WASLA_CHILD_CHARGE_PORT"])
+    install_ports()
 
     engine = create_async_engine(os.environ["WASLA_CHILD_DATABASE_URL"])
     maker = async_sessionmaker(engine, expire_on_commit=False)

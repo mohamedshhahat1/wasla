@@ -28,6 +28,7 @@ import sys
 from collections.abc import Sequence
 
 import app.db.models  # noqa: F401 - registers every table
+from app.bootstrap.wiring import install as install_ports
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.services.platform_roles import PlatformRoleService
 from app.shared.config.settings import get_settings
@@ -108,6 +109,7 @@ async def run(argv: Sequence[str] | None = None) -> int:
     arguments = build_parser().parse_args(argv)
     settings = get_settings()
     configure_logging(settings)
+    install_ports()
     database = Database(settings)
     try:
         if arguments.command == "list":
