@@ -90,6 +90,9 @@ ALLOWED: Final[dict[str, frozenset[str]]] = {
 #: R5: what another module may import. `channels` has two doors on purpose.
 PUBLIC_NAMES: Final = ("public", "ports")
 EXTRA_PUBLIC: Final = {"channels": ("contracts", "gateway")}
+#: And what one module's outer ring may import of another's: what its routes
+#: depend on, and the shapes they answer with (section 6.3). Never its routes.
+OUTER_PUBLIC: Final = ("dependencies", "schemas")
 
 #: R13: what a pure rule has no business holding. A file of ours that imports a
 #: network library is a network client, and counts as one.
@@ -119,6 +122,8 @@ class Use:
     target: SourceFile
     symbol: str | None
     imported: Owner
+    #: The module the import names, which a re-export makes another file's.
+    through: str
 
     def violation(self, rule: str) -> Violation:
         name = f"{self.target.module}:{self.symbol}" if self.symbol else self.target.module
@@ -134,14 +139,21 @@ def uses(project: Project) -> list[Use]:
     return project.uses
 
 
-def _find_uses(project: Project) -> dict[tuple[str, Owner, str, str | None], Use]:
-    found: dict[tuple[str, Owner, str, str | None], Use] = {}
+def _find_uses(project: Project) -> dict[tuple[str, Owner, str, str | None, str], Use]:
+    found: dict[tuple[str, Owner, str, str | None, str], Use] = {}
 
-    def record(source: SourceFile, importer: Owner, target: SourceFile, name: str | None) -> None:
+    def record(
+        source: SourceFile,
+        importer: Owner,
+        target: SourceFile,
+        name: str | None,
+        entry: Imported | None = None,
+    ) -> None:
         imported = project.ownership.of_symbol(target.path, name) if name else target.owner
+        through = _named_by(project, entry) if entry else target.module
         found.setdefault(
-            (source.path, importer, target.path, name),
-            Use(source, importer, target, name, imported),
+            (source.path, importer, target.path, name, through),
+            Use(source, importer, target, name, imported, through),
         )
 
     for source in project.files.values():
@@ -163,15 +175,26 @@ def _find_uses(project: Project) -> dict[tuple[str, Owner, str, str | None], Use
                 if resolved is None:
                     continue
                 target, symbol = resolved
-                record(source, segment.owner, target, symbol or _attribute_of(target, attribute))
+                record(
+                    source,
+                    segment.owner,
+                    target,
+                    symbol or _attribute_of(target, attribute),
+                    imported,
+                )
         for name, entries in source.imports.items():
             if name in used:
                 continue
             for entry in entries:  # Imported for its side effect, or re-exported.
                 resolved = project.resolve(entry)
                 if resolved is not None:
-                    record(source, source.owner, *resolved)
+                    record(source, source.owner, *resolved, entry)
     return found
+
+
+def _named_by(project: Project, entry: Imported) -> str:
+    inside = f"{entry.module}.{entry.symbol}"
+    return inside if entry.symbol and inside in project.by_module else entry.module
 
 
 def _names_used(
@@ -245,13 +268,19 @@ def r5_modules_meet_at_public(project: Project) -> list[Violation]:
         if use.imported.name in published
         and use.importer.name != use.imported.name
         and not use.importer.is_entry
-        and not _is_door(use.target.module, use.imported.name)
+        and not _is_door(use)
     ]
 
 
-def _is_door(module: str, owner: str) -> bool:
-    doors = (*PUBLIC_NAMES, *EXTRA_PUBLIC.get(owner, ()))
-    inside = module.removeprefix(f"app.modules.{owner}.").split(".")[0]
+def _is_door(use: Use) -> bool:
+    """Judged by what the import says: `public` may re-export what it does not define."""
+    owner = use.imported.name
+    doors = (
+        *PUBLIC_NAMES,
+        *EXTRA_PUBLIC.get(owner, ()),
+        *(OUTER_PUBLIC if use.importer.is_outer else ()),
+    )
+    inside = use.through.removeprefix(f"app.modules.{owner}.").split(".")[0]
     return inside in doors
 
 

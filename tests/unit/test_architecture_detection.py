@@ -141,6 +141,42 @@ def test_public_binds_a_module_from_the_commit_that_adds_it() -> None:
     assert _found(imports.r5_modules_meet_at_public, LEADS, through, **published) == []
 
 
+def test_public_may_re_export_what_it_does_not_define() -> None:
+    files = {
+        "app__modules__contacts__services__other": "def thing(): ...\n",
+        "app__modules__contacts__public": (
+            f"from {CONTACTS}.services.other import thing\n__all__ = ['thing']\n"
+        ),
+    }
+    rule = imports.r5_modules_meet_at_public
+    through = f"from {CONTACTS}.public import thing\nthing()\n"
+    assert _found(rule, LEADS, through, **files) == []
+    around = f"from {CONTACTS}.services.other import thing\nthing()\n"
+    assert len(_found(rule, LEADS, around, **files)) == 1
+
+
+@pytest.mark.parametrize(
+    ("door", "from_a_route", "from_inside"),
+    [("dependencies", 0, 1), ("schemas", 0, 1), ("api", 1, 1), ("services", 1, 1)],
+)
+def test_only_the_outer_ring_may_use_anothers_outer_ring(
+    door: str, from_a_route: int, from_inside: int
+) -> None:
+    files = {
+        f"app__modules__contacts__{door}": "def thing(): ...\n",
+        "app__modules__contacts__public": "",
+    }
+    source = f"from {CONTACTS}.{door} import thing\nthing()\n"
+    rule = imports.r5_modules_meet_at_public
+    assert len(_found(rule, "app/modules/leads/api.py", source, **files)) == from_a_route
+    assert len(_found(rule, LEADS, source, **files)) == from_inside
+
+
+def test_an_api_folder_inside_admin_is_an_api() -> None:
+    assert Ownership.load().of_file("app/modules/billing/admin/api/billing.py").is_outer
+    assert not Ownership.load().of_file("app/modules/billing/admin/topup_admin.py").is_outer
+
+
 def test_a_re_export_does_not_hide_who_defined_it() -> None:
     project = Project.of(
         {

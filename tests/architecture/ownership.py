@@ -116,6 +116,8 @@ def owner_of_target(target: str, layer: str | None = None) -> Owner:
         found = [_FOLDER_LAYERS[part] for part in inside if part in _FOLDER_LAYERS]
         if not found and inside and re.search(r"(^|_)worker$", inside[-1]):
             found = ["worker"]
+        outer = [name for name in found if name in OUTER_LAYERS]  # `admin/api` is an API.
+        found = outer or found
         layer = found[0] if found else (SHARED if name == SHARED else "service")
     return Owner(name, layer)
 
