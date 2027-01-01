@@ -25,8 +25,7 @@ from app.modules.billing.public import (
     bootstrap_default_subscription,
     find_subscription,
 )
-from app.modules.campaigns.models.campaign import CampaignStopReason
-from app.modules.campaigns.services.campaign_service import CampaignService
+from app.modules.campaigns.public import CampaignService, CampaignStopReason
 from app.modules.follow_ups.public import FollowUpService, default_settings_row
 from app.modules.identity.public import User
 from app.modules.workspaces.public import (

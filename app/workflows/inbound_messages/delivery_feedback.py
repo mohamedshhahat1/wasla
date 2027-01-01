@@ -38,7 +38,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.campaigns.models.campaign import (
+from app.modules.campaigns.public import (
     Campaign,
     CampaignRecipient,
     CampaignStatus,
