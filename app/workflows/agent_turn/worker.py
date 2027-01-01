@@ -93,7 +93,7 @@ from app.modules.rag.embeddings.embedding_spaces import next_space_client
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.models import EMBEDDING_DIMENSIONS
 from app.modules.rag.retrieval.rerank import LlmReranker
-from app.modules.usage.service import AI_PURPOSE_AGENT, UsageRecorder
+from app.modules.usage.public import AI_PURPOSE_AGENT, UsageRecorder
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.database.errors import is_retryable, sqlstate

@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.whatsapp import WhatsAppAccount, WhatsAppAccountStatus
 from app.modules.reporting.platform.platform_usage import PlatformUsageService
-from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window
+from app.modules.usage.public import UsageSummary, UsageWindow, resolve_usage_window
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
@@ -105,7 +105,7 @@ class PlatformAnalyticsService:
         since: datetime | None = None,
         until: datetime | None = None,
     ) -> PlatformOverview:
-        window = resolve_window(since=since, until=until)
+        window = resolve_usage_window(since=since, until=until)
 
         by_status = await self._session.execute(
             select(Tenant.status, func.count())
@@ -163,7 +163,7 @@ class PlatformAnalyticsService:
         multiply each workspace by its number of meters and leave the caller to
         undo that.
         """
-        window = resolve_window(since=since, until=until)
+        window = resolve_usage_window(since=since, until=until)
         bounded = max(1, min(limit, MAX_PAGE))
 
         total = await self._session.scalar(

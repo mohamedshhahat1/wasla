@@ -35,7 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.models.agent_turn import AgentTurn, AITurnChargeState, AITurnReleaseReason
 from app.modules.conversations.models.conversation import Conversation
-from app.modules.usage.models import UsageEvent, UsageEventType, unit_for
+from app.modules.usage.public import UsageEvent, UsageEventType, unit_for
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_ai_turn_charge
 

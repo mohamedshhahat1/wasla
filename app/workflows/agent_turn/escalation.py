@@ -36,7 +36,7 @@ from app.modules.conversations.models.mood import (
 )
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.media.access import first_media_of
-from app.modules.usage.service import AI_PURPOSE_SENTIMENT, UsageRecorder
+from app.modules.usage.public import AI_PURPOSE_SENTIMENT, UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError
 from app.shared.observability.logging import get_logger

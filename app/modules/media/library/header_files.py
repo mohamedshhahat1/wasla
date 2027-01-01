@@ -45,8 +45,7 @@ from app.modules.media.models.header_files import CampaignHeaderMedia, HeaderMed
 from app.modules.media.models.media import MediaStorageState
 from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository
 from app.modules.media.services.media_service import content_hash
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
+from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import (
     DependencyUnavailableError,

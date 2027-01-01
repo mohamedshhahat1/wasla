@@ -82,8 +82,7 @@ from app.modules.media.models.media import MediaStorageState, MessageMedia
 from app.modules.media.repositories.header_files import PlatformCampaignMediaRepository
 from app.modules.media.repositories.media_repository import PlatformMediaRepository
 from app.modules.media.services.media_service import content_hash
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
+from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.shared.observability.logging import get_logger
 from app.shared.storage.storage import MediaStorage, StorageError
 

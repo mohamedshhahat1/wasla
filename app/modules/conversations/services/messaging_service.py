@@ -132,7 +132,7 @@ from app.modules.media.access import first_media_of, record_media
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
 from app.modules.media.services.media_service import content_hash as media_content_hash
-from app.modules.usage.service import UsageRecorder
+from app.modules.usage.public import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel

@@ -52,8 +52,7 @@ from app.modules.billing.providers.base import PaymentProvider
 from app.modules.billing.providers.paymob import PAYMOB_PROVIDER
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.modules.identity.models.user import User
-from app.modules.usage.access import usage_totals
-from app.modules.usage.models import UsageEventType
+from app.modules.usage.public import UsageEventType, usage_totals
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.observability.logging import get_logger
 

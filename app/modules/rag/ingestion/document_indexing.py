@@ -98,7 +98,7 @@ from app.modules.rag.repository import (
 )
 from app.modules.rag.retrieval.ranking import lexical_tokens
 from app.modules.rag.text_normalisation import for_lexical
-from app.modules.usage.service import EMBEDDING_PURPOSE_INGEST, UsageRecorder
+from app.modules.usage.public import EMBEDDING_PURPOSE_INGEST, UsageRecorder
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.database.session import Database

@@ -37,7 +37,7 @@ from app.modules.reporting.repositories.metrics_repository import (
     SentimentMetrics,
     TenantMetricsRepository,
 )
-from app.modules.usage.service import UsageWindow, resolve_window
+from app.modules.usage.public import UsageWindow, resolve_usage_window
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +80,7 @@ class AnalyticsService:
         joining messages to leads to sentiment would produce a plan nobody can
         read and a cartesian product somebody eventually has to debug.
         """
-        window = resolve_window(since=since, until=until)
+        window = resolve_usage_window(since=since, until=until)
         bounds = {"since": window.since, "until": window.until}
         return TenantAnalytics(
             window=window,

@@ -72,8 +72,12 @@ from app.modules.rag.retrieval.ranking import (
 )
 from app.modules.rag.retrieval.rerank import DISABLED, LlmReranker, Reranked
 from app.modules.rag.text_normalisation import for_matching, for_storage
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import AI_PURPOSE_RERANK, EMBEDDING_PURPOSE_QUERY, UsageRecorder
+from app.modules.usage.public import (
+    AI_PURPOSE_RERANK,
+    EMBEDDING_PURPOSE_QUERY,
+    UsageEventType,
+    UsageRecorder,
+)
 from app.shared.database.session import released
 from app.shared.exceptions import WaslaError
 from app.shared.observability.logging import get_logger

@@ -17,8 +17,8 @@ from app.modules.reporting.platform.platform_analytics import (
     WorkspacePage,
     WorkspaceRow,
 )
+from app.modules.usage.public import UsageSummary
 from app.modules.usage.schemas import UsageCounters, UsageSummaryRead, WindowRead
-from app.modules.usage.service import UsageSummary
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel

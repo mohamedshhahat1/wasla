@@ -154,8 +154,7 @@ from app.modules.media.models.header_files import (
     HeaderMediaKind,
     TemplateHeaderUpload,
 )
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
+from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.models.tenant import Tenant
 from app.modules.workspaces.rules.quiet_hours import QuietHours

@@ -13,9 +13,16 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.usage.access import platform_usage_totals, usage_by_workspace
-from app.modules.usage.service import UsageSummary, UsageWindow, resolve_window, summarise
-from app.modules.usage.totals import TenantUsageTotal, UsageTotal
+from app.modules.usage.public import (
+    TenantUsageTotal,
+    UsageSummary,
+    UsageTotal,
+    UsageWindow,
+    platform_usage_totals,
+    resolve_usage_window,
+    summarise_usage,
+    usage_by_workspace,
+)
 
 
 def _as_total(row: TenantUsageTotal) -> UsageTotal:
@@ -41,9 +48,9 @@ class PlatformUsageService:
         until: datetime | None = None,
     ) -> UsageSummary:
         """Every meter, summed over every workspace."""
-        window = resolve_window(since=since, until=until)
+        window = resolve_usage_window(since=since, until=until)
         totals = await platform_usage_totals(self._session, since=window.since, until=window.until)
-        return summarise(totals, window=window)
+        return summarise_usage(totals, window=window)
 
     async def by_tenant(
         self,
@@ -75,6 +82,6 @@ class PlatformUsageService:
             grouped.setdefault(row.tenant_id, []).append(_as_total(row))
 
         return {
-            tenant_id: summarise(grouped.get(tenant_id, []), window=window)
+            tenant_id: summarise_usage(grouped.get(tenant_id, []), window=window)
             for tenant_id in tenant_ids
         }

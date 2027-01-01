@@ -103,8 +103,7 @@ from app.modules.media.services.media_reader import (
     ScannedDocumentError,
     SilentRecordingError,
 )
-from app.modules.usage.models import UsageEventType
-from app.modules.usage.service import UsageRecorder
+from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
 from app.shared.database.session import released
