@@ -85,6 +85,13 @@ from app.modules.campaigns.rules.personalisation import (
 )
 from app.modules.campaigns.services.campaign_activity import ActivityEntry, activity_entry
 from app.modules.campaigns.services.campaign_segment_service import CampaignSegmentService, narrowed
+from app.modules.channels.access import (
+    find_template,
+    find_whatsapp_account,
+    require_connection,
+    require_template,
+    require_whatsapp_account,
+)
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import (
     ProviderAuthError,
@@ -100,9 +107,6 @@ from app.modules.channels.providers.whatsapp.client import (
     TEMPLATE_WITHDRAWN_CODES,
     MediaUploadRefusedError,
 )
-from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
-from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
 from app.modules.channels.rules.template_parameters import (
     FILE_HEADER_FORMATS,
     TEMPLATE_PARAMETER_CODES,
@@ -389,8 +393,6 @@ class CampaignService:
         self._segments = CampaignSegmentService(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._audience = AudienceRepository(session, tenant_id=tenant_id)
-        self._accounts = WhatsAppAccountRepository(session, tenant_id=tenant_id)
-        self._templates = WhatsAppTemplateRepository(session, tenant_id=tenant_id)
         self._contacts = ContactRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
@@ -784,11 +786,13 @@ class CampaignService:
         Create and the draft edit both go through here, so a draft can never
         be edited into something create would have refused.
         """
-        account = await self._accounts.require_by_id(account_id)
+        account = await require_whatsapp_account(
+            self._session, account_id, tenant_id=self._tenant_id
+        )
         if not account.is_active:
             raise ValidationError("This WhatsApp number is disabled.")
 
-        template = await self._templates.require_by_id(template_id)
+        template = await require_template(self._session, template_id, tenant_id=self._tenant_id)
         if template.account_id != account_id:
             # Templates belong to a WhatsApp Business account, and Meta will not
             # render one from a number that does not have it.
@@ -979,7 +983,7 @@ class CampaignService:
 
         Nothing is written.
         """
-        await self._accounts.require_by_id(account_id)
+        await require_whatsapp_account(self._session, account_id, tenant_id=self._tenant_id)
         if segment_id is not None:
             filters = narrowed(
                 await self._segments.for_audience(segment_id, account_id=account_id), filters
@@ -1110,7 +1114,9 @@ class CampaignService:
             header = tuple(
                 Mapping(ParameterSource.CONSTANT, value=str(v)) for v in stored.get("header") or ()
             )
-        template = await self._templates.require_by_id(campaign.template_id)
+        template = await require_template(
+            self._session, campaign.template_id, tenant_id=self._tenant_id
+        )
         spec = parameter_spec(template.components)
         body_names = spec.body if spec is not None else ()
         max_chars = self._parameter_max_chars
@@ -1168,7 +1174,9 @@ class CampaignService:
         workspace's contact, somebody outside the audience - is not found.
         """
         campaign = await self._campaigns.require_by_id(campaign_id)
-        template = await self._templates.require_by_id(campaign.template_id)
+        template = await require_template(
+            self._session, campaign.template_id, tenant_id=self._tenant_id
+        )
         spec = parameter_spec(template.components)
         written = await self._recipients.rendered_for(campaign.id, contact_ids)
         has_audience = campaign.audience_size > 0
@@ -1534,7 +1542,9 @@ class CampaignService:
                 "This contact has opted out of marketing messages.",
                 error_code=TEST_CONTACT_OPTED_OUT_CODE,
             )
-        template = await self._templates.require_by_id(campaign.template_id)
+        template = await require_template(
+            self._session, campaign.template_id, tenant_id=self._tenant_id
+        )
         spec = parameter_spec(template.components)
         refused = (
             parameter_refusal(
@@ -1693,7 +1703,9 @@ class CampaignService:
         if self._limits is None:
             return
         campaign = await self._campaigns.require_by_id(campaign_id)
-        account = await self._accounts.get_by_id(campaign.account_id)
+        account = await find_whatsapp_account(
+            self._session, campaign.account_id, tenant_id=self._tenant_id
+        )
         if account is None:
             return
         await self._limits.refresh_if_stale(account)
@@ -2066,7 +2078,11 @@ class CampaignService:
         # batch would be the one every later send's registry check is handed,
         # and a pause another sender wrote since would not be seen (CMP-19).
         spec = parameter_spec(
-            (await self._templates.require_by_id(campaign.template_id)).components
+            (
+                await require_template(
+                    self._session, campaign.template_id, tenant_id=self._tenant_id
+                )
+            ).components
         )
         if (
             spec is not None
@@ -2911,9 +2927,9 @@ class CampaignService:
 
     async def _channel_of(self, campaign: Campaign) -> Channel:
         """The channel this campaign sends on: its connection's."""
-        connection = await ChannelConnectionRepository(
-            self._session, tenant_id=self._tenant_id
-        ).require_by_id(campaign.account_id)
+        connection = await require_connection(
+            self._session, campaign.account_id, tenant_id=self._tenant_id
+        )
         return connection.channel
 
     async def _channel_in_plan(self, campaign: Campaign) -> bool:
@@ -2929,14 +2945,18 @@ class CampaignService:
         improve by trying the next person, so the campaign stops rather than
         working through its list collecting the same error ten thousand times.
         """
-        account = await self._accounts.get_by_id(campaign.account_id)
+        account = await find_whatsapp_account(
+            self._session, campaign.account_id, tenant_id=self._tenant_id
+        )
         if account is None or not account.is_active:
             return (
                 CampaignStopReason.CONNECTION_DISABLED,
                 "The WhatsApp number this campaign sends from is disabled.",
             )
 
-        template = await self._templates.get_by_id(campaign.template_id)
+        template = await find_template(
+            self._session, campaign.template_id, tenant_id=self._tenant_id
+        )
         if template is None:
             return (
                 CampaignStopReason.TEMPLATE_REMOVED,
@@ -3225,7 +3245,9 @@ class CampaignService:
                 "This copy's values were not written for this contact.",
                 RecipientReason.IDENTITY_CHANGED,
             )
-        template = await self._templates.require_by_id(campaign.template_id)
+        template = await require_template(
+            self._session, campaign.template_id, tenant_id=self._tenant_id
+        )
         spec = parameter_spec(template.components)
         if spec is None:  # pragma: no cover - `_blocking_reason` refused it first
             raise _CampaignWideRefusalError(

@@ -45,10 +45,10 @@ from app.modules.campaigns.models.campaign import (
     CampaignStatus,
     CampaignStopReason,
 )
+from app.modules.channels.access import find_template_by_name
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.whatsapp_template import TemplateCategory
 from app.modules.channels.providers.whatsapp.client import MARKETING_OPTED_OUT_CODE
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.template_service import (
     STATUS_WEBHOOK,
     TEMPLATE_WITHDRAWN,
@@ -81,8 +81,8 @@ async def _is_marketing(session: AsyncSession, tenant_id: uuid.UUID, message: Me
         return True
     if not message.template_name or not message.template_language:
         return False
-    template = await WhatsAppTemplateRepository(session, tenant_id=tenant_id).find_anywhere(
-        name=message.template_name, language=message.template_language
+    template = await find_template_by_name(
+        session, name=message.template_name, language=message.template_language, tenant_id=tenant_id
     )
     return template is not None and template.category is TemplateCategory.MARKETING
 

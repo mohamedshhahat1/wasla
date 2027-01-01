@@ -27,7 +27,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
+from app.modules.channels.access import find_template_by_name
 from app.modules.channels.rules.template_parameters import (
     FILE_HEADER_FORMATS,
     HeaderFileParameter,
@@ -88,7 +88,6 @@ class TemplateHeaderMediaService:
         self._refresh = refresh
         self._storage = storage
         self._assets = CampaignHeaderMediaRepository(session, tenant_id=tenant_id)
-        self._templates = WhatsAppTemplateRepository(session, tenant_id=tenant_id)
 
     # --------------------------------------------------------------- choosing
 
@@ -114,7 +113,9 @@ class TemplateHeaderMediaService:
                 "(header_media_id); Wasla uploads it to WhatsApp itself.",
                 error_code=HEADER_MEDIA_MUST_BE_UPLOADED_CODE,
             )
-        template = await self._templates.find_anywhere(name=template_name, language=language)
+        template = await find_template_by_name(
+            self._session, name=template_name, language=language, tenant_id=self._tenant_id
+        )
         spec = parameter_spec(template.components) if template is not None else None
         header_format = spec.header_format if spec is not None else None
         if header_media_id is None:

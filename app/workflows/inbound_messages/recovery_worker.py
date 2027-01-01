@@ -65,13 +65,15 @@ from app.modules.agents.services.owed_turns import (
 )
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.models import AnalyticsSource
+from app.modules.channels.access import (
+    claim_unprocessed_events,
+    find_connection,
+    mark_event_failed,
+    mark_event_processed,
+    mark_event_unprocessed,
+)
 from app.modules.channels.contracts import MessageKind, MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
-from app.modules.channels.repositories.channel_event_repository import (
-    ChannelEventRepository,
-    InboundEventSweep,
-)
-from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
 from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.modules.conversations.services.inbox_service import InboxService
@@ -202,7 +204,8 @@ class InboundRecoveryWorker:
         agent_jobs = media_jobs = completed = still_owing = abandoned = 0
 
         async with self._database.session() as session:
-            events = await InboundEventSweep(session).claim_unprocessed(
+            events = await claim_unprocessed_events(
+                session,
                 older_than=moment - self._grace,
                 limit=self._batch_limit,
             )
@@ -211,18 +214,17 @@ class InboundRecoveryWorker:
 
             for event in events:
                 resolution = await self._recover(session, event)
-                repository = ChannelEventRepository(session, tenant_id=event.tenant_id)
                 if resolution.abandon is not None:
-                    repository.mark_failed(event, reason=resolution.abandon)
+                    mark_event_failed(event, reason=resolution.abandon)
                     abandoned += 1
                     continue
                 if resolution.owing is not None:
-                    repository.mark_unprocessed(event, reason=resolution.owing)
+                    mark_event_unprocessed(event, reason=resolution.owing)
                     still_owing += 1
                     continue
                 agent_jobs += resolution.agent_jobs
                 media_jobs += resolution.media_jobs
-                repository.mark_processed(event)
+                mark_event_processed(event)
                 completed += 1
 
         outcome = RecoveryOutcome(
@@ -408,9 +410,7 @@ class InboundRecoveryWorker:
             # `[unsupported]`, answering a message with no content.
             return _Resolution()
 
-        connection = await ChannelConnectionRepository(
-            session, tenant_id=event.tenant_id
-        ).get_by_id(event.account_id)
+        connection = await find_connection(session, event.account_id, tenant_id=event.tenant_id)
         if connection is None or connection.released_at is not None:
             # The workspace no longer holds this connection, so a reply could
             # not leave the building. Recorded, not answered.

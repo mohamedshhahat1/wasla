@@ -24,7 +24,7 @@ from app.modules.campaigns.models.campaign_segment import (
 )
 from app.modules.campaigns.repositories.campaign_repository import AudienceFilter
 from app.modules.campaigns.repositories.campaign_segment_repository import CampaignSegmentRepository
-from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
+from app.modules.channels.access import require_whatsapp_account
 from app.modules.identity.models.user import User
 from app.modules.leads.models import LeadStatus
 from app.shared.database import advisory_locks
@@ -94,7 +94,6 @@ class CampaignSegmentService:
         self._session = session
         self._tenant_id = tenant_id
         self._segments = CampaignSegmentRepository(session, tenant_id=tenant_id)
-        self._accounts = WhatsAppAccountRepository(session, tenant_id=tenant_id)
 
     async def list(self) -> list[CampaignSegment]:
         return await self._segments.list_all()
@@ -133,7 +132,7 @@ class CampaignSegmentService:
                 "A segment with this name exists.", error_code=SEGMENT_NAME_TAKEN_CODE
             )
         if account_id is not None:
-            await self._accounts.require_by_id(account_id)
+            await require_whatsapp_account(self._session, account_id, tenant_id=self._tenant_id)
         segment = self._segments.add(
             CampaignSegment(
                 tenant_id=self._tenant_id,
@@ -179,7 +178,9 @@ class CampaignSegmentService:
             segment.rules = rules_of(changes["rules"])
         if "account_id" in changes:
             if changes["account_id"] is not None:
-                await self._accounts.require_by_id(changes["account_id"])
+                await require_whatsapp_account(
+                    self._session, changes["account_id"], tenant_id=self._tenant_id
+                )
             segment.account_id = changes["account_id"]
         segment.version += 1
         await self._flush()

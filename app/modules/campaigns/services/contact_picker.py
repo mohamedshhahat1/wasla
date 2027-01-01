@@ -16,7 +16,7 @@ from app.modules.campaigns.repositories.contact_picker_repository import (
     ContactPickerRepository,
     PickedContact,
 )
-from app.modules.channels.repositories.whatsapp_repository import WhatsAppAccountRepository
+from app.modules.channels.access import require_whatsapp_account
 from app.shared.database.pagination import Cursor, Page
 from app.shared.exceptions import ValidationError
 
@@ -28,7 +28,8 @@ class ContactPicker:
 
     def __init__(self, session: AsyncSession, *, tenant_id: uuid.UUID) -> None:
         self._contacts = ContactPickerRepository(session, tenant_id=tenant_id)
-        self._accounts = WhatsAppAccountRepository(session, tenant_id=tenant_id)
+        self._session = session
+        self._tenant_id = tenant_id
 
     async def page(
         self,
@@ -47,7 +48,7 @@ class ContactPicker:
                 error_code=ACCOUNT_REQUIRED_CODE,
             )
         if account_id is not None:
-            await self._accounts.require_by_id(account_id)
+            await require_whatsapp_account(self._session, account_id, tenant_id=self._tenant_id)
         rows = await self._contacts.page(
             account_id=account_id,
             q=(q or "").strip() or None,

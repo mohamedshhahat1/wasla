@@ -40,6 +40,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.channels.access import (
+    mark_event_processed,
+    require_connection,
+    store_channel_event,
+)
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageStatus
 from app.modules.channels.gateway.inbound import Identifier
 from app.modules.channels.models.channel import (
@@ -71,8 +76,6 @@ from app.modules.channels.providers.whatsapp.payload import (
     CoexistenceDelivery,
     message_text,
 )
-from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
-from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
 from app.modules.channels.services.channel_connection_service import stop_automation
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.channels.services.whatsapp_onboarding_service import announce_onboarding
@@ -173,13 +176,15 @@ async def store_coexistence_deliveries(
             if delivery.field == HISTORY_FIELD
             else ChannelEventKind.STATE_SYNC
         )
-        stored = await ChannelEventRepository(session, tenant_id=account.tenant_id).store(
+        stored = await store_channel_event(
+            session,
             connection_id=account.id,
             channel=Channel.WHATSAPP,
             event_id=delivery.event_id,
             kind=kind,
             payload=delivery.value,
             received_at=delivery.at or datetime.now(UTC),
+            tenant_id=account.tenant_id,
         )
         counts["stored" if stored.created else "duplicate"] += 1
     if deliveries:
@@ -217,7 +222,8 @@ async def apply_account_updates(
             counts["unknown_account"] += 1
             continue
         for account in accounts:
-            stored = await ChannelEventRepository(session, tenant_id=account.tenant_id).store(
+            stored = await store_channel_event(
+                session,
                 connection_id=account.id,
                 channel=Channel.WHATSAPP,
                 event_id=update.event_id,
@@ -229,15 +235,14 @@ async def apply_account_updates(
                     "initiated_by": update.initiated_by,
                 },
                 received_at=update.at or datetime.now(UTC),
+                tenant_id=account.tenant_id,
             )
             if not stored.created or stored.event is None:
                 # The same event again disables once (AU-11).
                 continue
             if update.event in DISCONNECTING_EVENTS:
                 await _disconnect(session, account, update)
-            ChannelEventRepository(session, tenant_id=account.tenant_id).mark_processed(
-                stored.event
-            )
+            mark_event_processed(stored.event)
     if events:
         logger.info(
             "whatsapp.account_update",
@@ -256,9 +261,7 @@ async def _disconnect(
     ):
         return
     now = datetime.now(UTC)
-    connection = await ChannelConnectionRepository(
-        session, tenant_id=account.tenant_id
-    ).require_by_id(account.id)
+    connection = await require_connection(session, account.id, tenant_id=account.tenant_id)
     reason = update.reason or update.event
     account.status = WhatsAppAccountStatus.DISABLED
     account.access_token_encrypted = None
@@ -349,24 +352,23 @@ class CoexistenceProjector:
 
     async def _project(self, event: ChannelEvent, tally: ProjectionTally) -> None:
         tally.events += 1
-        repository = ChannelEventRepository(self._session, tenant_id=event.tenant_id)
         account = await self._session.get(WhatsAppAccount, event.account_id)
         connection = await self._session.get(ChannelConnection, event.account_id)
         if account is None or connection is None or event.payload is None:
-            repository.mark_processed(event)
+            mark_event_processed(event)
             return
         if account.released_at is not None or account.status is not WhatsAppAccountStatus.ACTIVE:
             # Released or disconnected: kept as evidence, never projected.
-            repository.mark_processed(event)
+            mark_event_processed(event)
             return
         if event.kind is ChannelEventKind.HISTORY:
             await self._history(account, connection, event.payload, tally)
-            repository.mark_processed(event)
+            mark_event_processed(event)
             announce_onboarding(self._session, account)
             return
         settled = await self._contacts(account, connection, event.payload, tally)
         if settled:
-            repository.mark_processed(event)
+            mark_event_processed(event)
 
     # ------------------------------------------------------------------ history
 

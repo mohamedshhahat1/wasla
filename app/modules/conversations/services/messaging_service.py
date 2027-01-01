@@ -48,6 +48,12 @@ from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
+from app.modules.channels.access import (
+    find_template_by_name,
+    record_connection_health,
+    require_connection,
+    take_send_allowance,
+)
 from app.modules.channels.contracts import IdentityKind, MessageKind, MessageOrigin, MessageStatus
 from app.modules.channels.gateway.adapter import (
     ChannelSender,
@@ -96,8 +102,6 @@ from app.modules.channels.models.channel import ChannelConnection, ConnectionHea
 from app.modules.channels.models.whatsapp_template import TemplateCategory
 from app.modules.channels.providers.whatsapp.client import TemplateWithdrawnError, build_http_client
 from app.modules.channels.providers.whatsapp.policy import SERVICE_WINDOW, WHATSAPP_TEXT_MAX_CHARS
-from app.modules.channels.repositories.channel_repository import ChannelConnectionRepository
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.business_initiated_ledger import (
     PORTFOLIO_LIMIT_REACHED_CODE,
     BusinessInitiatedLedger,
@@ -382,12 +386,10 @@ class MessagingService:
         self._contacts = ContactRepository(session, tenant_id=tenant_id)
         # The route a send takes (OMNI-004): the conversation's connection and
         # the identity it is pinned to, and the channel's adapter.
-        self._connections = ChannelConnectionRepository(session, tenant_id=tenant_id)
         self._identities = ContactIdentityRepository(session, tenant_id=tenant_id)
         self._channels = channels or default_registry()
         # The registry every template send is measured against, so the check
         # lives at the choke point rather than in each caller (MSG-10).
-        self._templates = WhatsAppTemplateRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._media = MediaRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
@@ -579,7 +581,9 @@ class MessagingService:
         (`PortfolioLimitReachedError`). `at` is the sender's clock (a campaign
         worker's), `campaign_id` the campaign it belongs to.
         """
-        template = await self._templates.find_anywhere(name=name, language=language)
+        template = await find_template_by_name(
+            self._session, name=name, language=language, tenant_id=self._tenant_id
+        )
         refusal = refusal_reason_for(template)
         if refusal is not None:
             # Its own type, so a bulk sender can tell the template's refusal -
@@ -808,7 +812,9 @@ class MessagingService:
         Delivers nothing: an upload is a file Meta holds, not a message. Its
         failures are the client's classified ones (`WhatsAppClient.upload_media`).
         """
-        connection = await self._connections.require_by_id(connection_id)
+        connection = await require_connection(
+            self._session, connection_id, tenant_id=self._tenant_id
+        )
         adapter = self._channels.adapter_for(connection.channel)
         family = _media_family(
             resolve_media_type(claimed=mime_type, prefix=content[:SNIFF_BYTES]).kind
@@ -1065,7 +1071,9 @@ class MessagingService:
             raise PolicyRefusalError("Only a person may reply under a human-agent tag.")
         context = SendContext(origin=origin, mechanism=mechanism)
 
-        connection = await self._connections.require_by_id(conversation.account_id)
+        connection = await require_connection(
+            self._session, conversation.account_id, tenant_id=self._tenant_id
+        )
         if connection.channel is not conversation.channel:  # pragma: no cover - keyed
             raise ChannelUnavailableError()
         if not connection.is_active:
@@ -1271,8 +1279,12 @@ class MessagingService:
                     else CONNECTION_CREDENTIAL_REFUSED
                 ),
             )
-            await self._connections.record_health(
-                connection.id, ConnectionHealth.AUTH_FAILED, reason="credential_refused"
+            await record_connection_health(
+                self._session,
+                connection.id,
+                ConnectionHealth.AUTH_FAILED,
+                reason="credential_refused",
+                tenant_id=self._tenant_id,
             )
             logger.error(
                 f"{connection.channel.value}.credential_refused",
@@ -1307,8 +1319,12 @@ class MessagingService:
             # spend every recipient's attempts on it. A person or an agent gets
             # the undelivered message back, as with any refusal.
             await self._undelivered(message, reason=CONNECTION_SEND_REFUSED)
-            await self._connections.record_health(
-                connection.id, ConnectionHealth(outcome.health), reason=outcome.reason
+            await record_connection_health(
+                self._session,
+                connection.id,
+                ConnectionHealth(outcome.health),
+                reason=outcome.reason,
+                tenant_id=self._tenant_id,
             )
             logger.error(
                 "channel.connection_refused",
@@ -1346,8 +1362,12 @@ class MessagingService:
             # throttle to pass instead of failing this recipient - and the next,
             # and the next; anyone else gets the undelivered message back.
             await self._undelivered(message, reason=PROVIDER_THROTTLED)
-            await self._connections.record_health(
-                connection.id, ConnectionHealth.RATE_LIMITED, reason="provider_throttled"
+            await record_connection_health(
+                self._session,
+                connection.id,
+                ConnectionHealth.RATE_LIMITED,
+                reason="provider_throttled",
+                tenant_id=self._tenant_id,
             )
             if origin in THROTTLED_ORIGINS:
                 now = datetime.now(UTC)
@@ -1380,7 +1400,9 @@ class MessagingService:
         await self._conversations.touch_outbound(conversation, at=now)
         # A credential that works again clears a recorded refusal. Conditional:
         # a healthy connection writes nothing here, on any send.
-        await self._connections.record_health(connection.id, ConnectionHealth.OK)
+        await record_connection_health(
+            self._session, connection.id, ConnectionHealth.OK, tenant_id=self._tenant_id
+        )
         # Metered here and not before the call: a send the provider refused
         # cost the workspace nothing to deliver, and the failed row above
         # already records that the attempt happened. Everything that leaves this
@@ -1495,11 +1517,13 @@ class MessagingService:
         if per_minute is None:
             return
         now = datetime.now(UTC)
-        retry_at = await self._connections.take_send_allowance(
+        retry_at = await take_send_allowance(
+            self._session,
             connection_id,
             per_window=per_minute,
             now=now,
             may_refuse=origin in THROTTLED_ORIGINS,
+            tenant_id=self._tenant_id,
         )
         if retry_at is not None:
             logger.info(

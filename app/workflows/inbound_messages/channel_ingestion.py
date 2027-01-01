@@ -46,6 +46,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.agents.services.owed_turns import owe_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
 from app.modules.analytics.models import AnalyticsSource
+from app.modules.channels.access import (
+    connection_holders,
+    connection_owner_at,
+    live_connection,
+    mark_event_failed,
+    mark_event_processed,
+    mark_event_unprocessed,
+    store_channel_event,
+)
 from app.modules.channels.contracts import MessageKind
 from app.modules.channels.gateway.adapter import ChannelAdapter, IdentityScopeRef
 from app.modules.channels.gateway.inbound import (
@@ -56,8 +65,6 @@ from app.modules.channels.gateway.inbound import (
 )
 from app.modules.channels.models.channel import ChannelConnection
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
-from app.modules.channels.repositories.channel_event_repository import ChannelEventRepository
-from app.modules.channels.repositories.channel_repository import ConnectionDirectory
 from app.modules.channels.rules.connection_resolution import (
     UNKNOWN_CONNECTION,
     ConnectionResolution,
@@ -210,7 +217,6 @@ class ChannelIngestionService:
         self._adapter = adapter
         self._queue = queue
         self._media_queue = media_queue
-        self._directory = ConnectionDirectory(session)
         self._outbound = OutboundMessageDirectory(session)
         self._live: dict[str, ChannelConnection | None] = {}
         self._holdings: dict[str, list[ChannelConnection]] = {}
@@ -347,8 +353,8 @@ class ChannelIngestionService:
             )
             return
 
-        events = ChannelEventRepository(self._session, tenant_id=connection.tenant_id)
-        stored = await events.store(
+        stored = await store_channel_event(
+            self._session,
             connection_id=connection.id,
             channel=connection.channel,
             event_id=event.event_id,
@@ -356,6 +362,7 @@ class ChannelIngestionService:
             payload=dict(event.raw),
             # A missing timestamp still needs a value to order by.
             received_at=occurred_at,
+            tenant_id=connection.tenant_id,
         )
         if stored.event is None:
             # The id is another connection's in this workspace (ADR-120).
@@ -414,7 +421,6 @@ class ChannelIngestionService:
             record=record,
             connection=connection,
             projection=projection,
-            events=events,
             historical=historical,
             step=step,
             occurred_at=occurred_at,
@@ -427,7 +433,6 @@ class ChannelIngestionService:
         record: ChannelEvent,
         connection: ChannelConnection,
         projection: ConversationProjectionService,
-        events: ChannelEventRepository,
         historical: bool,
         step: _Step,
         occurred_at: datetime,
@@ -438,7 +443,7 @@ class ChannelIngestionService:
         if screened is not None:
             if screened.outcome is ProjectionOutcome.COLLISION:
                 step.collisions += 1
-                events.mark_failed(record, reason=PROVIDER_ID_COLLISION)
+                mark_event_failed(record, reason=PROVIDER_ID_COLLISION)
             else:
                 step.duplicates += 1
                 step.owed.append(_Handoff(event=record))
@@ -715,16 +720,15 @@ class ChannelIngestionService:
     ) -> None:
         """Advance each stored event to what actually became of it (MSG-02)."""
         for handoff in owed:
-            repository = ChannelEventRepository(self._session, tenant_id=handoff.event.tenant_id)
             pending = handoff.agent_for_conversation
             if pending is not None and pending not in conversations:
-                repository.mark_unprocessed(handoff.event, reason=AGENT_NOT_QUEUED)
+                mark_event_unprocessed(handoff.event, reason=AGENT_NOT_QUEUED)
                 continue
             pending = handoff.media_for_message
             if pending is not None and pending not in media:
-                repository.mark_unprocessed(handoff.event, reason=MEDIA_NOT_QUEUED)
+                mark_event_unprocessed(handoff.event, reason=MEDIA_NOT_QUEUED)
                 continue
-            repository.mark_processed(handoff.event)
+            mark_event_processed(handoff.event)
 
     async def _enqueue(
         self,
@@ -806,15 +810,15 @@ class ChannelIngestionService:
         live = await self._live_connection(connection_key)
         if live is not None and live.held_at(instant):
             return ConnectionResolution.held_by(live)
-        return await self._directory.owner_at(
-            self._adapter.channel, connection_key, instant, live=live
+        return await connection_owner_at(
+            self._session, self._adapter.channel, connection_key, instant, live=live
         )
 
     async def _live_connection(self, connection_key: str) -> ChannelConnection | None:
         """The current claim, resolved once per delivery."""
         if connection_key not in self._live:
-            self._live[connection_key] = await self._directory.live(
-                self._adapter.channel, connection_key
+            self._live[connection_key] = await live_connection(
+                self._session, self._adapter.channel, connection_key
             )
         return self._live[connection_key]
 
@@ -828,8 +832,8 @@ class ChannelIngestionService:
         instant is the fallback, and only decides where the event is filed.
         """
         if event.connection_key not in self._holdings:
-            self._holdings[event.connection_key] = await self._directory.holders_of(
-                self._adapter.channel, event.connection_key
+            self._holdings[event.connection_key] = await connection_holders(
+                self._session, self._adapter.channel, event.connection_key
             )
         holders = self._holdings[event.connection_key]
         started = time.perf_counter()

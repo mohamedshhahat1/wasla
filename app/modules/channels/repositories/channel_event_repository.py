@@ -213,20 +213,23 @@ class ChannelEventRepository(TenantScopedRepository[ChannelEvent]):
         )
         return await self.get(connection_id=connection_id, event_id=key)
 
-    def mark_processed(self, event: ChannelEvent) -> ChannelEvent:
+    @staticmethod
+    def mark_processed(event: ChannelEvent) -> ChannelEvent:
         """Every handoff this event needed has been made (MSG-02)."""
         event.state = ChannelEventState.PROCESSED
         event.processed_at = datetime.now(UTC)
         event.error = None
         return event
 
-    def mark_unprocessed(self, event: ChannelEvent, *, reason: str) -> ChannelEvent:
+    @staticmethod
+    def mark_unprocessed(event: ChannelEvent, *, reason: str) -> ChannelEvent:
         """Stored, and something downstream did not happen: left for the sweep (ADR-102)."""
         event.state = ChannelEventState.RECEIVED
         event.error = reason[:500]
         return event
 
-    def mark_failed(self, event: ChannelEvent, *, reason: str) -> ChannelEvent:
+    @staticmethod
+    def mark_failed(event: ChannelEvent, *, reason: str) -> ChannelEvent:
         """Can never be processed, and no retry will change that. Terminal."""
         event.state = ChannelEventState.FAILED
         event.processed_at = datetime.now(UTC)

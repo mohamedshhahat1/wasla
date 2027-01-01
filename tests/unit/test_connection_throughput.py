@@ -22,6 +22,7 @@ from app.modules.channels.gateway.throughput import (
     THROTTLED_ORIGINS,
     ConnectionThrottledError,
 )
+from app.modules.conversations.services import messaging_service
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.shared.config.settings import Settings
 from app.shared.exceptions import RateLimitedError
@@ -41,8 +42,10 @@ class RecordingConnections:
 
     async def take_send_allowance(
         self,
+        session: AsyncSession,
         connection_id: uuid.UUID,
         *,
+        tenant_id: uuid.UUID,
         per_window: int,
         now: datetime,
         may_refuse: bool = True,
@@ -53,12 +56,14 @@ class RecordingConnections:
         return self._refuse_until if may_refuse else None
 
 
-def _service(connections: RecordingConnections, **settings: Any) -> MessagingService:
+def _service(
+    monkeypatch: pytest.MonkeyPatch, connections: RecordingConnections, **settings: Any
+) -> MessagingService:
     configured = Settings(_env_file=None, environment="test", **settings)
     service = MessagingService(
         session=cast(AsyncSession, object()), settings=configured, tenant_id=uuid.uuid4()
     )
-    service._connections = connections  # type: ignore[assignment]
+    monkeypatch.setattr(messaging_service, "take_send_allowance", connections.take_send_allowance)
     return service
 
 
@@ -68,20 +73,24 @@ def test_only_bulk_senders_are_ever_held_back() -> None:
         assert origin not in THROTTLED_ORIGINS
 
 
-async def test_nothing_is_counted_unless_an_allowance_is_configured() -> None:
+async def test_nothing_is_counted_unless_an_allowance_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Default off: ADR-026's per-campaign rate stays the only rule."""
     connections = RecordingConnections(refuse_until=NOW)
-    service = _service(connections)
+    service = _service(monkeypatch, connections)
 
     await service._take_allowance(CONNECTION_ROW, origin=MessageOrigin.CAMPAIGN)
 
     assert connections.asks == []
 
 
-async def test_a_campaign_over_the_allowance_is_refused_before_anything_is_staged() -> None:
+async def test_a_campaign_over_the_allowance_is_refused_before_anything_is_staged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     reopens = datetime.now(UTC) + timedelta(seconds=41)
     connections = RecordingConnections(refuse_until=reopens)
-    service = _service(connections, connection_sends_per_minute=20)
+    service = _service(monkeypatch, connections, connection_sends_per_minute=20)
 
     with pytest.raises(ConnectionThrottledError) as refused:
         await service._take_allowance(CONNECTION_ROW, origin=MessageOrigin.CAMPAIGN)
@@ -96,11 +105,13 @@ async def test_a_campaign_over_the_allowance_is_refused_before_anything_is_stage
 
 
 @pytest.mark.parametrize("origin", [MessageOrigin.AGENT, MessageOrigin.HUMAN])
-async def test_a_reply_is_counted_and_never_refused(origin: MessageOrigin) -> None:
+async def test_a_reply_is_counted_and_never_refused(
+    monkeypatch: pytest.MonkeyPatch, origin: MessageOrigin
+) -> None:
     """An agent's reply is sent after its inference is paid for; refusing it
     would lose an answer a customer is waiting for."""
     connections = RecordingConnections(refuse_until=NOW + timedelta(minutes=1))
-    service = _service(connections, connection_sends_per_minute=20)
+    service = _service(monkeypatch, connections, connection_sends_per_minute=20)
 
     await service._take_allowance(CONNECTION_ROW, origin=origin)
 

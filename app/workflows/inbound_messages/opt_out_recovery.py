@@ -35,10 +35,10 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.channels.access import template_marks_opt_out
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.models.channel_event import ChannelEvent, ChannelEventKind
 from app.modules.channels.providers.whatsapp.payload import reply_action
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.contacts.models.consent import OptOutSource, OptOutVia
 from app.modules.contacts.models.contact import Contact
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
@@ -138,9 +138,12 @@ async def _replay(
         return
     is_stop = is_stop_request(action.title)
     if not is_stop and action.id_or_payload is not None:
-        is_stop = await WhatsAppTemplateRepository(
-            session, tenant_id=event.tenant_id
-        ).marks_opt_out_payload(account_id=event.account_id, payload=action.id_or_payload)
+        is_stop = await template_marks_opt_out(
+            session,
+            account_id=event.account_id,
+            payload=action.id_or_payload,
+            tenant_id=event.tenant_id,
+        )
     if not is_stop:
         return
 

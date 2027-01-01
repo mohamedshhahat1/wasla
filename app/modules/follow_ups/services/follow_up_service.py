@@ -64,6 +64,7 @@ from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,
 )
+from app.modules.channels.access import find_template_by_name
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.gateway.policy import (
@@ -81,7 +82,6 @@ from app.modules.channels.gateway.registry import (
     default_registry,
 )
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
-from app.modules.channels.repositories.template_repository import WhatsAppTemplateRepository
 from app.modules.channels.services.business_initiated_ledger import PortfolioLimitReachedError
 from app.modules.channels.services.template_service import refusal_reason_for
 from app.modules.contacts.repositories.consent_repository import ContactConsentRepository
@@ -241,7 +241,6 @@ class FollowUpService:
         self._follow_ups = FollowUpRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._contacts = ContactRepository(session, tenant_id=tenant_id)
-        self._templates = WhatsAppTemplateRepository(session, tenant_id=tenant_id)
         self._leads = LeadRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
@@ -751,7 +750,11 @@ class FollowUpService:
         follow-up it has, and "unknown" cannot be told apart from "never
         synced". See `refusal_reason_for`.
         """
-        return refusal_reason_for(await self._templates.find_anywhere(name=name, language=language))
+        return refusal_reason_for(
+            await find_template_by_name(
+                self._session, name=name, language=language, tenant_id=self._tenant_id
+            )
+        )
 
     def _cancel(self, follow_up: FollowUp, *, reason: str | None) -> FollowUp:
         _release_claim(follow_up)
