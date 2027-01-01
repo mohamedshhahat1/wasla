@@ -49,7 +49,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
 
-from app.modules.media.repositories.media_purge_repository import MediaPurgeLedger
+from app.modules.media.access import (
+    due_media_purges,
+    outstanding_media_purges,
+    record_refused_media_purge,
+    settle_media_purge,
+)
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
@@ -201,7 +206,7 @@ class PurgeWorker:
         the next pass. The key is never logged - it names a customer's file.
         """
         async with self._database.session() as session:
-            owed = await MediaPurgeLedger(session).due(now=now, limit=DRAIN_BATCH_SIZE)
+            owed = await due_media_purges(session, now=now, limit=DRAIN_BATCH_SIZE)
 
         deleted: list[uuid.UUID] = []
         refused: list[uuid.UUID] = []
@@ -217,12 +222,11 @@ class PurgeWorker:
                 )
 
         async with self._database.session() as session:
-            ledger = MediaPurgeLedger(session)
             for entry_id in deleted:
-                await ledger.settle(entry_id)
+                await settle_media_purge(session, entry_id)
             for entry_id in refused:
-                await ledger.refused(entry_id, now=now)
-            pending = await ledger.outstanding()
+                await record_refused_media_purge(session, entry_id, now=now)
+            pending = await outstanding_media_purges(session)
             await session.commit()
         await record_media_purge_objects(deleted=len(deleted), failed=len(refused))
         return len(deleted), len(refused), pending

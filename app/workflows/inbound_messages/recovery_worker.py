@@ -77,8 +77,8 @@ from app.modules.channels.models.channel_event import ChannelEvent, ChannelEvent
 from app.modules.conversations.models.conversation import ConversationStatus, MessageDirection
 from app.modules.conversations.repositories.conversation_repository import MessageRepository
 from app.modules.conversations.services.inbox_service import InboxService
+from app.modules.media.access import media_of_message
 from app.modules.media.models.media import MediaStatus
-from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.rules.media_horizons import release_horizon
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.shared.config.settings import Settings
@@ -387,9 +387,7 @@ class InboundRecoveryWorker:
             )
             return _Resolution(abandon=PROJECTION_MISSING)
 
-        files = await MediaRepository(session, tenant_id=event.tenant_id).list_for_message(
-            message.id
-        )
+        files = await media_of_message(session, message.id, tenant_id=event.tenant_id)
         if files:
             # Every file still pending, not only the first: a message may carry
             # several (OMNI-009). One the worker has picked up or finished is

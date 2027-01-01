@@ -46,7 +46,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
     provider_reported_failure,
 )
-from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.access import record_media
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.shared.observability.logging import get_logger
@@ -112,7 +112,6 @@ class ConversationProjectionService:
         self._watermark_tolerance = watermark_tolerance
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
-        self._media = MediaRepository(session, tenant_id=tenant_id)
         # Constructed here rather than injected. Metering is not an optional
         # collaborator: a caller able to leave it out is a path that silently
         # stops counting, and this service is the only writer of the
@@ -218,7 +217,8 @@ class ConversationProjectionService:
         if event.attachments:
             await self._session.flush()
             for position, attachment in enumerate(event.attachments):
-                await self._media.record(
+                await record_media(
+                    self._session,
                     message_id=stored.id,
                     conversation_id=conversation.id,
                     position=position,
@@ -235,6 +235,7 @@ class ConversationProjectionService:
                     mime_type=attachment.mime_type,
                     filename=attachment.filename,
                     is_voice=attachment.is_voice,
+                    tenant_id=self._tenant_id,
                 )
         return ProjectedMessage(ProjectionOutcome.STORED, message=stored, conversation=conversation)
 

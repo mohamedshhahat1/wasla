@@ -70,8 +70,8 @@ from app.modules.conversations.repositories.read_state_repository import (
     ReadStateRepository,
 )
 from app.modules.identity.models.user import User
+from app.modules.media.access import media_by_message
 from app.modules.media.models.media import MessageMedia
-from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.workspaces.access import hold_active_membership
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor, Page, paginate
@@ -233,7 +233,6 @@ class InboxService:
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
         self._participants = ParticipantRepository(session, tenant_id=tenant_id)
-        self._media = MediaRepository(session, tenant_id=tenant_id)
         self._reads = ReadStateRepository(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
@@ -362,7 +361,9 @@ class InboxService:
         Scoped to this workspace by the repository, and keyed by message id, so
         a message is only ever shown its own files.
         """
-        return await self._media.map_all_for_messages([message.id for message in messages])
+        return await media_by_message(
+            self._session, [message.id for message in messages], tenant_id=self._tenant_id
+        )
 
     async def list_changed_since(
         self, *, since: datetime, limit: int = 50, cursor: str | None = None

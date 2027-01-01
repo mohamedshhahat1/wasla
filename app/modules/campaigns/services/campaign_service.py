@@ -139,6 +139,7 @@ from app.modules.conversations.services.messaging_service import (
 )
 from app.modules.identity.models.user import User
 from app.modules.leads.models import Lead, LeadStatus
+from app.modules.media.access import find_header_file, header_files_by_id, require_header_file
 from app.modules.media.library.header_files import (
     CampaignHeaderMediaService,
     HeaderMediaUnavailableError,
@@ -148,7 +149,6 @@ from app.modules.media.models.header_files import (
     HeaderMediaKind,
     TemplateHeaderUpload,
 )
-from app.modules.media.repositories.header_files import CampaignHeaderMediaRepository
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
@@ -397,7 +397,6 @@ class CampaignService:
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
-        self._header_files = CampaignHeaderMediaRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
 
@@ -408,10 +407,14 @@ class CampaignService:
         self, campaigns: Sequence[Campaign]
     ) -> dict[uuid.UUID, CampaignHeaderMedia]:
         """Each campaign's header file, by campaign id, for the ones that have one (HM-08)."""
-        files = await self._header_files.by_ids(
-            campaign.header_media_id
-            for campaign in campaigns
-            if campaign.header_media_id is not None
+        files = await header_files_by_id(
+            self._session,
+            (
+                campaign.header_media_id
+                for campaign in campaigns
+                if campaign.header_media_id is not None
+            ),
+            tenant_id=self._tenant_id,
         )
         return {
             campaign.id: files[campaign.header_media_id]
@@ -818,7 +821,9 @@ class CampaignService:
 
         header_file = None
         if header_media_id is not None:
-            header_file = await self._header_files.require_by_id(header_media_id)
+            header_file = await require_header_file(
+                self._session, header_media_id, tenant_id=self._tenant_id
+            )
             if not header_file.is_stored:
                 raise ValidationError(
                     "This header file is not stored. Upload it again.",
@@ -891,7 +896,9 @@ class CampaignService:
             key = when.get("key")
             if source is ParameterSource.LEAD_CUSTOM_FIELD and not key:
                 raise ValidationError("A custom field rule names the field's key.")
-            asset = await self._header_files.require_by_id(uuid.UUID(str(rule["header_media_id"])))
+            asset = await require_header_file(
+                self._session, uuid.UUID(str(rule["header_media_id"])), tenant_id=self._tenant_id
+            )
             if not asset.is_stored or asset.deleted_at is not None:
                 raise ValidationError(
                     "This header file is not stored. Upload it again.",
@@ -1659,7 +1666,9 @@ class CampaignService:
     ) -> HeaderFileParameter | None:
         if campaign.header_media_id is None:
             return None
-        asset = await self._header_files.get_by_id(campaign.header_media_id)
+        asset = await find_header_file(
+            self._session, campaign.header_media_id, tenant_id=self._tenant_id
+        )
         if asset is None:
             raise ValidationError(
                 "This campaign's header file is gone.", error_code=HEADER_MEDIA_NOT_STORED_CODE
@@ -1747,7 +1756,9 @@ class CampaignService:
         if campaign.header_media_id is not None:
             # A header file retention has removed since composition (HM-07):
             # refused here, rather than scheduled to pause at its first batch.
-            header_file = await self._header_files.get_by_id(campaign.header_media_id)
+            header_file = await find_header_file(
+                self._session, campaign.header_media_id, tenant_id=self._tenant_id
+            )
             if header_file is None or not header_file.is_stored:
                 raise ValidationError(
                     "This campaign's header file is no longer stored. Compose the campaign "
@@ -2582,7 +2593,7 @@ class CampaignService:
         refused the file (counted); the person waits. A `BatchOutcome`: the
         campaign stopped or waits as a whole (Meta unreachable, a credential).
         """
-        asset = await self._header_files.get_by_id(file_id)
+        asset = await find_header_file(self._session, file_id, tenant_id=self._tenant_id)
         if asset is None or not asset.is_stored:
             return await self._header_stop(
                 campaign, token=token, pause=CampaignStopReason.HEADER_MEDIA_UNAVAILABLE
@@ -2722,7 +2733,7 @@ class CampaignService:
         """
         header_media_id = campaign.header_media_id
         asset = (
-            await self._header_files.get_by_id(header_media_id)
+            await find_header_file(self._session, header_media_id, tenant_id=self._tenant_id)
             if header_media_id is not None
             else None
         )
@@ -3000,7 +3011,9 @@ class CampaignService:
         """The kind of the campaign's header file, or None if it has none."""
         if campaign.header_media_id is None:
             return None
-        header_file = await self._header_files.get_by_id(campaign.header_media_id)
+        header_file = await find_header_file(
+            self._session, campaign.header_media_id, tenant_id=self._tenant_id
+        )
         return header_file.kind if header_file is not None else None
 
     async def _unserved_reason(self) -> CampaignStopReason | None:

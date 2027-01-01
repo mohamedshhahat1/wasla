@@ -8,7 +8,7 @@ cases in which nothing should be judged at all.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import pytest
@@ -199,6 +199,15 @@ def _voice_note(transcript: str | None, *, is_voice: bool = True) -> MessageMedi
     )
 
 
+def _asks(answer: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
+    """A fake's method, as the function its module offers the others."""
+
+    async def ask(session: object, *args: Any, tenant_id: uuid.UUID, **kwargs: Any) -> Any:
+        return await answer(*args, **kwargs)
+
+    return ask
+
+
 def _returns[T](instance: T) -> Callable[..., T]:
     def build(*args: object, **kwargs: object) -> T:
         return instance
@@ -273,11 +282,15 @@ def _build(
         ),
         "ConversationRepository": FakeConversations(conversation),
         "MessageRepository": FakeMessages(_inbound() if message is DEFAULT else message),
-        "MediaRepository": FakeMedia(media),
         "SentimentRepository": readings if readings is not None else FakeReadings(stored),
+    }
+    answers: dict[str, Callable[..., Awaitable[Any]]] = {
+        "first_media_of": FakeMedia(media).get_for_message,
     }
     for name, fake in fakes.items():
         monkeypatch.setattr(service_module, name, _returns(fake))
+    for name, answer in answers.items():
+        monkeypatch.setattr(service_module, name, _asks(answer))
 
     return SentimentService(
         session=as_session(session if session is not None else FakeSession()),

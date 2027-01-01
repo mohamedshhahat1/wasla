@@ -58,8 +58,8 @@ from app.modules.channels.providers.whatsapp.client import WhatsAppClient
 from app.modules.channels.providers.whatsapp.client import (
     build_http_client as build_whatsapp_client,
 )
+from app.modules.media.access import count_unresolved_media, require_media
 from app.modules.media.models.media import MessageMedia
-from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.services.media_reader import MediaReader
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import BLOCK_SECONDS, MediaJob, MediaQueue
@@ -278,9 +278,7 @@ class MediaWorker:
             # decision to the retry policy: attempt one asks again two seconds
             # later, and a row that is genuinely gone dead-letters on attempt
             # two where an operator can see it.
-            media = await MediaRepository(session, tenant_id=job.tenant_id).require_by_id(
-                job.media_id
-            )
+            media = await require_media(session, job.media_id, tenant_id=job.tenant_id)
 
             async with (
                 build_whatsapp_client() as whatsapp_http,
@@ -332,9 +330,7 @@ class MediaWorker:
                     job.media_id, claim_id=self._claims.get(job.media_id)
                 )
                 if not outcome.deferred and outcome.reason is not None:
-                    media = await MediaRepository(session, tenant_id=job.tenant_id).require_by_id(
-                        job.media_id
-                    )
+                    media = await require_media(session, job.media_id, tenant_id=job.tenant_id)
                     follow_up = await self._release_conversation(
                         session=session, job=job, media=media
                     )
@@ -453,8 +449,8 @@ class MediaWorker:
         """
         await ConversationMediaGate(session, tenant_id=job.tenant_id).lock(media.conversation_id)
 
-        remaining = await MediaRepository(session, tenant_id=job.tenant_id).count_unresolved(
-            media.conversation_id
+        remaining = await count_unresolved_media(
+            session, media.conversation_id, tenant_id=job.tenant_id
         )
         if remaining:
             logger.info(

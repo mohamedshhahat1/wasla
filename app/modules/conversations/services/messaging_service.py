@@ -131,9 +131,9 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.identity.models.user import User
+from app.modules.media.access import first_media_of, record_media
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.media.models.media import MediaStatus, MediaStorageState
-from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.services.media_service import content_hash as media_content_hash
 from app.modules.usage.service import UsageRecorder
 from app.modules.workspaces.models.enums import TenantRole
@@ -391,7 +391,6 @@ class MessagingService:
         # The registry every template send is measured against, so the check
         # lives at the choke point rather than in each caller (MSG-10).
         self._messages = MessageRepository(session, tenant_id=tenant_id)
-        self._media = MediaRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._credentials = CredentialService(settings)
         self._tenant_id = tenant_id
@@ -863,7 +862,7 @@ class MessagingService:
         actor = await self._session.get(User, sent_by_id)
         if actor is None:
             return
-        media = await self._media.get_for_message(message.id)
+        media = await first_media_of(self._session, message.id, tenant_id=self._tenant_id)
         meta = {
             "conversation_id": str(message.conversation_id),
             "message_id": str(message.id),
@@ -917,13 +916,15 @@ class MessagingService:
             # would accumulate copies of sends that did not happen.
             return
 
-        row, _ = await self._media.record(
+        row, _ = await record_media(
+            self._session,
             message_id=message.id,
             conversation_id=message.conversation_id,
             wa_media_id=None,
             mime_type=mime_type,
             filename=filename,
             is_voice=False,
+            tenant_id=self._tenant_id,
         )
         row.byte_size = len(content)
         row.content_hash = media_content_hash(content)

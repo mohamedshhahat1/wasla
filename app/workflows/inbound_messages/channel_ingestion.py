@@ -89,7 +89,7 @@ from app.modules.conversations.services.projection_service import (
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.follow_ups.services.follow_up_service import FollowUpService
-from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.access import media_of_message
 from app.modules.media.rules.media_outcomes import MediaReason, status_for, text_for
 from app.modules.media.workers.media_queue import MediaJob, MediaQueue
 from app.shared.database.errors import is_data_exception
@@ -671,9 +671,7 @@ class ChannelIngestionService:
 
     async def _record_unprocessed_media(self, tenant_id: uuid.UUID, message: Message) -> None:
         """Keep a released connection's files as history, and never fetch them (MEDIA-08)."""
-        files = await MediaRepository(self._session, tenant_id=tenant_id).list_for_message(
-            message.id
-        )
+        files = await media_of_message(self._session, message.id, tenant_id=tenant_id)
         for media in files:
             if media.is_resolved:
                 continue
@@ -787,9 +785,7 @@ class ChannelIngestionService:
             return set()
         queued: set[tuple[uuid.UUID, uuid.UUID]] = set()
         for tenant_id, message_id in attachments:
-            files = await MediaRepository(self._session, tenant_id=tenant_id).list_for_message(
-                message_id
-            )
+            files = await media_of_message(self._session, message_id, tenant_id=tenant_id)
             complete = bool(files)
             for media in files:
                 try:

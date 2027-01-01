@@ -64,7 +64,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.access import media_by_message
 from app.modules.rag.embeddings.query_embedding_cache import QueryEmbeddingCache
 from app.modules.rag.retrieval.policy import KnowledgeSwitches, knowledge_scope
 from app.modules.rag.retrieval.ranking import PARTIAL, STRONG
@@ -491,7 +491,6 @@ class AgentOrchestrator:
         self._grants = AgentToolRepository(session, tenant_id=tenant_id)
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
-        self._media = MediaRepository(session, tenant_id=tenant_id)
         self._executions = ToolExecutionRepository(session, tenant_id=tenant_id)
         # The turn this orchestrator is running, so every tool call it executes
         # is recoverable from the customer's message afterwards (TOOL-12). Both
@@ -612,7 +611,9 @@ class AgentOrchestrator:
         # part of what they said, and an agent answering a photograph with
         # "[image]" is the thing this phase exists to stop. Every file of a
         # message, not its first: a message may carry several (OMNI-009).
-        attachments = await self._media.map_all_for_messages([message.id for message in history])
+        attachments = await media_by_message(
+            self._session, [message.id for message in history], tenant_id=self._tenant_id
+        )
         window = build_window(
             history,
             message_limit=resolved.memory_message_limit,

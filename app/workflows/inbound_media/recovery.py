@@ -35,8 +35,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.repositories.agent_turn_repository import AgentTurnRepository
 from app.modules.agents.turn_queue import AgentJob
+from app.modules.media.access import count_unresolved_media
 from app.modules.media.models.media import MediaStatus, MessageMedia
-from app.modules.media.repositories.media_repository import MediaRepository
 from app.modules.media.rules.media_horizons import claim_lease, unclaimed_horizon
 from app.modules.media.services.media_service import MediaService
 from app.modules.media.workers.media_queue import MediaJob
@@ -137,8 +137,8 @@ class MediaRecoveryService:
         unresolved and exactly one turn is owed.
         """
         await ConversationMediaGate(self._session, tenant_id=tenant_id).lock(conversation_id)
-        remaining = await MediaRepository(self._session, tenant_id=tenant_id).count_unresolved(
-            conversation_id
+        remaining = await count_unresolved_media(
+            self._session, conversation_id, tenant_id=tenant_id
         )
         if remaining:
             return None

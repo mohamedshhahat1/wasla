@@ -6,7 +6,7 @@ and a registry rather than building its own, and this is what that buys.
 
 import itertools
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
@@ -264,6 +264,15 @@ class FakeSentiment:
         return SentimentOutcome(escalated=self._escalates)
 
 
+def _asks(answer: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
+    """A fake's method, as the function its module offers the others."""
+
+    async def ask(session: object, *args: Any, tenant_id: uuid.UUID, **kwargs: Any) -> Any:
+        return await answer(*args, **kwargs)
+
+    return ask
+
+
 def _returns[T](instance: T) -> Callable[..., T]:
     def build(*args: object, **kwargs: object) -> T:
         return instance
@@ -390,10 +399,14 @@ def _build(
         "MessageRepository": FakeMessages(
             messages if messages is not None else [_inbound("hello")]
         ),
-        "MediaRepository": FakeMedia(attachments),
+    }
+    answers: dict[str, Callable[..., Awaitable[Any]]] = {
+        "media_by_message": FakeMedia(attachments).map_all_for_messages,
     }
     for name, fake in fakes.items():
         monkeypatch.setattr(orchestrator_module, name, _returns(fake))
+    for name, answer in answers.items():
+        monkeypatch.setattr(orchestrator_module, name, _asks(answer))
 
     # The executor re-reads the workspace, the agent, the conversation and the
     # number before every tool call (TOOL-03). That is a real query; these tests

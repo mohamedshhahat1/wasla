@@ -39,7 +39,7 @@ from app.modules.conversations.repositories.conversation_repository import (
     MessageRepository,
 )
 from app.modules.conversations.services.inbox_service import InboxService
-from app.modules.media.repositories.media_repository import MediaRepository
+from app.modules.media.access import first_media_of
 from app.modules.usage.service import AI_PURPOSE_SENTIMENT, UsageRecorder
 from app.shared.database.session import released
 from app.shared.exceptions import ConflictError, ExternalServiceError, RateLimitedError
@@ -113,7 +113,6 @@ class SentimentService:
         self._analyzer = analyzer
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._messages = MessageRepository(session, tenant_id=tenant_id)
-        self._media = MediaRepository(session, tenant_id=tenant_id)
         self._readings = SentimentRepository(session, tenant_id=tenant_id)
         self._usage = UsageRecorder(session, tenant_id=tenant_id)
         self._analytics = AnalyticsRecorder(session, tenant_id=tenant_id)
@@ -369,7 +368,7 @@ class SentimentService:
         inference back as evidence.
         """
         parts = [(body or "").strip()]
-        media = await self._media.get_for_message(message_id)
+        media = await first_media_of(self._session, message_id, tenant_id=self._tenant_id)
         if media is not None and media.is_voice and media.transcript:
             parts.append(media.transcript.strip())
         return "\n".join(part for part in parts if part)
