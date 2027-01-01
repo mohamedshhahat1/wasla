@@ -378,14 +378,6 @@ class AuthService:
     async def _record_login_failure(self, user: User | None, *, reason: str) -> None:
         """Write a refused password login to the trail, and make it durable.
 
-        The commit is what makes this an audit entry rather than an intention.
-        Every caller raises immediately afterwards, and the request's
-        transaction is discarded on the way out - so a staged row would be
-        rolled back with the refusal it describes, which is how
-        `GOOGLE_LOGIN_FAILED` came to be defined and almost never present. The
-        same explicit commit is what `_tear_down_after_reuse` and the email
-        verification service's `_reject` already do for the same reason.
-
         Nothing is written for an address nobody has registered. There is no
         account to attribute it to, and this endpoint is unauthenticated, so a
         row a stranger can cause at will is a way to flood a trail people have
@@ -411,6 +403,22 @@ class AuthService:
             target_label=user.email,
             meta={"method": "password", "reason": reason},
         )
+        await self.keep_refusal()
+
+    async def keep_refusal(self) -> None:
+        """Commit what a refused sign-in has written, before its caller raises.
+
+        The commit is what makes it an audit entry rather than an intention.
+        Every caller raises immediately afterwards, and the request's
+        transaction is discarded on the way out - so a staged row is rolled
+        back with the refusal it describes, which is why a `GOOGLE_LOGIN_FAILED`
+        was never once kept before `GoogleAuthService` came through here too.
+        The same explicit commit is what `_tear_down_after_reuse` and the email
+        verification service's `_reject` do for the same reason.
+
+        It commits everything the request has staged, so a caller stages its
+        entry and nothing else.
+        """
         await self._session.commit()
 
     async def _limit_by_account(self, email: str) -> None:

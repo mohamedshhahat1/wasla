@@ -260,6 +260,11 @@ instead.
 failures get log lines, for the same flooding reason: a forged token must not
 be able to write to the audit trail.
 
+**A refusal keeps its entry.** A refused request is rolled back, and its entry
+would go with it, so the service commits the entry before it raises - the way a
+refused password login does. Nothing else is staged by then: a disabled
+account's name and picture stay as they were.
+
 **The provider subject is not in `meta`.** It is a stable identifier that
 correlates a person across every service using the same Google account, the row
 it would duplicate is already in `user_identities`, and audit logs are read by
@@ -590,6 +595,7 @@ and argued above.
 | Verified Google address already has an account | 409 with linking guidance, audited |
 | Concurrent first login, loser | 409, retryable |
 | Google account already connected elsewhere | 409, audited, not moved |
+| Concurrent link of one Google account, loser | 409, retryable, audited |
 | Unlink would strand the account | 403 |
 
 ---
@@ -696,9 +702,6 @@ What is still **not** done, and must be before this is deployed:
   - first login, repeat login, linking, and the address that must not move - but
   the routes themselves are proved only for their guards and their shape, not by
   driving the five of them over a socket.
-- Some service paths remain untested at any level: the collision refusal, the
-  disabled account, unlinking the last sign-in method, and the audit rows each
-  of those writes.
 - No container carrying this code has been built or booted.
 - `docs/RUNBOOK.md` has no Google entry. There is no operational procedure yet
   for "Google sign-in is failing" beyond what **Failure modes** above says.

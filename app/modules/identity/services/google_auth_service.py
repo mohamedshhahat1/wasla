@@ -120,6 +120,9 @@ class GoogleAuthService:
     Owns no transaction. `CommittingRoute` commits when the request succeeds, so
     a link that fails halfway leaves nothing behind - which is what section 19's
     "linking must be transactional" amounts to here.
+
+    One exception: a refusal commits its own audit entry, and nothing else with
+    it (`_record_refusal`).
     """
 
     def __init__(
@@ -251,7 +254,7 @@ class GoogleAuthService:
         )
 
         if flow.user_id != user.id:
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_LOGIN_FAILED,
                 user=user,
                 actor_kind=AuditActorKind.SYSTEM,
@@ -275,7 +278,7 @@ class GoogleAuthService:
             # else. Both are "that is not you", and both get the same answer
             # so the endpoint cannot be used to discover which Google accounts
             # are linked to which Wasla accounts.
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_LOGIN_FAILED,
                 user=user,
                 actor_kind=AuditActorKind.SYSTEM,
@@ -402,9 +405,9 @@ class GoogleAuthService:
         Google account whose address changes keeps working; a Google account
         that acquires somebody else's address gains nothing.
 
-        The *display* claims are consulted every time, through
-        :meth:`_refresh_profile`. Name and picture are decoration and follow
-        Google; the address is identity and does not.
+        The *display* claims are consulted on every sign-in that succeeds,
+        through :meth:`_refresh_profile`. Name and picture are decoration and
+        follow Google; the address is identity and does not.
         """
         user = await self._users.get_by_id_including_deleted(identity.user_id)
         if user is None:
@@ -420,7 +423,7 @@ class GoogleAuthService:
             raise AuthenticationError(GOOGLE_FAILED)
 
         if user.deleted_at is not None:
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_LOGIN_FAILED,
                 user=user,
                 actor_kind=AuditActorKind.SYSTEM,
@@ -432,8 +435,6 @@ class GoogleAuthService:
             )
             raise AuthenticationError(GOOGLE_FAILED)
 
-        self._refresh_profile(user=user, claims=claims)
-
         try:
             session = await self._auth.authenticate_federated(
                 user=user,
@@ -443,7 +444,7 @@ class GoogleAuthService:
             # A disabled account. Recorded, because this is one of the two
             # refusals that can name a real account - and therefore one worth
             # having in the trail when somebody asks why they cannot get in.
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_LOGIN_FAILED,
                 user=user,
                 actor_kind=AuditActorKind.SYSTEM,
@@ -451,6 +452,9 @@ class GoogleAuthService:
             )
             raise
 
+        # After the refusal above, not before it: that commits, and would keep a
+        # refused account's new name and picture along with its entry.
+        self._refresh_profile(user=user, claims=claims)
         await self._identities.stamp_login(
             identity_id=identity.id,
             now=datetime.now(UTC),
@@ -496,7 +500,7 @@ class GoogleAuthService:
         proof of anything about an account registered under it, which may have
         been opened by somebody who held the address before them.
         """
-        self._record(
+        await self._record_refusal(
             AuditAction.GOOGLE_LOGIN_FAILED,
             user=user,
             actor_kind=AuditActorKind.SYSTEM,
@@ -625,7 +629,7 @@ class GoogleAuthService:
                 "google.link_flow_owner_mismatch",
                 extra={"event": "google.link_flow_owner_mismatch", "user_id": str(user.id)},
             )
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_IDENTITY_LINK_FAILED,
                 user=user,
                 reason="flow_owner_mismatch",
@@ -634,10 +638,10 @@ class GoogleAuthService:
 
         owner = await self._identities.get_by_subject(provider=_PROVIDER, subject=claims.subject)
         if owner is not None:
-            return self._refuse_link(user=user, owner=owner)
+            return await self._refuse_link(user=user, owner=owner)
 
         if await self._identities.get_for_user(user_id=user.id, provider=_PROVIDER) is not None:
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_IDENTITY_LINK_FAILED,
                 user=user,
                 reason="already_connected",
@@ -648,19 +652,22 @@ class GoogleAuthService:
             )
 
         try:
-            # No `last_login_at`: connecting an account is not signing in with
-            # it, and "connected but never used" is a state worth being able to
-            # see in the table.
-            identity = self._identities.create(
-                user_id=user.id,
-                provider=_PROVIDER,
-                subject=claims.subject,
-            )
-            await self._session.flush()
+            # In a savepoint, so the database refusing this row does not end the
+            # transaction the refusal is recorded in.
+            async with self._session.begin_nested():
+                # No `last_login_at`: connecting an account is not signing in
+                # with it, and "connected but never used" is a state worth being
+                # able to see in the table.
+                identity = self._identities.create(
+                    user_id=user.id,
+                    provider=_PROVIDER,
+                    subject=claims.subject,
+                )
+                await self._session.flush()
         except IntegrityError as exc:
             # Two links racing, for the same subject or the same account. The
             # constraints decide; this just reports it safely.
-            self._record(
+            await self._record_refusal(
                 AuditAction.GOOGLE_IDENTITY_LINK_FAILED,
                 user=user,
                 reason="lost_race",
@@ -674,7 +681,7 @@ class GoogleAuthService:
         self._record(AuditAction.GOOGLE_IDENTITY_LINKED, user=user, reason="linked")
         return identity
 
-    def _refuse_link(self, *, user: User, owner: FederatedIdentity) -> FederatedIdentity:
+    async def _refuse_link(self, *, user: User, owner: FederatedIdentity) -> FederatedIdentity:
         """Refuse a link for a Google account somebody else already connected.
 
         The identity is not moved. Moving it would mean anybody who can reach a
@@ -685,7 +692,7 @@ class GoogleAuthService:
         that they cannot connect it and nothing more.
         """
         same = owner.user_id == user.id
-        self._record(
+        await self._record_refusal(
             AuditAction.GOOGLE_IDENTITY_LINK_FAILED,
             user=user,
             reason="already_linked_here" if same else "owned_by_another_account",
@@ -839,6 +846,25 @@ class GoogleAuthService:
             ) from exc
 
         return flow, claims
+
+    async def _record_refusal(
+        self,
+        action: AuditAction,
+        *,
+        user: User,
+        reason: str,
+        actor_kind: AuditActorKind = AuditActorKind.USER,
+    ) -> None:
+        """Write a refusal to the trail, and make it durable.
+
+        Every caller raises immediately afterwards, and a request that raises is
+        rolled back - so an entry left for the route to commit goes with the
+        refusal it describes, and the trail holds every sign-in that succeeded
+        and none that was refused. Kept the way a refused password login is, and
+        for that a caller must have staged nothing else.
+        """
+        self._record(action, user=user, reason=reason, actor_kind=actor_kind)
+        await self._auth.keep_refusal()
 
     def _record(
         self,
