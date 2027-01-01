@@ -10,10 +10,8 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.rag.ingestion.generation_terms import Snapshot
-from app.modules.rag.models import Document, DocumentIndexGeneration, DocumentSource, DocumentStatus
+from app.modules.rag.models import Document, DocumentSource, DocumentStatus
 from app.modules.rag.repository import (
-    DocumentChunkRepository,
     DocumentRepository,
     EmbeddingSpaceRepository,
     GapTopic,
@@ -22,15 +20,6 @@ from app.modules.rag.repository import (
 )
 from app.shared.database.keyset_pages import Page
 from app.shared.openai.embedding_space import EmbeddingSpace
-
-
-async def clear_chunks(
-    session: AsyncSession, *, tenant_id: uuid.UUID, document_id: uuid.UUID
-) -> None:
-    """Delete every chunk of one document, whatever generation owns it."""
-    await DocumentChunkRepository(session, tenant_id=tenant_id).clear_for_document(
-        document_id=document_id
-    )
 
 
 async def documents_in(
@@ -109,32 +98,6 @@ async def count_documents(
     )
 
 
-def create_document(
-    session: AsyncSession,
-    *,
-    tenant_id: uuid.UUID,
-    knowledge_base_id: uuid.UUID,
-    title: str,
-    content_hash: str,
-    source: DocumentSource = DocumentSource.TEXT,
-    filename: str | None = None,
-    media_type: str | None = None,
-    byte_size: int = 0,
-    content: str | None = None,
-) -> Document:
-    """Stage a new document in a knowledge base."""
-    return DocumentRepository(session, tenant_id=tenant_id).create(
-        knowledge_base_id=knowledge_base_id,
-        title=title,
-        content_hash=content_hash,
-        source=source,
-        filename=filename,
-        media_type=media_type,
-        byte_size=byte_size,
-        content=content,
-    )
-
-
 async def find_document_by_source_key(
     session: AsyncSession, *, tenant_id: uuid.UUID, knowledge_base_id: uuid.UUID, source_key: str
 ) -> Document | None:
@@ -158,46 +121,6 @@ async def query_space(
     return await EmbeddingSpaceRepository(session, tenant_id=tenant_id).query_space(default)
 
 
-def create_generation(
-    session: AsyncSession,
-    *,
-    tenant_id: uuid.UUID,
-    document_id: uuid.UUID,
-    number: int,
-    trigger: str,
-    snapshot: Snapshot | None = None,
-) -> DocumentIndexGeneration:
-    """Stage a new indexing generation of a document."""
-    return GenerationRepository(session, tenant_id=tenant_id).create(
-        document_id=document_id, number=number, trigger=trigger, snapshot=snapshot
-    )
-
-
-async def generation_in_flight(
-    session: AsyncSession, *, tenant_id: uuid.UUID, document_id: uuid.UUID, lock: bool = False
-) -> DocumentIndexGeneration | None:
-    """The one pending or processing generation of a document, if any."""
-    return await GenerationRepository(session, tenant_id=tenant_id).in_flight(
-        document_id=document_id, lock=lock
-    )
-
-
-async def latest_generation(
-    session: AsyncSession, *, tenant_id: uuid.UUID, document_id: uuid.UUID
-) -> DocumentIndexGeneration | None:
-    """The most recently created generation of a document, a switch's shadows aside."""
-    return await GenerationRepository(session, tenant_id=tenant_id).latest(document_id=document_id)
-
-
-async def next_generation_number(
-    session: AsyncSession, *, tenant_id: uuid.UUID, document_id: uuid.UUID
-) -> int:
-    """The number a document's next generation takes."""
-    return await GenerationRepository(session, tenant_id=tenant_id).next_number(
-        document_id=document_id
-    )
-
-
 async def original_file_keys(
     session: AsyncSession, *, tenant_id: uuid.UUID, document_id: uuid.UUID
 ) -> list[str]:
@@ -217,20 +140,14 @@ async def gap_topics(
 
 
 __all__ = [
-    "clear_chunks",
     "count_documents",
-    "create_document",
-    "create_generation",
     "document_page",
     "documents_in",
     "find_document_by_hash",
     "find_document_by_hash_in_workspace",
     "find_document_by_source_key",
     "gap_topics",
-    "generation_in_flight",
-    "latest_generation",
     "lock_document",
-    "next_generation_number",
     "original_file_keys",
     "query_space",
     "require_document",

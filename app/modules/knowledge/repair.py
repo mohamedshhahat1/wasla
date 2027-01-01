@@ -51,7 +51,10 @@ from app.modules.rag.public import (
     DocumentSource,
     DocumentStatus,
     IngestionQueue,
+    assign_source_key,
     extraction_warnings_for,
+    note_extraction_warnings,
+    store_normalised_text,
     text_for_storage,
 )
 from app.modules.workspaces.public import Tenant, TenantStatus
@@ -134,7 +137,7 @@ async def _backfill_one(
             report.reupload.append(document.id)
         if text == document.content and digest == document.content_hash:
             if warnings and not document.extraction_warnings and not dry_run:
-                document.extraction_warnings = warnings
+                note_extraction_warnings(document, warnings)
             return
         holder = await session.scalar(
             select(Document).where(
@@ -160,10 +163,7 @@ async def _backfill_one(
         if dry_run:
             await session.rollback()
             return
-        document.content = text
-        document.content_hash = digest
-        if warnings:
-            document.extraction_warnings = warnings
+        store_normalised_text(document, text=text, content_hash=digest, warnings=warnings)
 
 
 async def backfill_source_keys(
@@ -224,7 +224,7 @@ async def _key_base(
                 continue
             report.keyed += 1
             if not dry_run:
-                holders[0].source_key = key
+                assign_source_key(holders[0], key)
         if dry_run:
             await session.rollback()
 

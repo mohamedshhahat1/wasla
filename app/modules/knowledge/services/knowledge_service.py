@@ -33,7 +33,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
 
-from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,24 +47,19 @@ from app.modules.rag.public import (
     BINARY_SOURCES,
     DOCUMENT_MEDIA_TYPES,
     TRIGGER_REINDEX,
-    TRIGGER_REPLACED,
     TRIGGER_RESUBMITTED,
     TRIGGER_SHADOW,
-    TRIGGER_SUBMITTED,
     ClaimRefusal,
     Document,
     DocumentIndexGeneration,
+    DocumentRegistry,
     DocumentSource,
     DocumentStatus,
     GenerationState,
     IndexingRun,
-    IngestionJob,
     IngestionQueue,
     Snapshot,
-    clear_chunks,
     count_documents,
-    create_document,
-    create_generation,
     derive_source_key,
     document_content_hash,
     document_page,
@@ -76,10 +70,7 @@ from app.modules.rag.public import (
     find_document_by_hash,
     find_document_by_hash_in_workspace,
     find_document_by_source_key,
-    generation_in_flight,
-    latest_generation,
     lock_document,
-    next_generation_number,
     original_file_keys,
     pdf_structure,
     query_space,
@@ -88,8 +79,8 @@ from app.modules.rag.public import (
     session_units,
     similar_documents,
     text_for_storage,
+    update_document_metadata,
 )
-from app.shared.database.after_commit import defer
 from app.shared.database.errors import is_unique_violation
 from app.shared.database.session import released
 from app.shared.documents import extraction
@@ -253,34 +244,9 @@ async def _extract(*, raw: str, source: DocumentSource) -> Extracted:
     return Extracted(text=text_for_storage(raw))
 
 
-# A failed generation that a newer replacement ended before it ran (RQ-06, D2).
-REPLACED_CODE: Final = "replaced"
-# A switch's shadow set aside for a re-index of the served version (RQ-25).
-SHADOW_PREEMPTED_CODE: Final = "shadow_preempted"
 # A knowledge base deleted with `cascade` takes at most this many documents in
 # one request; more is refused part-way, and the next request continues.
 MAX_DOCUMENTS_PER_DELETE: Final = 500
-
-
-async def _publish(queue: IngestionQueue, job: IngestionJob) -> bool:
-    """Hand a committed generation's job to Redis. Returns whether it was queued.
-
-    A queue failure is logged and swallowed, not raised. The generation is
-    already committed as pending, which is the truth: it exists and is not yet
-    searchable. Failing the request instead would discard a document the
-    customer successfully uploaded because Redis was briefly unavailable, and
-    `IngestionRecoveryWorker` re-publishes anything committed and never queued
-    (EQ-02, EQ-03).
-    """
-    try:
-        await queue.enqueue(job)
-    except RedisError:
-        logger.warning(
-            "knowledge.enqueue_failed",
-            extra={"document_id": str(job.document_id)},
-        )
-        return False
-    return True
 
 
 class KnowledgeService:
@@ -297,9 +263,7 @@ class KnowledgeService:
     ) -> None:
         self._session = session
         self._tenant_id = tenant_id
-        # Optional so the ingestion worker, which is on the other end of this
-        # queue, can use the service without holding a handle to it.
-        self._queue = queue
+        self._registry = DocumentRegistry(session, tenant_id=tenant_id, queue=queue)
         # The space this deployment queries in, for `needs_reindex`. Optional
         # because only a reader of documents needs it.
         self._space = space
@@ -511,25 +475,23 @@ class KnowledgeService:
             # a repeat or a replacement consumes no slot (RV-10, RQ-06).
             await reserve_slot()
         try:
-            async with self._session.begin_nested():
-                document = create_document(
-                    self._session,
-                    knowledge_base_id=knowledge_base_id,
-                    title=title.strip(),
+            document = await self._registry.register(
+                Snapshot(
+                    content=upload.text,
                     content_hash=upload.digest,
-                    source=source,
+                    title=title.strip(),
                     filename=filename,
                     media_type=media_type,
                     byte_size=upload.byte_size,
-                    content=upload.text,
-                    tenant_id=self._tenant_id,
-                )
-                document.extraction_warnings = upload.warnings
-                document.source_key = key
-                document.valid_from = valid_from
-                document.valid_until = valid_until
-                document.supersedes_document_id = supersedes_document_id
-                await self._session.flush()
+                    source=source,
+                    extraction_warnings=upload.warnings,
+                ),
+                knowledge_base_id=knowledge_base_id,
+                source_key=key,
+                valid_from=valid_from,
+                valid_until=valid_until,
+                supersedes_document_id=supersedes_document_id,
+            )
         except IntegrityError as error:
             # Unreachable while every writer takes the lock above; should one
             # not, the request answers as the repeat it is, never as a 500.
@@ -549,18 +511,11 @@ class KnowledgeService:
             if decided is None:
                 raise
             return decided
-        generation = create_generation(
-            self._session,
-            document_id=document.id,
-            number=1,
-            trigger=TRIGGER_SUBMITTED,
-            tenant_id=self._tenant_id,
+        generation = await self._registry.index_first(
+            document, original_object_key=upload.original_key
         )
-        generation.original_object_key = upload.original_key
-        await self._session.flush()
         if upload.warnings:
             await record_extraction_warnings(upload.warnings)
-        await self._enqueue(document.id)
         self._audit_submitted(
             document, actor=actor, source=source, created=True, generation=generation
         )
@@ -669,7 +624,7 @@ class KnowledgeService:
         changed = self._update_metadata(
             locked, title=title, filename=filename, media_type=media_type, actor=actor
         )
-        generation = await self._request_index(
+        generation = await self._registry.request_index(
             locked, trigger=TRIGGER_RESUBMITTED, only_after_failure=True
         )
         self._audit_submitted(
@@ -772,51 +727,23 @@ class KnowledgeService:
                 },
             )
 
-        outstanding = await generation_in_flight(
-            self._session, document_id=document.id, lock=True, tenant_id=self._tenant_id
-        )
-        if outstanding is not None:
-            # Pending: it never runs. Processing: its claim token goes, so the
-            # worker holding it finds the claim gone at publish and writes
-            # nothing (the fencing every late worker already meets).
-            outstanding.state = GenerationState.FAILED
-            outstanding.claim_token = None
-            outstanding.claimed_at = None
-            outstanding.next_retry_at = None
-            outstanding.last_error_code = REPLACED_CODE
-            outstanding.error = "Replaced by a newer version before it was indexed."
-            outstanding.last_error_at = datetime.now(UTC)
-            await self._session.flush()
-            await record_replacement("cancelled")
-
-        snapshot = Snapshot(
-            content=upload.text,
-            content_hash=upload.digest,
-            title=(title or document.title).strip(),
-            filename=filename if filename is not None else document.filename,
-            media_type=media_type if media_type is not None else document.media_type,
-            byte_size=upload.byte_size,
-            source=source,
-            extraction_warnings=upload.warnings,
-            original_object_key=upload.original_key,
-        )
-        generation = create_generation(
-            self._session,
-            document_id=document.id,
-            number=await next_generation_number(
-                self._session, document_id=document.id, tenant_id=self._tenant_id
+        replacement = await self._registry.replace(
+            document,
+            Snapshot(
+                content=upload.text,
+                content_hash=upload.digest,
+                title=(title or document.title).strip(),
+                filename=filename if filename is not None else document.filename,
+                media_type=media_type if media_type is not None else document.media_type,
+                byte_size=upload.byte_size,
+                source=source,
+                extraction_warnings=upload.warnings,
+                original_object_key=upload.original_key,
             ),
-            trigger=TRIGGER_REPLACED,
-            snapshot=snapshot,
-            tenant_id=self._tenant_id,
         )
-        if document.status is not DocumentStatus.READY:
-            document.status = DocumentStatus.PENDING
-            document.error = None
-        await self._session.flush()
+        generation, cancelled = replacement.generation, replacement.cancelled
         if upload.warnings:
             await record_extraction_warnings(upload.warnings)
-        await self._enqueue(document.id)
         self._audit.record(
             AuditAction.KNOWLEDGE_DOCUMENT_REPLACED,
             actor=actor,
@@ -826,7 +753,7 @@ class KnowledgeService:
                 "knowledge_base_id": str(document.knowledge_base_id),
                 "source": str(source),
                 "generation": generation.number,
-                "cancelled": outstanding.number if outstanding is not None else None,
+                "cancelled": cancelled.number if cancelled is not None else None,
             },
         )
         logger.info(
@@ -850,16 +777,9 @@ class KnowledgeService:
         actor: User | None,
     ) -> bool:
         """Apply a changed title, filename or media type; audited. Returns whether any changed."""
-        changes: dict[str, object] = {}
-        if title is not None and title.strip() != document.title:
-            document.title = title.strip()
-            changes["title"] = True
-        if filename is not None and filename != document.filename:
-            document.filename = filename
-            changes["filename"] = True
-        if media_type is not None and media_type != document.media_type:
-            document.media_type = media_type
-            changes["media_type"] = True
+        changes = update_document_metadata(
+            document, title=title, filename=filename, media_type=media_type
+        )
         if changes:
             self._audit.record(
                 AuditAction.KNOWLEDGE_DOCUMENT_METADATA_UPDATED,
@@ -869,7 +789,7 @@ class KnowledgeService:
                 # Which fields, never their values: a title is the workspace's content.
                 meta={
                     "knowledge_base_id": str(document.knowledge_base_id),
-                    "fields": sorted(changes),
+                    "fields": changes,
                 },
             )
         return bool(changes)
@@ -1107,7 +1027,9 @@ class KnowledgeService:
         document = await lock_document(self._session, document_id, tenant_id=self._tenant_id)
         if document is None:
             document = await require_document(self._session, document_id, tenant_id=self._tenant_id)
-        generation = await self._request_index(document, trigger=trigger, only_after_failure=False)
+        generation = await self._registry.request_index(
+            document, trigger=trigger, only_after_failure=False
+        )
         self._audit.record(
             AuditAction.KNOWLEDGE_DOCUMENT_REINDEX_REQUESTED,
             actor=actor,
@@ -1121,88 +1043,6 @@ class KnowledgeService:
         )
         (view,) = await self._views([document])
         return view
-
-    async def _request_index(
-        self,
-        document: Document,
-        *,
-        trigger: str,
-        only_after_failure: bool,
-    ) -> DocumentIndexGeneration | None:
-        """The generation that will index this document next, creating it if needed.
-
-        An outstanding one is returned as it is, and re-enqueued if it is only
-        waiting - a job lost to a Redis outage is recovered here as well as by
-        the sweep, and a duplicate job costs one short claim transaction, never
-        a provider call. A document already serving, when only a failure should
-        start a new attempt, is left alone.
-        """
-        outstanding = await generation_in_flight(
-            self._session, document_id=document.id, lock=True, tenant_id=self._tenant_id
-        )
-        if outstanding is not None and outstanding.trigger == TRIGGER_SHADOW:
-            if only_after_failure:
-                return await latest_generation(
-                    self._session, document_id=document.id, tenant_id=self._tenant_id
-                )
-            # A switch's shadow holds the one in-flight slot; a person asking
-            # for a re-index of the served version comes first (RQ-25). The
-            # builder makes the shadow again once this one publishes.
-            outstanding.state = GenerationState.FAILED
-            outstanding.claim_token = None
-            outstanding.claimed_at = None
-            outstanding.next_retry_at = None
-            outstanding.last_error_code = SHADOW_PREEMPTED_CODE
-            outstanding.error = "Set aside for a re-index of the served version."
-            outstanding.last_error_at = datetime.now(UTC)
-            await self._session.flush()
-            outstanding = None
-        if outstanding is not None:
-            if outstanding.state is GenerationState.PENDING:
-                await self._enqueue(document.id)
-            return outstanding
-
-        latest = await latest_generation(
-            self._session, document_id=document.id, tenant_id=self._tenant_id
-        )
-        if only_after_failure and (latest is None or latest.state is not GenerationState.FAILED):
-            return latest
-
-        generation = create_generation(
-            self._session,
-            document_id=document.id,
-            number=await next_generation_number(
-                self._session, document_id=document.id, tenant_id=self._tenant_id
-            ),
-            trigger=trigger,
-            tenant_id=self._tenant_id,
-        )
-        if document.status is not DocumentStatus.READY:
-            document.status = DocumentStatus.PENDING
-            document.error = None
-        await self._session.flush()
-        await self._enqueue(document.id)
-        return generation
-
-    async def _enqueue(self, document_id: uuid.UUID) -> None:
-        """Ask a worker to index this document, once this transaction has committed.
-
-        Deferred, never published here (RGM-16): a job published inside the
-        transaction could be claimed before the generation it names is visible -
-        the worker then fails "not found" and retries - and a request that rolls
-        back after the publish would leave a job for a document that never
-        existed. `app.shared.database.after_commit` runs `_publish` after the commit of the
-        request (`CommittingRoute`) or of the unit of work (`Database.session`),
-        and drops it on a rollback.
-        """
-        if self._queue is None:
-            return
-        queue, tenant_id = self._queue, self._tenant_id
-
-        async def publish() -> None:
-            await _publish(queue, IngestionJob(tenant_id=tenant_id, document_id=document_id))
-
-        defer(self._session, publish)
 
     async def ingest(
         self,
@@ -1254,9 +1094,7 @@ class KnowledgeService:
             ),
             now=datetime.now(UTC),
         )
-        await clear_chunks(self._session, document_id=document.id, tenant_id=self._tenant_id)
-        await self._session.delete(document)
-        await self._session.flush()
+        await self._registry.remove(document)
         self._audit.record(
             AuditAction.KNOWLEDGE_DOCUMENT_DELETED,
             actor=actor,

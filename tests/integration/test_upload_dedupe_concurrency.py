@@ -384,7 +384,7 @@ async def uploads(indexing: Indexing, tmp_path: Path) -> AsyncIterator[Uploads]:
         service = get_knowledge_service(session, redis, workspace, settings)
         # The workspace's own queue and a temporary store, so a test counts only
         # its own jobs and originals.
-        service._queue = queues[workspace.tenant.id]
+        service._registry._queue = queues[workspace.tenant.id]
         service._storage = LocalMediaStorage(str(tmp_path))
         return service
 
