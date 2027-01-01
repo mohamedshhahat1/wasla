@@ -12,7 +12,7 @@ Tables another module may name in a read query, and never write:
 
 from __future__ import annotations
 
-from app.modules.billing.access import active_payment_methods, active_topups, find_subscription
+from app.modules.billing.access import active_topups, find_subscription
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity, needs_reduction
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
@@ -38,8 +38,8 @@ from app.modules.billing.models.billing import (
 )
 from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentStatus
 from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH, Invoice, Payment
-from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.rules.billing_calendar import current_usage_period
+from app.modules.billing.services.payment_method_service import revoke_every_method
 from app.modules.billing.services.subscription_service import (
     SubscriptionService,
     bootstrap_default_subscription,
@@ -59,7 +59,6 @@ __all__ = [
     "Invoice",
     "LimitKey",
     "Payment",
-    "PaymentMethodStatus",
     "Plan",
     "PlanCatalog",
     "PlanPrice",
@@ -70,7 +69,6 @@ __all__ = [
     "SubscriptionService",
     "SubscriptionStatus",
     "WorkspaceEntitlementService",
-    "active_payment_methods",
     "active_topups",
     "bootstrap_default_subscription",
     "channels_in_order",
@@ -78,4 +76,5 @@ __all__ = [
     "find_subscription",
     "hold_limit_lock",
     "needs_reduction",
+    "revoke_every_method",
 ]

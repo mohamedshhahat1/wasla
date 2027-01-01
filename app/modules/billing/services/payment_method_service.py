@@ -95,9 +95,7 @@ class PaymentMethodService:
         if not method.is_chargeable:
             return method
 
-        method.status = PaymentMethodStatus.REVOKED
-        method.revoked_at = moment
-        method.is_default = False
+        _revoke(method, at=moment)
         await self._session.flush()
 
         logger.info(
@@ -121,6 +119,20 @@ class PaymentMethodService:
         if method is None:
             raise NotFoundError("No such payment method.")
         return method
+
+
+def _revoke(method: PaymentMethod, *, at: datetime) -> None:
+    method.status = PaymentMethodStatus.REVOKED
+    method.revoked_at = at
+    method.is_default = False
+
+
+async def revoke_every_method(session: AsyncSession, *, tenant_id: uuid.UUID, now: datetime) -> int:
+    """Stop using every card a workspace saved. Returns how many that was."""
+    methods = await PaymentMethodRepository(session, tenant_id=tenant_id).list_active()
+    for method in methods:
+        _revoke(method, at=now)
+    return len(methods)
 
 
 async def remember_saved_method(

@@ -18,12 +18,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing.public import (
-    PaymentMethodStatus,
     SubscriptionService,
     WorkspaceEntitlementService,
-    active_payment_methods,
     bootstrap_default_subscription,
     find_subscription,
+    revoke_every_method,
 )
 from app.modules.campaigns.public import CampaignService, CampaignStopReason
 from app.modules.follow_ups.public import FollowUpService, default_settings_row
@@ -427,12 +426,7 @@ class WorkspaceLifecycle:
             summary["subscription_cancelled"] = True
             summary["subscription_status_was"] = subscription.status.value
 
-        revoked = 0
-        for method in await active_payment_methods(self._session, tenant_id=tenant.id):
-            method.status = PaymentMethodStatus.REVOKED
-            method.revoked_at = now
-            method.is_default = False
-            revoked += 1
+        revoked = await revoke_every_method(self._session, tenant_id=tenant.id, now=now)
         summary["payment_methods_revoked"] = revoked
         await self._session.flush()
 
