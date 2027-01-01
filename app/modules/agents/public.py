@@ -21,12 +21,14 @@ from app.modules.agents.access import (
     find_tool_grant,
     record_owed_turn,
     record_sentiment_reading,
+    record_tool_execution_again,
     release_turn_claim,
     sentiment_reading_for,
     settle_tool_execution,
     start_tool_execution,
     tool_grants_of,
     turn_id_for,
+    withdraw_escalation,
 )
 from app.modules.agents.models.agent import DEFAULT_MAX_OUTPUT_TOKENS, Agent, AgentStatus
 from app.modules.agents.models.agent_turn import AgentTurn, AITurnReleaseReason, TurnOutcome
@@ -45,7 +47,6 @@ from app.modules.agents.rules.number_grounding import (
     correction_instruction as number_correction_instruction,
 )
 from app.modules.agents.rules.reply import fallback_reply, prepare_channel_reply
-from app.modules.agents.rules.tool_outcome import terminal_values
 from app.modules.agents.rules.turn_trigger import TriggerNotAnswerableError
 from app.modules.agents.services.ai_turn_charge import AITurnCharge, SettleResult, record_settlement
 from app.modules.agents.services.knowledge_preview import KnowledgePreview
@@ -124,13 +125,14 @@ __all__ = [
     "record_owed_turn",
     "record_sentiment_reading",
     "record_settlement",
+    "record_tool_execution_again",
     "release_turn_claim",
     "sentiment_reading_for",
     "settle_tool_execution",
     "start_tool_execution",
     "take_lost_turns",
-    "terminal_values",
     "tool_grants_of",
     "turn_id_for",
     "validate_arguments",
+    "withdraw_escalation",
 ]

@@ -251,6 +251,25 @@ def settle_tool_execution(
     ToolExecutionRepository.settle(execution, state=state, reason=reason, now=now)
 
 
+def record_tool_execution_again(
+    session: AsyncSession,
+    execution: ToolExecution,
+    *,
+    tenant_id: uuid.UUID,
+    state: ToolExecutionState,
+    reason: ToolExecutionReason | None,
+) -> ToolExecution:
+    """Stage a settled copy of a record whose own row was rolled back."""
+    return ToolExecutionRepository(session, tenant_id=tenant_id).record_again(
+        execution, state=state, reason=reason
+    )
+
+
+def withdraw_escalation(reading: MessageSentiment) -> None:
+    """This reading asked for a person, and somebody had already taken the conversation."""
+    reading.escalated = False
+
+
 __all__ = [
     "answering_agent",
     "authorize_tool_execution",
@@ -263,10 +282,12 @@ __all__ = [
     "find_tool_grant",
     "record_owed_turn",
     "record_sentiment_reading",
+    "record_tool_execution_again",
     "release_turn_claim",
     "sentiment_reading_for",
     "settle_tool_execution",
     "start_tool_execution",
     "tool_grants_of",
     "turn_id_for",
+    "withdraw_escalation",
 ]

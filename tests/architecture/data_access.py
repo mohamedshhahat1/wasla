@@ -291,8 +291,49 @@ class _Types:
         return scope
 
 
+class _Renamed(ast.NodeTransformer):
+    """Calls things by the names they have where they are defined."""
+
+    def __init__(self, names: dict[str, str]) -> None:
+        self.names = names
+
+    def visit_Name(self, node: ast.Name) -> ast.Name:
+        return ast.Name(self.names.get(node.id, node.id), node.ctx)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> ast.AST:
+        node.name = self.names.get(node.name, node.name)
+        return self.generic_visit(node)
+
+
+def _by_their_own_names(project: Project, known: dict[str, Table]) -> Project:
+    """The same code with `import Model as Other` undone.
+
+    The types below go by class name. An alias would hide a table from them, and
+    a class that merely shares a table's name would be taken for it.
+    """
+    homes = {
+        name: file.path
+        for file in project.files.values()
+        for name in file.defined & known.keys()
+        if any(isinstance(n, ast.ClassDef) and n.name == name for n in file.tree.body)
+        and "__tablename__" in file.text
+    }
+    sources = {path: file.text for path, file in project.files.items()}
+    for path, file in project.files.items():
+        names = {
+            name: f"{name}InThisFile" for name in file.defined & homes.keys() if homes[name] != path
+        }
+        for name, entries in file.imports.items():
+            if name not in known and entries[0].symbol in known:
+                names[name] = entries[0].symbol
+        if names:
+            sources[path] = ast.unparse(_Renamed(names).visit(ast.parse(file.text)))
+    return Project.of(sources, project.ownership)
+
+
 def r7_only_the_owner_writes_a_table(project: Project) -> list[Violation]:
     known = tables(project)
+    project = _by_their_own_names(project, known)
     by_table = {table.name: table for table in known.values()}
     types = _Types(project, known)
     found: list[Violation] = []
@@ -316,6 +357,7 @@ def r7_only_the_owner_writes_a_table(project: Project) -> list[Violation]:
 def _writes(
     node: ast.AST, scope: dict[str, str | None], types: _Types, by_table: dict[str, Table]
 ) -> Iterator[tuple[Table, str]]:
+    prose = {id(n.value) for n in ast.walk(node) if isinstance(n, ast.Expr)}
     for child in ast.walk(node):
         if isinstance(child, ast.Assign | ast.AugAssign | ast.AnnAssign):
             targets = child.targets if isinstance(child, ast.Assign) else [child.target]
@@ -342,7 +384,11 @@ def _writes(
                 model = types.of(first, scope)
                 if model in types.known:
                     yield types.known[model], f"sets {types.known[model].name}.*"
-        elif isinstance(child, ast.Constant) and isinstance(child.value, str):
+        elif (
+            isinstance(child, ast.Constant)
+            and isinstance(child.value, str)
+            and id(child) not in prose
+        ):
             for verb, table_name in RAW_WRITE.findall(child.value):
                 if table_name in by_table:
                     yield by_table[table_name], f"raw {verb} {table_name}"

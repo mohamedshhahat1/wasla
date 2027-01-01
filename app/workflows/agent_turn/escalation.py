@@ -29,6 +29,7 @@ from app.modules.agents.public import (
     SentimentReading,
     record_sentiment_reading,
     sentiment_reading_for,
+    withdraw_escalation,
 )
 from app.modules.analytics.public import AnalyticsRecorder, AnalyticsSource
 from app.modules.conversations.public import (
@@ -346,7 +347,7 @@ class SentimentService:
             if not transition.changed:
                 escalated = False
                 superseded = True
-                stored.escalated = False
+                withdraw_escalation(stored)
         self._apply(conversation, reading)
 
         logger.info(

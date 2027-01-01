@@ -47,9 +47,9 @@ from app.modules.agents.public import (
     find_tool_grant,
     meta_for,
     number_correction_instruction,
+    record_tool_execution_again,
     settle_tool_execution,
     start_tool_execution,
-    terminal_values,
     tool_grants_of,
     validate_arguments,
 )
@@ -1655,24 +1655,8 @@ class AgentOrchestrator:
             return
         try:
             async with self._unit_of_work() as clean:
-                clean.add(
-                    ToolExecutionRecord(
-                        id=record.id,
-                        tenant_id=self._tenant_id,
-                        agent_turn_id=record.agent_turn_id,
-                        trigger_message_id=record.trigger_message_id,
-                        agent_id=record.agent_id,
-                        conversation_id=record.conversation_id,
-                        tool_name=record.tool_name,
-                        provider_call_id=record.provider_call_id,
-                        round_number=record.round_number,
-                        call_ordinal=record.call_ordinal,
-                        requested_at=record.requested_at,
-                        authorized_at=record.authorized_at,
-                        started_at=record.started_at,
-                        argument_fields=record.argument_fields,
-                        **terminal_values(state=state, reason=reason),
-                    )
+                record_tool_execution_again(
+                    clean, record, tenant_id=self._tenant_id, state=state, reason=reason
                 )
         except Exception as error:
             logger.warning(

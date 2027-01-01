@@ -26,6 +26,7 @@ from app.modules.agents.models.tool_execution import (
     ToolExecutionReason,
     ToolExecutionState,
 )
+from app.modules.agents.rules.tool_outcome import terminal_values
 from app.shared.database.repository import TenantScopedRepository
 
 
@@ -105,6 +106,37 @@ class ToolExecutionRepository(TenantScopedRepository[ToolExecution]):
         execution.state = state
         execution.reason_code = reason
         execution.finished_at = now or datetime.now(UTC)
+
+    def record_again(
+        self,
+        execution: ToolExecution,
+        *,
+        state: ToolExecutionState,
+        reason: ToolExecutionReason | None,
+    ) -> ToolExecution:
+        """Stage a settled copy of a record whose own row was rolled back.
+
+        The same id, so it stays the one record of the call it describes.
+        """
+        copy = ToolExecution(
+            id=execution.id,
+            tenant_id=self._tenant_id,
+            agent_turn_id=execution.agent_turn_id,
+            trigger_message_id=execution.trigger_message_id,
+            agent_id=execution.agent_id,
+            conversation_id=execution.conversation_id,
+            tool_name=execution.tool_name,
+            provider_call_id=execution.provider_call_id,
+            round_number=execution.round_number,
+            call_ordinal=execution.call_ordinal,
+            requested_at=execution.requested_at,
+            authorized_at=execution.authorized_at,
+            started_at=execution.started_at,
+            argument_fields=execution.argument_fields,
+            **terminal_values(state=state, reason=reason),
+        )
+        self._session.add(copy)
+        return copy
 
     async def list_for_turn(self, agent_turn_id: uuid.UUID) -> Sequence[ToolExecution]:
         """Every call of one turn, in the order the provider asked for them."""

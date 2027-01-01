@@ -300,6 +300,24 @@ def test_a_write_to_someone_elses_table(body: str, action: str) -> None:
     assert _found(rule, owner, source, **repository) == []
 
 
+def test_a_write_is_seen_by_what_the_class_is_not_what_the_file_calls_it() -> None:
+    rule = data_access.r7_only_the_owner_writes_a_table
+    imported = f"from {CONTACTS}.models.contact import Contact as Person\n"
+    for body in ("    return Person(name='x')\n", "    person.name = 'x'\n"):
+        source = f"{imported}def f(person: Person):\n{body}"
+        [found] = _found(rule, CAMPAIGNS, source)
+        assert "campaigns -> contacts" in found
+    same_name = "class Contact:\n    name: str\ndef f():\n    return Contact()\n"
+    assert _found(rule, CAMPAIGNS, same_name) == []
+
+
+def test_sql_in_a_docstring_is_not_a_write() -> None:
+    rule = data_access.r7_only_the_owner_writes_a_table
+    source = "def f():\n    {}\n    return 1\n"
+    assert _found(rule, CAMPAIGNS, source.format("'DELETE FROM contacts'")) == []
+    assert len(_found(rule, CAMPAIGNS, source.format("run('DELETE FROM contacts')"))) == 1
+
+
 def test_reading_a_column_is_not_a_write() -> None:
     source = (
         f"from {CONTACTS}.models.contact import Contact\n"
