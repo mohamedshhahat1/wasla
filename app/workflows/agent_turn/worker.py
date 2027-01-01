@@ -89,7 +89,7 @@ from app.modules.conversations.public import (
     record_disclosure,
     require_conversation,
 )
-from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
+from app.modules.knowledge.public import KnowledgeSettingsService
 from app.modules.rag.public import (
     EMBEDDING_DIMENSIONS,
     LlmReranker,

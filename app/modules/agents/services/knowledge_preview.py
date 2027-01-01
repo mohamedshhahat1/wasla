@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.repositories.agent_repository import AgentRepository, AgentToolRepository
 from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
-from app.modules.knowledge.services.knowledge_settings_service import KnowledgeSettingsService
+from app.modules.knowledge.public import KnowledgeSettingsService
 from app.modules.rag.public import (
     EMBEDDING_DIMENSIONS,
     LlmReranker,
