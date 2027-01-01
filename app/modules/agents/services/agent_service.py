@@ -31,8 +31,7 @@ from app.modules.agents.repositories.agent_repository import (
 )
 from app.modules.agents.tool_catalogue import ToolRegistry
 from app.modules.agents.tool_names import SEARCH_KNOWLEDGE_TOOL
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.conversations.models.mood import SentimentLabel
 from app.modules.identity.models.user import User
 from app.modules.knowledge.access import find_knowledge_base

@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditLog
+from app.modules.audit.public import AuditLog
 from app.modules.billing.access import active_topups, find_subscription
 from app.modules.billing.dependencies import get_topup_admin
 from app.modules.billing.entitlements.entitlement_service import EntitlementService

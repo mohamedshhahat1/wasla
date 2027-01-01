@@ -39,8 +39,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.identity.repositories.user_repository import UserRepository

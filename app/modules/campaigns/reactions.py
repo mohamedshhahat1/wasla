@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditActorKind
+from app.modules.audit.public import AuditActorKind
 from app.modules.campaigns.models.campaign import (
     Campaign,
     CampaignStatus,

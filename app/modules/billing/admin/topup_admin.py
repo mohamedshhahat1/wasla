@@ -35,7 +35,7 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
+from app.modules.audit.public import AuditAction
 from app.modules.billing import ports
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock

@@ -70,8 +70,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.rag.embeddings.contextual_embedding import embedding_input
 from app.modules.rag.embeddings.embedding_spaces import SpaceClients
 from app.modules.rag.ingestion import chunking

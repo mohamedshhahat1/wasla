@@ -34,7 +34,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
+from app.modules.audit.public import AuditAction
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.admin.billing_operations import PlatformBillingOperations
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers

@@ -19,8 +19,7 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.identity.models.user import User
 from app.shared.observability.logging import request_id_var
 

@@ -29,7 +29,7 @@ from typing import Any, Final
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (

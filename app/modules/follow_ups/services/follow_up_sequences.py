@@ -35,8 +35,7 @@ from typing import Final, Literal
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.channels.gateway.registry import (
     ChannelRegistry,
     ChannelUnavailableError,

@@ -44,8 +44,7 @@ from redis.exceptions import RedisError
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.rag.ingestion.generation_terms import TRIGGER_SHADOW
 from app.modules.rag.ingestion.queue import IngestionJob, IngestionQueue
 from app.modules.rag.models import (

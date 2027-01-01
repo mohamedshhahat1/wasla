@@ -20,8 +20,7 @@ from datetime import datetime
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.contacts import ports
 from app.modules.contacts.models.consent import (
     ConsentAction,

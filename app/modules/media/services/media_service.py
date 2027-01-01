@@ -58,8 +58,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import LimitKey
 from app.modules.channels.contracts import MediaLocatorKind

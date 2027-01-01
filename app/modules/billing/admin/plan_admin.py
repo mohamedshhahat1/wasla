@@ -40,7 +40,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
+from app.modules.audit.public import AuditAction
 from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.entitlements.entitlement_terms import (
     ordered,

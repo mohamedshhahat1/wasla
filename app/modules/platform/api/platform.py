@@ -50,7 +50,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.modules.audit.dependencies import PlatformAccessAuditDep, PlatformAuditLogRepositoryDep
-from app.modules.audit.models import AuditAction
+from app.modules.audit.public import AuditAction
 from app.modules.audit.schemas import AuditEntryRead
 from app.modules.billing.dependencies import PlatformInvoiceServiceDep
 from app.modules.billing.schemas.invoice import (

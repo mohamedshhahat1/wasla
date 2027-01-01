@@ -16,7 +16,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Final
 
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditLog
 
 
 class ActivityKind(StrEnum):

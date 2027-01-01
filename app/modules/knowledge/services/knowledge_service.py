@@ -39,8 +39,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditTrail
 from app.modules.billing.entitlements.entitlement_service import hold_limit_lock
 from app.modules.billing.models.billing import LimitKey
 from app.modules.identity.models.user import User

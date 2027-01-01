@@ -31,8 +31,7 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing import ports
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.models.billing import LimitKey, Subscription

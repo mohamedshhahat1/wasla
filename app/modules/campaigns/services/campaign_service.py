@@ -40,9 +40,13 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app.modules.audit.access import campaign_activity
-from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import (
+    AuditAction,
+    AuditActorKind,
+    AuditLog,
+    AuditTrail,
+    campaign_activity,
+)
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
     EntitlementService,

@@ -40,8 +40,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing.models.billing_incident import BillingIncidentKind
 from app.modules.billing.models.invoice import Payment
 from app.modules.billing.providers.base import ProviderError

@@ -35,8 +35,7 @@ from typing import Final, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing import ports
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
 from app.modules.billing.entitlements.channel_fit import needs_reduction

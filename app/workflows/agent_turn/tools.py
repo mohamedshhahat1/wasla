@@ -46,8 +46,7 @@ from app.modules.agents.tool_names import (
     SEARCH_KNOWLEDGE_TOOL,
 )
 from app.modules.analytics.public import AnalyticsSource
-from app.modules.audit.models import AuditAction, AuditActorKind
-from app.modules.audit.recorder import AuditTrail
+from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.follow_ups.models.follow_up import MAX_BODY_LENGTH, MAX_REASON_LENGTH
