@@ -118,8 +118,8 @@ from app.modules.follow_ups.services.follow_up_writer import (
     StepRequest,
     step_instructions,
 )
+from app.modules.leads.access import find_lead
 from app.modules.leads.models import ActorKind
-from app.modules.leads.repository import LeadRepository
 from app.modules.media.library.template_headers import TemplateHeaderMediaService
 from app.modules.usage.models import UsageEventType
 from app.modules.usage.service import UsageRecorder
@@ -239,7 +239,6 @@ class FollowUpService:
         # (OMNI-008), not a WhatsApp window written into this service.
         self._channels = channels or default_registry()
         self._follow_ups = FollowUpRepository(session, tenant_id=tenant_id)
-        self._leads = LeadRepository(session, tenant_id=tenant_id)
 
     # ------------------------------------------------------------------ reads
 
@@ -426,7 +425,7 @@ class FollowUpService:
         one customer filed against another's opportunity is a record that
         misleads everybody who reads the pipeline.
         """
-        lead = await self._leads.get_by_id(lead_id)
+        lead = await find_lead(self._session, lead_id, tenant_id=self._tenant_id)
         if lead is None:
             raise NotFoundError()
         if lead.contact_id != contact_id:

@@ -141,9 +141,7 @@
   "app/modules/workspaces/rate_limits.py | workspaces -> workspaces | app.modules.workspaces.dependencies:WorkspaceMembershipDep": 1
  },
  "R5": {},
- "R6": {
-  "app/modules/follow_ups/services/follow_up_service.py | follow_ups -> leads | app.modules.leads.repository:LeadRepository": 1
- },
+ "R6": {},
  "R7": {
   "app/modules/agents/services/ai_turn_charge.py::AITurnCharge._record_charge | agents -> usage | inserts usage_events": 1,
   "app/modules/campaigns/services/campaign_service.py::CampaignService._forget_header_upload | campaigns -> media | deletes template_header_uploads": 1,
