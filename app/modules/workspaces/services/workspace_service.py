@@ -49,8 +49,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.access import find_user
 from app.modules.identity.models.user import User
-from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
@@ -127,7 +127,6 @@ class WorkspaceService:
         self._session = session
         self._settings = settings if settings is not None else get_settings()
         self._tenants = TenantRepository(session)
-        self._users = UserRepository(session)
         self._memberships = UserMembershipRepository(session)
 
     # ------------------------------------------------------------- creation
@@ -297,7 +296,7 @@ class WorkspaceService:
                 error_code=OWNERSHIP_TRANSFER_INVALID,
             )
 
-        target_user = await self._users.get_by_id(target_user_id)
+        target_user = await find_user(self._session, target_user_id)
         if target_user is None or not target_user.is_active:
             # A disabled account cannot be handed a workspace: it would satisfy
             # the "has an owner" invariant while being unable to act on it,
@@ -398,7 +397,7 @@ class WorkspaceService:
                 error_code=WORKSPACE_OWNER_REQUIRED,
             )
 
-        target = await self._users.get_by_id(user_id)
+        target = await find_user(self._session, user_id)
         if target is None or not target.is_active:
             raise ConflictError(
                 "That account cannot take ownership.",

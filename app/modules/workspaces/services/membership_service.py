@@ -31,8 +31,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.access import find_user, users_by_id
 from app.modules.identity.models.user import User
-from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.workspaces import ports
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
 from app.modules.workspaces.models.membership import Membership
@@ -85,7 +85,6 @@ class MembershipService:
         self._session = session
         self._tenant_id = tenant_id
         self._memberships = MembershipRepository(session, tenant_id=tenant_id)
-        self._users = UserRepository(session)
         self._tenants = TenantRepository(session)
         self._audit = AuditTrail(session, tenant_id=tenant_id)
 
@@ -99,7 +98,7 @@ class MembershipService:
         memberships = await self._memberships.list_members(include_revoked=include_revoked)
         # Two statements whatever the roster's size: the memberships, then
         # their people by id. It was one query per member (DB-014).
-        users = await self._users.get_many([membership.user_id for membership in memberships])
+        users = await users_by_id(self._session, [membership.user_id for membership in memberships])
         return [
             MemberView(membership=membership, user=users[membership.user_id])
             for membership in memberships
@@ -189,7 +188,7 @@ class MembershipService:
             actor=actor,
         )
 
-        target = await self._users.get_by_id(user_id)
+        target = await find_user(self._session, user_id)
         self._audit.record(
             AuditAction.MEMBER_LEFT if removing_self else AuditAction.MEMBER_REMOVED,
             actor=actor,
@@ -249,7 +248,7 @@ class MembershipService:
         membership.revoked_by_id = None
         await self._session.flush()
 
-        target = await self._users.get_by_id(user_id)
+        target = await find_user(self._session, user_id)
         self._audit.record(
             AuditAction.MEMBER_REINSTATED,
             actor=actor,
@@ -339,7 +338,7 @@ class MembershipService:
         membership.role = role
         await self._session.flush()
 
-        target = await self._users.get_by_id(user_id)
+        target = await find_user(self._session, user_id)
         self._audit.record(
             AuditAction.MEMBER_ROLE_CHANGED,
             actor=actor,

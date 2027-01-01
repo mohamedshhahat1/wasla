@@ -11,8 +11,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
+from app.modules.identity.access import (
+    create_user,
+    find_user_by_email,
+    find_user_by_email_including_deleted,
+    users_by_id,
+)
 from app.modules.identity.models.user import User
-from app.modules.identity.repositories.user_repository import UserRepository
 from app.modules.notifications.services.email_outbox import EmailOutbox
 from app.modules.notifications.services.email_templates import EmailTemplate
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
@@ -87,7 +92,6 @@ class InvitationService:
         # Defaulted rather than required so existing construction sites keep
         # working; the request-scoped provider passes the real settings in.
         self._settings = settings if settings is not None else get_settings()
-        self._users = UserRepository(session)
         self._tenants = TenantRepository(session)
         self._tokens = InvitationTokenRepository(session)
         self._outbox = EmailOutbox(session, self._settings)
@@ -113,7 +117,7 @@ class InvitationService:
             # administrator could mint themselves a peer with full authority.
             raise PermissionDeniedError("Only a workspace owner can invite another owner.")
 
-        existing = await self._users.get_by_email(email)
+        existing = await find_user_by_email(self._session, email)
         if existing is not None:
             memberships = MembershipRepository(self._session, tenant_id=tenant_id)
             if await memberships.get_for_user(existing.id) is not None:
@@ -193,7 +197,7 @@ class InvitationService:
         condition: somebody who sent an invitation and later left still sent it.
         """
         ids = {invitation.invited_by_id for invitation in invitations}
-        return await self._users.get_many([user_id for user_id in ids if user_id is not None])
+        return await users_by_id(self._session, [user_id for user_id in ids if user_id is not None])
 
     async def revoke(
         self,
@@ -283,7 +287,7 @@ class InvitationService:
 
         # Read tombstones explicitly so an invitation can never create a new
         # identity over a deleted account's retained email.
-        user = await self._users.get_by_email_including_deleted(invitation.email)
+        user = await find_user_by_email_including_deleted(self._session, invitation.email)
         if user is not None and user.deleted_at is not None:
             observe_auth_event(
                 event="invitation_accept",
@@ -311,7 +315,8 @@ class InvitationService:
         if user is None:
             # The only branch that may set a password, because it is the only
             # branch that creates the account it sets one on.
-            user = await self._users.create(
+            user = await create_user(
+                self._session,
                 email=invitation.email,
                 full_name=full_name,
                 hashed_password=hash_password(password or ""),
