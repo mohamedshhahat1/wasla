@@ -38,7 +38,7 @@ from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.public import build_http_client
 from app.modules.conversations.public import MessagingService
 from app.modules.follow_ups.repository import DEFAULT_CLAIM_LIMIT, DueFollowUpClaim
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
+from app.modules.follow_ups.services.follow_up_sending import FollowUpSending
 from app.modules.follow_ups.services.follow_up_writer import (
     ModelStepWriter,
     StepAnswer,
@@ -231,7 +231,7 @@ class FollowUpWorker:
 
             # Scoped to the row's own workspace, never to an ambient one: the
             # sweep crosses tenants and the service must not.
-            service = FollowUpService(
+            service = FollowUpSending(
                 session=session,
                 tenant_id=tenant_id,
                 settings=self._settings,
@@ -272,8 +272,8 @@ class FollowUpWorker:
         )
         return True
 
-    def _service(self, session: AsyncSession, tenant_id: uuid.UUID) -> FollowUpService:
-        return FollowUpService(
+    def _service(self, session: AsyncSession, tenant_id: uuid.UUID) -> FollowUpSending:
+        return FollowUpSending(
             session=session,
             tenant_id=tenant_id,
             settings=self._settings,

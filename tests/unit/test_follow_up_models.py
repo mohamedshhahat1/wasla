@@ -13,13 +13,13 @@ from app.modules.follow_ups.models.follow_up import (
     FollowUpStatus,
 )
 from app.modules.follow_ups.schemas import FollowUpCreateRequest
-from app.modules.follow_ups.services.follow_up_service import (
+from app.modules.follow_ups.services.follow_up_scheduling import (
     MAX_DELAY,
     MIN_DELAY,
-    _backoff,
     _validated_body,
     _validated_template,
 )
+from app.modules.follow_ups.services.follow_up_sending import _backoff
 from app.shared.exceptions import ValidationError
 
 

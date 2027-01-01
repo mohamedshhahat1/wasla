@@ -36,10 +36,10 @@ from app.modules.conversations.models.conversation import (
     ConversationStatus,
 )
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantStatus
 from app.modules.workspaces.models.tenant import Tenant
+from tests.follow_ups import FollowUpService
 from tests.integration.test_follow_up_revalidation import CountingMessaging
 from tests.workspace_timezone import TEST_TIMEZONE
 

@@ -52,7 +52,7 @@ from app.modules.follow_ups.public import (
     MAX_FOLLOW_UP_DELAY,
     MAX_REASON_LENGTH,
     MIN_FOLLOW_UP_DELAY,
-    FollowUpService,
+    FollowUpScheduling,
 )
 from app.modules.leads.public import (
     LEAD_MAX_BUDGET,
@@ -525,7 +525,7 @@ async def _schedule_follow_up(context: ToolContext, arguments: dict[str, Any]) -
     message = str(arguments["message"]).strip()
     reason = _optional_text(arguments.get("reason"))
 
-    service = FollowUpService(session=context.session, tenant_id=context.tenant_id)
+    service = FollowUpScheduling(session=context.session, tenant_id=context.tenant_id)
     try:
         follow_up = await service.schedule(
             conversation_id=context.conversation_id,

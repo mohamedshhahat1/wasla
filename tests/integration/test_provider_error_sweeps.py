@@ -37,8 +37,8 @@ from app.modules.conversations.models.conversation import Message, MessageDelive
 from app.modules.conversations.services import messaging_service as messaging_module
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.shared.config.settings import Settings
+from tests.follow_ups import FollowUpService
 from tests.integration.test_omnichannel_operations import (
     _campaign,
     _customer,

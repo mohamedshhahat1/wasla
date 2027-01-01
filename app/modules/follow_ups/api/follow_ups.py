@@ -21,7 +21,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.modules.follow_ups.dependencies import FollowUpServiceDep
+from app.modules.follow_ups.dependencies import FollowUpCancellingDep, FollowUpSchedulingDep
 from app.modules.follow_ups.models.follow_up import FollowUpStatus
 from app.modules.follow_ups.schemas import (
     FollowUpCancelRequest,
@@ -42,7 +42,7 @@ CursorQuery = Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)]
 @router.get("", response_model=CursorPage[FollowUpRead])
 async def list_follow_ups(
     workspace: ActiveWorkspaceDep,
-    follow_ups: FollowUpServiceDep,
+    follow_ups: FollowUpSchedulingDep,
     limit: LimitQuery = 50,
     cursor: CursorQuery = None,
     status_filter: Annotated[list[FollowUpStatus] | None, Query(alias="status")] = None,
@@ -70,7 +70,7 @@ async def list_follow_ups(
 async def schedule_follow_up(
     payload: FollowUpCreateRequest,
     workspace: ActiveWorkspaceDep,
-    follow_ups: FollowUpServiceDep,
+    follow_ups: FollowUpSchedulingDep,
 ) -> FollowUpRead:
     """Schedule a follow-up, or replace the one already waiting.
 
@@ -108,7 +108,7 @@ async def schedule_follow_up(
 async def get_follow_up(
     follow_up_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
-    follow_ups: FollowUpServiceDep,
+    follow_ups: FollowUpSchedulingDep,
 ) -> FollowUpRead:
     return FollowUpRead.from_model(
         await follow_ups.get(follow_up_id), timezone=workspace.tenant.timezone
@@ -120,7 +120,7 @@ async def cancel_follow_up(
     follow_up_id: uuid.UUID,
     payload: FollowUpCancelRequest,
     workspace: ActiveWorkspaceDep,
-    follow_ups: FollowUpServiceDep,
+    follow_ups: FollowUpCancellingDep,
 ) -> FollowUpRead:
     """Cancel a scheduled follow-up, if it can still be stopped.
 

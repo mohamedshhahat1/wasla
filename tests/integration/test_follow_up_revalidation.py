@@ -54,7 +54,6 @@ from app.modules.conversations.models.conversation import (
 )
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.identity.models.user import User
 from app.modules.leads.models import ActorKind
@@ -63,6 +62,7 @@ from app.modules.workspaces.models.membership import Membership
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from tests.consent import seed_opt_out
+from tests.follow_ups import FollowUpService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

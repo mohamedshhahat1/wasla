@@ -21,7 +21,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from app.db.models import Membership, Tenant, TenantRole, TenantStatus, User
-from app.modules.follow_ups.dependencies import get_follow_up_service
+from app.modules.follow_ups.dependencies import get_follow_up_cancelling, get_follow_up_scheduling
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.dependencies import ActiveWorkspace, get_active_workspace
@@ -130,7 +130,8 @@ def _workspace(role: TenantRole) -> ActiveWorkspace:
 @pytest.fixture
 def follow_ups(app: FastAPI) -> StubFollowUps:
     stub = StubFollowUps()
-    app.dependency_overrides[get_follow_up_service] = lambda: stub
+    app.dependency_overrides[get_follow_up_scheduling] = lambda: stub
+    app.dependency_overrides[get_follow_up_cancelling] = lambda: stub
     return stub
 
 

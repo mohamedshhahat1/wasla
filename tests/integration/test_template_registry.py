@@ -29,10 +29,10 @@ from app.modules.conversations.models.conversation import (
     ConversationStatus,
 )
 from app.modules.follow_ups.models.follow_up import FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
 from app.shared.exceptions import TenantIsolationError, ValidationError
+from tests.follow_ups import FollowUpService
 from tests.workspace_timezone import TEST_TIMEZONE
 
 pytestmark = pytest.mark.integration

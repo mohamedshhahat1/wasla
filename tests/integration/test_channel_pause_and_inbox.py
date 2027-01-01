@@ -45,7 +45,6 @@ from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.workspaces.models.enums import TenantStatus
 from app.shared.channel import Channel
 from app.shared.config.settings import Settings
@@ -57,6 +56,7 @@ from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionS
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.conftest import AllowingEntitlements, FakeDependency
+from tests.follow_ups import FollowUpService
 from tests.integration.test_omnichannel_operations import (  # noqa: F401 - `meta` is a fixture
     Meta,
     _campaign,

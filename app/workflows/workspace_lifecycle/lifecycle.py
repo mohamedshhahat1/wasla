@@ -25,7 +25,7 @@ from app.modules.billing.public import (
     revoke_every_method,
 )
 from app.modules.campaigns.public import CampaignService, CampaignStopReason
-from app.modules.follow_ups.public import FollowUpService, default_settings_row
+from app.modules.follow_ups.public import FollowUpCancelling, default_settings_row
 from app.modules.identity.public import User
 from app.modules.workspaces.public import (
     WORKSPACE_DELETED,
@@ -536,7 +536,7 @@ class WorkspaceLifecycle:
         The first of two guards (PD-TOOLS-06). A follow-up an agent scheduled is
         a WhatsApp message to a real customer, waiting on a timer, and a
         workspace the platform has stopped serving must not send one. Cancelling
-        here is what stops the rows waiting; `FollowUpService.dispatch` re-reads
+        here is what stops the rows waiting; `FollowUpSending.dispatch` re-reads
         the workspace immediately before every send and is the authoritative
         guard, because a transition landing after the sweep has claimed a row
         cannot be seen by this one.
@@ -547,7 +547,7 @@ class WorkspaceLifecycle:
         await CampaignService(session=self._session, tenant_id=tenant_id).pause_unserved_campaigns(
             reason=campaign_reason, actor=actor, actor_kind=actor_kind
         )
-        cancelled = await FollowUpService(
+        cancelled = await FollowUpCancelling(
             session=self._session,
             tenant_id=tenant_id,
         ).cancel_agent_follow_ups(reason=reason)

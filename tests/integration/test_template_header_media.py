@@ -26,7 +26,6 @@ from app.modules.channels.models.whatsapp_template import WhatsAppTemplate
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.enums import TenantRole
@@ -36,6 +35,7 @@ from app.shared.http.dependencies import get_settings_from_state
 from app.shared.http.providers import get_media_storage
 from app.shared.storage.storage import LocalMediaStorage, MediaStorage
 from tests.conftest import FakeDependency
+from tests.follow_ups import FollowUpService
 from tests.integration.campaign_harness import (
     PLATFORM_TOKEN,
     FakeMeta,

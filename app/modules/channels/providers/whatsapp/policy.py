@@ -2,7 +2,7 @@
 
 Every value here used to be a constant in a shared service - the 24-hour window
 in `MessagingService`, the 4,096-character body in its request schema, the
-template escape in `FollowUpService`, "You are replying over WhatsApp" in the
+template escape in `FollowUpSending`, "You are replying over WhatsApp" in the
 agent prompt. They are WhatsApp's, and now they are only WhatsApp's: a
 conversation on any other channel is answered by that channel's policy, and a
 channel without one is refused (`ChannelUnavailableError`) rather than handed

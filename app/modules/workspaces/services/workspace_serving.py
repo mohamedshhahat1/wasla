@@ -5,7 +5,7 @@ message to a real customer that nobody is watching leave. The platform stops
 serving a workspace by suspending it or by its owner deleting it, and from that
 moment nothing automated may go out on its behalf (TOOL-04, PD-TOOLS-06, CMP-02).
 
-The predicate used to live inside `FollowUpService`, which is why campaigns
+The predicate used to live inside `FollowUpSending`, which is why campaigns
 never asked it: a suspended or soft-deleted workspace went on broadcasting
 (CAMPAIGNS_OUTBOUND_MESSAGING_AUDIT.md, CMP-02). It lives here so both senders
 ask the same question and cannot drift into two definitions of "served".
@@ -62,7 +62,7 @@ async def workspace_is_served(session: AsyncSession, tenant_id: uuid.UUID) -> bo
     """Whether this workspace is still one Wasla sends for.
 
     Suspension and soft deletion both stop service. The one predicate
-    follow-ups (`FollowUpService.dispatch`) and campaigns
+    follow-ups (`FollowUpSending.dispatch`) and campaigns
     (`CampaignService.dispatch_batch`) are gated on.
     """
     return await workspace_serving(session, tenant_id) is WorkspaceServing.SERVED

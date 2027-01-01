@@ -525,7 +525,7 @@ class InboxService:
         # the ordinary way a person uses follow-ups on a conversation they own
         # (PD-CRM-1).
         #
-        # The first of two guards. `FollowUpService.dispatch` checks the mode
+        # The first of two guards. `FollowUpSending.dispatch` checks the mode
         # again before it sends an agent's nudge, because a handover landing
         # after the sweep has claimed the row cannot be cancelled by this one.
         # The workspace's automatic reminders stop with the AI (FUS-06).

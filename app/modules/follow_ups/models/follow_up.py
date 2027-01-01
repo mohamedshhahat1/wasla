@@ -46,6 +46,23 @@ MAX_ATTEMPTS: Final = 3
 MAX_BODY_LENGTH: Final = 4096
 MAX_REASON_LENGTH: Final = 300
 
+#: The `error_code` of a cancel or reschedule that reached a follow-up whose
+#: send has already been committed. The message may be on the customer's phone,
+#: so neither can be honoured - and neither may be reported as done (CRM-10).
+DISPATCH_IN_PROGRESS: Final = "dispatch_in_progress"
+
+#: `cancelled_reason` for the reminders of a colleague removed from the
+#: workspace (PD-CRM-8).
+MEMBER_REVOKED_REASON: Final = "member_revoked"
+
+
+def bounded_reason(value: str | None) -> str | None:
+    """A reason as its column holds it: trimmed, bounded, or nothing."""
+    if value is None:
+        return None
+    text = value.strip()
+    return text[:MAX_REASON_LENGTH] if text else None
+
 
 class FollowUpStatus(StrEnum):
     """Where a scheduled nudge ended up.
@@ -332,3 +349,8 @@ class FollowUp(Base, UUIDPrimaryKeyMixin, TenantScopedMixin, TimestampMixin):
     @property
     def is_exhausted(self) -> bool:
         return self.attempts >= MAX_ATTEMPTS
+
+    def release_claim(self) -> None:
+        """Take the sweep's claim off this row, so no worker holding it can send."""
+        self.claim_token = None
+        self.claimed_until = None

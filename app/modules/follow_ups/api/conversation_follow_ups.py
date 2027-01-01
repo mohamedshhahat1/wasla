@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.modules.conversations.dependencies import InboxServiceDep
-from app.modules.follow_ups.dependencies import FollowUpServiceDep
+from app.modules.follow_ups.dependencies import FollowUpSchedulingDep
 from app.modules.follow_ups.schemas import FollowUpHistoryRead, FollowUpStateRead
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep
@@ -32,7 +32,7 @@ async def list_conversation_follow_ups(
     conversation_id: uuid.UUID,
     workspace: ActiveWorkspaceDep,
     inbox: InboxServiceDep,
-    follow_ups: FollowUpServiceDep,
+    follow_ups: FollowUpSchedulingDep,
     limit: LimitQuery = 50,
     cursor: CursorQuery = None,
 ) -> CursorPage[FollowUpHistoryRead]:

@@ -1,6 +1,6 @@
 """Downloading, storing and reading what customers attach.
 
-The shape mirrors `FollowUpService`: a service that a worker drives, holding the
+The shape mirrors `FollowUpSending`: a service that a worker drives, holding the
 decisions, with the network clients injected so every branch is testable without
 a provider.
 

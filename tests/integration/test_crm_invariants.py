@@ -23,12 +23,12 @@ from sqlalchemy import func, select
 from app.modules.analytics.models import AnalyticsEvent, AnalyticsEventType, AnalyticsSource
 from app.modules.conversations.services.inbox_service import InboxService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind, Lead, LeadStatus
 from app.modules.leads.service import ExtractedLead, LeadService, LeadUpdate
 from app.modules.workspaces.models.enums import TenantRole
 from app.modules.workspaces.services.membership_service import MembershipService
 from app.shared.exceptions import ConflictError, ValidationError
+from tests.follow_ups import FollowUpService
 from tests.integration.crm_harness import CrmWorld, World
 from tests.integration.crm_invariants import sweep
 from tests.integration.test_crm_follow_up_claims import GatedMessaging, _claim, _due, _worker

@@ -1,17 +1,4 @@
-"""Scheduling, cancelling and sending follow-ups.
-
-A follow-up is a promise to say something later unless the customer speaks
-first. Three rules make that safe to automate, and they are what this module is
-for.
-
-**One pending nudge per conversation.** Scheduling again while one waits
-reschedules it. An agent that decides to follow up on every turn would otherwise
-queue five messages at one person, and each of those is a real notification on a
-real phone.
-
-**A reply cancels it.** The nudge exists because the customer went quiet; the
-moment they answer, its reason is gone. Cancellation runs on the inbound path,
-before anything else has a chance to send it.
+"""Sending the follow-ups that came due, or recording why they were not sent.
 
 **Sending obeys WhatsApp's rules or does not happen.** Inside the 24-hour
 service window, free text. Outside it, an approved template or nothing at all.
@@ -52,10 +39,8 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Final
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.public import answering_agent, build_window
@@ -64,9 +49,7 @@ from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.channels.gateway.outcomes import ProviderConnectionRefusedError
 from app.modules.channels.gateway.policy import (
     FollowUpAction,
-    OutOfWindow,
     PolicyRefusalError,
-    require_sendable_text,
     text_length,
 )
 from app.modules.channels.gateway.registry import (
@@ -79,8 +62,6 @@ from app.modules.channels.gateway.registry import (
 from app.modules.channels.gateway.throughput import ConnectionThrottledError
 from app.modules.channels.public import (
     PortfolioLimitReachedError,
-    find_template_by_name,
-    refusal_reason_for,
 )
 from app.modules.contacts.public import accepts_marketing
 from app.modules.conversations.public import (
@@ -91,13 +72,10 @@ from app.modules.conversations.public import (
     MessagingService,
     conversation_messages,
     lock_conversation,
-    require_conversation,
 )
 from app.modules.follow_ups.models.follow_up import (
-    MAX_ATTEMPTS,
-    MAX_BODY_LENGTH,
     MAX_DEFERRALS,
-    MAX_REASON_LENGTH,
+    MEMBER_REVOKED_REASON,
     FollowUp,
     FollowUpDeferReason,
     FollowUpStatus,
@@ -108,14 +86,14 @@ from app.modules.follow_ups.models.follow_up_sequence import (
     end_reason_for,
 )
 from app.modules.follow_ups.repository import FollowUpRepository
+from app.modules.follow_ups.services.follow_up_message_checks import header_media, template_refusal
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
 from app.modules.follow_ups.services.follow_up_writer import (
     StepAnswer,
     StepRequest,
     step_instructions,
 )
-from app.modules.leads.public import ActorKind, find_lead
-from app.modules.media.public import TemplateHeaderMediaService
+from app.modules.leads.public import ActorKind
 from app.modules.usage.public import UsageEventType, UsageRecorder
 from app.modules.workspaces.public import (
     QuietHours,
@@ -123,68 +101,17 @@ from app.modules.workspaces.public import (
     find_active_membership,
     workspace_is_served,
 )
-from app.shared.config.settings import Settings, get_settings
-from app.shared.database.pagination import Cursor, Page, paginate
+from app.shared.config.settings import Settings
 from app.shared.exceptions import (
-    ConflictError,
     ExternalServiceError,
-    NotFoundError,
     RateLimitedError,
     ValidationError,
 )
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_defer, record_follow_up_step
-from app.shared.storage.storage import MediaStorage, build_media_storage
+from app.shared.storage.storage import MediaStorage
 
 logger = get_logger(__name__)
-
-# Bounds on how far ahead a follow-up may be scheduled. The lower bound stops a
-# zero or negative delay turning into an immediate send that reads as a bug to
-# the customer; the upper bound stops a model's stray number parking a message
-# years away where nobody will ever see it waiting.
-MIN_DELAY: Final = timedelta(minutes=1)
-MAX_DELAY: Final = timedelta(days=30)
-DEFAULT_DELAY: Final = timedelta(minutes=30)
-
-#: The `error_code` of a cancel or reschedule that reached a follow-up whose
-#: send has already been committed. The message may be on the customer's phone,
-#: so neither can be honoured - and neither may be reported as done (CRM-10).
-DISPATCH_IN_PROGRESS: Final = "dispatch_in_progress"
-
-#: `cancelled_reason` for the reminders of a colleague removed from the
-#: workspace (PD-CRM-8).
-MEMBER_REVOKED_REASON: Final = "member_revoked"
-
-#: The words a model reads when it asks for a follow-up the workspace sends by
-#: itself (FUS-03).
-SEQUENCES_AUTOMATIC: Final = (
-    "Follow-ups are automatic in this workspace: Wasla sends the owner's reminders "
-    "by itself. Do not schedule one."
-)
-
-#: `cancelled_reason` for the nudges of a connection that was disabled - by a
-#: person or by a capacity reduction (ENT-14).
-CONNECTION_DISABLED_REASON: Final = "connection_disabled"
-
-
-@dataclass(frozen=True, slots=True)
-class _Intention:
-    """What a caller wants the conversation's one pending nudge to say.
-
-    Extracted so that creating a row and rescheduling the row somebody else
-    created apply the same fields. The race path does both, and two hand-written
-    copies of "what a follow-up is" would drift.
-    """
-
-    scheduled_at: datetime
-    body: str | None
-    template_name: str | None
-    template_language: str | None
-    template_components: list[dict[str, Any]] | None
-    reason: str | None
-    created_by_id: uuid.UUID | None
-    created_by_kind: ActorKind
-    header_media_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,8 +131,8 @@ class DispatchOutcome:
     detail: str | None = None
 
 
-class FollowUpService:
-    """Follow-up operations for one workspace."""
+class FollowUpSending:
+    """Dispatches the due follow-ups of one workspace, for the worker that claimed them."""
 
     def __init__(
         self,
@@ -217,13 +144,11 @@ class FollowUpService:
         channels: ChannelRegistry | None = None,
         storage: MediaStorage | None = None,
     ) -> None:
-        """`settings` is needed only to send; `messaging` overrides how.
+        """`settings` builds the messaging service; `messaging` overrides it.
 
-        Scheduling and cancelling touch no external service, so the callers that
-        only do those - the webhook's inbound path, the agent tool - construct
-        this without either. Injecting `messaging` lets a test drive the
-        compliance branches without a WhatsApp account, which is the whole
-        reason it is a parameter rather than something built inline.
+        Injecting `messaging` lets a test drive the compliance branches without
+        a WhatsApp account, which is the whole reason it is a parameter rather
+        than something built inline.
         """
         self._session = session
         self._tenant_id = tenant_id
@@ -235,530 +160,6 @@ class FollowUpService:
         # (OMNI-008), not a WhatsApp window written into this service.
         self._channels = channels or default_registry()
         self._follow_ups = FollowUpRepository(session, tenant_id=tenant_id)
-
-    # ------------------------------------------------------------------ reads
-
-    async def get(self, follow_up_id: uuid.UUID) -> FollowUp:
-        return await self._follow_ups.require_by_id(follow_up_id)
-
-    async def list_follow_ups(
-        self,
-        *,
-        statuses: tuple[FollowUpStatus, ...] = (),
-        conversation_id: uuid.UUID | None = None,
-        lead_id: uuid.UUID | None = None,
-        limit: int = 50,
-        cursor: str | None = None,
-    ) -> Page[FollowUp]:
-        after = Cursor.decode(cursor) if cursor else None
-        rows = await self._follow_ups.list_follow_ups(
-            statuses=statuses,
-            conversation_id=conversation_id,
-            lead_id=lead_id,
-            limit=limit,
-            after=after,
-        )
-        return paginate(
-            rows,
-            limit=limit,
-            key=lambda row: Cursor(sort_value=row.scheduled_at, id=row.id),
-        )
-
-    # -------------------------------------------------------------- scheduling
-
-    async def schedule(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        delay: timedelta | None = None,
-        scheduled_at: datetime | None = None,
-        body: str | None = None,
-        template_name: str | None = None,
-        template_language: str | None = None,
-        template_components: list[dict[str, Any]] | None = None,
-        reason: str | None = None,
-        lead_id: uuid.UUID | None = None,
-        created_by_id: uuid.UUID | None = None,
-        created_by_kind: ActorKind = ActorKind.USER,
-        header_media_id: uuid.UUID | None = None,
-    ) -> FollowUp:
-        """Schedule a nudge, or reschedule the one already waiting.
-
-        Rescheduling rather than refusing is the useful behaviour: the second
-        call carries newer information than the first, and a customer who said
-        "next week" after saying "tomorrow" should be followed up next week.
-        """
-        conversation = await require_conversation(
-            self._session,
-            conversation_id,
-            # Read as the database holds it now, not as the turn loaded it
-            # before the inference (TOOL-21). The takeover this guards against
-            # is one that happened while the model was composing.
-            populate_existing=True,
-            tenant_id=self._tenant_id,
-        )
-        if conversation.status is ConversationStatus.CLOSED:
-            raise ValidationError("This conversation is closed.")
-
-        if conversation.mode is ConversationMode.HUMAN and created_by_kind is ActorKind.AGENT:
-            # **Handing a conversation to a person stops the AI** (TOOL-06,
-            # PD-TOOLS-01). This had no guard at all: an agent could plant a
-            # nudge on a conversation a colleague had just taken over - and
-            # could do it in the same model response as the handoff that was
-            # supposed to cancel the nudges, moments after `set_mode` had
-            # cancelled the ones that existed. `dispatch` would skip it while
-            # the conversation stayed human, but the row waited, and handing the
-            # conversation back to the AI released it.
-            #
-            # Only an agent is refused. A colleague scheduling a follow-up on a
-            # conversation they own is the ordinary way to use the feature, and
-            # it is sent (PD-CRM-1).
-            raise ConflictError("This conversation is handled by a colleague.")
-
-        sequences = SequenceService(self._session, tenant_id=self._tenant_id)
-        if created_by_kind is ActorKind.AGENT and await sequences.covers(conversation):
-            # The slot belongs to the workspace's reminders (FUS-03). The tool
-            # is not offered here; a call that arrives anyway is refused in
-            # words the model can read.
-            raise ValidationError(SEQUENCES_AUTOMATIC)
-
-        if lead_id is not None:
-            await self._require_lead_of(lead_id, contact_id=conversation.contact_id)
-
-        when = self._resolve_time(delay=delay, scheduled_at=scheduled_at)
-        text = _validated_body(body)
-        name, language = _validated_template(template_name, template_language)
-
-        if text is None and name is None:
-            raise ValidationError(
-                "A follow-up needs a message to send, an approved template, or both."
-            )
-
-        # Judged against the channel it will be sent on, now, while a person
-        # (or the model) is present to fix it - not refused hours later
-        # against nobody (OMNI-039).
-        self._require_sendable_on_channel(conversation, text=text, template=name, when=when)
-
-        if name is not None:
-            refusal = await self._template_refusal(name, str(language))
-            if refusal is not None:
-                # Refused now rather than at the due moment. Scheduling is where
-                # a person is present to fix it; the send happens hours later
-                # against nobody.
-                raise ValidationError(refusal)
-            # Its header file, checked now while a person is present (HMT-03).
-            await self._headers().resolve(
-                template_name=name,
-                language=str(language),
-                components=template_components,
-                header_media_id=header_media_id,
-            )
-        elif header_media_id is not None:
-            raise ValidationError("A header file goes with a template.")
-
-        intention = _Intention(
-            scheduled_at=when,
-            body=text,
-            template_name=name,
-            template_language=language,
-            template_components=template_components,
-            header_media_id=header_media_id,
-            reason=_trimmed(reason),
-            created_by_id=created_by_id,
-            created_by_kind=created_by_kind,
-        )
-
-        existing = await self._follow_ups.get_pending_for_conversation(
-            conversation_id,
-            for_update=True,
-        )
-        if existing is not None and existing.is_sequence_step and not existing.is_in_flight:
-            # A person's one-off replaces the waiting step and ends the run
-            # (FUS-03): the slot is theirs now, and the row stays the step it was.
-            existing.claim_token = None
-            existing.claimed_until = None
-            existing.status = FollowUpStatus.CANCELLED
-            existing.cancelled_at = datetime.now(UTC)
-            existing.cancelled_reason = "replaced_by_person"
-            await sequences.replaced_by_person(conversation_id)
-            await self._session.flush()
-            existing = None
-        if existing is not None:
-            return self._reschedule(existing, intention)
-
-        created = await self._create_pending(
-            conversation_id=conversation_id,
-            intention=intention,
-            lead_id=lead_id,
-        )
-        if created is not None:
-            return created
-
-        # Another turn of this conversation scheduled one between the read above
-        # and the insert (TOOL-02). Its row is the pending follow-up now, and
-        # this call carries the newer intention, so the contract is the same one
-        # rescheduling has always had: the later decision wins.
-        winner = await self._follow_ups.get_pending_for_conversation(
-            conversation_id,
-            for_update=True,
-        )
-        if winner is None:  # pragma: no cover - the index says this cannot happen
-            raise ConflictError("A follow-up for this conversation could not be resolved.")
-        return self._reschedule(winner, intention)
-
-    async def _require_lead_of(self, lead_id: uuid.UUID, *, contact_id: uuid.UUID) -> None:
-        """The lead a follow-up names must be this workspace's, and this customer's.
-
-        Resolved through the workspace's own repository (CRM-01). The id came
-        from a request body and was stored verbatim: another workspace's lead
-        was accepted with a 201, and an id naming nothing surfaced as a 409 -
-        a cross-tenant reference plus an oracle for which lead ids exist. Both
-        are now the same not-found, so the answer says nothing about any
-        workspace but the caller's own.
-
-        A lead of a *different customer in this workspace* is refused too
-        (CRM-14). It is not a leak, so it says what is wrong - but a nudge to
-        one customer filed against another's opportunity is a record that
-        misleads everybody who reads the pipeline.
-        """
-        lead = await find_lead(self._session, lead_id, tenant_id=self._tenant_id)
-        if lead is None:
-            raise NotFoundError()
-        if lead.contact_id != contact_id:
-            raise ValidationError("That lead belongs to a different customer.")
-
-    def _reschedule(self, follow_up: FollowUp, intention: _Intention) -> FollowUp:
-        """Point the one pending nudge at what the caller wants now.
-
-        The row arrives locked. If its send has already been committed it
-        cannot be moved - the customer may have it - and the caller is told so
-        rather than being told it moved (CRM-09). Otherwise the sweep's claim is
-        cleared with the change, so a worker holding it finds nothing to send
-        and the new time and text are what go out, at the new time.
-        """
-        if follow_up.is_in_flight:
-            raise ConflictError(
-                "This follow-up is being sent and can no longer be changed.",
-                error_code=DISPATCH_IN_PROGRESS,
-            )
-        _release_claim(follow_up)
-        follow_up.scheduled_at = intention.scheduled_at
-        # A new intention: the time asked for is this one, and no wait of the
-        # old one carries over (FQH-04).
-        follow_up.requested_at = intention.scheduled_at
-        follow_up.deferred_reason = None
-        follow_up.deferrals = None
-        follow_up.body = intention.body
-        follow_up.template_name = intention.template_name
-        follow_up.template_language = intention.template_language
-        follow_up.template_components = intention.template_components
-        follow_up.header_media_id = intention.header_media_id
-        follow_up.reason = intention.reason
-        follow_up.created_by_id = intention.created_by_id
-        follow_up.created_by_kind = intention.created_by_kind
-        # Reset, because this is a fresh intention rather than a retry of
-        # the old one.
-        follow_up.attempts = 0
-        follow_up.last_error = None
-        logger.info(
-            "follow_up.rescheduled",
-            extra={
-                "follow_up_id": str(follow_up.id),
-                "conversation_id": str(follow_up.conversation_id),
-            },
-        )
-        return follow_up
-
-    async def _create_pending(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        intention: _Intention,
-        lead_id: uuid.UUID | None,
-    ) -> FollowUp | None:
-        """Open the conversation's pending nudge, or None because somebody else did.
-
-        **Inside a savepoint** (TOOL-02), for the same reason the lead tool's
-        create is. Two turns of one conversation are ordinary - a customer
-        writing twice in a few seconds produces two, deliberately not coalesced
-        (AI-08) - and `uq_follow_ups_pending_conversation` lets exactly one
-        insert win. The loser's `IntegrityError` used to escape the tool and
-        abort the turn's whole transaction, so the second customer message was
-        answered by silence. Rolled back to a savepoint, the session survives and
-        the caller reschedules the winner's row.
-        """
-        try:
-            async with self._session.begin_nested():
-                follow_up = self._follow_ups.create(
-                    conversation_id=conversation_id,
-                    scheduled_at=intention.scheduled_at,
-                    body=intention.body,
-                    template_name=intention.template_name,
-                    template_language=intention.template_language,
-                    template_components=intention.template_components,
-                    header_media_id=intention.header_media_id,
-                    reason=intention.reason,
-                    lead_id=lead_id,
-                    created_by_id=intention.created_by_id,
-                    created_by_kind=intention.created_by_kind,
-                )
-                # Flushed so the caller can read the generated id and the
-                # timestamps. Without it a route serialising this row answers
-                # 500: the primary key default and the server defaults are
-                # applied at flush, and the request commits after the response
-                # has already been built. It is also what makes the unique
-                # index speak here rather than at the round's commit.
-                await self._session.flush()
-        except IntegrityError:
-            logger.info(
-                "follow_up.create_raced",
-                extra={
-                    "event": "follow_up.create_raced",
-                    "conversation_id": str(conversation_id),
-                },
-            )
-            return None
-
-        logger.info(
-            "follow_up.scheduled",
-            extra={
-                "conversation_id": str(conversation_id),
-                "scheduled_at": intention.scheduled_at.isoformat(),
-            },
-        )
-        return follow_up
-
-    def _resolve_time(
-        self,
-        *,
-        delay: timedelta | None,
-        scheduled_at: datetime | None,
-    ) -> datetime:
-        """Turn a delay or an absolute time into a bounded absolute time.
-
-        An absolute time must say which clock it is on (PD-CRM-9). A naive one
-        used to be read as UTC, so a colleague in Cairo typing "09:00" had the
-        nudge arrive three hours late in summer and two in winter, with
-        nothing to say why (CRM-15). Refused rather than guessed: the only
-        correct zone to assume is one this system does not know.
-        """
-        now = datetime.now(UTC)
-        if scheduled_at is not None:
-            if scheduled_at.tzinfo is None or scheduled_at.utcoffset() is None:
-                raise ValidationError(
-                    "A scheduled time must include its UTC offset, such as +02:00 or Z."
-                )
-            when = scheduled_at.astimezone(UTC)
-        else:
-            when = now + (delay if delay is not None else DEFAULT_DELAY)
-
-        if when - now < MIN_DELAY:
-            raise ValidationError(
-                f"A follow-up must be at least {int(MIN_DELAY.total_seconds() // 60)} "
-                "minute away."
-            )
-        if when - now > MAX_DELAY:
-            raise ValidationError(f"A follow-up cannot be more than {MAX_DELAY.days} days away.")
-        return when
-
-    async def cancel(
-        self,
-        *,
-        follow_up_id: uuid.UUID,
-        reason: str | None = None,
-    ) -> FollowUp:
-        """Cancel one follow-up by id, if it can still be stopped.
-
-        A conditional transition on the row as committed (CRM-10). The cancel
-        used to write `CANCELLED` over whatever it had read, so a cancel racing
-        the sweep answered "cancelled" while the customer received the message,
-        and the row ended `CANCELLED` naming a sent message.
-
-        - Pending and not yet sent: cancelled, and the sweep's claim with it,
-          so a worker holding the claim finds nothing to send.
-        - Its send intent already committed: a 409, because the customer may
-          have it and "cancelled" would be false. The dispatch ends it `SENT`
-          or `FAILED`, and that is what the caller sees next.
-        - Already finished: returned untouched. The status in the response is
-          the truth - `sent` says the nudge went - and there is nothing for the
-          caller to retry.
-        """
-        follow_up = await self._follow_ups.lock_by_id(follow_up_id)
-        if not follow_up.is_pending:
-            return follow_up
-        if follow_up.is_in_flight:
-            raise ConflictError(
-                "This follow-up is already being sent and can no longer be cancelled.",
-                error_code=DISPATCH_IN_PROGRESS,
-            )
-        return self._cancel(follow_up, reason=reason)
-
-    async def cancel_for_conversation(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        reason: str = "The customer replied.",
-    ) -> int:
-        """Cancel whatever is waiting on this conversation. Returns how many.
-
-        Called from the inbound path. The nudge existed because the customer had
-        gone quiet, so their reply removes its reason — sending it anyway would
-        read as a system talking over someone who is already talking.
-        """
-        pending = [
-            follow_up
-            for follow_up in await self._follow_ups.list_pending_for_conversation(conversation_id)
-            if not follow_up.is_in_flight
-        ]
-        for follow_up in pending:
-            self._cancel(follow_up, reason=reason)
-        if pending:
-            logger.info(
-                "follow_up.cancelled_on_reply",
-                extra={"conversation_id": str(conversation_id), "cancelled": len(pending)},
-            )
-        return len(pending)
-
-    async def cancel_agent_follow_ups_for_conversation(
-        self,
-        *,
-        conversation_id: uuid.UUID,
-        reason: str,
-    ) -> int:
-        """Cancel the agent's waiting nudges on one conversation. Returns how many.
-
-        Called by a takeover. Only an agent's: the AI stops when a person takes
-        over, and a colleague's own reminder is a person's, which the takeover
-        must not discard (PD-CRM-1). A nudge whose send has already committed
-        is left to finish - it cannot be recalled, and marking it cancelled
-        would be false.
-        """
-        pending = [
-            follow_up
-            for follow_up in await self._follow_ups.list_pending_for_conversation(conversation_id)
-            if follow_up.created_by_kind is ActorKind.AGENT and not follow_up.is_in_flight
-        ]
-        for follow_up in pending:
-            self._cancel(follow_up, reason=reason)
-        return len(pending)
-
-    async def cancel_for_connection(
-        self,
-        *,
-        connection_id: uuid.UUID,
-        reason: str = CONNECTION_DISABLED_REASON,
-    ) -> int:
-        """Cancel the nudges waiting on a connection being disabled. Returns how many.
-
-        Inside the disable's transaction, whoever disabled it - a person, or a
-        capacity reduction (ENT-14). A disabled connection sends nothing, so a
-        nudge left pending would only fail at dispatch and sit there; it is
-        cancelled instead, whoever scheduled it. A send already committed is
-        left to finish: it cannot be recalled.
-        """
-        pending = [
-            follow_up
-            for follow_up in await self._follow_ups.lock_pending_on_connection(connection_id)
-            if not follow_up.is_in_flight
-        ]
-        for follow_up in pending:
-            self._cancel(follow_up, reason=reason)
-        if pending:
-            # Flushed with the disable that caused it, so nothing read later in
-            # the transaction can see the connection disabled and its nudges
-            # still waiting.
-            await self._session.flush()
-            logger.info(
-                "follow_up.cancelled_on_disable",
-                extra={
-                    "event": "follow_up.cancelled_on_disable",
-                    "tenant_id": str(self._tenant_id),
-                    "cancelled": len(pending),
-                },
-            )
-        return len(pending)
-
-    async def cancel_member_follow_ups(self, *, user_id: uuid.UUID) -> int:
-        """Cancel the waiting reminders of a colleague who is leaving. Returns how many.
-
-        Inside the removal's transaction (PD-CRM-8). A reminder is a person's
-        intention to say something to a customer, and once that person has
-        left the workspace nobody intends it any more - sending it would be a
-        message from somebody who is gone. What already went out is history
-        and is untouched, as is a send already committed, which cannot be
-        recalled; dispatch re-checks the creator for anything that slips past.
-        """
-        pending = [
-            follow_up
-            for follow_up in await self._follow_ups.lock_pending_created_by(user_id)
-            if not follow_up.is_in_flight
-        ]
-        for follow_up in pending:
-            self._cancel(follow_up, reason=MEMBER_REVOKED_REASON)
-        return len(pending)
-
-    def _require_sendable_on_channel(
-        self,
-        conversation: Conversation,
-        *,
-        text: str | None,
-        template: str | None,
-        when: datetime,
-    ) -> None:
-        """Refuse a follow-up its conversation's channel could never deliver (OMNI-039).
-
-        Three questions, each WhatsApp's answer until now: is the body within
-        the channel's limit in the channel's own unit (Instagram counts bytes);
-        does the channel have templates at all; and, on a channel with no
-        automated way out of its window (a human-agent tag is a person's, not a
-        follow-up's), will the window still be open when the nudge falls due.
-        A paused channel is judged by its rules all the same - its follow-ups
-        wait for it.
-        """
-        try:
-            policy = self._channels.policy_for(conversation.channel)
-        except ChannelPausedError:
-            known = self._channels.known_policy(conversation.channel)
-            if known is None:  # pragma: no cover - paused implies registered
-                raise
-            policy = known
-        except ChannelUnavailableError:
-            raise ValidationError("Wasla cannot operate this conversation's channel.") from None
-        capabilities = policy.capabilities
-        if text is not None:
-            require_sendable_text(text, policy)
-        if template is not None and not capabilities.templates:
-            raise ValidationError(f"{policy.display_name} has no message templates.")
-        if capabilities.out_of_window is not OutOfWindow.TEMPLATE and not (
-            policy.standard_window_open(conversation.last_inbound_at, now=when)
-        ):
-            raise ValidationError(
-                f"This follow-up would fall due after the {policy.display_name} reply window "
-                "closes, and nothing automated may be sent after that. Schedule it sooner."
-            )
-
-    async def _template_refusal(self, name: str, language: str) -> str | None:
-        """Whether the registry knows a reason this template must not be sent.
-
-        Silent when the registry has never heard of the template. A workspace
-        that has not synced yet would otherwise lose every template-bearing
-        follow-up it has, and "unknown" cannot be told apart from "never
-        synced". See `refusal_reason_for`.
-        """
-        return refusal_reason_for(
-            await find_template_by_name(
-                self._session, name=name, language=language, tenant_id=self._tenant_id
-            )
-        )
-
-    def _cancel(self, follow_up: FollowUp, *, reason: str | None) -> FollowUp:
-        _release_claim(follow_up)
-        follow_up.status = FollowUpStatus.CANCELLED
-        follow_up.cancelled_at = datetime.now(UTC)
-        follow_up.cancelled_reason = _trimmed(reason)
-        return follow_up
-
-    # ----------------------------------------------------------------- sending
 
     async def dispatch(self, follow_up: FollowUp) -> DispatchOutcome:
         """Send one due follow-up, or record why it was not sent.
@@ -796,7 +197,7 @@ class FollowUpService:
         messaging = self._messaging
         if messaging is None:
             if self._settings is None:
-                raise RuntimeError("FollowUpService needs settings or a messaging service to send.")
+                raise RuntimeError("FollowUpSending needs settings or a messaging service to send.")
             messaging = MessagingService(
                 session=self._session,
                 settings=self._settings,
@@ -870,7 +271,7 @@ class FollowUpService:
             # The colleague who asked for this reminder has left. Their removal
             # cancels what it can see; this is the one that a retry or a claim
             # carried past it (PD-CRM-8).
-            _release_claim(follow_up)
+            follow_up.release_claim()
             follow_up.status = FollowUpStatus.CANCELLED
             follow_up.cancelled_at = datetime.now(UTC)
             follow_up.cancelled_reason = MEMBER_REVOKED_REASON
@@ -942,9 +343,11 @@ class FollowUpService:
             # that draws complaints without warning, and hours can pass between
             # the two moments; sending one it has since withdrawn is the thing
             # that costs a workspace its number.
-            refusal = await self._template_refusal(
-                str(follow_up.template_name),
-                str(follow_up.template_language),
+            refusal = await template_refusal(
+                self._session,
+                tenant_id=self._tenant_id,
+                name=str(follow_up.template_name),
+                language=str(follow_up.template_language),
             )
             if refusal is not None:
                 return self._skip(follow_up, refusal)
@@ -969,7 +372,12 @@ class FollowUpService:
                 # Its header file, uploaded to Meta once per (file, connection)
                 # and reused while fresh (HMT-03). Deleting the file is refused
                 # while this follow-up waits, so it is here.
-                headers = self._headers()
+                headers = header_media(
+                    self._session,
+                    tenant_id=self._tenant_id,
+                    settings=self._settings,
+                    storage=self._storage,
+                )
                 asset = await headers.resolve(
                     template_name=str(follow_up.template_name),
                     language=str(follow_up.template_language),
@@ -1361,7 +769,7 @@ class FollowUpService:
             # so the failure arrives as a row state.
             return self._fail(follow_up, message.failure_reason or "The message was rejected.")
 
-        _release_claim(follow_up)
+        follow_up.release_claim()
         follow_up.status = FollowUpStatus.SENT
         follow_up.sent_at = datetime.now(UTC)
         follow_up.message_id = message.id
@@ -1375,23 +783,6 @@ class FollowUpService:
             },
         )
         return DispatchOutcome(follow_up, FollowUpStatus.SENT)
-
-    def _headers(self) -> TemplateHeaderMediaService:
-        refresh = (
-            self._settings.campaign_header_media_refresh_seconds
-            if self._settings is not None
-            else get_settings().campaign_header_media_refresh_seconds
-        )
-        return TemplateHeaderMediaService(
-            self._session,
-            tenant_id=self._tenant_id,
-            refresh=timedelta(seconds=refresh),
-            storage=(
-                self._storage
-                if self._storage is not None
-                else build_media_storage(self._settings or get_settings())
-            ),
-        )
 
     async def _quiet_hours(self) -> QuietHours:
         """The workspace's quiet hours as its row holds them now, in its zone."""
@@ -1421,44 +812,13 @@ class FollowUpService:
         # are gated on exactly this predicate.
         return await workspace_is_served(self._session, self._tenant_id)
 
-    async def cancel_agent_follow_ups(self, *, reason: str) -> int:
-        """Cancel every pending nudge an agent scheduled. Returns how many.
-
-        Called when a workspace stops being served (PD-TOOLS-06). The dispatch
-        gate above is what guarantees nothing is sent; this is what stops the
-        rows waiting, so a colleague looking at a suspended workspace sees no
-        AI messages queued against their customers and a restore does not have
-        to reason about a backlog.
-
-        Only agent-created nudges. A colleague's own scheduled follow-up is
-        their work, and a suspension that silently discarded it would lose
-        something a person did rather than something a model decided.
-        """
-        pending = [
-            follow_up
-            for follow_up in await self._follow_ups.list_pending_by_actor(ActorKind.AGENT)
-            if not follow_up.is_in_flight
-        ]
-        for follow_up in pending:
-            self._cancel(follow_up, reason=reason)
-        if pending:
-            logger.info(
-                "follow_up.cancelled_on_workspace_change",
-                extra={
-                    "event": "follow_up.cancelled_on_workspace_change",
-                    "tenant_id": str(self._tenant_id),
-                    "cancelled": len(pending),
-                },
-            )
-        return len(pending)
-
     def _skip(self, follow_up: FollowUp, detail: str) -> DispatchOutcome:
         """Record a follow-up that policy forbade sending.
 
         Terminal on purpose. The service window does not reopen by itself, so a
         retry would be a message that can never legally go out.
         """
-        _release_claim(follow_up)
+        follow_up.release_claim()
         follow_up.status = FollowUpStatus.SKIPPED
         follow_up.last_error = detail[:500]
         logger.info(
@@ -1476,7 +836,7 @@ class FollowUpService:
         phone - the row names it - and that Wasla declined to send another
         (ADR-093).
         """
-        _release_claim(follow_up)
+        follow_up.release_claim()
         follow_up.attempts += 1
         follow_up.status = FollowUpStatus.FAILED
         follow_up.last_error = detail[:500]
@@ -1499,7 +859,7 @@ class FollowUpService:
         """
         # Released whatever happens next: a retry is claimed afresh when its
         # backoff elapses, and a final failure holds no claim at all.
-        _release_claim(follow_up)
+        follow_up.release_claim()
         follow_up.attempts += 1
         follow_up.last_error = detail[:500]
         # The message this attempt staged, if it staged one, is a finished
@@ -1543,7 +903,7 @@ class FollowUpService:
         `scheduled_at` moves (FQH-04). A wait with a reason the API shows
         (`portfolio_limit`, `quiet_hours`) is recorded, in order.
         """
-        _release_claim(follow_up)
+        follow_up.release_claim()
         follow_up.message_id = None
         follow_up.scheduled_at = until
         if reason is not None:
@@ -1594,58 +954,9 @@ def guarded_step_text(
     return body
 
 
-def _release_claim(follow_up: FollowUp) -> None:
-    """Take the sweep's claim off a row, so no worker holding it can send."""
-    follow_up.claim_token = None
-    follow_up.claimed_until = None
-
-
 def _backoff(attempts: int) -> timedelta:
     """How long to wait before trying again. Doubles, bounded by MAX_ATTEMPTS."""
     return timedelta(minutes=5 * (2 ** (attempts - 1)))
 
 
-def _validated_body(body: str | None) -> str | None:
-    if body is None:
-        return None
-    text = body.strip()
-    if not text:
-        return None
-    if len(text) > MAX_BODY_LENGTH:
-        raise ValidationError(f"A follow-up message cannot exceed {MAX_BODY_LENGTH} characters.")
-    return text
-
-
-def _validated_template(name: str | None, language: str | None) -> tuple[str | None, str | None]:
-    """A template needs both halves or neither.
-
-    Only the shape is checked here: a name without a language would fail at
-    Meta, after the send has already been attempted. Whether Meta has approved
-    the template is a question for the registry, and the caller asks it
-    separately because the answer needs the database.
-    """
-    clean_name = name.strip() if name else None
-    clean_language = language.strip() if language else None
-
-    if bool(clean_name) != bool(clean_language):
-        raise ValidationError("A template needs both a name and a language.")
-    return clean_name, clean_language
-
-
-def _trimmed(value: str | None) -> str | None:
-    if value is None:
-        return None
-    text = value.strip()
-    return text[:MAX_REASON_LENGTH] if text else None
-
-
-__all__ = [
-    "DEFAULT_DELAY",
-    "DISPATCH_IN_PROGRESS",
-    "MAX_ATTEMPTS",
-    "MAX_DELAY",
-    "MEMBER_REVOKED_REASON",
-    "MIN_DELAY",
-    "DispatchOutcome",
-    "FollowUpService",
-]
+__all__ = ["DispatchOutcome", "FollowUpSending", "StepPreparation", "guarded_step_text"]

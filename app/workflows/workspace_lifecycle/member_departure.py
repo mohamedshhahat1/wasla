@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.conversations.public import InboxService
-from app.modules.follow_ups.public import FollowUpService
+from app.modules.follow_ups.public import FollowUpCancelling
 from app.modules.identity.public import User
 from app.modules.leads.public import LeadService
 from app.shared.observability.logging import get_logger
@@ -66,7 +66,7 @@ async def release_departing_member(
     `actor` is who removed them - themselves, when they left - and is recorded
     against every unassignment. None only for a removal the system made.
     """
-    cancelled = await FollowUpService(
+    cancelled = await FollowUpCancelling(
         session=session, tenant_id=tenant_id
     ).cancel_member_follow_ups(user_id=user_id)
     leads = await LeadService(session=session, tenant_id=tenant_id).release_member(

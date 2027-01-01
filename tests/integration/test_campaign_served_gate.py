@@ -23,7 +23,6 @@ from app.modules.audit.models import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.models.billing import Subscription, SubscriptionStatus
 from app.modules.campaigns.models.campaign import Campaign, CampaignStatus, CampaignStopReason
 from app.modules.campaigns.services.campaign_service import CampaignService
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.identity.models.enums import PlatformRole
 from app.modules.identity.models.user import User
 from app.modules.workspaces.models.enums import MembershipStatus, TenantRole
@@ -33,6 +32,7 @@ from app.modules.workspaces.services.workspace_serving import WorkspaceServing
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.workflows.workspace_lifecycle.lifecycle import WorkspaceLifecycle
+from tests.follow_ups import FollowUpService
 from tests.integration.campaign_harness import (
     USER_DOMAIN,
     FakeMeta,

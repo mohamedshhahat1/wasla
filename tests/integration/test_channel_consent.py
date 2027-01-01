@@ -45,7 +45,6 @@ from app.modules.contacts.services.opt_out import ConsentService
 from app.modules.conversations.models.conversation import Conversation
 from app.modules.conversations.services.messaging_service import MessagingService
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.channel import Channel
@@ -56,6 +55,7 @@ from app.workflows.inbound_messages.whatsapp_ingestion import WhatsAppIngestionS
 from tests.channel_fakes import SyntheticAdapter, synthetic_payload
 from tests.channel_plans import allow_channels
 from tests.consent import consent_of, opted_out_at
+from tests.follow_ups import FollowUpService
 from tests.integration.test_campaigns import (
     StubMessaging,
     _campaign,

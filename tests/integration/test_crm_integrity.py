@@ -445,8 +445,8 @@ async def test_a_naive_scheduled_time_is_refused(http: AsyncClient, desk: Desk) 
 
 
 async def test_the_service_refuses_a_naive_time_too(db_session: AsyncSession, desk: Desk) -> None:
-    from app.modules.follow_ups.services.follow_up_service import FollowUpService
     from app.shared.exceptions import ValidationError
+    from tests.follow_ups import FollowUpService
 
     with pytest.raises(ValidationError):
         await FollowUpService(session=db_session, tenant_id=desk.tenant.id).schedule(

@@ -88,7 +88,7 @@ from app.modules.conversations.public import (
     find_contact_conversation,
     find_outbound_message,
 )
-from app.modules.follow_ups.public import FollowUpService, SequenceEndReason, SequenceService
+from app.modules.follow_ups.public import FollowUpCancelling, SequenceEndReason, SequenceService
 from app.modules.media.public import (
     MediaJob,
     MediaQueue,
@@ -514,7 +514,7 @@ class ChannelIngestionService:
                 else SequenceEndReason.CUSTOMER_REPLIED
             ),
         )
-        step.cancelled += await FollowUpService(
+        step.cancelled += await FollowUpCancelling(
             session=self._session, tenant_id=connection.tenant_id
         ).cancel_for_conversation(conversation_id=message.conversation_id)
         # A customer asking to stop is honoured here rather than by a worker.

@@ -8,7 +8,7 @@ handoff), because a nudge that could act would be an agent turn nobody asked
 for, taken while the customer is silent.
 
 **No lock and no transaction is held across the call** (ADR-093's rule for the
-model): `FollowUpService.prepare_step` reads everything the request needs and
+model): `FollowUpSending.prepare_step` reads everything the request needs and
 commits, the worker calls `StepWriter.write` with no session, and
 `finish_step` takes the row again by its claim token - a reply, a takeover or
 a restart in between cleared the token, and the text is discarded unsent.

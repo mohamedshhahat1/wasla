@@ -12,8 +12,8 @@ from app.modules.channels.gateway.registry import ChannelRegistry
 from app.modules.conversations.public import Conversation
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpDeferReason, FollowUpStatus
 from app.modules.follow_ups.models.follow_up_sequence import SequenceEndReason
+from app.modules.follow_ups.services.follow_up_cancelling import FollowUpCancelling
 from app.modules.follow_ups.services.follow_up_sequences import SequenceService
-from app.modules.follow_ups.services.follow_up_service import FollowUpService
 from app.shared.channel import Channel
 
 
@@ -49,7 +49,7 @@ async def cancel_for_connection(
     session: AsyncSession, *, tenant_id: uuid.UUID, connection_id: uuid.UUID
 ) -> int:
     """Cancel the nudges waiting on a connection being disabled (ENT-14); how many."""
-    return await FollowUpService(session=session, tenant_id=tenant_id).cancel_for_connection(
+    return await FollowUpCancelling(session=session, tenant_id=tenant_id).cancel_for_connection(
         connection_id=connection_id
     )
 
@@ -67,7 +67,7 @@ async def conversation_taken_over(
     session: AsyncSession, *, tenant_id: uuid.UUID, conversation_id: uuid.UUID
 ) -> int:
     """Cancel the agent's waiting nudges and end the reminders; how many nudges (PD-CRM-1)."""
-    cancelled = await FollowUpService(
+    cancelled = await FollowUpCancelling(
         session=session, tenant_id=tenant_id
     ).cancel_agent_follow_ups_for_conversation(
         conversation_id=conversation_id, reason="A colleague took the conversation over."

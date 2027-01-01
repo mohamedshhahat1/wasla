@@ -26,7 +26,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
-from app.modules.follow_ups.services.follow_up_service import DispatchOutcome, FollowUpService
+from app.modules.follow_ups.services.follow_up_sending import DispatchOutcome, FollowUpSending
 from app.modules.follow_ups.worker import FollowUpWorker
 from app.modules.workspaces.models.tenant import Tenant
 from app.shared.config.settings import Settings
@@ -201,14 +201,14 @@ async def test_one_broken_follow_up_does_not_strand_the_others(
 
     calls = {"count": 0}
 
-    class Exploding(FollowUpService):
+    class Exploding(FollowUpSending):
         async def dispatch(self, follow_up: FollowUp) -> DispatchOutcome:
             calls["count"] += 1
             if calls["count"] == 1:
                 raise RuntimeError("Something unexpected.")
             return await super().dispatch(follow_up)
 
-    monkeypatch.setattr(module, "FollowUpService", Exploding)
+    monkeypatch.setattr(module, "FollowUpSending", Exploding)
 
     handled = await _worker(db_session).run_once()
 
