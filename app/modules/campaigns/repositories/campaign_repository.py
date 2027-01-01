@@ -172,6 +172,19 @@ class CampaignRepository(TenantScopedRepository[Campaign]):
         )
         return status is CampaignStatus.CANCELLED
 
+    async def lock_live_for_message(self, message_id: uuid.UUID) -> Campaign | None:
+        """The scheduled or running campaign that sent this message, locked."""
+        return await self._first(
+            self._select()
+            .join(CampaignRecipient, CampaignRecipient.campaign_id == Campaign.id)
+            .where(
+                CampaignRecipient.tenant_id == self.tenant_id,
+                CampaignRecipient.message_id == message_id,
+                Campaign.status.in_([CampaignStatus.SCHEDULED, CampaignStatus.RUNNING]),
+            )
+            .with_for_update(of=Campaign)
+        )
+
     async def lock_by_id(self, campaign_id: uuid.UUID) -> Campaign:
         """One campaign, locked until the transaction ends and read as it is now.
 

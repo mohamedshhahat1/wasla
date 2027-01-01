@@ -34,16 +34,9 @@ import uuid
 from datetime import UTC, datetime
 from typing import Final
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.campaigns.public import (
-    Campaign,
-    CampaignRecipient,
-    CampaignStatus,
-    CampaignStopReason,
-)
+from app.modules.campaigns.public import pause_for_quality_review
 from app.modules.channels.contracts import MessageOrigin
 from app.modules.channels.public import (
     MARKETING_OPTED_OUT_CODE,
@@ -56,10 +49,7 @@ from app.modules.channels.public import (
 from app.modules.contacts.public import OptOutSource, OptOutVia, push_contact_cap, record_opt_out
 from app.modules.conversations.public import Message, find_conversation
 from app.shared.channel import Channel
-from app.shared.observability.logging import get_logger
-from app.shared.observability.telemetry import record_campaign_stop, record_opt_outs
-
-logger = get_logger(__name__)
+from app.shared.observability.telemetry import record_opt_outs
 
 #: Meta's code for a person who stopped marketing messages, and its codes for a
 #: template that may not be sent - the client's own constants, one definition.
@@ -83,44 +73,6 @@ async def _is_marketing(session: AsyncSession, tenant_id: uuid.UUID, message: Me
     return template is not None and template.category is TemplateCategory.MARKETING
 
 
-async def _pause_for_quality_review(
-    session: AsyncSession, *, tenant_id: uuid.UUID, message: Message
-) -> None:
-    """Pause the live campaign this message belongs to: Meta is reviewing the portfolio."""
-    campaign = await session.scalar(
-        select(Campaign)
-        .join(CampaignRecipient, CampaignRecipient.campaign_id == Campaign.id)
-        .where(
-            CampaignRecipient.tenant_id == tenant_id,
-            CampaignRecipient.message_id == message.id,
-            Campaign.status.in_([CampaignStatus.SCHEDULED, CampaignStatus.RUNNING]),
-        )
-        .with_for_update(of=Campaign)
-    )
-    if campaign is None:
-        return
-    campaign.status = CampaignStatus.PAUSED
-    campaign.status_reason = CampaignStopReason.META_QUALITY_REVIEW.value
-    campaign.next_send_at = None
-    campaign.lease_token = None
-    campaign.waiting_reason = None
-    campaign.resumes_at = None
-    AuditTrail(session, tenant_id=tenant_id).record(
-        AuditAction.CAMPAIGN_PAUSED,
-        actor=None,
-        actor_kind=AuditActorKind.SYSTEM,
-        target_type="campaign",
-        target_id=campaign.id,
-        target_label=campaign.name,
-        meta={"reason": CampaignStopReason.META_QUALITY_REVIEW.value},
-    )
-    await record_campaign_stop(CampaignStopReason.META_QUALITY_REVIEW.value)
-    logger.warning(
-        "campaign.paused_quality_review",
-        extra={"event": "campaign.paused_quality_review", "campaign_id": str(campaign.id)},
-    )
-
-
 async def act_on_failed_status(
     session: AsyncSession,
     *,
@@ -134,7 +86,7 @@ async def act_on_failed_status(
     if code is None:
         return
     if code == QUALITY_REVIEW_DROPPED and message.origin is MessageOrigin.CAMPAIGN:
-        await _pause_for_quality_review(session, tenant_id=tenant_id, message=message)
+        await pause_for_quality_review(session, tenant_id=tenant_id, message_id=message.id)
         return
     if code == MARKETING_LIMIT_PER_USER and await _is_marketing(session, tenant_id, message):
         conversation = await find_conversation(
