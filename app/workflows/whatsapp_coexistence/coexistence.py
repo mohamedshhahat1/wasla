@@ -54,7 +54,6 @@ from app.modules.channels.public import (
     ChannelEventState,
     CoexistenceDelivery,
     ConnectionDisabledReason,
-    ConnectionHealth,
     CredentialService,
     OnboardingClient,
     OnboardingMode,
@@ -64,10 +63,17 @@ from app.modules.channels.public import (
     WhatsAppAdapter,
     announce_onboarding,
     mark_event_processed,
+    mark_provider_disconnected,
     message_text,
+    record_history_declined,
+    record_history_progress,
+    record_sync_failure,
+    record_sync_request,
     require_connection,
+    schedule_sync,
     stop_automation,
     store_channel_event,
+    sync_request_id,
 )
 from app.modules.contacts.public import (
     ContactIdentityService,
@@ -125,6 +131,13 @@ def _text(value: Any, limit: int = 255) -> str | None:
         return None
     cleaned = value.strip()
     return cleaned[:limit] if cleaned else None
+
+
+def _whole(value: Any, *, most: int) -> int | None:
+    """A whole number from 0 to `most`, or nothing."""
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= most:
+        return value
+    return None
 
 
 def _timestamp(value: Any) -> datetime | None:
@@ -253,19 +266,9 @@ async def _disconnect(
     now = datetime.now(UTC)
     connection = await require_connection(session, account.id, tenant_id=account.tenant_id)
     reason = update.reason or update.event
-    account.status = WhatsAppAccountStatus.DISABLED
-    account.access_token_encrypted = None
-    account.registration_pin_encrypted = None
-    account.provider_disconnect_reason = reason[:64]
-    account.provider_disconnect_initiated_by = (update.initiated_by or "")[:16] or None
-    account.provider_disconnected_at = now
-    account.sync_next_attempt_at = None
-    connection.disabled_reason = ConnectionDisabledReason.PROVIDER_DISCONNECTED
-    connection.disabled_at = now
-    connection.disabled_by = None
-    connection.health = ConnectionHealth.PROVIDER_DISCONNECTED
-    connection.health_reason = reason[:200]
-    connection.health_changed_at = now
+    mark_provider_disconnected(
+        account, connection, reason=reason, initiated_by=update.initiated_by, at=now
+    )
     await session.flush()
     await stop_automation(session, tenant_id=account.tenant_id, connection_id=account.id)
     AuditTrail(session, tenant_id=account.tenant_id).record(
@@ -377,8 +380,7 @@ class CoexistenceProjector:
             for raw_error in _sequence(item.get("errors")):
                 if _mapping(raw_error).get("code") == HISTORY_DECLINED_CODE:
                     # The business chose not to share; nothing is retried (HI-04).
-                    if account.history_declined_at is None:
-                        account.history_declined_at = self._now
+                    record_history_declined(account, at=self._now)
                     tally.reasons["declined"] += 1
             metadata = _mapping(item.get("metadata"))
             self._progress(account, metadata)
@@ -386,16 +388,12 @@ class CoexistenceProjector:
                 await self._thread(account, connection, _mapping(raw_thread), business, tally)
 
     def _progress(self, account: WhatsAppAccount, metadata: Mapping[str, Any]) -> None:
-        progress = metadata.get("progress")
-        phase = metadata.get("phase")
-        if isinstance(progress, int) and not isinstance(progress, bool) and 0 <= progress <= 100:
-            account.history_progress = max(account.history_progress or 0, progress)
-            if progress == 100 and account.history_completed_at is None:
-                account.history_completed_at = self._now
-        if isinstance(phase, int) and not isinstance(phase, bool) and 0 <= phase <= 2:
-            account.history_phase_max = max(
-                account.history_phase_max if account.history_phase_max is not None else -1, phase
-            )
+        record_history_progress(
+            account,
+            progress=_whole(metadata.get("progress"), most=100),
+            phase=_whole(metadata.get("phase"), most=2),
+            at=self._now,
+        )
 
     async def _thread(
         self,
@@ -606,25 +604,25 @@ async def request_due_syncs(
     for account in accounts:
         if account.sync_deadline_at is None or moment >= account.sync_deadline_at:
             # Never after Meta's deadline (SY-04): the step is expired.
-            account.sync_next_attempt_at = None
+            schedule_sync(account, at=None)
             tally.requested["expired"] += 1
             announce_onboarding(session, account)
             continue
         try:
             token = credentials.resolve(account)
         except Exception:
-            account.sync_next_attempt_at = None
+            schedule_sync(account, at=None)
             tally.requested["no_credential"] += 1
             continue
         if not token.is_own:
-            account.sync_next_attempt_at = None
+            schedule_sync(account, at=None)
             tally.requested["no_credential"] += 1
             continue
         failed = False
         # Contacts first, then history (SY-05); a request accepted is never
         # sent again (SY-03).
         for sync_type in (SYNC_CONTACTS, SYNC_HISTORY):
-            if _request_id(account, sync_type) is not None:
+            if sync_request_id(account, sync_type) is not None:
                 continue
             try:
                 request_id = await client.request_sync(
@@ -632,17 +630,17 @@ async def request_due_syncs(
                 )
             except OnboardingStepError:
                 failed = True
-                _bump(account, sync_type)
+                record_sync_failure(account, sync_type)
                 tally.requested[f"{sync_type}:failure"] += 1
                 continue
-            _record(account, sync_type, request_id, moment)
+            record_sync_request(account, sync_type, request_id, at=moment)
             tally.requested[f"{sync_type}:success"] += 1
         if failed:
             attempts = max(account.contacts_sync_attempts, account.history_sync_attempts)
             delay = min(SYNC_BACKOFF_START * (2 ** max(attempts - 1, 0)), SYNC_BACKOFF_MAX)
-            account.sync_next_attempt_at = moment + delay
+            schedule_sync(account, at=moment + delay)
         else:
-            account.sync_next_attempt_at = None
+            schedule_sync(account, at=None)
         announce_onboarding(session, account)
     if tally.requested:
         logger.info(
@@ -653,28 +651,6 @@ async def request_due_syncs(
             },
         )
     return tally
-
-
-def _request_id(account: WhatsAppAccount, sync_type: str) -> str | None:
-    if sync_type == SYNC_CONTACTS:
-        return account.contacts_sync_request_id
-    return account.history_sync_request_id
-
-
-def _record(account: WhatsAppAccount, sync_type: str, request_id: str, at: datetime) -> None:
-    if sync_type == SYNC_CONTACTS:
-        account.contacts_sync_request_id = request_id
-        account.contacts_sync_requested_at = at
-    else:
-        account.history_sync_request_id = request_id
-        account.history_sync_requested_at = at
-
-
-def _bump(account: WhatsAppAccount, sync_type: str) -> None:
-    if sync_type == SYNC_CONTACTS:
-        account.contacts_sync_attempts += 1
-    else:
-        account.history_sync_attempts += 1
 
 
 __all__ = [

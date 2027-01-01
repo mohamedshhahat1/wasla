@@ -121,6 +121,15 @@ from app.modules.channels.services.business_initiated_ledger import (
     window_open as business_initiated_window_open,
 )
 from app.modules.channels.services.channel_connection_service import stop_automation
+from app.modules.channels.services.coexistence_state import (
+    mark_provider_disconnected,
+    record_history_declined,
+    record_history_progress,
+    record_sync_failure,
+    record_sync_request,
+    schedule_sync,
+    sync_request_id,
+)
 from app.modules.channels.services.credential_service import CredentialService
 from app.modules.channels.services.messaging_limit_service import (
     LIMIT_UNKNOWN_CODE,
@@ -218,18 +227,25 @@ __all__ = [
     "mark_event_failed",
     "mark_event_processed",
     "mark_event_unprocessed",
+    "mark_provider_disconnected",
     "message_text",
     "parameter_refusal",
     "parameter_spec",
     "record_connection_health",
+    "record_history_declined",
+    "record_history_progress",
+    "record_sync_failure",
+    "record_sync_request",
     "refusal_reason_for",
     "reply_action",
     "require_connection",
     "require_template",
     "require_whatsapp_account",
+    "schedule_sync",
     "send_components",
     "stop_automation",
     "store_channel_event",
+    "sync_request_id",
     "take_send_allowance",
     "template_marks_opt_out",
     "template_status_events",
