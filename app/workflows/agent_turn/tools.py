@@ -45,7 +45,7 @@ from app.modules.agents.tool_names import (
     SCHEDULE_FOLLOW_UP_TOOL,
     SEARCH_KNOWLEDGE_TOOL,
 )
-from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.public import AnalyticsSource
 from app.modules.audit.models import AuditAction, AuditActorKind
 from app.modules.audit.recorder import AuditTrail
 from app.modules.channels.gateway.policy import ChannelPolicy, OutOfWindow, TextUnit

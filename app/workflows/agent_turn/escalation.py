@@ -26,8 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.access import record_sentiment_reading, sentiment_reading_for
 from app.modules.agents.services.sentiment_reader import SentimentAnalyzer, SentimentReading
-from app.modules.analytics.models import AnalyticsSource
-from app.modules.analytics.recorder import AnalyticsRecorder
+from app.modules.analytics.public import AnalyticsRecorder, AnalyticsSource
 from app.modules.conversations.access import latest_inbound_message, require_conversation
 from app.modules.conversations.models.conversation import Conversation, ConversationMode, Message
 from app.modules.conversations.models.mood import (

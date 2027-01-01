@@ -64,7 +64,7 @@ from app.modules.agents.services.owed_turns import (
     take_lost_turns,
 )
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
-from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.public import AnalyticsSource
 from app.modules.channels.access import (
     claim_unprocessed_events,
     find_connection,

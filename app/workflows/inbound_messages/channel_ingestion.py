@@ -45,7 +45,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.services.owed_turns import owe_turn
 from app.modules.agents.turn_queue import AgentJob, AgentQueue
-from app.modules.analytics.models import AnalyticsSource
+from app.modules.analytics.public import AnalyticsSource
 from app.modules.channels.access import (
     connection_holders,
     connection_owner_at,
