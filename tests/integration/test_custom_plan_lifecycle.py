@@ -35,9 +35,9 @@ from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import BillingInterval, LimitKey, PlanScope, PlanVersion
 from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
 from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.rules.operator_choices import ChangeMode
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
 from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
     PlanCreate,
     PlanVersionCreate,
     SubscriptionChangePlan,
@@ -132,8 +132,8 @@ async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(
         actor=staff,
         now=now,
     )
-    assert created.current_version is not None
-    v1 = created.current_version.id
+    assert created.current is not None
+    v1 = created.current.version.id
     offer = await PlatformCustomPlanOffers(db_session).offer(
         alpha.id,
         CustomPlanOfferCreate(plan_version_id=v1, reason="Negotiated terms."),
@@ -184,7 +184,7 @@ async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(
 
     # 3. Version 2, and Alpha stays on version 1.
     v2_read = await admin.create_version(
-        created.id,
+        created.plan.id,
         PlanVersionCreate(
             price=Decimal("1800.00"),
             currency="EGP",
@@ -207,7 +207,7 @@ async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(
     await PlatformBillingOperations(db_session, settings=_settings()).change_plan(
         subscription.id,
         SubscriptionChangePlan(
-            plan_version_id=v2_read.id,
+            plan_version_id=v2_read.version.id,
             mode=ChangeMode.NEXT_RENEWAL,
             reason="Year two begins at renewal.",
             expected_revision=subscription.revision,
@@ -228,7 +228,7 @@ async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(
         .where(Invoice.period_start == boundary)
     )
     assert renewal is not None
-    assert (renewal.plan_version_id, renewal.amount_due) == (v2_read.id, Decimal("1800.00"))
+    assert (renewal.plan_version_id, renewal.amount_due) == (v2_read.version.id, Decimal("1800.00"))
     assert subscription.plan_version_id == v1, "not adopted before it is paid"
 
     await InvoiceService(db_session, tenant_id=alpha.id).record_payment(
@@ -243,7 +243,7 @@ async def test_a_custom_plan_is_bought_reversioned_and_migrated_once(
     await db_session.refresh(subscription)
     await db_session.refresh(renewal)
     assert renewal.status is InvoiceStatus.PAID
-    assert subscription.plan_version_id == v2_read.id
+    assert subscription.plan_version_id == v2_read.version.id
     assert subscription.scheduled_plan_version_id is None
 
     await worker.run_once(now=later(boundary, hours=2))

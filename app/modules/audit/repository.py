@@ -72,6 +72,15 @@ class AuditLogRepository(TenantScopedRepository[AuditLog]):
             statement.order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc()).limit(limit)
         )
 
+    async def latest_about(self, target_types: Sequence[str], *, limit: int) -> list[AuditLog]:
+        """The newest entries about things of these kinds."""
+        return await self._all(
+            self._select()
+            .where(AuditLog.target_type.in_(target_types))
+            .order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc())
+            .limit(limit)
+        )
+
     async def campaign_activity(
         self,
         campaign_id: uuid.UUID,

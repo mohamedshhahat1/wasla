@@ -352,12 +352,12 @@ async def offer_with_two_pages(maker: async_sessionmaker[AsyncSession]) -> World
             actor=staff,
             now=world.now,
         )
-        assert created.current_version is not None
-        world.plan_ids.append(created.id)
+        assert created.current is not None
+        world.plan_ids.append(created.plan.id)
         await PlatformCustomPlanOffers(session).offer(
             world.tenant_id,
             CustomPlanOfferCreate(
-                plan_version_id=created.current_version.id,
+                plan_version_id=created.current.version.id,
                 expires_at=None,
                 reason="Enterprise deal.",
             ),

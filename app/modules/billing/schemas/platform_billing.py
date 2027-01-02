@@ -24,7 +24,6 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
@@ -37,6 +36,16 @@ from pydantic import (
     model_validator,
 )
 
+from app.modules.billing.admin.results import (
+    CatalogPlan,
+    PlannedMigration,
+    PublishedPrice,
+    PublishedVersion,
+    Reconciliation,
+    ReconciliationRun,
+    SubscriptionStanding,
+    VersionForecast,
+)
 from app.modules.billing.entitlements.entitlement_terms import (
     is_legacy,
     ordered,
@@ -52,13 +61,10 @@ from app.modules.billing.models.billing import (
     SUPPORTED_INTERVAL_COUNTS,
     BillingInterval,
     LimitKey,
-    Plan,
     PlanPrice,
     PlanScope,
     PlanVersion,
-    PlanVersionMigration,
     ScheduledChangeSource,
-    Subscription,
     SubscriptionStatus,
 )
 from app.modules.billing.models.billing_incident import (
@@ -73,6 +79,7 @@ from app.modules.billing.models.invoice import (
     Payment,
     PaymentStatus,
 )
+from app.modules.billing.rules.operator_choices import ChangeMode, FinancialBasis, MigrationMode
 from app.shared.channel import Channel
 from app.shared.text.text import StorableText
 
@@ -271,19 +278,6 @@ class _Terms(BaseModel):
             )
         ]
 
-    @property
-    def headline(self) -> PriceSpec | None:
-        """The price the version row records as published: monthly if sold monthly.
-
-        The database makes this the version's first `plan_prices` row; the
-        others are added beside it. None for a free version.
-        """
-        prices = self.resolved_prices
-        for price in prices:
-            if price.billing_interval is BillingInterval.MONTHLY and price.interval_count == 1:
-                return price
-        return prices[0] if prices else None
-
 
 class PlanCreate(_Terms):
     code: str = PlanCode
@@ -341,10 +335,6 @@ class PlanVersionCreate(_Terms):
 
 class PlanVersionPreviewRequest(_Terms):
     name: StorableText | None = Field(default=None, min_length=1, max_length=100)
-
-
-class MigrationMode(StrEnum):
-    NEXT_RENEWAL = "next_renewal"
 
 
 class PlanMigrationCreate(BaseModel):
@@ -418,6 +408,10 @@ class PlanPriceRead(BaseModel):
     references: PriceReferences | None = None
 
     @classmethod
+    def of(cls, found: PublishedPrice) -> Self:
+        return cls.from_model(found.price, references=found.references)
+
+    @classmethod
     def from_model(cls, price: PlanPrice, *, references: dict[str, int] | None = None) -> Self:
         return cls(
             id=price.id,
@@ -478,13 +472,8 @@ class PlanVersionRead(BaseModel):
     subscribers: int = 0
 
     @classmethod
-    def from_model(
-        cls,
-        version: PlanVersion,
-        *,
-        subscribers: int = 0,
-        prices: list[PlanPrice] | None = None,
-    ) -> Self:
+    def of(cls, found: PublishedVersion) -> Self:
+        version = found.version
         return cls(
             id=version.id,
             version=version.version,
@@ -493,7 +482,7 @@ class PlanVersionRead(BaseModel):
             currency=version.currency,
             interval=version.interval,
             billing_required=not version.is_free,
-            prices=[PlanPriceRead.from_model(price) for price in prices or []],
+            prices=[PlanPriceRead.from_model(price) for price in found.prices],
             trial_days=version.trial_days,
             limits=limits_of(version),
             allowed_channel_types=ordered(term_channel_types(version)),
@@ -502,7 +491,7 @@ class PlanVersionRead(BaseModel):
             created_at=version.created_at,
             created_by=version.created_by,
             reason=version.reason,
-            subscribers=subscribers,
+            subscribers=found.subscribers,
         )
 
 
@@ -523,16 +512,8 @@ class PlatformPlanRead(BaseModel):
     subscriber_count: int
 
     @classmethod
-    def build(
-        cls,
-        plan: Plan,
-        *,
-        current: PlanVersion | None,
-        latest: PlanVersion | None,
-        counts: dict[uuid.UUID, int],
-        prices: dict[uuid.UUID, list[PlanPrice]] | None = None,
-    ) -> Self:
-        priced = prices or {}
+    def of(cls, found: CatalogPlan) -> Self:
+        plan = found.plan
         return cls(
             id=plan.id,
             code=plan.code,
@@ -545,25 +526,9 @@ class PlatformPlanRead(BaseModel):
             is_active=plan.is_active,
             sort_order=plan.sort_order,
             revision=plan.revision,
-            current_version=(
-                PlanVersionRead.from_model(
-                    current,
-                    subscribers=counts.get(current.id, 0),
-                    prices=priced.get(current.id, []),
-                )
-                if current is not None
-                else None
-            ),
-            latest_version=(
-                PlanVersionRead.from_model(
-                    latest,
-                    subscribers=counts.get(latest.id, 0),
-                    prices=priced.get(latest.id, []),
-                )
-                if latest is not None
-                else None
-            ),
-            subscriber_count=sum(counts.values()),
+            current_version=PlanVersionRead.of(found.current) if found.current else None,
+            latest_version=PlanVersionRead.of(found.latest) if found.latest else None,
+            subscriber_count=found.subscribers,
         )
 
 
@@ -633,6 +598,27 @@ class PlanVersionPreview(BaseModel):
     channel_types: ChannelTypesChange
     note: str
 
+    @classmethod
+    def of(cls, found: VersionForecast) -> Self:
+        current, proposed = found.current, found.proposed
+        return cls(
+            plan_id=found.plan_id,
+            current_version=current.version if current is not None else None,
+            proposed_price=f"{proposed.amount if proposed is not None else 0:.2f}",
+            current_price=f"{current.price:.2f}" if current is not None else None,
+            currency=found.currency,
+            interval=found.interval,
+            active_subscriptions=found.active_subscriptions,
+            subscriptions_on_current_version=found.subscriptions_on_current_version,
+            subscriptions_staying_on_old_versions=found.subscriptions_staying_on_old_versions,
+            subscriptions_scheduled_for_migration=found.subscriptions_scheduled_for_migration,
+            limits=[LimitChange.model_validate(row, from_attributes=True) for row in found.limits],
+            channel_types=ChannelTypesChange.model_validate(
+                found.channel_types, from_attributes=True
+            ),
+            note=found.note,
+        )
+
 
 class MigrationRead(BaseModel):
     id: uuid.UUID | None
@@ -645,46 +631,21 @@ class MigrationRead(BaseModel):
     created_at: datetime | None
 
     @classmethod
-    def build(
-        cls,
-        migration: PlanVersionMigration | None,
-        *,
-        plan_id: uuid.UUID,
-        from_version: int,
-        to_version: int,
-        reason: str,
-        affected: int,
-    ) -> Self:
+    def of(cls, found: PlannedMigration) -> Self:
+        migration = found.migration
         return cls(
             id=migration.id if migration is not None else None,
-            plan_id=plan_id,
-            from_version=from_version,
-            to_version=to_version,
-            reason=reason,
-            affected_subscriptions=affected,
+            plan_id=found.plan_id,
+            from_version=found.from_version,
+            to_version=found.to_version,
+            reason=found.reason,
+            affected_subscriptions=found.affected,
             scheduled=migration is not None,
             created_at=migration.created_at if migration is not None else None,
         )
 
 
 # ------------------------------------------------------------- subscriptions
-
-
-class ChangeMode(StrEnum):
-    NOW = "now"
-    NEXT_RENEWAL = "next_renewal"
-
-
-class FinancialBasis(StrEnum):
-    """What pays for a priced plan an operator applies *now*.
-
-    There is deliberately no "just grant it". A priced plan held without money
-    is either a complimentary grant, said out loud and recorded, or covered by
-    a manual payment the operator has seen.
-    """
-
-    COMPLIMENTARY = "complimentary"
-    MANUAL_PAYMENT = "manual_payment"
 
 
 class ManualPaymentDetails(BaseModel):
@@ -768,21 +729,15 @@ class PlatformSubscriptionRead(BaseModel):
     revision: int
 
     @classmethod
-    def build(
-        cls,
-        subscription: Subscription,
-        *,
-        plan_code: str | None,
-        version: int | None,
-        price: PlanPrice | None = None,
-    ) -> Self:
+    def of(cls, found: SubscriptionStanding) -> Self:
+        subscription, price = found.subscription, found.price
         return cls(
             id=subscription.id,
             tenant_id=subscription.tenant_id,
             plan_id=subscription.plan_id,
-            plan_code=plan_code,
+            plan_code=found.plan_code,
             plan_version_id=subscription.plan_version_id,
-            plan_version=version,
+            plan_version=found.version,
             plan_price_id=subscription.plan_price_id,
             billing_interval=price.billing_interval if price is not None else None,
             interval_count=price.interval_count if price is not None else None,
@@ -1028,8 +983,34 @@ class ReconciliationView(BaseModel):
     unresolved_automatic_attempts: list[PlatformPaymentRead]
     open_incidents: list[IncidentRead]
 
+    @classmethod
+    def of(cls, found: Reconciliation) -> Self:
+        return cls(
+            generated_at=found.generated_at,
+            categories=[
+                ReconciliationCategory.model_validate(row, from_attributes=True)
+                for row in found.categories
+            ],
+            pending_hosted_payments=[
+                PlatformPaymentRead.from_model(row) for row in found.pending_hosted_payments
+            ],
+            unresolved_automatic_attempts=[
+                PlatformPaymentRead.from_model(row) for row in found.unresolved_automatic_attempts
+            ],
+            open_incidents=[IncidentRead.from_model(row) for row in found.open_incidents],
+        )
+
 
 class ReconciliationRunResult(BaseModel):
     payment_id: uuid.UUID
     verdict: str
     payment: PlatformPaymentRead | None
+
+    @classmethod
+    def of(cls, found: ReconciliationRun) -> Self:
+        payment = found.payment
+        return cls(
+            payment_id=found.payment_id,
+            verdict=found.verdict,
+            payment=PlatformPaymentRead.from_model(payment) if payment is not None else None,
+        )

@@ -21,6 +21,7 @@ from app.modules.workspaces.access import (
     suspend_service,
     tombstone_workspace,
     workspace_members,
+    workspace_names,
 )
 from app.modules.workspaces.models.enums import (
     InvitationStatus,
@@ -73,5 +74,6 @@ __all__ = [
     "tombstone_workspace",
     "workspace_is_served",
     "workspace_members",
+    "workspace_names",
     "workspace_serving",
 ]

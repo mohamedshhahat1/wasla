@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
 from app.modules.billing.admin.billing_audit import record_platform_billing
+from app.modules.billing.admin.requests import OfferOrder, Revised
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import Plan, PlanPrice, PlanScope, PlanVersion
 from app.modules.billing.models.custom_plan_offer import (
@@ -30,7 +31,6 @@ from app.modules.billing.models.custom_plan_offer import (
 from app.modules.billing.repositories.custom_plan_offer_repository import (
     PlatformCustomPlanOfferRepository,
 )
-from app.modules.billing.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
 from app.modules.identity.public import User
 from app.modules.workspaces.public import Tenant
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
@@ -76,7 +76,7 @@ class PlatformCustomPlanOffers:
     async def offer(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanOfferCreate,
+        payload: OfferOrder,
         *,
         actor: User,
         now: datetime | None = None,
@@ -101,7 +101,7 @@ class PlatformCustomPlanOffers:
     async def _offer(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanOfferCreate,
+        payload: OfferOrder,
         *,
         actor: User,
         now: datetime,
@@ -178,9 +178,7 @@ class PlatformCustomPlanOffers:
         )
         return offer
 
-    async def _offered_terms(
-        self, payload: CustomPlanOfferCreate
-    ) -> tuple[PlanVersion, PlanPrice | None]:
+    async def _offered_terms(self, payload: OfferOrder) -> tuple[PlanVersion, PlanPrice | None]:
         """The version and the one price an offer names (ADR-116).
 
         `plan_price_id` is the answer. A version alone - an earlier client's
@@ -213,7 +211,7 @@ class PlatformCustomPlanOffers:
     async def cancel(
         self,
         offer_id: uuid.UUID,
-        payload: CustomPlanOfferCancel,
+        payload: Revised,
         *,
         actor: User,
         now: datetime | None = None,

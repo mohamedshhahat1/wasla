@@ -510,7 +510,7 @@ async def test_a_checkout_settles_on_the_terms_it_was_opened_at(db_session: Asyn
 
     pro = await own_plan(db_session, code="pro", price=Decimal("99.00"), limits={"agents": 5})
     admin = PlanCatalogAdmin(db_session)
-    latest = (await admin.versions(pro.id))[0].version
+    latest = (await admin.versions(pro.id))[0].version.version
     await admin.create_version(
         pro.id,
         PlanVersionCreate(
@@ -787,7 +787,7 @@ async def test_a_price_change_reaches_new_customers_and_not_existing_ones(
     pro = await own_plan(db_session, code="pro", price=Decimal("99.00"), limits={"agents": 5})
     staff = await add_owner(db_session, a_tenant)
     admin = PlanCatalogAdmin(db_session)
-    latest = (await admin.versions(pro.id))[0].version
+    latest = (await admin.versions(pro.id))[0].version.version
     await admin.create_version(
         pro.id,
         PlanVersionCreate(
@@ -846,7 +846,7 @@ async def test_a_scheduled_migration_moves_a_subscriber_only_when_the_renewal_is
     pro = await own_plan(db_session, code="pro", price=Decimal("99.00"), limits={"agents": 5})
     admin = PlanCatalogAdmin(db_session)
     versions = await admin.versions(pro.id)
-    current = next(v for v in versions if v.id == v1)
+    current = next(v.version for v in versions if v.version.id == v1)
     v2 = await admin.create_version(
         pro.id,
         PlanVersionCreate(
@@ -855,7 +855,7 @@ async def test_a_scheduled_migration_moves_a_subscriber_only_when_the_renewal_is
             interval="monthly",
             allowed_channel_types=[Channel.WHATSAPP],
             limits={"agents": 8},
-            expected_version=versions[0].version,
+            expected_version=versions[0].version.version,
             reason="Repricing.",
         ),
         actor=owner,
@@ -864,19 +864,22 @@ async def test_a_scheduled_migration_moves_a_subscriber_only_when_the_renewal_is
     preview = await admin.schedule_migration(
         pro.id,
         PlanMigrationCreate(
-            from_version=current.version, to_version=v2.version, reason="Move to v2."
+            from_version=current.version, to_version=v2.version.version, reason="Move to v2."
         ),
         actor=owner,
     )
-    assert preview.scheduled is False and preview.affected_subscriptions >= 1
+    assert preview.migration is None and preview.affected >= 1
     scheduled = await admin.schedule_migration(
         pro.id,
         PlanMigrationCreate(
-            from_version=current.version, to_version=v2.version, reason="Move to v2.", confirm=True
+            from_version=current.version,
+            to_version=v2.version.version,
+            reason="Move to v2.",
+            confirm=True,
         ),
         actor=owner,
     )
-    assert scheduled.scheduled is True
+    assert scheduled.migration is not None
     assert subscription.plan_version_id == v1
 
     boundary = subscription.current_period_end
@@ -889,7 +892,7 @@ async def test_a_scheduled_migration_moves_a_subscriber_only_when_the_renewal_is
     )
     assert renewal is not None
     assert renewal.amount_due == Decimal("149.00")
-    assert renewal.plan_version_id == v2.id
+    assert renewal.plan_version_id == v2.version.id
     assert subscription.plan_version_id == v1, "not before the renewal is paid"
     assert await _agents(db_session, tenant) == 5
 
@@ -901,7 +904,7 @@ async def test_a_scheduled_migration_moves_a_subscriber_only_when_the_renewal_is
         now=boundary + timedelta(hours=1),
         currency="EGP",
     )
-    assert subscription.plan_version_id == v2.id
+    assert subscription.plan_version_id == v2.version.id
     assert await _agents(db_session, tenant) == 8
 
 

@@ -9,14 +9,15 @@ the deployment, like every other sweep.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable, Sequence
 from datetime import datetime, timedelta
 
-from sqlalchemy import ColumnElement, delete, func, select
+from sqlalchemy import ColumnElement, Select, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.channel_capacity import (
+    CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityPreselection,
     ChannelCapacityReduction,
@@ -181,6 +182,61 @@ class PlatformCapacityReductionRepository(BaseRepository[ChannelCapacityReductio
             .with_for_update(skip_locked=True)
         )
 
+    async def get_by_id(self, reduction_id: uuid.UUID) -> ChannelCapacityReduction | None:
+        return await self._first(self._select().where(ChannelCapacityReduction.id == reduction_id))
+
+    async def queue(
+        self,
+        *,
+        statuses: Sequence[CapacityReductionStatus] | None,
+        causes: Sequence[CapacityReductionCause] | None,
+        tenant_id: uuid.UUID | None,
+        grace_ends_before: datetime | None,
+        grace_ends_after: datetime | None,
+        limit: int,
+        offset: int,
+    ) -> tuple[list[ChannelCapacityReduction], int]:
+        """A page and the total; the grace ending soonest first."""
+        statement = self._select()
+        if statuses:
+            statement = statement.where(ChannelCapacityReduction.status.in_(statuses))
+        if causes:
+            statement = statement.where(ChannelCapacityReduction.cause.in_(causes))
+        if tenant_id is not None:
+            statement = statement.where(ChannelCapacityReduction.tenant_id == tenant_id)
+        if grace_ends_before is not None:
+            statement = statement.where(ChannelCapacityReduction.grace_ends_at < grace_ends_before)
+        if grace_ends_after is not None:
+            statement = statement.where(ChannelCapacityReduction.grace_ends_at >= grace_ends_after)
+        ordered = statement.order_by(
+            ChannelCapacityReduction.grace_ends_at.asc().nulls_last(),
+            ChannelCapacityReduction.id,
+        )
+        return await self._page(statement, ordered, limit=limit, offset=offset)
+
+    async def history(
+        self, tenant_id: uuid.UUID, *, limit: int, offset: int
+    ) -> tuple[list[ChannelCapacityReduction], int]:
+        """One workspace's reductions, newest first, and how many there are."""
+        statement = self._select().where(ChannelCapacityReduction.tenant_id == tenant_id)
+        ordered = statement.order_by(
+            ChannelCapacityReduction.effective_at.desc(),
+            ChannelCapacityReduction.created_at.desc(),
+            ChannelCapacityReduction.id.desc(),
+        )
+        return await self._page(statement, ordered, limit=limit, offset=offset)
+
+    async def _page(
+        self,
+        statement: Select[tuple[ChannelCapacityReduction]],
+        ordered: Select[tuple[ChannelCapacityReduction]],
+        *,
+        limit: int,
+        offset: int,
+    ) -> tuple[list[ChannelCapacityReduction], int]:
+        total = await self.session.scalar(select(func.count()).select_from(statement.subquery()))
+        return await self._all(ordered.limit(limit).offset(offset)), int(total or 0)
+
     async def open_count(self) -> int:
         return int(
             await self.session.scalar(
@@ -188,6 +244,24 @@ class PlatformCapacityReductionRepository(BaseRepository[ChannelCapacityReductio
             )
             or 0
         )
+
+
+async def active_connection_counts(
+    session: AsyncSession, tenant_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, int]:
+    """How many of each workspace's connections take a slot now: active and unreleased."""
+    if not tenant_ids:
+        return {}
+    rows = await session.execute(
+        select(ChannelConnection.tenant_id, func.count())
+        .where(
+            ChannelConnection.tenant_id.in_(list(tenant_ids)),
+            ChannelConnection.status == ConnectionStatus.ACTIVE,
+            ChannelConnection.released_at.is_(None),
+        )
+        .group_by(ChannelConnection.tenant_id)
+    )
+    return {row[0]: int(row[1]) for row in rows}
 
 
 async def active_connections(session: AsyncSession, tenant_id: uuid.UUID) -> dict[Channel, int]:

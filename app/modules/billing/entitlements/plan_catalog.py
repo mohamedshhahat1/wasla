@@ -102,6 +102,9 @@ class PlanCatalog:
                 listed.append((plan, version))
         return listed
 
+    async def get_plan(self, plan_id: uuid.UUID) -> Plan | None:
+        return await self._plans.get_by_id(plan_id)
+
     async def get_version(self, version_id: object) -> PlanVersion | None:
         if version_id is None:
             return None

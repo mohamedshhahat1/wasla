@@ -43,7 +43,7 @@ from app.modules.billing.schemas.topup import (
     TopupRefundReview,
     TopupStateChange,
 )
-from app.modules.billing.services.custom_plan_offer_service import offer_read
+from app.modules.billing.services.custom_plan_offer_service import offer_terms
 from app.modules.identity.dependencies import PlatformOwnerDep, PlatformStaffDep
 from app.modules.platform.dependencies import SummariesDep
 from app.modules.platform.schemas.billing_summary import PlatformTenantBillingSummary
@@ -97,7 +97,7 @@ async def preview_custom_plan(
     plans: CustomPlansDep,
 ) -> CustomPlanPreview:
     """What a custom plan with these terms would mean for this company. Writes nothing."""
-    return await plans.preview(tenant_id, payload)
+    return CustomPlanPreview.of(await plans.preview(tenant_id, payload))
 
 
 @router.post(
@@ -117,7 +117,7 @@ async def create_custom_plan(
     assigns nothing and makes an **offer** the company's owner accepts and
     pays (ADR-114). The plan applies only when that payment is confirmed.
     """
-    return await plans.create(tenant_id, payload, actor=staff.user)
+    return CustomPlanResult.of(await plans.create(tenant_id, payload, actor=staff.user))
 
 
 @router.get(
@@ -135,7 +135,7 @@ async def list_custom_offers(
     rows = await offers.list_for_tenant(tenant_id)
     now = datetime.now(UTC)
     access.billing_read(actor=staff.user, resource="custom_plan_offers", tenant_id=tenant_id)
-    return [await offer_read(session, row, now=now) for row in rows]
+    return [CustomPlanOfferRead.of(await offer_terms(session, row, now=now)) for row in rows]
 
 
 @router.post(
@@ -152,7 +152,7 @@ async def offer_custom_plan(
 ) -> CustomPlanOfferRead:
     """Offer one version of this company's own priced custom plan. Grants nothing."""
     offer = await offers.offer(tenant_id, payload, actor=staff.user)
-    return await offer_read(session, offer, now=datetime.now(UTC))
+    return CustomPlanOfferRead.of(await offer_terms(session, offer, now=datetime.now(UTC)))
 
 
 @router.post(
@@ -168,7 +168,7 @@ async def cancel_custom_offer(
 ) -> CustomPlanOfferRead:
     """Withdraw an open offer. Money for it arriving afterwards is held, not granted."""
     offer = await offers.cancel(offer_id, payload, actor=staff.user)
-    return await offer_read(session, offer, now=datetime.now(UTC))
+    return CustomPlanOfferRead.of(await offer_terms(session, offer, now=datetime.now(UTC)))
 
 
 @router.get(
@@ -199,7 +199,7 @@ async def grant_topup(
     topups: TopupsDep,
 ) -> PlatformTopupPurchaseRead:
     """Complimentary allowance until the current period ends. Never a payment."""
-    return await topups.grant(tenant_id, payload, actor=staff.user)
+    return PlatformTopupPurchaseRead.of(await topups.grant(tenant_id, payload, actor=staff.user))
 
 
 # ------------------------------------------------------------------ products
@@ -233,7 +233,10 @@ async def list_topup_products(
         search=search,
     )
     result: Page[PlatformTopupProductRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformTopupProductRead.of(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="topup_products", **_scope(result))
     return result
@@ -246,7 +249,7 @@ async def create_topup_product(
     payload: TopupProductCreate, staff: PlatformStaffDep, topups: TopupsDep
 ) -> PlatformTopupProductRead:
     """A new product. Its code, entitlement, scope and owner are permanent."""
-    return await topups.create_product(payload, actor=staff.user)
+    return PlatformTopupProductRead.of(await topups.create_product(payload, actor=staff.user))
 
 
 @router.get("/topups/{topup_id}", response_model=PlatformTopupProductRead)
@@ -256,7 +259,7 @@ async def get_topup_product(
     access: PlatformAccessAuditDep,
     topups: TopupsDep,
 ) -> PlatformTopupProductRead:
-    result = await topups.get_product(topup_id)
+    result = PlatformTopupProductRead.of(await topups.get_product(topup_id))
     access.billing_read(actor=staff.user, resource="topup_product", **_scope(result))
     return result
 
@@ -269,20 +272,22 @@ async def update_topup_product(
     topups: TopupsDep,
 ) -> PlatformTopupProductRead:
     """New terms for future purchases. Existing purchases keep what they bought."""
-    return await topups.update_product(topup_id, payload, actor=staff.user)
+    changed = await topups.update_product(topup_id, payload, actor=staff.user)
+    return PlatformTopupProductRead.of(changed)
 
 
 @router.post("/topups/{topup_id}/activate", response_model=PlatformTopupProductRead)
 async def activate_topup_product(
     topup_id: uuid.UUID, payload: TopupStateChange, staff: PlatformStaffDep, topups: TopupsDep
 ) -> PlatformTopupProductRead:
-    return await topups.set_active(
+    changed = await topups.set_active(
         topup_id,
         active=True,
         expected_revision=payload.expected_revision,
         reason=payload.reason,
         actor=staff.user,
     )
+    return PlatformTopupProductRead.of(changed)
 
 
 @router.post("/topups/{topup_id}/deactivate", response_model=PlatformTopupProductRead)
@@ -290,13 +295,14 @@ async def deactivate_topup_product(
     topup_id: uuid.UUID, payload: TopupStateChange, staff: PlatformStaffDep, topups: TopupsDep
 ) -> PlatformTopupProductRead:
     """No new purchases. Paid purchases, live grants and history are untouched."""
-    return await topups.set_active(
+    changed = await topups.set_active(
         topup_id,
         active=False,
         expected_revision=payload.expected_revision,
         reason=payload.reason,
         actor=staff.user,
     )
+    return PlatformTopupProductRead.of(changed)
 
 
 @router.delete("/topups/{topup_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -337,7 +343,10 @@ async def list_topup_purchases(
         channel_type=channel_type,
     )
     result: Page[PlatformTopupPurchaseRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformTopupPurchaseRead.of(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="topup_purchases", **_scope(result))
     return result
@@ -350,7 +359,7 @@ async def get_topup_purchase(
     access: PlatformAccessAuditDep,
     topups: TopupsDep,
 ) -> PlatformTopupPurchaseRead:
-    result = await topups.get_purchase(purchase_id)
+    result = PlatformTopupPurchaseRead.of(await topups.get_purchase(purchase_id))
     access.billing_read(actor=staff.user, resource="topup_purchase", **_scope(result))
     return result
 
@@ -365,7 +374,8 @@ async def review_topup_refund(
     topups: TopupsDep,
 ) -> PlatformTopupPurchaseRead:
     """Keep or withdraw a refunded top-up's allowance. Withdrawal deletes nothing."""
-    return await topups.review_refund(purchase_id, payload, actor=staff.user)
+    decided = await topups.review_refund(purchase_id, payload, actor=staff.user)
+    return PlatformTopupPurchaseRead.of(decided)
 
 
 @router.post("/topup-purchases/{purchase_id}/withdraw", response_model=GrantWithdrawalResult)
@@ -383,4 +393,5 @@ async def withdraw_grant(
     for a grant of any other workspace than `tenant_id`; 409 for a paid
     purchase, a stale revision, or a grant that no longer counts.
     """
-    return await topups.withdraw_grant(purchase_id, payload, actor=staff.user)
+    withdrawn = await topups.withdraw_grant(purchase_id, payload, actor=staff.user)
+    return GrantWithdrawalResult.of(withdrawn)

@@ -705,7 +705,7 @@ async def test_an_expiring_platform_grant_opens_the_same_flow(db_session: AsyncS
         actor=await _staff(db_session),
         now=now,
     )
-    assert granted.source == "platform_grant"
+    assert granted.purchase.source == "platform_grant"
     ids = [await _connect(db_session, tenant, owner, channel) for channel in (WA, IG, MS)]
 
     at = await _boundary(db_session, tenant)

@@ -67,17 +67,19 @@ from app.modules.billing.models.billing import (
 from app.modules.billing.models.invoice import Invoice, InvoicePurpose, InvoiceStatus, Payment
 from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.rules.operator_choices import ChangeMode, CustomPlanBasis, FinancialBasis
 from app.modules.billing.schemas.custom_plan import (
-    CustomPlanBasis,
     CustomPlanCreate,
     CustomPlanOfferCreate,
+    CustomPlanResult,
 )
 from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
-    FinancialBasis,
     PlanPriceCreate,
     PlanPriceRetire,
     PlanVersionCreate,
+    PlanVersionRead,
+    PlatformPlanRead,
+    PlatformSubscriptionRead,
     PriceSpec,
     SubscriptionChangePlan,
 )
@@ -195,7 +197,7 @@ async def _catalogue(session: AsyncSession, staff: User) -> dict[str, PlanPrice]
                 actor=staff,
                 now=T0 - timedelta(days=1),
             )
-            existing = await catalog.get_price(created.id)
+            existing = await catalog.get_price(created.price.id)
         assert existing is not None and existing.amount == yearly
         prices[f"{code}_monthly"] = monthly
         prices[f"{code}_yearly"] = existing
@@ -346,7 +348,7 @@ async def test_one_version_is_sold_monthly_and_yearly_without_copying_it(
     business = await db_session.scalar(select(Plan).where(Plan.code == "business"))
     assert business is not None
     versions = await PlanCatalogAdmin(db_session).versions(business.id)
-    current = versions[0]
+    current = PlanVersionRead.of(versions[0])
     assert len({price.plan_version_id for price in prices.values()}) == 2
     assert prices["business_yearly"].plan_version_id == prices["business_monthly"].plan_version_id
     assert prices["business_yearly"].plan_version_id == current.id, "no copied version"
@@ -447,7 +449,7 @@ async def test_a_superseded_version_cannot_be_given_a_new_price(db_session: Asyn
             prices=[PriceSpec(billing_interval=BillingInterval.MONTHLY, amount=Decimal("109"))],
             allowed_channel_types=[Channel.WHATSAPP],
             limits=SEVEN_PRO,
-            expected_version=latest.version,
+            expected_version=latest.version.version,
             reason="Pro v-next.",
         ),
         actor=staff,
@@ -492,22 +494,27 @@ async def test_a_version_is_published_with_every_price_it_is_sold_at(
     free = await admin.create(
         _plan_create("free-" + uuid.uuid4().hex[:6], prices=[]), actor=staff, now=T0
     )
+    both_read, yearly_read, free_read = (
+        PlatformPlanRead.of(made) for made in (both, yearly_only, free)
+    )
     # `latest_version`: T0 lies ahead of the real clock the read uses.
-    assert both.latest_version is not None
-    assert sorted((p.billing_interval.value, p.amount) for p in both.latest_version.prices) == [
+    assert both_read.latest_version is not None
+    assert sorted(
+        (p.billing_interval.value, p.amount) for p in both_read.latest_version.prices
+    ) == [
         ("monthly", "50.00"),
         ("yearly", "500.00"),
     ]
-    assert (both.latest_version.price, both.latest_version.interval) == (
+    assert (both_read.latest_version.price, both_read.latest_version.interval) == (
         "50.00",
         BillingInterval.MONTHLY,
     ), "the version row records the monthly price as published"
-    assert yearly_only.latest_version is not None
-    assert [(p.billing_interval, p.amount) for p in yearly_only.latest_version.prices] == [
+    assert yearly_read.latest_version is not None
+    assert [(p.billing_interval, p.amount) for p in yearly_read.latest_version.prices] == [
         (BillingInterval.YEARLY, "700.00")
     ]
-    assert free.latest_version is not None
-    assert free.latest_version.prices == [] and not free.latest_version.billing_required
+    assert free_read.latest_version is not None
+    assert free_read.latest_version.prices == [] and not free_read.latest_version.billing_required
 
 
 def _plan_create(code: str, *, prices: list[PriceSpec]) -> Any:
@@ -539,8 +546,8 @@ async def test_retiring_a_price_keeps_its_subscribers_and_its_history(
         actor=staff,
         now=T0 + timedelta(days=10),
     )
-    assert not retired.active and retired.retired_at is not None
-    assert retired.references is not None and retired.references.subscriptions == 1
+    assert not retired.price.is_active and retired.price.retired_at is not None
+    assert retired.references["subscriptions"] == 1
     with pytest.raises(ConflictError):
         await admin.retire_price(
             prices["business_yearly"].id, PlanPriceRetire(reason="Twice."), actor=staff
@@ -557,9 +564,11 @@ async def test_retiring_a_price_keeps_its_subscribers_and_its_history(
     )
     history = await admin.prices(prices["business_yearly"].plan_version_id)
     yearly_history = sorted(
-        (p.amount, p.active) for p in history if p.billing_interval is BillingInterval.YEARLY
+        (p.price.amount, p.price.is_active)
+        for p in history
+        if p.price.billing_interval is BillingInterval.YEARLY
     )
-    assert yearly_history == [("2990.00", False), ("3290.00", True)]
+    assert yearly_history == [(Decimal("2990.00"), False), (Decimal("3290.00"), True)]
 
     # A new customer sees and buys 3,290; the old id is refused.
     catalog = PlanCatalog(db_session)
@@ -586,7 +595,7 @@ async def test_retiring_a_price_keeps_its_subscribers_and_its_history(
         BUSINESS_YEARLY,
         prices["business_yearly"].id,
     )
-    assert raised.amount == "3290.00"
+    assert raised.price.amount == Decimal("3290.00")
     await _clean(db_session, tenant, newcomer)
 
 
@@ -1325,7 +1334,7 @@ async def test_a_migration_keeps_each_subscriber_on_their_billing_term(
             prices=[PriceSpec(billing_interval=BillingInterval.MONTHLY, amount=Decimal("109"))],
             allowed_channel_types=[Channel.WHATSAPP],
             limits=SEVEN_PRO,
-            expected_version=source.version,
+            expected_version=source.version.version,
             reason="Monthly only.",
         ),
         actor=staff,
@@ -1335,8 +1344,8 @@ async def test_a_migration_keeps_each_subscriber_on_their_billing_term(
         await admin.schedule_migration(
             pro.id,
             PlanMigrationCreate(
-                from_version=source.version,
-                to_version=monthly_only.version,
+                from_version=source.version.version,
+                to_version=monthly_only.version.version,
                 reason="Move them.",
                 confirm=True,
             ),
@@ -1351,7 +1360,7 @@ async def test_a_migration_keeps_each_subscriber_on_their_billing_term(
             ],
             allowed_channel_types=[Channel.WHATSAPP],
             limits=SEVEN_PRO,
-            expected_version=monthly_only.version,
+            expected_version=monthly_only.version.version,
             reason="Both terms.",
         ),
         actor=staff,
@@ -1360,7 +1369,10 @@ async def test_a_migration_keeps_each_subscriber_on_their_billing_term(
     await admin.schedule_migration(
         pro.id,
         PlanMigrationCreate(
-            from_version=source.version, to_version=both.version, reason="Move.", confirm=True
+            from_version=source.version.version,
+            to_version=both.version.version,
+            reason="Move.",
+            confirm=True,
         ),
         actor=staff,
     )
@@ -1499,7 +1511,7 @@ async def test_a_capacity_top_up_on_an_annual_plan_lasts_the_year_and_deletes_no
 async def _custom_both(
     session: AsyncSession, tenant: Tenant, staff: User, *, select: BillingInterval
 ) -> Any:
-    return await CustomPlanAdmin(session, settings=_settings()).create(
+    made = await CustomPlanAdmin(session, settings=_settings()).create(
         tenant.id,
         CustomPlanCreate(
             code=f"ent-{uuid.uuid4().hex[:6]}",
@@ -1523,6 +1535,7 @@ async def _custom_both(
         actor=staff,
         now=T0,
     )
+    return CustomPlanResult.of(made)
 
 
 async def test_a_yearly_custom_offer_is_accepted_and_paid_as_a_year(
@@ -1619,9 +1632,10 @@ async def test_a_complimentary_yearly_assignment_moves_no_money(
         now=T0,
     )
     await db_session.flush()
-    assert changed.billing_interval is BillingInterval.YEARLY
-    assert changed.current_period_end == _year(T0)
-    assert changed.usage_period_end == T0.replace(month=11)
+    shown = PlatformSubscriptionRead.of(changed)
+    assert shown.billing_interval is BillingInterval.YEARLY
+    assert shown.current_period_end == _year(T0)
+    assert shown.usage_period_end == T0.replace(month=11)
     assert await _invoices(db_session, tenant) == [], "no invoice"
     assert paymob.requests == [], "no Paymob"
     payments = await db_session.scalar(

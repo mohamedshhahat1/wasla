@@ -42,7 +42,7 @@ from app.modules.channels.schemas.admin_capacity import (
 from app.modules.channels.schemas.channel_capacity import ChannelCapacityRead
 from app.modules.channels.schemas.channel_connection import ChannelConnectionRead
 from app.modules.identity.dependencies import PlatformStaffDep
-from app.modules.workspaces.public import Tenant
+from app.modules.workspaces.public import find_workspace
 from app.shared.channel import Channel
 from app.shared.exceptions import NotFoundError
 from app.shared.http.dependencies import SessionDep, SettingsDep
@@ -62,7 +62,7 @@ QueueDep = Annotated[CapacityReductionQueue, Depends(get_queue)]
 
 
 async def _require_workspace(session: SessionDep, tenant_id: uuid.UUID) -> None:
-    if await session.get(Tenant, tenant_id) is None:
+    if await find_workspace(session, tenant_id) is None:
         raise NotFoundError("No such workspace.")
 
 

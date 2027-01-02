@@ -153,6 +153,12 @@ class InvoiceRepository(TenantScopedRepository[Invoice]):
     def _tenant_filter(self) -> ColumnElement[bool]:
         return Invoice.tenant_id == self.tenant_id
 
+    async def latest(self, *, limit: int) -> list[Invoice]:
+        """The newest invoices."""
+        return await self._all(
+            self._select().order_by(Invoice.created_at.desc(), Invoice.id).limit(limit)
+        )
+
     async def get_by_id(self, invoice_id: uuid.UUID) -> Invoice | None:
         return await self._first(self._select().where(Invoice.id == invoice_id))
 
@@ -296,6 +302,12 @@ class PaymentRepository(TenantScopedRepository[Payment]):
 
     def _tenant_filter(self) -> ColumnElement[bool]:
         return Payment.tenant_id == self.tenant_id
+
+    async def latest(self, *, limit: int) -> list[Payment]:
+        """The newest payments."""
+        return await self._all(
+            self._select().order_by(Payment.created_at.desc(), Payment.id).limit(limit)
+        )
 
     async def lock(self, payment_id: uuid.UUID) -> Payment | None:
         """This workspace's payment, row-locked and re-read. See `InvoiceRepository.lock`."""
@@ -683,6 +695,40 @@ class PlatformInvoiceRepository(BaseRepository[Invoice]):
             .order_by(Invoice.period_start, Invoice.id)
             .limit(limit)
         )
+
+
+class PlatformCallbackPaymentRepository(BaseRepository[Payment]):
+    """Which workspace a provider's callback belongs to. Unscoped by necessity.
+
+    A callback arrives with no session, so there is no workspace to scope by yet.
+    What keeps it safe is that it is decided by an identifier this system recorded,
+    and the workspace is read off the row, never from the request. Everything after
+    it goes through a tenant-scoped service built from the answer.
+    """
+
+    model = Payment
+
+    async def workspace_of_order(
+        self, provider: str, order_id: str, *, hosted_only: bool = False
+    ) -> uuid.UUID | None:
+        """By the provider's order. `hosted_only`: a checkout a customer went through."""
+        statement = (
+            select(Payment.tenant_id)
+            .where(Payment.provider == provider)
+            .where(Payment.provider_order_id == order_id)
+            .limit(1)
+        )
+        if hosted_only:
+            statement = statement.where(Payment.is_automatic.is_(False))
+        found: uuid.UUID | None = await self.session.scalar(statement)
+        return found
+
+    async def workspace_of_payment(self, payment_id: uuid.UUID) -> uuid.UUID | None:
+        """By our own payment id, sent to the provider as its reference."""
+        found: uuid.UUID | None = await self.session.scalar(
+            select(Payment.tenant_id).where(Payment.id == payment_id)
+        )
+        return found
 
 
 class PlatformPaymentRepository(BaseRepository[Payment]):

@@ -54,6 +54,7 @@ from app.modules.billing.models.topup import (
 )
 from app.modules.billing.repositories.invoice_repository import PlatformInvoiceRepository
 from app.modules.billing.schemas.topup import (
+    PlatformTopupPurchaseRead,
     TopupGrantCreate,
     TopupProductUpdate,
     TopupRefundReview,
@@ -418,8 +419,9 @@ async def test_a_platform_grant_adds_allowance_and_is_never_a_sale(
         now=now,
     )
     await db_session.flush()
-    assert read.source is TopupSource.PLATFORM_GRANT
-    assert (read.invoice_id, read.payment_id, read.amount) == (None, None, "0.00")
+    assert read.purchase.source is TopupSource.PLATFORM_GRANT
+    shown = PlatformTopupPurchaseRead.of(read)
+    assert (shown.invoice_id, shown.payment_id, shown.amount) == (None, None, "0.00")
     assert await db_session.scalar(select(func.count()).select_from(Payment)) == payments_before
     assert await db_session.scalar(select(func.count()).select_from(Invoice)) == invoices_before
 
@@ -433,7 +435,7 @@ async def test_a_platform_grant_adds_allowance_and_is_never_a_sale(
     audit = await db_session.scalar(
         select(AuditLog)
         .where(AuditLog.action == AuditAction.BILLING_TOPUP_PLATFORM_GRANTED)
-        .where(AuditLog.target_id == read.id)
+        .where(AuditLog.target_id == read.purchase.id)
     )
     assert audit is not None and audit.meta is not None
     assert audit.meta["reason"] == "Compensation for an outage."
@@ -446,7 +448,7 @@ async def test_a_platform_grant_adds_allowance_and_is_never_a_sale(
         async with db_session.begin_nested():
             await db_session.execute(
                 text("UPDATE topup_purchases SET total_amount = 1 WHERE id = :id"),
-                {"id": read.id},
+                {"id": read.purchase.id},
             )
 
 
@@ -700,7 +702,7 @@ async def test_a_refund_after_the_grant_never_subtracts_on_its_own(
         actor=staff,
         now=now,
     )
-    assert read.status is TopupStatus.CANCELLED
+    assert read.purchase.status is TopupStatus.CANCELLED
     state = await standing(db_session, tenant, LimitKey.CHANNEL_CONNECTIONS, at=now)
     assert (state.limit, state.used, state.over_limit, state.remaining) == (1, 3, True, 0)
     held = await db_session.scalar(
@@ -749,7 +751,7 @@ async def test_an_unconsumed_granted_refund_is_reversal_blocked_and_can_be_kept(
         actor=staff,
         now=now,
     )
-    assert read.status is TopupStatus.GRANTED
+    assert read.purchase.status is TopupStatus.GRANTED
     assert (await standing(db_session, tenant, LimitKey.PERIOD_AI_TURNS, at=now)).limit == 15_000
 
 

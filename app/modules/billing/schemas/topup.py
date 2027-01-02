@@ -19,6 +19,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.modules.billing.admin.results import ProductStanding, PurchaseStanding, WithdrawnGrant
 from app.modules.billing.models.billing import (
     MAX_LIMIT_VALUE,
     MAX_PLAN_PRICE,
@@ -36,7 +37,6 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     TopupValidity,
 )
-from app.modules.billing.ports import CapacityReduction
 from app.modules.billing.schemas.billing import EntitlementRead, SubscriptionRead
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferRead
 from app.modules.channels.schemas.channel_capacity import CapacityReductionRead
@@ -149,13 +149,8 @@ class PlatformTopupProductRead(TopupProductRead):
     eligible_plan_codes: list[str] = Field(default_factory=list)
 
     @classmethod
-    def build(
-        cls,
-        product: TopupProduct,
-        *,
-        purchases: int,
-        eligible_plan_codes: list[str] | None = None,
-    ) -> Self:
+    def of(cls, found: ProductStanding) -> Self:
+        product = found.product
         base = TopupProductRead.from_model(product).model_dump()
         return cls(
             **base,
@@ -163,10 +158,10 @@ class PlatformTopupProductRead(TopupProductRead):
             is_active=product.is_active,
             is_public=product.is_public,
             revision=product.revision,
-            purchase_count=purchases,
+            purchase_count=found.purchases,
             created_at=product.created_at,
             updated_at=product.updated_at,
-            eligible_plan_codes=eligible_plan_codes or [],
+            eligible_plan_codes=found.eligible_plan_codes,
         )
 
 
@@ -244,6 +239,11 @@ class TopupProductUpdate(BaseModel):
     )
     expected_revision: int = Field(ge=1)
     reason: StorableText = Reason
+
+    @property
+    def named(self) -> set[str]:
+        """The fields the operator sent: an absent one is not a null one."""
+        return self.model_fields_set
 
     @field_validator("eligible_plan_codes")
     @classmethod
@@ -352,8 +352,11 @@ class PlatformTopupPurchaseRead(TopupPurchaseRead):
     withdrawal_reason: str | None = None
 
     @classmethod
-    def build(cls, purchase: TopupPurchase, *, payment_status: PaymentStatus | None = None) -> Self:
-        base = TopupPurchaseRead.from_model(purchase, payment_status=payment_status).model_dump()
+    def of(cls, found: PurchaseStanding) -> Self:
+        purchase = found.purchase
+        base = TopupPurchaseRead.from_model(
+            purchase, payment_status=found.payment_status
+        ).model_dump()
         return cls(
             **base,
             tenant_id=purchase.tenant_id,
@@ -445,18 +448,12 @@ class GrantWithdrawalResult(BaseModel):
     reduction: CapacityReductionRead | None
 
     @classmethod
-    def of(
-        cls,
-        purchase: PlatformTopupPurchaseRead,
-        *,
-        before: int | None,
-        after: int | None,
-        reduction: CapacityReduction | None,
-    ) -> GrantWithdrawalResult:
+    def of(cls, found: WithdrawnGrant) -> Self:
+        reduction = found.reduction
         return cls(
-            purchase=purchase,
-            effective_limit_before=before,
-            effective_limit_after=after,
+            purchase=PlatformTopupPurchaseRead.of(found.purchase),
+            effective_limit_before=found.effective_limit_before,
+            effective_limit_after=found.effective_limit_after,
             reduction=CapacityReductionRead.from_model(reduction) if reduction else None,
         )
 

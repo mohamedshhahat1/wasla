@@ -26,14 +26,8 @@ from typing import Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
-from app.modules.billing.entitlements.entitlement_terms import (
-    ordered,
-    term_channel_types,
-    term_limit,
-)
+from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
-    RESOURCE_LIMITS,
-    LimitKey,
     Plan,
     PlanPrice,
     PlanVersion,
@@ -45,12 +39,6 @@ from app.modules.billing.models.custom_plan_offer import (
 )
 from app.modules.billing.repositories.custom_plan_offer_repository import CustomPlanOfferRepository
 from app.modules.billing.rules import billing_calendar
-from app.modules.billing.schemas.custom_plan import (
-    CUSTOM_PLAN_KEYS,
-    CustomPlanOfferRead,
-    OfferLimitRead,
-    OfferPeriodRead,
-)
 from app.modules.billing.services.checkout_start import CheckoutStart, StartedCheckout
 from app.modules.identity.public import User
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
@@ -76,62 +64,41 @@ class AcceptedOffer:
     checkout: StartedCheckout
 
 
-async def offer_read(
+@dataclass(frozen=True, slots=True)
+class OfferTerms:
+    """An offer, and the exact version and price it is for."""
+
+    offer: CustomPlanOffer
+    plan: Plan
+    version: PlanVersion
+    price: PlanPrice
+    # When the terms would be in force if paid now.
+    if_paid_now_start: datetime
+    if_paid_now_end: datetime
+    can_accept: bool
+    renewal_note: str = RENEWAL_NOTE
+
+
+async def offer_terms(
     session: AsyncSession, offer: CustomPlanOffer, *, now: datetime
-) -> CustomPlanOfferRead:
+) -> OfferTerms:
     """An offer with the full terms of the version and the price it names."""
-    version = await session.get(PlanVersion, offer.plan_version_id)
-    plan = await session.get(Plan, offer.plan_id)
-    price = await session.get(PlanPrice, offer.plan_price_id)
+    catalog = PlanCatalog(session)
+    version = await catalog.get_version(offer.plan_version_id)
+    plan = await catalog.get_plan(offer.plan_id)
+    price = await catalog.get_price(offer.plan_price_id)
     if version is None or plan is None or price is None:  # pragma: no cover - RESTRICT
         raise NotFoundError("No such offer.")
-    return CustomPlanOfferRead(
-        id=offer.id,
-        tenant_id=offer.tenant_id,
-        status=offer.status.value,
-        plan_id=plan.id,
-        plan_code=plan.code,
-        plan_version_id=version.id,
-        version=version.version,
-        plan_price_id=price.id,
-        billing_interval=price.billing_interval,
-        interval_count=price.interval_count,
-        name=version.name,
-        description=plan.description,
-        price=f"{price.amount:.2f}",
-        currency=price.currency,
-        interval=price.billing_interval,
-        limits=[
-            OfferLimitRead(
-                key=key,
-                kind="capacity" if key in RESOURCE_LIMITS else "usage",
-                limit=term_limit(version, key),
-            )
-            for key in CUSTOM_PLAN_KEYS
-        ],
-        allowed_channel_types=ordered(term_channel_types(version)),
-        other_limits={
-            key.value: term_limit(version, key) for key in LimitKey if key not in CUSTOM_PLAN_KEYS
-        },
-        effective_period=OfferPeriodRead(
-            interval=price.billing_interval,
-            interval_count=price.interval_count,
-            if_paid_now_start=now,
-            if_paid_now_end=billing_calendar.add_interval(
-                now, price.billing_interval, price.interval_count
-            ),
+    return OfferTerms(
+        offer=offer,
+        plan=plan,
+        version=version,
+        price=price,
+        if_paid_now_start=now,
+        if_paid_now_end=billing_calendar.add_interval(
+            now, price.billing_interval, price.interval_count
         ),
-        expires_at=offer.expires_at,
-        created_at=offer.created_at,
-        accepted_at=offer.accepted_at,
-        activated_at=offer.activated_at,
-        declined_at=offer.declined_at,
-        decline_reason=offer.decline_reason,
-        cancelled_at=offer.cancelled_at,
-        expired_at=offer.expired_at,
         can_accept=offer.accepting_is_open(now),
-        renewal_note=RENEWAL_NOTE,
-        revision=offer.revision,
     )
 
 
@@ -318,5 +285,5 @@ __all__ = [
     "RENEWAL_NOTE",
     "AcceptedOffer",
     "CustomPlanOfferService",
-    "offer_read",
+    "offer_terms",
 ]

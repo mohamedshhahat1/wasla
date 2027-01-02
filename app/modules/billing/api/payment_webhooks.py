@@ -37,11 +37,9 @@ import uuid
 from typing import Final
 
 from fastapi import APIRouter, Query, Request, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.billing.models.billing_incident import BillingIncidentKind
-from app.modules.billing.models.invoice import Payment
 from app.modules.billing.providers import build_checkout_provider
 from app.modules.billing.providers.checkout import (
     CallbackVerificationError,
@@ -49,6 +47,7 @@ from app.modules.billing.providers.checkout import (
     RecurringProvider,
 )
 from app.modules.billing.providers.paymob import callback_type
+from app.modules.billing.repositories.invoice_repository import PlatformCallbackPaymentRepository
 from app.modules.billing.services.billing_incident_service import raise_incident
 from app.modules.billing.services.checkout_callback import CheckoutCallback
 from app.modules.billing.services.payment_method_service import remember_saved_method
@@ -231,14 +230,9 @@ async def _tenant_for(
     tenant-scoped service built from that value, so an event can only ever
     affect the workspace that owns the payment it names.
     """
+    payments = PlatformCallbackPaymentRepository(session)
     if order_id:
-        by_order = await session.execute(
-            select(Payment.tenant_id)
-            .where(Payment.provider == provider)
-            .where(Payment.provider_order_id == order_id)
-            .limit(1)
-        )
-        found = by_order.scalar_one_or_none()
+        found = await payments.workspace_of_order(provider, order_id)
         if found is not None:
             return found
     if not reference:
@@ -248,8 +242,7 @@ async def _tenant_for(
     except ValueError:
         return None
 
-    result = await session.execute(select(Payment.tenant_id).where(Payment.id == payment_id))
-    return result.scalar_one_or_none()
+    return await payments.workspace_of_payment(payment_id)
 
 
 async def _receive_saved_method(
@@ -340,11 +333,6 @@ async def _tenant_for_order(
     if not order:
         return None
 
-    result = await session.execute(
-        select(Payment.tenant_id)
-        .where(Payment.provider == provider)
-        .where(Payment.provider_order_id == str(order))
-        .where(Payment.is_automatic.is_(False))
-        .limit(1)
+    return await PlatformCallbackPaymentRepository(session).workspace_of_order(
+        provider, str(order), hosted_only=True
     )
-    return result.scalar_one_or_none()

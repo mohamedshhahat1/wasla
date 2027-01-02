@@ -305,12 +305,12 @@ async def _offer(engine: AsyncEngine, world: World) -> uuid.UUID:
             actor=staff,
             now=now,
         )
-        assert created.current_version is not None
-        world.plan_ids.append(created.id)
+        assert created.current is not None
+        world.plan_ids.append(created.plan.id)
         offer = await PlatformCustomPlanOffers(session).offer(
             world.tenant_id,
             CustomPlanOfferCreate(
-                plan_version_id=created.current_version.id, expires_at=None, reason="Deal."
+                plan_version_id=created.current.version.id, expires_at=None, reason="Deal."
             ),
             actor=staff,
             now=now,

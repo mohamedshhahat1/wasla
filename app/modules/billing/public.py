@@ -1,9 +1,6 @@
 """What `billing` offers the other modules. Everything else here is its own business.
 
 Tables another module may name in a read query, and never write:
-- `BillingIncident`
-- `Invoice`
-- `Payment`
 - `Plan`
 - `PlanPrice`
 - `PlanVersion`
@@ -12,7 +9,14 @@ Tables another module may name in a read query, and never write:
 
 from __future__ import annotations
 
-from app.modules.billing.access import active_topups, find_subscription
+from app.modules.billing.access import (
+    active_topups,
+    find_subscription,
+    latest_invoices,
+    latest_payments,
+    open_incidents,
+)
+from app.modules.billing.admin.results import PublishedVersion, SubscriptionStanding
 from app.modules.billing.entitlements.channel_fit import ChannelCapacity, needs_reduction
 from app.modules.billing.entitlements.entitlement_service import (
     CHANNEL_NOT_IN_PLAN_DETAIL,
@@ -36,8 +40,7 @@ from app.modules.billing.models.billing import (
     Subscription,
     SubscriptionStatus,
 )
-from app.modules.billing.models.billing_incident import BillingIncident, BillingIncidentStatus
-from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH, Invoice, Payment
+from app.modules.billing.models.invoice import MAX_IDEMPOTENCY_KEY_LENGTH
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.services.payment_method_service import revoke_every_method
 from app.modules.billing.services.subscription_service import (
@@ -50,23 +53,21 @@ __all__ = [
     "MAX_IDEMPOTENCY_KEY_LENGTH",
     "SERVING_STATUSES",
     "TOPUP_LIMITS",
-    "BillingIncident",
-    "BillingIncidentStatus",
     "BillingInterval",
     "ChannelCapacity",
     "Entitlement",
     "EntitlementService",
-    "Invoice",
     "LimitKey",
-    "Payment",
     "Plan",
     "PlanCatalog",
     "PlanPrice",
     "PlanScope",
     "PlanVersion",
+    "PublishedVersion",
     "ScheduledChangeSource",
     "Subscription",
     "SubscriptionService",
+    "SubscriptionStanding",
     "SubscriptionStatus",
     "WorkspaceEntitlementService",
     "active_topups",
@@ -75,6 +76,9 @@ __all__ = [
     "current_usage_period",
     "find_subscription",
     "hold_limit_lock",
+    "latest_invoices",
+    "latest_payments",
     "needs_reduction",
+    "open_incidents",
     "revoke_every_method",
 ]

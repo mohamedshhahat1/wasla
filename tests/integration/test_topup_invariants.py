@@ -24,9 +24,9 @@ from app.modules.billing.admin.topup_admin import TopupAdmin
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import TOPUP_LIMITS, BillingInterval, LimitKey, PlanScope
 from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase, TopupStatus
+from app.modules.billing.rules.operator_choices import ChangeMode
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCreate
 from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
     PlanCreate,
     SubscriptionChangePlan,
 )
@@ -229,14 +229,14 @@ async def test_every_invariant_holds_over_a_populated_ledger(db_session: AsyncSe
             actor=staff,
             now=now,
         )
-        assert read.current_version is not None
+        assert read.current is not None
         if tenant is alpha:
             # A priced custom plan reaches its workspace as an offer (ADR-114);
             # the ledger holds it open, unpaid.
             await PlatformCustomPlanOffers(db_session).offer(
                 alpha.id,
                 CustomPlanOfferCreate(
-                    plan_version_id=read.current_version.id, reason="Invariant sweep."
+                    plan_version_id=read.current.version.id, reason="Invariant sweep."
                 ),
                 actor=staff,
                 now=now,
@@ -245,7 +245,7 @@ async def test_every_invariant_holds_over_a_populated_ledger(db_session: AsyncSe
         await PlatformBillingOperations(db_session, settings=_settings()).change_plan(
             subscription.id,
             SubscriptionChangePlan(
-                plan_version_id=read.current_version.id,
+                plan_version_id=read.current.version.id,
                 mode=ChangeMode.NOW if tenant is beta else ChangeMode.NEXT_RENEWAL,
                 reason="Invariant sweep.",
                 expected_revision=subscription.revision,

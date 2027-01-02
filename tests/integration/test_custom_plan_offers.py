@@ -62,9 +62,9 @@ from app.modules.billing.models.payment_method import PaymentMethodStatus
 from app.modules.billing.models.topup import TopupEntitlement
 from app.modules.billing.providers.paymob import PaymobProvider, hmac_signature
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.rules.operator_choices import ChangeMode
 from app.modules.billing.schemas.custom_plan import CustomPlanOfferCancel, CustomPlanOfferCreate
 from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
     PlanCreate,
     PlanVersionCreate,
     SubscriptionChangePlan,
@@ -152,8 +152,8 @@ async def _custom_plan(
         actor=staff,
         now=now,
     )
-    assert created.current_version is not None
-    return created.id, created.current_version.id
+    assert created.current is not None
+    return created.plan.id, created.current.version.id
 
 
 async def _offer(
@@ -365,7 +365,7 @@ async def test_the_page_opened_at_1500_buys_version_1_after_version_2_at_1800(
         # when the old page is paid - the case a grant must not follow.
         now=now,
     )
-    assert v2.id != v1
+    assert v2.version.id != v1
 
     paid_at = later(now, minutes=2)
     assert (
@@ -832,7 +832,7 @@ async def test_the_database_keeps_offers_and_their_invoices_inside_one_workspace
         async with db_session.begin_nested():
             await db_session.execute(
                 text("UPDATE invoices SET plan_version_id = :v WHERE id = :i"),
-                {"v": v2.id, "i": invoice.id},
+                {"v": v2.version.id, "i": invoice.id},
             )
 
 

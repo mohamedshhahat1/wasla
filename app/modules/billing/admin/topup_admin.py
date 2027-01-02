@@ -26,7 +26,6 @@ is audited with actor, platform role, reason, before, after and request id.
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -38,6 +37,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.audit.public import AuditAction
 from app.modules.billing import ports
 from app.modules.billing.admin.billing_audit import record_platform_billing
+from app.modules.billing.admin.requests import (
+    GrantOrder,
+    GrantWithdrawalOrder,
+    ProductEdit,
+    ProductOrder,
+    RefundDecision,
+)
+from app.modules.billing.admin.results import (
+    Page,
+    ProductStanding,
+    PurchaseStanding,
+    WithdrawnGrant,
+)
 from app.modules.billing.entitlements.entitlement_service import EntitlementService, hold_limit_lock
 from app.modules.billing.entitlements.entitlement_terms import term_channel_types, term_limit
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
@@ -58,16 +70,6 @@ from app.modules.billing.repositories.topup_repository import (
     TopupProductRepository,
 )
 from app.modules.billing.rules.capacity_reduction import CapacityReductionCause
-from app.modules.billing.schemas.topup import (
-    GrantWithdrawalResult,
-    PlatformTopupProductRead,
-    PlatformTopupPurchaseRead,
-    TopupGrantCreate,
-    TopupGrantWithdraw,
-    TopupProductCreate,
-    TopupProductUpdate,
-    TopupRefundReview,
-)
 from app.modules.billing.services.topup_ledger import (
     TopupLedger,
     move,
@@ -85,12 +87,6 @@ from app.shared.exceptions import (
     ValidationError,
 )
 from app.shared.observability.telemetry import record_grant_withdrawal, record_topup_purchase
-
-
-@dataclass(frozen=True, slots=True)
-class Page[T]:
-    items: list[T]
-    total: int
 
 
 def _product_state(product: TopupProduct, *, eligible: list[str]) -> dict[str, Any]:
@@ -138,7 +134,7 @@ class TopupAdmin:
         channel_type: Channel | None = None,
         code: str | None = None,
         search: str | None = None,
-    ) -> Page[PlatformTopupProductRead]:
+    ) -> Page[ProductStanding]:
         statement = select(TopupProduct)
         if channel_type is not None:
             statement = statement.where(TopupProduct.channel_type == channel_type)
@@ -171,12 +167,10 @@ class TopupAdmin:
         ).all()
         return Page(items=[await self._read(row) for row in rows], total=total)
 
-    async def get_product(self, product_id: uuid.UUID) -> PlatformTopupProductRead:
+    async def get_product(self, product_id: uuid.UUID) -> ProductStanding:
         return await self._read(await self._require_product(product_id))
 
-    async def create_product(
-        self, payload: TopupProductCreate, *, actor: User
-    ) -> PlatformTopupProductRead:
+    async def create_product(self, payload: ProductOrder, *, actor: User) -> ProductStanding:
         code = payload.code.strip().lower()
         if await self._products.get_by_code(code) is not None:
             raise ConflictError("A top-up with that code already exists.")
@@ -224,11 +218,11 @@ class TopupAdmin:
         return await self._read(product)
 
     async def update_product(
-        self, product_id: uuid.UUID, payload: TopupProductUpdate, *, actor: User
-    ) -> PlatformTopupProductRead:
+        self, product_id: uuid.UUID, payload: ProductEdit, *, actor: User
+    ) -> ProductStanding:
         """Terms and presentation for *new* purchases; existing ones are frozen."""
         product = await self._lock_product(product_id, expected_revision=payload.expected_revision)
-        named = payload.model_fields_set
+        named = payload.named
         if (
             "channel_type" in named
             and payload.channel_type is not None
@@ -284,7 +278,7 @@ class TopupAdmin:
         expected_revision: int,
         reason: str,
         actor: User,
-    ) -> PlatformTopupProductRead:
+    ) -> ProductStanding:
         """Offer a product for new purchases, or stop. Nobody who bought it changes."""
         product = await self._lock_product(product_id, expected_revision=expected_revision)
         if product.is_active is active:
@@ -351,7 +345,7 @@ class TopupAdmin:
         limit: int,
         offset: int,
         channel_type: Channel | None = None,
-    ) -> Page[PlatformTopupPurchaseRead]:
+    ) -> Page[PurchaseStanding]:
         statement = select(TopupPurchase)
         if channel_type is not None:
             statement = statement.where(TopupPurchase.channel_type == channel_type)
@@ -373,27 +367,27 @@ class TopupAdmin:
         ).all()
         return Page(items=[await self.read_purchase(row) for row in rows], total=total)
 
-    async def get_purchase(self, purchase_id: uuid.UUID) -> PlatformTopupPurchaseRead:
+    async def get_purchase(self, purchase_id: uuid.UUID) -> PurchaseStanding:
         purchase = await self._purchases.get_by_id(purchase_id)
         if purchase is None:
             raise NotFoundError("No such top-up purchase.")
         return await self.read_purchase(purchase)
 
-    async def read_purchase(self, purchase: TopupPurchase) -> PlatformTopupPurchaseRead:
+    async def read_purchase(self, purchase: TopupPurchase) -> PurchaseStanding:
         status: PaymentStatus | None = None
         if purchase.payment_id is not None:
             payment = await self._session.get(Payment, purchase.payment_id)
             status = payment.status if payment is not None else None
-        return PlatformTopupPurchaseRead.build(purchase, payment_status=status)
+        return PurchaseStanding(purchase=purchase, payment_status=status)
 
     async def grant(
         self,
         tenant_id: uuid.UUID,
-        payload: TopupGrantCreate,
+        payload: GrantOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlatformTopupPurchaseRead:
+    ) -> PurchaseStanding:
         """A complimentary top-up, until the end of the current period (ADR-113).
 
         Recorded as what it is: `source = platform_grant`, no invoice, no
@@ -494,11 +488,11 @@ class TopupAdmin:
     async def review_refund(
         self,
         purchase_id: uuid.UUID,
-        payload: TopupRefundReview,
+        payload: RefundDecision,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlatformTopupPurchaseRead:
+    ) -> PurchaseStanding:
         """Decide a refunded, granted top-up: keep it, or withdraw it from now on.
 
         Withdrawing removes the quantity from the effective limit and nothing
@@ -560,11 +554,11 @@ class TopupAdmin:
     async def withdraw_grant(
         self,
         purchase_id: uuid.UUID,
-        payload: TopupGrantWithdraw,
+        payload: GrantWithdrawalOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> GrantWithdrawalResult:
+    ) -> WithdrawnGrant:
         """Take a platform grant back now (PLAT-G1, ADR-132).
 
         Under the workspace's lock on the grant's key - the lock the capacity
@@ -661,21 +655,21 @@ class TopupAdmin:
             },
         )
         await record_grant_withdrawal(key.value)
-        return GrantWithdrawalResult.of(
-            await self.read_purchase(purchase),
-            before=effective_before,
-            after=effective_after,
+        return WithdrawnGrant(
+            purchase=await self.read_purchase(purchase),
+            effective_limit_before=effective_before,
+            effective_limit_after=effective_after,
             reduction=reduction,
         )
 
     # --------------------------------------------------------------- helpers
 
-    async def _read(self, product: TopupProduct) -> PlatformTopupProductRead:
+    async def _read(self, product: TopupProduct) -> ProductStanding:
         # Reloaded, not read lazily: a flush expires the server-maintained
         # `updated_at`, and an async session cannot load it on attribute access.
         await self._session.refresh(product)
-        return PlatformTopupProductRead.build(
-            product,
+        return ProductStanding(
+            product=product,
             purchases=await self._products.purchase_count(product.id),
             eligible_plan_codes=await self._products.eligible_plan_codes(product.id),
         )

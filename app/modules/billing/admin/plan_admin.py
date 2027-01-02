@@ -31,7 +31,7 @@ The contract this service enforces:
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Final, NoReturn
@@ -42,6 +42,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction
 from app.modules.billing.admin.billing_audit import record_platform_billing
+from app.modules.billing.admin.requests import (
+    Explained,
+    MigrationOrder,
+    PlanEdit,
+    PlanOrder,
+    PriceOrder,
+    VersionOrder,
+    VersionTerms,
+)
+from app.modules.billing.admin.results import (
+    CatalogPlan,
+    ChannelTypesMove,
+    Feature,
+    LimitMove,
+    Page,
+    PlannedMigration,
+    PublishedPrice,
+    PublishedVersion,
+    VersionForecast,
+)
 from app.modules.billing.entitlements.entitlement_terms import (
     ordered,
     term_channel_types,
@@ -67,24 +87,7 @@ from app.modules.billing.repositories.billing_repository import (
     PlanVersionMigrationRepository,
     PlanVersionRepository,
 )
-from app.modules.billing.schemas.platform_billing import (
-    ChannelTypesChange,
-    FeatureRead,
-    LimitChange,
-    MigrationRead,
-    PlanCreate,
-    PlanMigrationCreate,
-    PlanPriceCreate,
-    PlanPriceRead,
-    PlanPriceRetire,
-    PlanUpdate,
-    PlanVersionCreate,
-    PlanVersionPreview,
-    PlanVersionPreviewRequest,
-    PlanVersionRead,
-    PlatformPlanRead,
-    _Terms,
-)
+from app.modules.billing.rules.operator_choices import headline_price
 from app.modules.identity.public import User
 from app.modules.workspaces.public import Tenant
 from app.shared.channel import Channel
@@ -93,8 +96,8 @@ from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 # The entitlement keys Wasla actually enforces, and how (spec: feature catalog).
 # Written out rather than derived: "how is this enforced" is a statement about
 # code paths, and the catalogue must say what is true of them.
-FEATURES: Final[tuple[FeatureRead, ...]] = (
-    FeatureRead(
+FEATURES: Final[tuple[Feature, ...]] = (
+    Feature(
         key=LimitKey.AGENTS.value,
         description="AI agents a workspace may configure.",
         unit="count",
@@ -102,7 +105,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         enforcement="Refused on create (402), under a per-workspace advisory lock.",
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.CHANNEL_CONNECTIONS.value,
         description=(
             "Active channel connections on every channel - WhatsApp numbers, Instagram "
@@ -119,7 +122,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         ),
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key="allowed_channel_types",
         description=(
             "Which channel types a workspace may connect and automate - a set of labels, "
@@ -136,7 +139,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         concurrency_safe=True,
         unlimited="every label named",
     ),
-    FeatureRead(
+    Feature(
         key="whatsapp_numbers",
         description="Retired: WhatsApp numbers are channel connections (ADR-131).",
         unit="count",
@@ -148,7 +151,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         concurrency_safe=True,
         replaced_by=LimitKey.CHANNEL_CONNECTIONS.value,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.TEAM_MEMBERS.value,
         description="Active members plus open invitations, which reserve a seat.",
         unit="count",
@@ -156,7 +159,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         enforcement="Refused on invite and reinstate (402), under a per-workspace advisory lock.",
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.KNOWLEDGE_DOCUMENTS.value,
         description="Knowledge-base documents, whatever their indexing state.",
         unit="count",
@@ -164,7 +167,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         enforcement="Refused on submit (402), under a per-workspace advisory lock.",
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.STORAGE_BYTES.value,
         description="Bytes of media currently held in object storage.",
         unit="bytes",
@@ -172,7 +175,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         enforcement="Reserved on upload under an advisory lock; inbound media over it is skipped.",
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.PERIOD_AI_TURNS.value,
         description=(
             "Customer turns an AI agent answered in the usage cycle - one allowance for the "
@@ -188,7 +191,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         ),
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.PERIOD_CAMPAIGN_MESSAGES.value,
         description="Campaign messages in the period, reserved when a campaign is scheduled.",
         unit="messages per period",
@@ -199,7 +202,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         ),
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.PERIOD_MESSAGES.value,
         description="Messages sent and received on every channel in the usage cycle.",
         unit="messages per period",
@@ -210,7 +213,7 @@ FEATURES: Final[tuple[FeatureRead, ...]] = (
         ),
         concurrency_safe=True,
     ),
-    FeatureRead(
+    Feature(
         key=LimitKey.OWNED_WORKSPACES.value,
         description="Live workspaces one account may own. No plan currently sets a value.",
         unit="workspaces per account",
@@ -286,12 +289,6 @@ def _identity(plan: Plan) -> dict[str, Any]:
     }
 
 
-@dataclass(frozen=True, slots=True)
-class PlanPage:
-    items: list[PlatformPlanRead]
-    total: int
-
-
 class PlanCatalogAdmin:
     """The platform operator's view of, and control over, the plan catalogue."""
 
@@ -305,12 +302,9 @@ class PlanCatalogAdmin:
     # ----------------------------------------------------------------- reads
 
     @staticmethod
-    def features() -> list[FeatureRead]:
+    def features() -> list[Feature]:
         eligible = {member.value for member in SELLABLE_TOPUP_ENTITLEMENTS}
-        return [
-            feature.model_copy(update={"topup_eligible": feature.key in eligible})
-            for feature in FEATURES
-        ]
+        return [replace(feature, topup_eligible=feature.key in eligible) for feature in FEATURES]
 
     async def list_plans(
         self,
@@ -323,7 +317,7 @@ class PlanCatalogAdmin:
         tenant_id: uuid.UUID | None = None,
         limit: int,
         offset: int,
-    ) -> PlanPage:
+    ) -> Page[CatalogPlan]:
         statement = select(Plan)
         if active is not None:
             statement = statement.where(Plan.is_active.is_(active))
@@ -347,38 +341,48 @@ class PlanCatalogAdmin:
         ).all()
         counts = await self._versions.count_subscribers()
         items = [await self._read(plan, counts=counts) for plan in plans]
-        return PlanPage(items=items, total=total)
+        return Page(items=items, total=total)
 
-    async def get(self, plan_id: uuid.UUID) -> PlatformPlanRead:
+    async def get(self, plan_id: uuid.UUID) -> CatalogPlan:
         plan = await self._require(plan_id)
         return await self._read(plan, counts=await self._versions.count_subscribers())
 
-    async def versions(self, plan_id: uuid.UUID) -> list[PlanVersionRead]:
+    async def versions(self, plan_id: uuid.UUID) -> list[PublishedVersion]:
         plan = await self._require(plan_id)
         await self._catalog.current_version(plan)  # materialise a legacy plan's first version
         counts = await self._versions.count_subscribers()
         versions = await self._versions.list_for_plan(plan.id)
         prices = await self._prices_by_version(versions)
         return [
-            PlanVersionRead.from_model(
-                version,
+            PublishedVersion(
+                version=version,
                 subscribers=counts.get(version.id, 0),
                 prices=prices.get(version.id, []),
             )
             for version in versions
         ]
 
-    async def _read(self, plan: Plan, *, counts: dict[uuid.UUID, int]) -> PlatformPlanRead:
+    async def _read(self, plan: Plan, *, counts: dict[uuid.UUID, int]) -> CatalogPlan:
         current = await self._catalog.current_version(plan)
         latest = await self._versions.latest(plan.id)
         versions = await self._versions.list_for_plan(plan.id)
         plan_counts = {version.id: counts.get(version.id, 0) for version in versions}
-        return PlatformPlanRead.build(
-            plan,
-            current=current,
-            latest=latest,
-            counts=plan_counts,
-            prices=await self._prices_by_version(versions),
+        prices = await self._prices_by_version([row for row in (current, latest) if row])
+
+        def published(version: PlanVersion | None) -> PublishedVersion | None:
+            if version is None:
+                return None
+            return PublishedVersion(
+                version=version,
+                prices=prices.get(version.id, []),
+                subscribers=plan_counts.get(version.id, 0),
+            )
+
+        return CatalogPlan(
+            plan=plan,
+            current=published(current),
+            latest=published(latest),
+            subscribers=sum(plan_counts.values()),
         )
 
     async def _prices_by_version(
@@ -394,8 +398,8 @@ class PlanCatalogAdmin:
     # ------------------------------------------------------------- mutations
 
     async def create(
-        self, payload: PlanCreate, *, actor: User, now: datetime | None = None
-    ) -> PlatformPlanRead:
+        self, payload: PlanOrder, *, actor: User, now: datetime | None = None
+    ) -> CatalogPlan:
         """A new plan and its version 1. `code` is permanent.
 
         A `tenant` plan is a custom plan (ADR-113): it names one existing
@@ -412,7 +416,7 @@ class PlanCatalogAdmin:
         ):
             raise NotFoundError("No such workspace.")
         effective = self._effective(payload.effective_at, moment)
-        headline = payload.headline
+        headline = headline_price(payload.resolved_prices)
         plan = Plan(
             code=code,
             name=payload.name,
@@ -462,9 +466,7 @@ class PlanCatalogAdmin:
         )
         return await self.get(plan.id)
 
-    async def update(
-        self, plan_id: uuid.UUID, payload: PlanUpdate, *, actor: User
-    ) -> PlatformPlanRead:
+    async def update(self, plan_id: uuid.UUID, payload: PlanEdit, *, actor: User) -> CatalogPlan:
         """Presentation only: name, description, visibility, order."""
         plan = await self._lock(plan_id, expected_revision=payload.expected_revision)
         if plan.is_custom and payload.is_public:
@@ -502,7 +504,7 @@ class PlanCatalogAdmin:
         expected_revision: int,
         reason: str,
         actor: User,
-    ) -> PlatformPlanRead:
+    ) -> CatalogPlan:
         """Offer a plan to new customers, or stop offering it.
 
         Deactivation changes nobody who already holds the plan: they keep their
@@ -579,11 +581,11 @@ class PlanCatalogAdmin:
     async def create_version(
         self,
         plan_id: uuid.UUID,
-        payload: PlanVersionCreate,
+        payload: VersionOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlanVersionRead:
+    ) -> PublishedVersion:
         """Publish new commercial terms for *new* customers.
 
         `expected_version` must be the latest version number: an operator who
@@ -638,7 +640,7 @@ class PlanCatalogAdmin:
             before=before,
             after=_terms(version, prices),
         )
-        return PlanVersionRead.from_model(version, prices=prices)
+        return PublishedVersion(version=version, prices=prices)
 
     async def _publish(
         self,
@@ -646,7 +648,7 @@ class PlanCatalogAdmin:
         *,
         number: int,
         name: str,
-        terms: _Terms,
+        terms: VersionTerms,
         effective_at: datetime,
         now: datetime,
         actor: User,
@@ -659,7 +661,8 @@ class PlanCatalogAdmin:
         the same statement. Every other price is inserted beside it. One
         version, one set of limits, however many terms it is sold on.
         """
-        headline = terms.headline
+        offered = terms.resolved_prices
+        headline = headline_price(offered)
         version = PlanVersion(
             plan_id=plan.id,
             version=number,
@@ -683,8 +686,8 @@ class PlanCatalogAdmin:
                 await self._session.flush()
         except IntegrityError:
             raise ConflictError("Another version was published at the same moment.") from None
-        for spec in terms.resolved_prices:
-            if headline is not None and spec.slot == headline.slot:
+        for spec in offered:
+            if spec is headline:
                 continue
             self._session.add(
                 PlanPrice(
@@ -703,43 +706,43 @@ class PlanCatalogAdmin:
 
     # ------------------------------------------------------------------ prices
 
-    async def version(self, version_id: uuid.UUID) -> PlanVersionRead:
+    async def version(self, version_id: uuid.UUID) -> PublishedVersion:
         """One version with every price it has had, retired ones marked."""
         version = await self._require_version(version_id)
         counts = await self._versions.count_subscribers()
-        return PlanVersionRead.from_model(
-            version,
+        return PublishedVersion(
+            version=version,
             subscribers=counts.get(version.id, 0),
             prices=await self._catalog.prices(version, active_only=False),
         )
 
     async def prices(
         self, version_id: uuid.UUID, *, active: bool | None = None
-    ) -> list[PlanPriceRead]:
+    ) -> list[PublishedPrice]:
         """A version's price history: active and retired, oldest term first."""
         version = await self._require_version(version_id)
         rows = await self._catalog.prices(version, active_only=active is True)
         if active is False:
             rows = [row for row in rows if not row.is_active]
         return [
-            PlanPriceRead.from_model(row, references=await self._prices.references(row.id))
+            PublishedPrice(price=row, references=await self._prices.references(row.id))
             for row in rows
         ]
 
-    async def price(self, price_id: uuid.UUID) -> PlanPriceRead:
+    async def price(self, price_id: uuid.UUID) -> PublishedPrice:
         row = await self._prices.get_by_id(price_id)
         if row is None:
             raise NotFoundError("No such price.")
-        return PlanPriceRead.from_model(row, references=await self._prices.references(row.id))
+        return PublishedPrice(price=row, references=await self._prices.references(row.id))
 
     async def create_price(
         self,
         version_id: uuid.UUID,
-        payload: PlanPriceCreate,
+        payload: PriceOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlanPriceRead:
+    ) -> PublishedPrice:
         """Publish a new price for a version - monthly or yearly, one code path.
 
         The way to add a yearly price to Business v4 without copying v4, and
@@ -794,18 +797,16 @@ class PlanCatalogAdmin:
             reason=payload.reason,
             after=_price(created),
         )
-        return PlanPriceRead.from_model(
-            created, references=await self._prices.references(created.id)
-        )
+        return PublishedPrice(price=created, references=await self._prices.references(created.id))
 
     async def retire_price(
         self,
         price_id: uuid.UUID,
-        payload: PlanPriceRetire,
+        payload: Explained,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlanPriceRead:
+    ) -> PublishedPrice:
         """Stop selling a price to new customers. Never deletes it (ADR-116).
 
         Every subscription, scheduled change, invoice and offer that names it
@@ -837,7 +838,7 @@ class PlanCatalogAdmin:
             after=_price(row),
             extra={"still_referenced": references},
         )
-        return PlanPriceRead.from_model(row, references=references)
+        return PublishedPrice(price=row, references=references)
 
     @staticmethod
     def refuse_price_change() -> NoReturn:
@@ -904,8 +905,8 @@ class PlanCatalogAdmin:
     async def preview(
         self,
         plan_id: uuid.UUID,
-        payload: PlanVersionPreviewRequest,
-    ) -> PlanVersionPreview:
+        payload: VersionTerms,
+    ) -> VersionForecast:
         """What publishing these terms would mean. Writes nothing."""
         plan = await self._require(plan_id)
         current = await self._catalog.current_version(plan)
@@ -931,7 +932,7 @@ class PlanCatalogAdmin:
                 or 0
             )
         scheduled = await self._scheduled_for_migration(plan)
-        changes: list[LimitChange] = []
+        changes: list[LimitMove] = []
         for key in LimitKey:
             # As the current version is enforced - a legacy one's number limit
             # is its channel capacity (ENT-05).
@@ -943,13 +944,12 @@ class PlanCatalogAdmin:
             above = None
             if key in RESOURCE_LIMITS and new is not None and key in _RESOURCE_COUNT_SQL:
                 above = await self._above(plan, key, new)
-            changes.append(LimitChange(key=key, old=old, new=new, workspaces_above_new_limit=above))
-        headline = payload.headline
-        return PlanVersionPreview(
+            changes.append(LimitMove(key=key, old=old, new=new, workspaces_above_new_limit=above))
+        headline = headline_price(payload.resolved_prices)
+        return VersionForecast(
             plan_id=plan.id,
-            current_version=current.version if current is not None else None,
-            proposed_price=f"{headline.amount if headline is not None else 0:.2f}",
-            current_price=f"{current.price:.2f}" if current is not None else None,
+            current=current,
+            proposed=headline,
             currency=payload.currency,
             interval=_published_interval(payload),
             active_subscriptions=active,
@@ -970,10 +970,10 @@ class PlanCatalogAdmin:
     async def schedule_migration(
         self,
         plan_id: uuid.UUID,
-        payload: PlanMigrationCreate,
+        payload: MigrationOrder,
         *,
         actor: User,
-    ) -> MigrationRead:
+    ) -> PlannedMigration:
         """Move a cohort from one version to another at each next renewal.
 
         With `confirm` false, answers how many subscriptions would move and
@@ -1000,8 +1000,8 @@ class PlanCatalogAdmin:
             or 0
         )
         if not payload.confirm:
-            return MigrationRead.build(
-                None,
+            return PlannedMigration(
+                migration=None,
                 plan_id=plan.id,
                 from_version=source.version,
                 to_version=target.version,
@@ -1035,8 +1035,8 @@ class PlanCatalogAdmin:
             after={"version": target.version, "price": str(target.price)},
             extra={"affected_subscriptions": affected, "mode": payload.mode.value},
         )
-        return MigrationRead.build(
-            migration,
+        return PlannedMigration(
+            migration=migration,
             plan_id=plan.id,
             from_version=source.version,
             to_version=target.version,
@@ -1142,7 +1142,7 @@ class PlanCatalogAdmin:
 
     async def _channel_types_change(
         self, plan: Plan, current: PlanVersion | None, proposed: list[Channel]
-    ) -> ChannelTypesChange:
+    ) -> ChannelTypesMove:
         """What the proposed channel types remove, and who holds a removed one."""
         old = term_channel_types(current) if current is not None else None
         new = set(proposed)
@@ -1164,7 +1164,7 @@ class PlanCatalogAdmin:
                 )
                 or 0
             )
-        return ChannelTypesChange(
+        return ChannelTypesMove(
             old=ordered(old) if old is not None else None,
             new=ordered(new),
             removed=removed,
@@ -1183,12 +1183,12 @@ class PlanCatalogAdmin:
         return int(await self._session.scalar(statement, {"plan": plan.id, "limit": limit}) or 0)
 
 
-def _published_interval(terms: _Terms) -> BillingInterval:
+def _published_interval(terms: VersionTerms) -> BillingInterval:
     """The interval a version row records: its headline price's, else monthly."""
-    headline = terms.headline
+    headline = headline_price(terms.resolved_prices)
     if headline is not None:
         return headline.billing_interval
     return terms.interval if terms.interval is not None else BillingInterval.MONTHLY
 
 
-__all__ = ["FEATURES", "PlanCatalogAdmin", "PlanPage"]
+__all__ = ["FEATURES", "PlanCatalogAdmin"]

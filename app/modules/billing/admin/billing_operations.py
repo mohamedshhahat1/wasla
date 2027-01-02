@@ -22,7 +22,6 @@ collected; a manual payment records money an operator has seen.
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
@@ -31,6 +30,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditLog
 from app.modules.billing.admin.billing_audit import record_platform_billing
+from app.modules.billing.admin.requests import (
+    CancelOrder,
+    ManualPaymentOrder,
+    PlanChangeOrder,
+    RefundOrder,
+    Revised,
+    VoidOrder,
+)
+from app.modules.billing.admin.results import (
+    Page,
+    Reconciliation,
+    ReconciliationRun,
+    SubscriptionStanding,
+    TimelineEvent,
+    UnsettledKind,
+)
 from app.modules.billing.entitlements.plan_catalog import PlanCatalog
 from app.modules.billing.models.billing import (
     BillingAdjustment,
@@ -59,24 +74,7 @@ from app.modules.billing.models.invoice import (
 from app.modules.billing.providers import build_checkout_provider
 from app.modules.billing.repositories.invoice_repository import InvoiceRepository
 from app.modules.billing.rules import billing_calendar
-from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
-    FinancialBasis,
-    IncidentRead,
-    InvoiceVoid,
-    ManualPaymentCreate,
-    PlatformInvoiceRead,
-    PlatformPaymentRead,
-    PlatformRefundCreate,
-    PlatformSubscriptionRead,
-    ReconciliationCategory,
-    ReconciliationRunResult,
-    ReconciliationView,
-    SubscriptionCancel,
-    SubscriptionChangePlan,
-    SubscriptionResume,
-    TimelineEntry,
-)
+from app.modules.billing.rules.operator_choices import ChangeMode, FinancialBasis
 from app.modules.billing.services.checkout_start import invoice_lines
 from app.modules.billing.services.invoice_service import InvoiceService
 from app.modules.billing.services.payment_reconciliation_service import PaymentReconciler
@@ -95,12 +93,6 @@ from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 STUCK_HOSTED_AFTER: Final = timedelta(minutes=15)
 # An issued invoice still open after this is "stuck".
 STUCK_INVOICE_AFTER: Final = timedelta(days=30)
-
-
-@dataclass(frozen=True, slots=True)
-class Page[T]:
-    items: list[T]
-    total: int
 
 
 def _subscription_state(subscription: Subscription) -> dict[str, Any]:
@@ -182,7 +174,7 @@ class PlatformBillingOperations:
         billing_interval: BillingInterval | None = None,
         plan_price_id: uuid.UUID | None = None,
         plan_version_id: uuid.UUID | None = None,
-    ) -> Page[PlatformSubscriptionRead]:
+    ) -> Page[SubscriptionStanding]:
         statement = select(Subscription)
         if plan_version_id is not None:
             statement = statement.where(Subscription.plan_version_id == plan_version_id)
@@ -218,13 +210,13 @@ class PlatformBillingOperations:
             items=[await self._read_subscription(row) for row in page.items], total=page.total
         )
 
-    async def get_subscription(self, subscription_id: uuid.UUID) -> PlatformSubscriptionRead:
+    async def get_subscription(self, subscription_id: uuid.UUID) -> SubscriptionStanding:
         return await self._read_subscription(await self._require_subscription(subscription_id))
 
-    async def timeline(self, subscription_id: uuid.UUID) -> list[TimelineEntry]:
+    async def timeline(self, subscription_id: uuid.UUID) -> list[TimelineEvent]:
         """What happened to a subscription and its money, oldest first."""
         subscription = await self._require_subscription(subscription_id)
-        entries: list[TimelineEntry] = []
+        entries: list[TimelineEvent] = []
         audits = (
             await self._session.scalars(
                 select(AuditLog)
@@ -235,7 +227,7 @@ class PlatformBillingOperations:
             )
         ).all()
         entries.extend(
-            TimelineEntry(
+            TimelineEvent(
                 occurred_at=row.occurred_at,
                 kind="audit",
                 action=row.action.value,
@@ -254,7 +246,7 @@ class PlatformBillingOperations:
             )
         ).all()
         entries.extend(
-            TimelineEntry(
+            TimelineEvent(
                 occurred_at=row.created_at,
                 kind="invoice",
                 action=f"{row.purpose.value}:{row.status.value}",
@@ -273,11 +265,11 @@ class PlatformBillingOperations:
     async def change_plan(
         self,
         subscription_id: uuid.UUID,
-        payload: SubscriptionChangePlan,
+        payload: PlanChangeOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> PlatformSubscriptionRead:
+    ) -> SubscriptionStanding:
         """Move a subscriber to a version - scheduled, or now with its funding named.
 
         `NEXT_RENEWAL` schedules the change for the period end: a cheaper
@@ -471,10 +463,10 @@ class PlatformBillingOperations:
     async def cancel_subscription(
         self,
         subscription_id: uuid.UUID,
-        payload: SubscriptionCancel,
+        payload: CancelOrder,
         *,
         actor: User,
-    ) -> PlatformSubscriptionRead:
+    ) -> SubscriptionStanding:
         subscription = await self._lock_subscription(
             subscription_id, expected_revision=payload.expected_revision
         )
@@ -499,10 +491,10 @@ class PlatformBillingOperations:
     async def resume_subscription(
         self,
         subscription_id: uuid.UUID,
-        payload: SubscriptionResume,
+        payload: Revised,
         *,
         actor: User,
-    ) -> PlatformSubscriptionRead:
+    ) -> SubscriptionStanding:
         subscription = await self._lock_subscription(
             subscription_id, expected_revision=payload.expected_revision
         )
@@ -539,7 +531,7 @@ class PlatformBillingOperations:
         overdue_before: datetime | None,
         limit: int,
         offset: int,
-    ) -> Page[PlatformInvoiceRead]:
+    ) -> Page[Invoice]:
         statement = select(Invoice)
         if tenant_id is not None:
             statement = statement.where(Invoice.tenant_id == tenant_id)
@@ -565,20 +557,18 @@ class PlatformBillingOperations:
             limit=limit,
             offset=offset,
         )
-        return Page(
-            items=[PlatformInvoiceRead.from_model(row) for row in page.items], total=page.total
-        )
+        return page
 
-    async def get_invoice(self, invoice_id: uuid.UUID) -> PlatformInvoiceRead:
-        return PlatformInvoiceRead.from_model(await self._require_invoice(invoice_id))
+    async def get_invoice(self, invoice_id: uuid.UUID) -> Invoice:
+        return await self._require_invoice(invoice_id)
 
     async def record_manual_payment(
         self,
         invoice_id: uuid.UUID,
-        payload: ManualPaymentCreate,
+        payload: ManualPaymentOrder,
         *,
         actor: User,
-    ) -> PlatformPaymentRead:
+    ) -> Payment:
         """Money an operator has seen arrive, settled like any other (BILL-10)."""
         invoice = await self._lock_invoice(invoice_id)
         before = _invoice_state(invoice)
@@ -611,15 +601,15 @@ class PlatformBillingOperations:
                 "source": "manual",
             },
         )
-        return PlatformPaymentRead.from_model(payment)
+        return payment
 
     async def void_invoice(
         self,
         invoice_id: uuid.UUID,
-        payload: InvoiceVoid,
+        payload: VoidOrder,
         *,
         actor: User,
-    ) -> PlatformInvoiceRead:
+    ) -> Invoice:
         invoice = await self._lock_invoice(invoice_id)
         before = _invoice_state(invoice)
         voided = await InvoiceService(self._session, tenant_id=invoice.tenant_id).void(
@@ -642,7 +632,7 @@ class PlatformBillingOperations:
             after=_invoice_state(voided),
             extra={"subscription_policy": payload.subscription_policy},
         )
-        return PlatformInvoiceRead.from_model(voided)
+        return voided
 
     # ------------------------------------------------------------ payments
 
@@ -656,7 +646,7 @@ class PlatformBillingOperations:
         automatic: bool | None,
         limit: int,
         offset: int,
-    ) -> Page[PlatformPaymentRead]:
+    ) -> Page[Payment]:
         statement = select(Payment)
         if tenant_id is not None:
             statement = statement.where(Payment.tenant_id == tenant_id)
@@ -674,20 +664,18 @@ class PlatformBillingOperations:
             limit=limit,
             offset=offset,
         )
-        return Page(
-            items=[PlatformPaymentRead.from_model(row) for row in page.items], total=page.total
-        )
+        return page
 
-    async def get_payment(self, payment_id: uuid.UUID) -> PlatformPaymentRead:
-        return PlatformPaymentRead.from_model(await self._require_payment(payment_id))
+    async def get_payment(self, payment_id: uuid.UUID) -> Payment:
+        return await self._require_payment(payment_id)
 
     async def refund(
         self,
         payment_id: uuid.UUID,
-        payload: PlatformRefundCreate,
+        payload: RefundOrder,
         *,
         actor: User,
-    ) -> PlatformPaymentRead:
+    ) -> Payment:
         """Ask the provider to return some or all of a payment (BILL-13).
 
         The only door that moves money back. Entitlements follow only the
@@ -723,11 +711,11 @@ class PlatformBillingOperations:
                 "provider_refund_reference": refunded.refund_reference,
             },
         )
-        return PlatformPaymentRead.from_model(refunded)
+        return refunded
 
     # ------------------------------------------------------- reconciliation
 
-    async def reconciliation(self, *, now: datetime | None = None) -> ReconciliationView:
+    async def reconciliation(self, *, now: datetime | None = None) -> Reconciliation:
         moment = now if now is not None else datetime.now(UTC)
         hosted = (
             select(Payment)
@@ -765,58 +753,49 @@ class PlatformBillingOperations:
         )
         by_kind: dict[BillingIncidentKind, int] = {row[0]: int(row[1]) for row in kind_rows.all()}
         categories = [
-            ReconciliationCategory(
+            UnsettledKind(
                 category="pending_hosted_payment",
                 count=await count(hosted),
                 description="Hosted checkouts pending past the grace period.",
             ),
-            ReconciliationCategory(
+            UnsettledKind(
                 category="unresolved_automatic_attempt",
                 count=await count(automatic),
                 description="Automatic charges whose outcome is unknown; no card is re-charged.",
             ),
-            ReconciliationCategory(
+            UnsettledKind(
                 category="stuck_invoice",
                 count=await count(stuck),
                 description="Issued invoices open for more than thirty days.",
             ),
         ] + [
-            ReconciliationCategory(
+            UnsettledKind(
                 category=kind.value,
                 count=int(by_kind.get(kind, 0)),
                 description=f"Billing incidents of kind {kind.value}.",
             )
             for kind in BillingIncidentKind
         ]
-        return ReconciliationView(
+        return Reconciliation(
             generated_at=moment,
             categories=categories,
-            pending_hosted_payments=[
-                PlatformPaymentRead.from_model(row)
-                for row in (
-                    await self._session.scalars(
-                        hosted.order_by(Payment.created_at, Payment.id).limit(20)
-                    )
-                ).all()
-            ],
-            unresolved_automatic_attempts=[
-                PlatformPaymentRead.from_model(row)
-                for row in (
-                    await self._session.scalars(
-                        automatic.order_by(Payment.created_at, Payment.id).limit(20)
-                    )
-                ).all()
-            ],
-            open_incidents=[
-                IncidentRead.from_model(row)
-                for row in (
-                    await self._session.scalars(
-                        incidents.order_by(
-                            BillingIncident.created_at.desc(), BillingIncident.id.desc()
-                        ).limit(50)
-                    )
-                ).all()
-            ],
+            pending_hosted_payments=list(
+                await self._session.scalars(
+                    hosted.order_by(Payment.created_at, Payment.id).limit(20)
+                )
+            ),
+            unresolved_automatic_attempts=list(
+                await self._session.scalars(
+                    automatic.order_by(Payment.created_at, Payment.id).limit(20)
+                )
+            ),
+            open_incidents=list(
+                await self._session.scalars(
+                    incidents.order_by(
+                        BillingIncident.created_at.desc(), BillingIncident.id.desc()
+                    ).limit(50)
+                )
+            ),
         )
 
     async def run_reconciliation(
@@ -825,7 +804,7 @@ class PlatformBillingOperations:
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> ReconciliationRunResult:
+    ) -> ReconciliationRun:
         """Ask the provider about one payment and apply the answer. Never charges."""
         moment = now if now is not None else datetime.now(UTC)
         payment = await self._require_payment(payment_id)
@@ -865,11 +844,7 @@ class PlatformBillingOperations:
             after=_payment_state(refreshed) if refreshed is not None else None,
             extra={"verdict": verdict},
         )
-        return ReconciliationRunResult(
-            payment_id=payment_id,
-            verdict=verdict,
-            payment=PlatformPaymentRead.from_model(refreshed) if refreshed is not None else None,
-        )
+        return ReconciliationRun(payment_id=payment_id, verdict=verdict, payment=refreshed)
 
     # ------------------------------------------------------------ incidents
 
@@ -881,7 +856,7 @@ class PlatformBillingOperations:
         tenant_id: uuid.UUID | None,
         limit: int,
         offset: int,
-    ) -> Page[IncidentRead]:
+    ) -> Page[BillingIncident]:
         statement = select(BillingIncident)
         if status is not None:
             statement = statement.where(BillingIncident.status == status)
@@ -895,7 +870,7 @@ class PlatformBillingOperations:
             limit=limit,
             offset=offset,
         )
-        return Page(items=[IncidentRead.from_model(row) for row in page.items], total=page.total)
+        return page
 
     async def resolve_incident(
         self,
@@ -904,7 +879,7 @@ class PlatformBillingOperations:
         note: str,
         actor: User,
         now: datetime | None = None,
-    ) -> IncidentRead:
+    ) -> BillingIncident:
         incident = await self._session.scalar(
             select(BillingIncident).where(BillingIncident.id == incident_id).with_for_update()
         )
@@ -927,11 +902,11 @@ class PlatformBillingOperations:
             tenant_id=incident.tenant_id,
             extra={"kind": incident.kind.value},
         )
-        return IncidentRead.from_model(incident)
+        return incident
 
     # --------------------------------------------------------------- helpers
 
-    async def _read_subscription(self, subscription: Subscription) -> PlatformSubscriptionRead:
+    async def _read_subscription(self, subscription: Subscription) -> SubscriptionStanding:
         plan = await self._session.get(Plan, subscription.plan_id)
         version = (
             await self._session.get(PlanVersion, subscription.plan_version_id)
@@ -943,8 +918,8 @@ class PlatformBillingOperations:
             if subscription.plan_price_id
             else None
         )
-        return PlatformSubscriptionRead.build(
-            subscription,
+        return SubscriptionStanding(
+            subscription=subscription,
             plan_code=plan.code if plan is not None else None,
             version=version.version if version is not None else None,
             price=price,

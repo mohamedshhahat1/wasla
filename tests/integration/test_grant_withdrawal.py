@@ -141,7 +141,7 @@ async def _granted(
         ),
         actor=staff,
     )
-    return tenant, owner if owner is not None else staff, granted.id
+    return tenant, owner if owner is not None else staff, granted.purchase.id
 
 
 async def _withdraw(
@@ -425,10 +425,10 @@ async def test_the_next_ai_turn_after_withdrawal_is_handed_off_when_the_limit_is
         answered = ai_providers.inference
 
         async with ai_turns.database.session() as session:
-            purchase = await session.get(TopupPurchase, granted.id)
+            purchase = await session.get(TopupPurchase, granted.purchase.id)
             assert purchase is not None
             result = await TopupAdmin(session, settings=ai_turns.settings).withdraw_grant(
-                granted.id,
+                granted.purchase.id,
                 TopupGrantWithdraw(
                     tenant_id=workspace.tenant_id,
                     reason="The demo is over.",

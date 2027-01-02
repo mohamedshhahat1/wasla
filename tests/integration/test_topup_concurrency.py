@@ -58,8 +58,8 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     TopupValidity,
 )
+from app.modules.billing.rules.operator_choices import ChangeMode
 from app.modules.billing.schemas.platform_billing import (
-    ChangeMode,
     PlanCreate,
     PlanVersionCreate,
     SubscriptionChangePlan,
@@ -765,8 +765,8 @@ async def _custom_plan(
             actor=staff,
         )
         await session.commit()
-        assert read.current_version is not None
-        return read.id, read.current_version.id
+        assert read.current is not None
+        return read.plan.id, read.current.version.id
 
 
 async def test_two_assignments_on_one_subscription_revision_one_wins(

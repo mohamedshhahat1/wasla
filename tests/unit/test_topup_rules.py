@@ -17,7 +17,8 @@ from app.modules.billing.models.topup import (
     TopupStatus,
     topup_may_move,
 )
-from app.modules.billing.schemas.custom_plan import CUSTOM_PLAN_KEYS, CustomPlanCreate
+from app.modules.billing.rules.operator_choices import CUSTOM_PLAN_KEYS
+from app.modules.billing.schemas.custom_plan import CustomPlanCreate
 from app.modules.billing.schemas.topup import TopupGrantCreate, TopupProductCreate
 from app.shared.observability import telemetry
 

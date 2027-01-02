@@ -16,22 +16,37 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.modules.billing.admin.results import (
+    CreatedCustomPlan,
+    CustomPlanForecast,
+    CustomPlanPlacement,
+)
+from app.modules.billing.entitlements.entitlement_terms import (
+    ordered,
+    term_channel_types,
+    term_limit,
+)
 from app.modules.billing.models.billing import (
     DEFAULT_CURRENCY,
     MAX_LIMIT_VALUE,
     MAX_PLAN_PRICE,
+    RESOURCE_LIMITS,
     SUPPORTED_CURRENCIES,
     BillingInterval,
     LimitKey,
     PlanScope,
 )
-from app.modules.billing.schemas.platform_billing import (
+from app.modules.billing.rules.operator_choices import (
+    CUSTOM_PLAN_KEYS,
+    AssignmentMode,
+    CustomPlanBasis,
     FinancialBasis,
+)
+from app.modules.billing.schemas.platform_billing import (
     IntervalField,
     ManualPaymentDetails,
     PlanVersionRead,
@@ -40,42 +55,12 @@ from app.modules.billing.schemas.platform_billing import (
     PriceSpec,
     validate_channel_types,
 )
+from app.modules.billing.services.custom_plan_offer_service import OfferTerms
 from app.modules.workspaces.public import TenantStatus
 from app.shared.channel import Channel
 from app.shared.text.text import StorableText
 
-#: The seven keys a custom plan is written in, in the order the form shows them.
-CUSTOM_PLAN_KEYS: tuple[LimitKey, ...] = (
-    LimitKey.PERIOD_MESSAGES,
-    LimitKey.PERIOD_AI_TURNS,
-    LimitKey.PERIOD_CAMPAIGN_MESSAGES,
-    LimitKey.STORAGE_BYTES,
-    LimitKey.CHANNEL_CONNECTIONS,
-    LimitKey.TEAM_MEMBERS,
-    LimitKey.KNOWLEDGE_DOCUMENTS,
-)
-
 Limit = Field(ge=0, le=MAX_LIMIT_VALUE)
-
-
-class AssignmentMode(StrEnum):
-    NOW = "now"
-    NEXT_RENEWAL = "next_renewal"
-
-
-class CustomPlanBasis(StrEnum):
-    """What pays for a *priced* custom plan applied now. Never "just grant it".
-
-    ``complimentary`` and ``manual_payment`` are the operator bases the
-    subscription change already knows. ``customer_checkout`` assigns nothing:
-    it makes an **offer** (ADR-114) that the workspace's owner sees with its
-    full terms and accepts and pays at a hosted checkout, after which
-    settlement applies exactly the offered version.
-    """
-
-    COMPLIMENTARY = "complimentary"
-    MANUAL_PAYMENT = "manual_payment"
-    CUSTOMER_CHECKOUT = "customer_checkout"
 
 
 class CustomPlanTerms(BaseModel):
@@ -327,6 +312,10 @@ class CustomPlanPreview(BaseModel):
     estimated_next_charge: EstimatedCharge | None
     warnings: list[str]
 
+    @classmethod
+    def of(cls, found: CustomPlanForecast) -> Self:
+        return cls.model_validate(found, from_attributes=True)
+
 
 class CustomPlanAssignment(BaseModel):
     mode: AssignmentMode | None
@@ -334,6 +323,15 @@ class CustomPlanAssignment(BaseModel):
         "assigned", "scheduled", "awaiting_customer_checkout", "offered", "not_assigned"
     ]
     subscription: PlatformSubscriptionRead | None
+
+    @classmethod
+    def of(cls, found: CustomPlanPlacement) -> Self:
+        held = found.subscription
+        return cls(
+            mode=found.mode,
+            status=found.status,
+            subscription=PlatformSubscriptionRead.of(held) if held is not None else None,
+        )
 
 
 class CustomPlanResult(BaseModel):
@@ -344,6 +342,16 @@ class CustomPlanResult(BaseModel):
     # Set when the basis was customer checkout: the plan reaches the workspace
     # only when its owner accepts and pays this offer (ADR-114).
     offer: CustomPlanOfferRead | None = None
+
+    @classmethod
+    def of(cls, found: CreatedCustomPlan) -> Self:
+        return cls(
+            plan=PlatformPlanRead.of(found.plan),
+            version=PlanVersionRead.of(found.version),
+            assignment=CustomPlanAssignment.of(found.assignment),
+            preview=CustomPlanPreview.of(found.preview),
+            offer=CustomPlanOfferRead.of(found.offer) if found.offer is not None else None,
+        )
 
 
 # ------------------------------------------------------------ offers (ADR-114)
@@ -414,6 +422,58 @@ class CustomPlanOfferRead(BaseModel):
     # Payment method guidance (spec: no forced card saving).
     renewal_note: str
     revision: int
+
+    @classmethod
+    def of(cls, found: OfferTerms) -> Self:
+        offer, plan, version, price = found.offer, found.plan, found.version, found.price
+        return cls(
+            id=offer.id,
+            tenant_id=offer.tenant_id,
+            status=offer.status.value,
+            plan_id=plan.id,
+            plan_code=plan.code,
+            plan_version_id=version.id,
+            version=version.version,
+            plan_price_id=price.id,
+            billing_interval=price.billing_interval,
+            interval_count=price.interval_count,
+            name=version.name,
+            description=plan.description,
+            price=f"{price.amount:.2f}",
+            currency=price.currency,
+            interval=price.billing_interval,
+            limits=[
+                OfferLimitRead(
+                    key=key,
+                    kind="capacity" if key in RESOURCE_LIMITS else "usage",
+                    limit=term_limit(version, key),
+                )
+                for key in CUSTOM_PLAN_KEYS
+            ],
+            allowed_channel_types=ordered(term_channel_types(version)),
+            other_limits={
+                key.value: term_limit(version, key)
+                for key in LimitKey
+                if key not in CUSTOM_PLAN_KEYS
+            },
+            effective_period=OfferPeriodRead(
+                interval=price.billing_interval,
+                interval_count=price.interval_count,
+                if_paid_now_start=found.if_paid_now_start,
+                if_paid_now_end=found.if_paid_now_end,
+            ),
+            expires_at=offer.expires_at,
+            created_at=offer.created_at,
+            accepted_at=offer.accepted_at,
+            activated_at=offer.activated_at,
+            declined_at=offer.declined_at,
+            decline_reason=offer.decline_reason,
+            cancelled_at=offer.cancelled_at,
+            expired_at=offer.expired_at,
+            can_accept=found.can_accept,
+            renewal_note=found.renewal_note,
+            revision=offer.revision,
+        )
 
 
 class CustomPlanOfferCreate(BaseModel):

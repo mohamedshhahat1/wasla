@@ -116,7 +116,9 @@ async def list_features(
     staff: PlatformStaffDep, access: PlatformAccessAuditDep, plans: PlanAdminDep
 ) -> list[FeatureRead]:
     """The entitlement keys Wasla enforces, how, and how `null` means unlimited."""
-    result = plans.features()
+    result = [
+        FeatureRead.model_validate(feature, from_attributes=True) for feature in plans.features()
+    ]
     access.billing_read(actor=staff.user, resource="features", **_read_scope(result))
     return result
 
@@ -149,7 +151,10 @@ async def list_plans(
         offset=offset,
     )
     result: Page[PlatformPlanRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformPlanRead.of(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="plans", **_read_scope(result))
     return result
@@ -160,14 +165,14 @@ async def create_plan(
     payload: PlanCreate, staff: PlatformStaffDep, plans: PlanAdminDep
 ) -> PlatformPlanRead:
     """A new plan and its version 1. The code is permanent."""
-    return await plans.create(payload, actor=staff.user)
+    return PlatformPlanRead.of(await plans.create(payload, actor=staff.user))
 
 
 @router.get("/plans/{plan_id}", response_model=PlatformPlanRead)
 async def get_plan(
     plan_id: uuid.UUID, staff: PlatformStaffDep, access: PlatformAccessAuditDep, plans: PlanAdminDep
 ) -> PlatformPlanRead:
-    result = await plans.get(plan_id)
+    result = PlatformPlanRead.of(await plans.get(plan_id))
     access.billing_read(actor=staff.user, resource="plan", **_read_scope(result))
     return result
 
@@ -178,20 +183,21 @@ async def update_plan(
 ) -> PlatformPlanRead:
     """Name, description, visibility and order only. Price and limits change by
     publishing a version (`POST .../versions`), never here."""
-    return await plans.update(plan_id, payload, actor=staff.user)
+    return PlatformPlanRead.of(await plans.update(plan_id, payload, actor=staff.user))
 
 
 @router.post("/plans/{plan_id}/activate", response_model=PlatformPlanRead)
 async def activate_plan(
     plan_id: uuid.UUID, payload: PlanStateChange, staff: PlatformStaffDep, plans: PlanAdminDep
 ) -> PlatformPlanRead:
-    return await plans.set_active(
+    changed = await plans.set_active(
         plan_id,
         active=True,
         expected_revision=payload.expected_revision,
         reason=payload.reason,
         actor=staff.user,
     )
+    return PlatformPlanRead.of(changed)
 
 
 @router.post("/plans/{plan_id}/deactivate", response_model=PlatformPlanRead)
@@ -199,13 +205,14 @@ async def deactivate_plan(
     plan_id: uuid.UUID, payload: PlanStateChange, staff: PlatformStaffDep, plans: PlanAdminDep
 ) -> PlatformPlanRead:
     """No new checkouts. Existing subscribers keep their version and renew on it."""
-    return await plans.set_active(
+    changed = await plans.set_active(
         plan_id,
         active=False,
         expected_revision=payload.expected_revision,
         reason=payload.reason,
         actor=staff.user,
     )
+    return PlatformPlanRead.of(changed)
 
 
 @router.delete("/plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -223,7 +230,7 @@ async def delete_plan(
 async def list_versions(
     plan_id: uuid.UUID, staff: PlatformStaffDep, access: PlatformAccessAuditDep, plans: PlanAdminDep
 ) -> list[PlanVersionRead]:
-    result = await plans.versions(plan_id)
+    result = [PlanVersionRead.of(version) for version in await plans.versions(plan_id)]
     access.billing_read(actor=staff.user, resource="plan_versions", **_read_scope(result))
     return result
 
@@ -237,7 +244,7 @@ async def create_version(
     plan_id: uuid.UUID, payload: PlanVersionCreate, staff: PlatformStaffDep, plans: PlanAdminDep
 ) -> PlanVersionRead:
     """Publish new terms for new customers. `expected_version` must be current (409)."""
-    return await plans.create_version(plan_id, payload, actor=staff.user)
+    return PlanVersionRead.of(await plans.create_version(plan_id, payload, actor=staff.user))
 
 
 @router.post("/plans/{plan_id}/versions/preview", response_model=PlanVersionPreview)
@@ -248,7 +255,7 @@ async def preview_version(
     plans: PlanAdminDep,
 ) -> PlanVersionPreview:
     """What these terms would mean for whom. Writes nothing."""
-    return await plans.preview(plan_id, payload)
+    return PlanVersionPreview.of(await plans.preview(plan_id, payload))
 
 
 @router.post("/plans/{plan_id}/migrations", response_model=MigrationRead)
@@ -259,7 +266,7 @@ async def schedule_migration(
 
     `confirm: false` (the default) previews the count and writes nothing.
     """
-    return await plans.schedule_migration(plan_id, payload, actor=staff.user)
+    return MigrationRead.of(await plans.schedule_migration(plan_id, payload, actor=staff.user))
 
 
 # ----------------------------------------------------------------- prices
@@ -277,7 +284,7 @@ async def get_plan_version(
     plans: PlanAdminDep,
 ) -> PlanVersionRead:
     """One version's entitlements and every price it has had, retired ones marked."""
-    result = await plans.version(version_id)
+    result = PlanVersionRead.of(await plans.version(version_id))
     access.billing_read(actor=staff.user, resource="plan_version")
     return result
 
@@ -295,7 +302,7 @@ async def list_plan_prices(
     `active=true` is what new customers can choose; `active=false` the retired
     prices existing subscribers may still hold.
     """
-    result = await plans.prices(version_id, active=active)
+    result = [PlanPriceRead.of(price) for price in await plans.prices(version_id, active=active)]
     access.billing_read(actor=staff.user, resource="plan_prices", **_read_scope(result))
     return result
 
@@ -317,7 +324,7 @@ async def create_plan_price(
     free version, a retired plan, a superseded version, an unsupported term or
     currency, or a non-positive amount. Existing subscribers are not moved.
     """
-    return await plans.create_price(version_id, payload, actor=staff.user)
+    return PlanPriceRead.of(await plans.create_price(version_id, payload, actor=staff.user))
 
 
 @router.get("/prices/{price_id}", response_model=PlanPriceRead)
@@ -327,7 +334,7 @@ async def get_plan_price(
     access: PlatformAccessAuditDep,
     plans: PlanAdminDep,
 ) -> PlanPriceRead:
-    result = await plans.price(price_id)
+    result = PlanPriceRead.of(await plans.price(price_id))
     access.billing_read(actor=staff.user, resource="plan_price")
     return result
 
@@ -340,7 +347,7 @@ async def retire_plan_price(
     plans: PlanAdminDep,
 ) -> PlanPriceRead:
     """Stop offering a price to new customers. Its subscribers keep renewing at it."""
-    return await plans.retire_price(price_id, payload, actor=staff.user)
+    return PlanPriceRead.of(await plans.retire_price(price_id, payload, actor=staff.user))
 
 
 @router.patch("/prices/{price_id}", response_model=PlanPriceRead)
@@ -394,7 +401,10 @@ async def list_subscriptions(
         offset=offset,
     )
     result: Page[PlatformSubscriptionRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformSubscriptionRead.of(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="subscriptions", **_read_scope(result))
     return result
@@ -407,7 +417,7 @@ async def get_subscription(
     access: PlatformAccessAuditDep,
     operations: OperationsDep,
 ) -> PlatformSubscriptionRead:
-    result = await operations.get_subscription(subscription_id)
+    result = PlatformSubscriptionRead.of(await operations.get_subscription(subscription_id))
     access.billing_read(actor=staff.user, resource="subscription", **_read_scope(result))
     return result
 
@@ -419,7 +429,10 @@ async def subscription_timeline(
     access: PlatformAccessAuditDep,
     operations: OperationsDep,
 ) -> list[TimelineEntry]:
-    result = await operations.timeline(subscription_id)
+    result = [
+        TimelineEntry.model_validate(event, from_attributes=True)
+        for event in await operations.timeline(subscription_id)
+    ]
     access.billing_read(actor=staff.user, resource="subscription_timeline", **_read_scope(result))
     return result
 
@@ -434,7 +447,8 @@ async def change_subscription_plan(
     operations: OperationsDep,
 ) -> PlatformSubscriptionRead:
     """`next_renewal` schedules; `now` to a priced version needs a financial basis."""
-    return await operations.change_plan(subscription_id, payload, actor=staff.user)
+    changed = await operations.change_plan(subscription_id, payload, actor=staff.user)
+    return PlatformSubscriptionRead.of(changed)
 
 
 @router.post("/subscriptions/{subscription_id}/cancel", response_model=PlatformSubscriptionRead)
@@ -444,7 +458,8 @@ async def cancel_subscription(
     staff: PlatformStaffDep,
     operations: OperationsDep,
 ) -> PlatformSubscriptionRead:
-    return await operations.cancel_subscription(subscription_id, payload, actor=staff.user)
+    changed = await operations.cancel_subscription(subscription_id, payload, actor=staff.user)
+    return PlatformSubscriptionRead.of(changed)
 
 
 @router.post("/subscriptions/{subscription_id}/resume", response_model=PlatformSubscriptionRead)
@@ -454,7 +469,8 @@ async def resume_subscription(
     staff: PlatformStaffDep,
     operations: OperationsDep,
 ) -> PlatformSubscriptionRead:
-    return await operations.resume_subscription(subscription_id, payload, actor=staff.user)
+    changed = await operations.resume_subscription(subscription_id, payload, actor=staff.user)
+    return PlatformSubscriptionRead.of(changed)
 
 
 # --------------------------------------------------------------- invoices
@@ -489,7 +505,10 @@ async def list_invoices(
         offset=offset,
     )
     result: Page[PlatformInvoiceRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformInvoiceRead.from_model(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="invoices", **_read_scope(result))
     return result
@@ -502,7 +521,7 @@ async def get_invoice(
     access: PlatformAccessAuditDep,
     operations: OperationsDep,
 ) -> PlatformInvoiceRead:
-    result = await operations.get_invoice(invoice_id)
+    result = PlatformInvoiceRead.from_model(await operations.get_invoice(invoice_id))
     access.billing_read(actor=staff.user, resource="invoice", **_read_scope(result))
     return result
 
@@ -519,7 +538,8 @@ async def record_manual_payment(
     operations: OperationsDep,
 ) -> PlatformPaymentRead:
     """Money seen arriving outside the product, settled like any other (BILL-10)."""
-    return await operations.record_manual_payment(invoice_id, payload, actor=staff.user)
+    payment = await operations.record_manual_payment(invoice_id, payload, actor=staff.user)
+    return PlatformPaymentRead.from_model(payment)
 
 
 @router.post("/invoices/{invoice_id}/void", response_model=PlatformInvoiceRead)
@@ -529,7 +549,8 @@ async def void_invoice(
     staff: PlatformStaffDep,
     operations: OperationsDep,
 ) -> PlatformInvoiceRead:
-    return await operations.void_invoice(invoice_id, payload, actor=staff.user)
+    voided = await operations.void_invoice(invoice_id, payload, actor=staff.user)
+    return PlatformInvoiceRead.from_model(voided)
 
 
 # --------------------------------------------------------------- payments
@@ -558,7 +579,10 @@ async def list_payments(
         offset=offset,
     )
     result: Page[PlatformPaymentRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[PlatformPaymentRead.from_model(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="payments", **_read_scope(result))
     return result
@@ -571,7 +595,7 @@ async def get_payment(
     access: PlatformAccessAuditDep,
     operations: OperationsDep,
 ) -> PlatformPaymentRead:
-    result = await operations.get_payment(payment_id)
+    result = PlatformPaymentRead.from_model(await operations.get_payment(payment_id))
     access.billing_read(actor=staff.user, resource="payment", **_read_scope(result))
     return result
 
@@ -588,7 +612,8 @@ async def refund_payment(
     operations: OperationsDep,
 ) -> PlatformPaymentRead:
     """Ask the provider for a refund. 202: confirmed later by its signed callback."""
-    return await operations.refund(payment_id, payload, actor=staff.user)
+    refunded = await operations.refund(payment_id, payload, actor=staff.user)
+    return PlatformPaymentRead.from_model(refunded)
 
 
 # --------------------------------------------------------- reconciliation
@@ -598,7 +623,7 @@ async def refund_payment(
 async def reconciliation(
     staff: PlatformStaffDep, access: PlatformAccessAuditDep, operations: OperationsDep
 ) -> ReconciliationView:
-    result = await operations.reconciliation()
+    result = ReconciliationView.of(await operations.reconciliation())
     access.billing_read(actor=staff.user, resource="reconciliation", **_read_scope(result))
     return result
 
@@ -608,7 +633,9 @@ async def run_reconciliation(
     payment_id: uuid.UUID, staff: PlatformStaffDep, operations: OperationsDep
 ) -> ReconciliationRunResult:
     """Ask the provider about one payment and apply the answer. Never charges."""
-    return await operations.run_reconciliation(payment_id, actor=staff.user)
+    return ReconciliationRunResult.of(
+        await operations.run_reconciliation(payment_id, actor=staff.user)
+    )
 
 
 @router.get("/incidents", response_model=Page[IncidentRead])
@@ -626,7 +653,10 @@ async def list_incidents(
         status=incident_status, kind=kind, tenant_id=tenant_id, limit=limit, offset=offset
     )
     result: Page[IncidentRead] = Page(
-        items=page.items, total=page.total, limit=limit, offset=offset
+        items=[IncidentRead.from_model(row) for row in page.items],
+        total=page.total,
+        limit=limit,
+        offset=offset,
     )
     access.billing_read(actor=staff.user, resource="incidents", **_read_scope(result))
     return result
@@ -639,4 +669,5 @@ async def resolve_incident(
     staff: PlatformStaffDep,
     operations: OperationsDep,
 ) -> IncidentRead:
-    return await operations.resolve_incident(incident_id, note=payload.note, actor=staff.user)
+    incident = await operations.resolve_incident(incident_id, note=payload.note, actor=staff.user)
+    return IncidentRead.from_model(incident)

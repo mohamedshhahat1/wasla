@@ -18,22 +18,24 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.channels.api.capacity_view import capacity_reductions
-from app.modules.channels.models.channel import ChannelConnection, ConnectionStatus
 from app.modules.channels.models.channel_capacity import (
     CapacityReductionCause,
     CapacityReductionStatus,
     ChannelCapacityReduction,
+)
+from app.modules.channels.repositories.channel_capacity_repository import (
+    PlatformCapacityReductionRepository,
+    active_connection_counts,
 )
 from app.modules.channels.schemas.admin_capacity import (
     PlatformCapacityReductionDetail,
     PlatformCapacityReductionRead,
 )
 from app.modules.channels.schemas.channel_capacity import FallbackPreviewRead
-from app.modules.workspaces.public import Tenant
+from app.modules.workspaces.public import find_workspace, workspace_names
 from app.shared.config.settings import Settings
 from app.shared.exceptions import NotFoundError
 
@@ -50,6 +52,7 @@ class CapacityReductionQueue:
     def __init__(self, session: AsyncSession, *, settings: Settings) -> None:
         self._session = session
         self._settings = settings
+        self._reductions = PlatformCapacityReductionRepository(session)
 
     async def list_reductions(
         self,
@@ -63,49 +66,34 @@ class CapacityReductionQueue:
         offset: int,
     ) -> Page[PlatformCapacityReductionRead]:
         """Across workspaces, the grace ending soonest first, then by id."""
-        statement = self._rows()
-        if statuses:
-            statement = statement.where(ChannelCapacityReduction.status.in_(statuses))
-        if causes:
-            statement = statement.where(ChannelCapacityReduction.cause.in_(causes))
-        if tenant_id is not None:
-            statement = statement.where(ChannelCapacityReduction.tenant_id == tenant_id)
-        if grace_ends_before is not None:
-            statement = statement.where(ChannelCapacityReduction.grace_ends_at < grace_ends_before)
-        if grace_ends_after is not None:
-            statement = statement.where(ChannelCapacityReduction.grace_ends_at >= grace_ends_after)
-        ordered = statement.order_by(
-            ChannelCapacityReduction.grace_ends_at.asc().nulls_last(),
-            ChannelCapacityReduction.id,
+        rows, total = await self._reductions.queue(
+            statuses=statuses,
+            causes=causes,
+            tenant_id=tenant_id,
+            grace_ends_before=grace_ends_before,
+            grace_ends_after=grace_ends_after,
+            limit=limit,
+            offset=offset,
         )
-        return await self._page(statement, ordered, limit=limit, offset=offset)
+        return await self._page(rows, total)
 
     async def history(
         self, tenant_id: uuid.UUID, *, limit: int, offset: int
     ) -> Page[PlatformCapacityReductionRead]:
         """One workspace's reductions, newest first. 404 for no such workspace."""
-        if await self._session.get(Tenant, tenant_id) is None:
+        if await find_workspace(self._session, tenant_id) is None:
             raise NotFoundError("No such workspace.")
-        statement = self._rows().where(ChannelCapacityReduction.tenant_id == tenant_id)
-        ordered = statement.order_by(
-            ChannelCapacityReduction.effective_at.desc(),
-            ChannelCapacityReduction.created_at.desc(),
-            ChannelCapacityReduction.id.desc(),
-        )
-        return await self._page(statement, ordered, limit=limit, offset=offset)
+        rows, total = await self._reductions.history(tenant_id, limit=limit, offset=offset)
+        return await self._page(rows, total)
 
     async def get(self, reduction_id: uuid.UUID) -> PlatformCapacityReductionDetail:
         """One reduction, with the workspace's fallback preview while it is open."""
-        found = (
-            await self._session.execute(
-                self._rows().where(ChannelCapacityReduction.id == reduction_id)
-            )
-        ).first()
-        if found is None:
+        reduction = await self._reductions.get_by_id(reduction_id)
+        if reduction is None:
             raise NotFoundError("No such capacity reduction.")
-        reduction, tenant_name = found[0], found[1]
-        active = await self._active_counts([reduction.tenant_id])
-        row = await self._read(reduction, tenant_name, active=active)
+        names = await workspace_names(self._session, [reduction.tenant_id])
+        active = await active_connection_counts(self._session, [reduction.tenant_id])
+        row = await self._read(reduction, names, active=active)
         preview: FallbackPreviewRead | None = None
         preselected: list[uuid.UUID] = []
         if reduction.is_open:
@@ -129,50 +117,21 @@ class CapacityReductionQueue:
 
     # ------------------------------------------------------------- helpers
 
-    @staticmethod
-    def _rows() -> Select[tuple[ChannelCapacityReduction, str]]:
-        return select(ChannelCapacityReduction, Tenant.name).join(
-            Tenant, Tenant.id == ChannelCapacityReduction.tenant_id
-        )
-
     async def _page(
-        self,
-        statement: Select[tuple[ChannelCapacityReduction, str]],
-        ordered: Select[tuple[ChannelCapacityReduction, str]],
-        *,
-        limit: int,
-        offset: int,
+        self, rows: list[ChannelCapacityReduction], total: int
     ) -> Page[PlatformCapacityReductionRead]:
-        total = int(
-            await self._session.scalar(select(func.count()).select_from(statement.subquery())) or 0
-        )
-        rows = (await self._session.execute(ordered.limit(limit).offset(offset))).all()
-        active = await self._active_counts({row[0].tenant_id for row in rows})
+        workspaces = {reduction.tenant_id for reduction in rows}
+        active = await active_connection_counts(self._session, workspaces)
+        names = await workspace_names(self._session, workspaces)
         return Page(
-            items=[await self._read(row[0], row[1], active=active) for row in rows], total=total
+            items=[await self._read(reduction, names, active=active) for reduction in rows],
+            total=total,
         )
-
-    async def _active_counts(
-        self, tenant_ids: Sequence[uuid.UUID] | set[uuid.UUID]
-    ) -> dict[uuid.UUID, int]:
-        """Connections taking a slot now, per workspace: active and unreleased."""
-        if not tenant_ids:
-            return {}
-        rows = await self._session.execute(
-            select(ChannelConnection.tenant_id, func.count())
-            .where(
-                ChannelConnection.tenant_id.in_(list(tenant_ids)),
-                ChannelConnection.status == ConnectionStatus.ACTIVE,
-                ChannelConnection.released_at.is_(None),
-            )
-            .group_by(ChannelConnection.tenant_id)
-        )
-        return {row[0]: int(row[1]) for row in rows}
 
     async def _read(
         self,
         reduction: ChannelCapacityReduction,
-        tenant_name: str,
+        names: dict[uuid.UUID, str],
         *,
         active: dict[uuid.UUID, int],
     ) -> PlatformCapacityReductionRead:
@@ -186,7 +145,7 @@ class CapacityReductionQueue:
         return PlatformCapacityReductionRead(
             id=reduction.id,
             tenant_id=reduction.tenant_id,
-            tenant_name=tenant_name,
+            tenant_name=names[reduction.tenant_id],
             cause=reduction.cause,
             status=reduction.status,
             effective_at=reduction.effective_at,

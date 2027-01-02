@@ -468,10 +468,10 @@ async def test_a_declined_offer_cannot_be_made_active(db_session: AsyncSession) 
         actor=staff,
         now=now,
     )
-    assert created.current_version is not None
+    assert created.current is not None
     offer = await PlatformCustomPlanOffers(db_session).offer(
         a.tenant.id,
-        CustomPlanOfferCreate(plan_version_id=created.current_version.id, reason="Deal."),
+        CustomPlanOfferCreate(plan_version_id=created.current.version.id, reason="Deal."),
         actor=staff,
         now=now,
     )

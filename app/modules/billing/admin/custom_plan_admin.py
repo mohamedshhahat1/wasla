@@ -39,6 +39,23 @@ from app.modules.billing.admin.billing_audit import record_platform_billing
 from app.modules.billing.admin.billing_operations import PlatformBillingOperations
 from app.modules.billing.admin.custom_plan_offers import PlatformCustomPlanOffers
 from app.modules.billing.admin.plan_admin import PlanCatalogAdmin
+from app.modules.billing.admin.requests import (
+    CustomPlanOrder,
+    CustomTerms,
+    NewOffer,
+    NewPlan,
+    PlanChange,
+)
+from app.modules.billing.admin.results import (
+    CreatedCustomPlan,
+    CustomPlanForecast,
+    CustomPlanPlacement,
+    HeldPlan,
+    LimitStanding,
+    NextCharge,
+    ProposedPrice,
+    PublishedVersion,
+)
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.entitlements.entitlement_terms import (
     ordered,
@@ -51,7 +68,6 @@ from app.modules.billing.models.billing import (
     BillingInterval,
     LimitKey,
     PlanPrice,
-    PlanScope,
     PlanVersion,
     Subscription,
 )
@@ -61,30 +77,13 @@ from app.modules.billing.repositories.billing_repository import (
     SubscriptionRepository,
 )
 from app.modules.billing.rules import billing_calendar
-from app.modules.billing.schemas.custom_plan import (
+from app.modules.billing.rules.operator_choices import (
     CUSTOM_PLAN_KEYS,
     AssignmentMode,
-    CurrentPlanRead,
-    CustomPlanAssignment,
-    CustomPlanBasis,
-    CustomPlanCreate,
-    CustomPlanOfferCreate,
-    CustomPlanPreview,
-    CustomPlanPreviewRequest,
-    CustomPlanResult,
-    CustomPlanTenantRead,
-    CustomPlanTerms,
-    EstimatedCharge,
-    LimitComparison,
-    ProposedPriceRead,
-)
-from app.modules.billing.schemas.platform_billing import (
     ChangeMode,
-    PlanCreate,
-    PlanVersionRead,
-    SubscriptionChangePlan,
+    CustomPlanBasis,
 )
-from app.modules.billing.services.custom_plan_offer_service import offer_read
+from app.modules.billing.services.custom_plan_offer_service import offer_terms
 from app.modules.identity.public import User
 from app.modules.workspaces.public import Tenant
 from app.shared.config.settings import Settings
@@ -113,10 +112,10 @@ class CustomPlanAdmin:
     async def preview(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanPreviewRequest,
+        payload: CustomTerms,
         *,
         now: datetime | None = None,
-    ) -> CustomPlanPreview:
+    ) -> CustomPlanForecast:
         """What these terms would mean for this workspace. Writes nothing."""
         moment = now if now is not None else datetime.now(UTC)
         try:
@@ -130,13 +129,13 @@ class CustomPlanAdmin:
     async def _preview(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanTerms,
+        payload: CustomTerms,
         *,
         now: datetime,
         basis: CustomPlanBasis | None = None,
         assigning: bool = True,
         complimentary_until: datetime | None = None,
-    ) -> CustomPlanPreview:
+    ) -> CustomPlanForecast:
         tenant = await self._tenant(tenant_id)
         subscription = await SubscriptionRepository(self._session, tenant_id=tenant.id).get()
         current = await self._current_terms(subscription)
@@ -148,7 +147,7 @@ class CustomPlanAdmin:
         )
         proposed = payload.limits()
         warnings: list[str] = []
-        comparisons: list[LimitComparison] = []
+        comparisons: list[LimitStanding] = []
         for key in CUSTOM_PLAN_KEYS:
             standing = await entitlements.check(key, additional=0)
             old = term_limit(current, key) if current is not None else None
@@ -161,7 +160,7 @@ class CustomPlanAdmin:
                     "Nothing is removed; adding more is refused until usage fits."
                 )
             comparisons.append(
-                LimitComparison(
+                LimitStanding(
                     key=key,
                     kind="capacity" if key in RESOURCE_LIMITS else "usage",
                     current=old,
@@ -211,10 +210,8 @@ class CustomPlanAdmin:
                 "The plan has more than one price; name selected_billing_interval to offer "
                 "or assign it."
             )
-        return CustomPlanPreview(
-            tenant=CustomPlanTenantRead(
-                id=tenant.id, name=tenant.name, slug=tenant.slug, status=tenant.status
-            ),
+        return CustomPlanForecast(
+            tenant=tenant,
             current_plan=await self._current_read(subscription, current),
             proposed_code=payload.code.strip().lower(),
             proposed_name=payload.name,
@@ -226,7 +223,7 @@ class CustomPlanAdmin:
                 else payload.billing_interval or BillingInterval.MONTHLY
             ),
             proposed_prices=[
-                ProposedPriceRead(
+                ProposedPrice(
                     billing_interval=price.billing_interval,
                     interval_count=price.interval_count,
                     amount=_money(price.amount),
@@ -254,53 +251,47 @@ class CustomPlanAdmin:
 
     def _next_charge(
         self,
-        payload: CustomPlanTerms,
+        payload: CustomTerms,
         *,
         subscription: Subscription | None,
         now: datetime,
         basis: CustomPlanBasis | None,
         assigning: bool,
         complimentary_until: datetime | None,
-    ) -> EstimatedCharge | None:
+    ) -> NextCharge | None:
         """The next money this plan would ask the customer for, and when."""
         if not assigning:
             return None
         selected = payload.selected
         if selected is None:
-            return EstimatedCharge(
-                amount="0.00", currency=payload.currency, due_at=None, basis="none"
-            )
+            return NextCharge(amount="0.00", currency=payload.currency, due_at=None, basis="none")
         price = _money(selected.amount)
         if payload.assignment_mode is AssignmentMode.NEXT_RENEWAL:
             due = subscription.current_period_end if subscription is not None else None
-            return EstimatedCharge(
-                amount=price, currency=payload.currency, due_at=due, basis="renewal"
-            )
+            return NextCharge(amount=price, currency=payload.currency, due_at=due, basis="renewal")
         if basis is CustomPlanBasis.COMPLIMENTARY:
             until = complimentary_until or billing_calendar.add_interval(
                 now, selected.billing_interval, selected.interval_count
             )
-            return EstimatedCharge(
+            return NextCharge(
                 amount=price, currency=payload.currency, due_at=until, basis="complimentary"
             )
         if basis is CustomPlanBasis.MANUAL_PAYMENT:
-            return EstimatedCharge(
+            return NextCharge(
                 amount=price, currency=payload.currency, due_at=now, basis="manual_payment"
             )
-        return EstimatedCharge(
-            amount=price, currency=payload.currency, due_at=now, basis="checkout"
-        )
+        return NextCharge(amount=price, currency=payload.currency, due_at=now, basis="checkout")
 
     # ---------------------------------------------------------------- create
 
     async def create(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanCreate,
+        payload: CustomPlanOrder,
         *,
         actor: User,
         now: datetime | None = None,
-    ) -> CustomPlanResult:
+    ) -> CreatedCustomPlan:
         """Create the custom plan, and assign or schedule it if asked."""
         moment = now if now is not None else datetime.now(UTC)
         try:
@@ -321,11 +312,11 @@ class CustomPlanAdmin:
     async def _create(
         self,
         tenant_id: uuid.UUID,
-        payload: CustomPlanCreate,
+        payload: CustomPlanOrder,
         *,
         actor: User,
         now: datetime,
-    ) -> CustomPlanResult:
+    ) -> CreatedCustomPlan:
         tenant = await self._tenant(tenant_id)
         subscription = await SubscriptionRepository(self._session, tenant_id=tenant.id).get()
         offering = payload.financial_basis is CustomPlanBasis.CUSTOMER_CHECKOUT
@@ -376,38 +367,36 @@ class CustomPlanAdmin:
         limits.update({key: value for key, value in payload.limits().items() if value is not None})
 
         plans = PlanCatalogAdmin(self._session)
-        plan_read = await plans.create(
-            PlanCreate(
+        created = await plans.create(
+            NewPlan(
                 code=payload.code,
                 name=payload.name,
                 description=payload.description,
                 currency=payload.currency,
-                prices=payload.resolved_prices,
+                resolved_prices=payload.resolved_prices,
                 limits=limits,
                 allowed_channel_types=payload.allowed_channel_types,
                 effective_at=payload.effective_at,
-                scope=PlanScope.TENANT,
                 tenant_id=tenant.id,
-                is_public=False,
                 reason=payload.reason,
             ),
             actor=actor,
             now=now,
         )
-        version = await PlanVersionRepository(self._session).latest(plan_read.id)
+        version = await PlanVersionRepository(self._session).latest(created.plan.id)
         if version is None:  # pragma: no cover - create() has just written v1
             raise NotFoundError("The custom plan has no version.")
         chosen = await self._selected_price(payload, version)
 
-        assignment = CustomPlanAssignment(mode=None, status="not_assigned", subscription=None)
-        offer_read_model = None
+        assignment = CustomPlanPlacement(mode=None, status="not_assigned")
+        offered = None
         if offering:
             # Nothing is assigned. The owner sees the offer with its full terms
             # and accepts and pays it; settlement applies the plan when the
             # money is confirmed, and not before (ADR-114).
             offer = await PlatformCustomPlanOffers(self._session).offer(
                 tenant.id,
-                CustomPlanOfferCreate(
+                NewOffer(
                     plan_price_id=chosen.id if chosen is not None else None,
                     plan_version_id=version.id,
                     expires_at=payload.offer_expires_at,
@@ -416,10 +405,8 @@ class CustomPlanAdmin:
                 actor=actor,
                 now=now,
             )
-            assignment = CustomPlanAssignment(
-                mode=payload.assignment_mode, status="offered", subscription=None
-            )
-            offer_read_model = await offer_read(self._session, offer, now=now)
+            assignment = CustomPlanPlacement(mode=payload.assignment_mode, status="offered")
+            offered = await offer_terms(self._session, offer, now=now)
         elif payload.assign_to_tenant and subscription is not None:
             assignment = await self._assign(
                 payload,
@@ -430,27 +417,26 @@ class CustomPlanAdmin:
                 now=now,
             )
 
-        plan_read = await plans.get(plan_read.id)
-        return CustomPlanResult(
-            plan=plan_read,
-            version=PlanVersionRead.from_model(
-                version, prices=await self._catalog.prices(version, active_only=False)
+        return CreatedCustomPlan(
+            plan=await plans.get(created.plan.id),
+            version=PublishedVersion(
+                version=version, prices=await self._catalog.prices(version, active_only=False)
             ),
             assignment=assignment,
             preview=preview,
-            offer=offer_read_model,
+            offer=offered,
         )
 
     async def _assign(
         self,
-        payload: CustomPlanCreate,
+        payload: CustomPlanOrder,
         *,
         subscription: Subscription,
         version: PlanVersion,
         price: PlanPrice | None,
         actor: User,
         now: datetime,
-    ) -> CustomPlanAssignment:
+    ) -> CustomPlanPlacement:
         """Put the workspace on version 1, at the selected price, by the ordinary change.
 
         A priced plan reaches the workspace only with its funding named: a
@@ -463,7 +449,7 @@ class CustomPlanAdmin:
         operations = PlatformBillingOperations(self._session, settings=self._settings)
         changed = await operations.change_plan(
             subscription.id,
-            SubscriptionChangePlan(
+            PlanChange(
                 plan_version_id=version.id,
                 plan_price_id=price.id if price is not None else None,
                 mode=(
@@ -492,9 +478,9 @@ class CustomPlanAdmin:
             version=version,
             price=price,
             actor=actor,
-            extra={"subscription_revision": changed.revision},
+            extra={"subscription_revision": changed.subscription.revision},
         )
-        return CustomPlanAssignment(
+        return CustomPlanPlacement(
             mode=payload.assignment_mode,
             status="scheduled" if scheduled else "assigned",
             subscription=changed,
@@ -503,7 +489,7 @@ class CustomPlanAdmin:
     def _audit_assignment(
         self,
         action: AuditAction,
-        payload: CustomPlanCreate,
+        payload: CustomPlanOrder,
         *,
         subscription: Subscription,
         version: PlanVersion,
@@ -553,7 +539,7 @@ class CustomPlanAdmin:
         return await self._catalog.current_version(plan) if plan is not None else None
 
     async def _selected_price(
-        self, payload: CustomPlanCreate, version: PlanVersion
+        self, payload: CustomPlanOrder, version: PlanVersion
     ) -> PlanPrice | None:
         """The row of the price an offer or assignment uses, as just published."""
         selected = payload.selected
@@ -565,7 +551,7 @@ class CustomPlanAdmin:
 
     async def _current_read(
         self, subscription: Subscription | None, version: PlanVersion | None
-    ) -> CurrentPlanRead | None:
+    ) -> HeldPlan | None:
         if version is None:
             return None
         plan = await self._plans.get_by_id(version.plan_id)
@@ -576,7 +562,7 @@ class CustomPlanAdmin:
             if subscription is not None
             else await self._catalog.default_price(version)
         )
-        return CurrentPlanRead(
+        return HeldPlan(
             plan_id=plan.id,
             code=plan.code,
             name=version.name,

@@ -33,10 +33,9 @@ from app.modules.billing.dependencies import (
 )
 from app.modules.billing.entitlements.entitlement_service import EntitlementService
 from app.modules.billing.models.billing import TOPUP_LIMITS, LimitKey, Plan, Subscription
-from app.modules.billing.models.invoice import Payment
 from app.modules.billing.models.topup import TopupEntitlement, TopupPurchase
 from app.modules.billing.providers import build_checkout_provider
-from app.modules.billing.repositories.invoice_repository import InvoiceRepository
+from app.modules.billing.repositories.invoice_repository import InvoiceRepository, PaymentRepository
 from app.modules.billing.repositories.payment_method_repository import PaymentMethodRepository
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.schemas.billing import (
@@ -71,7 +70,7 @@ from app.modules.billing.schemas.topup import (
     TopupPurchasePage,
     TopupPurchaseRead,
 )
-from app.modules.billing.services.custom_plan_offer_service import offer_read
+from app.modules.billing.services.custom_plan_offer_service import offer_terms
 from app.modules.billing.services.subscription_service import SubscriptionService
 from app.modules.workspaces.dependencies import ActiveWorkspaceDep, TenantOwnerDep
 from app.shared.exceptions import PaymentRequiredError
@@ -446,7 +445,9 @@ async def _purchase_read(session: AsyncSession, purchase: TopupPurchase) -> Topu
     """A purchase with its payment's status. The purchase was read tenant-scoped."""
     status_value = None
     if purchase.payment_id is not None:
-        payment = await session.get(Payment, purchase.payment_id)
+        payment = await PaymentRepository(session, tenant_id=purchase.tenant_id).get_by_id(
+            purchase.payment_id
+        )
         status_value = payment.status if payment is not None else None
     return TopupPurchaseRead.from_model(purchase, payment_status=status_value)
 
@@ -553,7 +554,9 @@ async def billing_summary(
     saved = await PaymentMethodRepository(session, tenant_id=workspace.tenant.id).default_method()
     return TenantBillingSummary(
         open_offer=(
-            await offer_read(session, open_offer, now=offers.now()) if open_offer else None
+            CustomPlanOfferRead.of(await offer_terms(session, open_offer, now=offers.now()))
+            if open_offer
+            else None
         ),
         payment_required=[
             PaymentRequiredRead(
@@ -599,7 +602,10 @@ async def list_custom_offers(
     interval, all seven limits and the period the terms would cover.
     """
     now = offers.now()
-    return [await offer_read(session, offer, now=now) for offer in await offers.offers()]
+    return [
+        CustomPlanOfferRead.of(await offer_terms(session, offer, now=now))
+        for offer in await offers.offers()
+    ]
 
 
 @router.post(
@@ -651,4 +657,4 @@ async def decline_custom_offer(
 ) -> CustomPlanOfferRead:
     """Decline. Owners only. The workspace stays on the plan it holds."""
     offer = await offers.decline(offer_id, actor=workspace.user, reason=payload.reason)
-    return await offer_read(session, offer, now=offers.now())
+    return CustomPlanOfferRead.of(await offer_terms(session, offer, now=offers.now()))

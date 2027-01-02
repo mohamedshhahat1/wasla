@@ -60,6 +60,7 @@ from app.modules.billing.models.topup import (
 from app.modules.billing.rules.billing_calendar import current_usage_period
 from app.modules.billing.schemas.platform_billing import PlanPriceCreate
 from app.modules.billing.schemas.topup import (
+    PlatformTopupPurchaseRead,
     TopupGrantCreate,
     TopupProductCreate,
     TopupProductUpdate,
@@ -561,12 +562,13 @@ async def test_a_platform_grant_of_typed_slots_is_never_a_sale(db_session: Async
     )
     await db_session.flush()
 
-    assert (read.source, read.channel_type, read.amount) == (
+    shown = PlatformTopupPurchaseRead.of(read)
+    assert (shown.source, shown.channel_type, shown.amount) == (
         TopupSource.PLATFORM_GRANT,
         Channel.INSTAGRAM,
         "0.00",
     )
-    assert (read.invoice_id, read.payment_id) == (None, None)
+    assert (shown.invoice_id, shown.payment_id) == (None, None)
     state = await standing(db_session, tenant, SLOTS, at=now)
     assert (state.topup_limit, state.grant_limit, state.limit) == (0, 2, 5)
     assert state.capacity is not None
@@ -648,7 +650,7 @@ async def _yearly(session: AsyncSession, tenant: Tenant, *, now: datetime) -> Su
             actor=staff,
             now=now - timedelta(days=1),
         )
-        price = await catalog.get_price(created.id)
+        price = await catalog.get_price(created.price.id)
     subscription, _ = await SubscriptionService(session, tenant_id=tenant.id).apply_purchase(
         version=version, price=price, now=now
     )
@@ -716,24 +718,26 @@ async def test_staff_state_a_products_channel_and_plans_and_every_change_is_audi
         ),
         actor=staff,
     )
-    assert created.channel_type is Channel.INSTAGRAM
+    assert created.product.channel_type is Channel.INSTAGRAM
     assert created.eligible_plan_codes == sorted([starter.code, pro.code])
 
     updated = await admin.update_product(
-        created.id,
+        created.product.id,
         TopupProductUpdate(
             channel_type=None,
             eligible_plan_codes=[],
-            expected_revision=created.revision,
+            expected_revision=created.product.revision,
             reason="Any channel, any plan.",
         ),
         actor=staff,
     )
     await db_session.flush()
-    assert (updated.channel_type, updated.eligible_plan_codes) == (None, [])
+    assert (updated.product.channel_type, updated.eligible_plan_codes) == (None, [])
     entries = list(
         await db_session.scalars(
-            select(AuditLog).where(AuditLog.target_id == created.id).order_by(AuditLog.occurred_at)
+            select(AuditLog)
+            .where(AuditLog.target_id == created.product.id)
+            .order_by(AuditLog.occurred_at)
         )
     )
     # Both entries are written in this test's one transaction, and `occurred_at`
@@ -813,15 +817,15 @@ async def test_a_placeholder_product_is_offered_only_once_staff_price_it(
         ),
         actor=staff,
     )
-    assert priced.price == "150.00"
+    assert priced.product.price == Decimal("150.00")
     active = await admin.set_active(
         placeholder.id,
         active=True,
-        expected_revision=priced.revision,
+        expected_revision=priced.product.revision,
         reason="Launch it.",
         actor=staff,
     )
-    assert active.is_active
+    assert active.product.is_active
     assert placeholder.id in {item.id for item in await service.catalogue()}
     started, _ = await buy(db_session, tenant, owner, Paymob(), placeholder, now=now)
     assert started.amount == Decimal("150.00")

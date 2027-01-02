@@ -6,6 +6,7 @@ The repositories stay private: what is not here, nobody else can do.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
@@ -52,6 +53,14 @@ async def workspace_members(
 async def find_workspace(session: AsyncSession, tenant_id: uuid.UUID) -> Tenant | None:
     """The workspace, if there is one. A deleted one is still found, with `deleted_at` set."""
     return await TenantRepository(session).get_by_id(tenant_id)
+
+
+async def workspace_names(
+    session: AsyncSession, tenant_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, str]:
+    """What each of these workspaces is called."""
+    found = await TenantRepository(session).get_many(list(tenant_ids))
+    return {tenant_id: tenant.name for tenant_id, tenant in found.items()}
 
 
 async def lock_workspace(session: AsyncSession, tenant_id: uuid.UUID) -> Tenant | None:
@@ -121,4 +130,5 @@ __all__ = [
     "suspend_service",
     "tombstone_workspace",
     "workspace_members",
+    "workspace_names",
 ]
