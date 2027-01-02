@@ -5,7 +5,7 @@ import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { queryKey, unwrap } from "@wasla/api-client";
 import {
@@ -27,8 +27,10 @@ import {
   type StatusTone,
 } from "@wasla/ui";
 
-import { canManageChannels, lastFourDigits } from "../../../lib/channels";
+import { disabledWords, canManageChannels, lastFourDigits } from "../../../lib/channels";
 import { readFailed } from "../../../lib/read-failed";
+import { useStillHere } from "../../../lib/still-here";
+import { useWhen } from "../../../lib/use-when";
 import { FormAlert } from "../../auth/form-alert";
 import { useSession } from "../../session-provider";
 import { useWorkspace } from "../workspace-context";
@@ -60,14 +62,19 @@ function VerifyDialog({
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // An answer belongs to the opening it was asked in: one that lands after the dialog was closed
+  // must not clear or close it again under a token typed since.
+  const opening = useRef(0);
   const close = (next: boolean) => {
     if (!next) {
+      opening.current += 1;
       setToken("");
       setError(null);
     }
     onOpenChange(next);
   };
   const submit = async () => {
+    const asked = opening.current;
     setBusy(true);
     setError(null);
     try {
@@ -77,11 +84,10 @@ function VerifyDialog({
           body: { access_token: token },
         }),
       );
-      setToken("");
       await onDone();
-      close(false);
+      if (asked === opening.current) close(false);
     } catch (caught) {
-      setError(caught);
+      if (asked === opening.current) setError(caught);
     } finally {
       setBusy(false);
     }
@@ -147,11 +153,13 @@ function VerifyDialog({
 export function ConnectionDetail({ id }: { id: string }) {
   const t = useTranslations("app");
   const format = useFormatter();
+  const when = useWhen();
   const router = useRouter();
   const { session } = useSession();
   const { scope, role } = useWorkspace();
   const { connections, accounts } = useChannelReads();
   const changed = useChannelsChanged();
+  const stillHere = useStillHere();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -219,7 +227,7 @@ export function ConnectionDetail({ id }: { id: string }) {
   const status = connection?.status ?? account.status;
   const manager = canManageChannels(role);
   const date = (value: string | null | undefined) =>
-    value ? format.dateTime(new Date(value), { dateStyle: "long" }) : t("detail.none");
+    value ? when(value, { dateStyle: "long" }) : t("detail.none");
   const number = (value: number) => format.number(value, { numberingSystem: "latn" });
 
   const act = async (
@@ -232,9 +240,11 @@ export function ConnectionDetail({ id }: { id: string }) {
     setError(null);
     try {
       await action();
+      // Asked before the lists are read again: they may close this screen themselves.
+      const here = stillHere();
       await changed();
       setNotice(done);
-      after?.();
+      if (here) after?.();
     } catch (caught) {
       setError(caught);
     } finally {
@@ -298,10 +308,9 @@ export function ConnectionDetail({ id }: { id: string }) {
           {
             key: "disabled",
             label: t("channels.status.disabled"),
-            value:
-              connection.disabled_reason === "manual"
-                ? t("channels.disabledManually", { date: date(connection.disabled_at) })
-                : t("channels.disabledByPlan", { date: date(connection.disabled_at) }),
+            value: t(`channels.${disabledWords(connection.disabled_reason)}`, {
+              date: date(connection.disabled_at),
+            }),
           },
         ]
       : []),

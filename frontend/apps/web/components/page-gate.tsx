@@ -42,10 +42,11 @@ export function PageGate({ need, children }: { need: PageNeed; children: ReactNo
     if (target) router.replace(target);
   }, [target, router]);
 
+  const alone = need === "workspace";
   // FEF-24: a reload of a suspended workspace keeps the person signed in on GT-03's state.
   // "Check again" refreshes again (the API left the token unspent); no other call is made.
   if (status === "workspace-suspended" && need !== "signed-out") {
-    return <SuspendedSession />;
+    return <SuspendedSession alone={alone} />;
   }
   // FEF-28: signed in without a workspace because every one the person has is suspended - the
   // same state, never the shell (its reads would all fail) and never the error page. "Check
@@ -56,6 +57,7 @@ export function PageGate({ need, children }: { need: PageNeed; children: ReactNo
   ) {
     return (
       <SuspendedSession
+        alone={alone}
         check={async () => {
           await session.refresh();
           await reloadProfile();
@@ -66,7 +68,7 @@ export function PageGate({ need, children }: { need: PageNeed; children: ReactNo
   // FEF-27: a refresh into a workspace the person was removed from shows GT-04's state, never
   // "Connection lost". One refresh per choice; no other call is made.
   if (status === "membership-revoked" && need !== "signed-out") {
-    return <RevokedSession />;
+    return <RevokedSession alone={alone} />;
   }
   // FEF-17: an auth page needs no session, so it keeps its form when the session routes cannot
   // answer (no secret on a preview, an API outage); a submit then shows that error by code.
@@ -88,22 +90,24 @@ export function PageGate({ need, children }: { need: PageNeed; children: ReactNo
       );
     }
     return (
-      <ErrorState
-        headingLevel={1}
-        title={t("connectionLostTitle")}
-        description={t("connectionLostBody")}
-        action={
-          <Button
-            disabled={retrying}
-            onClick={() => {
-              setRetrying(true);
-              void session.restore().finally(() => setRetrying(false));
-            }}
-          >
-            {t("retry")}
-          </Button>
-        }
-      />
+      <WholePage alone={alone}>
+        <ErrorState
+          headingLevel={1}
+          title={t("connectionLostTitle")}
+          description={t("connectionLostBody")}
+          action={
+            <Button
+              disabled={retrying}
+              onClick={() => {
+                setRetrying(true);
+                void session.restore().finally(() => setRetrying(false));
+              }}
+            >
+              {t("retry")}
+            </Button>
+          }
+        />
+      </WholePage>
     );
   }
   if (decision.kind !== "show") {
@@ -116,8 +120,21 @@ export function PageGate({ need, children }: { need: PageNeed; children: ReactNo
   return <>{children}</>;
 }
 
+/**
+ * A state that takes the page's place. In front of the app there is nothing around it, so it brings
+ * its own landmark and its own middle; the pages before the app already stand in the shell's.
+ */
+function WholePage({ alone, children }: { alone: boolean; children: ReactNode }) {
+  if (!alone) return children;
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center px-gutter py-8">
+      <div className="w-full">{children}</div>
+    </main>
+  );
+}
+
 /** GT-03's suspended full state, for a session that holds no token for the workspace (FEF-24). */
-function SuspendedSession({ check }: { check?: () => Promise<unknown> }) {
+function SuspendedSession({ alone, check }: { alone: boolean; check?: () => Promise<unknown> }) {
   const { session } = useSession();
   const t = useTranslations("app");
   const [checking, setChecking] = useState(false);
@@ -125,33 +142,35 @@ function SuspendedSession({ check }: { check?: () => Promise<unknown> }) {
     document.getElementById("gate-heading")?.focus();
   }, []);
   return (
-    <div data-gate="suspended" data-session="workspace-suspended">
-      <StatusState
-        tone="warning"
-        headingId="gate-heading"
-        title={t("gates.suspended.title")}
-        description={<p className="m-0">{t("gates.suspended.body")}</p>}
-        action={
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="secondary"
-              busy={checking}
-              onClick={() => {
-                setChecking(true);
-                void (check ? check() : session.restore())
-                  .catch(() => undefined)
-                  .finally(() => setChecking(false));
-              }}
-            >
-              {t("gates.suspended.checkAgain")}
-            </Button>
-            <Button variant="ghost" onClick={() => void session.signOut()}>
-              {t("account.signOut")}
-            </Button>
-          </div>
-        }
-      />
-    </div>
+    <WholePage alone={alone}>
+      <div data-gate="suspended" data-session="workspace-suspended">
+        <StatusState
+          tone="warning"
+          headingId="gate-heading"
+          title={t("gates.suspended.title")}
+          description={<p className="m-0">{t("gates.suspended.body")}</p>}
+          action={
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="secondary"
+                busy={checking}
+                onClick={() => {
+                  setChecking(true);
+                  void (check ? check() : session.restore())
+                    .catch(() => undefined)
+                    .finally(() => setChecking(false));
+                }}
+              >
+                {t("gates.suspended.checkAgain")}
+              </Button>
+              <Button variant="ghost" onClick={() => void session.signOut()}>
+                {t("account.signOut")}
+              </Button>
+            </div>
+          }
+        />
+      </div>
+    </WholePage>
   );
 }
 
@@ -161,7 +180,7 @@ function PreviewBrand() {
 }
 
 /** GT-04's "access removed" full state, for a session whose refresh was refused (FEF-27). */
-function RevokedSession() {
+function RevokedSession({ alone }: { alone: boolean }) {
   const { session } = useSession();
   const t = useTranslations("app");
   const [opening, setOpening] = useState(false);
@@ -170,43 +189,45 @@ function RevokedSession() {
     document.getElementById("gate-heading")?.focus();
   }, []);
   return (
-    <div data-gate="revoked" data-session="membership-revoked">
-      <StatusState
-        tone="warning"
-        headingId="gate-heading"
-        title={t("gates.revoked.title")}
-        description={<p className="m-0">{t("gates.revoked.sessionBody")}</p>}
-        action={
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
-              <Button
-                variant="secondary"
-                busy={opening}
-                onClick={() => {
-                  setOpening(true);
-                  setFailed(false);
-                  session
-                    .openAnotherWorkspace()
-                    .catch(() => setFailed(true))
-                    .finally(() => setOpening(false));
-                }}
-                data-open-another=""
-              >
-                {t("gates.revoked.openAnother")}
-              </Button>
-              <Button variant="ghost" onClick={() => void session.signOut()}>
-                {t("account.signOut")}
-              </Button>
+    <WholePage alone={alone}>
+      <div data-gate="revoked" data-session="membership-revoked">
+        <StatusState
+          tone="warning"
+          headingId="gate-heading"
+          title={t("gates.revoked.title")}
+          description={<p className="m-0">{t("gates.revoked.sessionBody")}</p>}
+          action={
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="secondary"
+                  busy={opening}
+                  onClick={() => {
+                    setOpening(true);
+                    setFailed(false);
+                    session
+                      .openAnotherWorkspace()
+                      .catch(() => setFailed(true))
+                      .finally(() => setOpening(false));
+                  }}
+                  data-open-another=""
+                >
+                  {t("gates.revoked.openAnother")}
+                </Button>
+                <Button variant="ghost" onClick={() => void session.signOut()}>
+                  {t("account.signOut")}
+                </Button>
+              </div>
+              {failed ? (
+                <p role="alert" className="m-0 text-sm font-medium text-danger">
+                  {t("gates.revoked.openFailed")}
+                </p>
+              ) : null}
             </div>
-            {failed ? (
-              <p role="alert" className="m-0 text-sm font-medium text-danger">
-                {t("gates.revoked.openFailed")}
-              </p>
-            ) : null}
-          </div>
-        }
-      />
-    </div>
+          }
+        />
+      </div>
+    </WholePage>
   );
 }
 

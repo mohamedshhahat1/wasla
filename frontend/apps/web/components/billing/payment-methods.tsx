@@ -61,8 +61,8 @@ function MethodsScreen() {
       }
       return unwrap(session.api.DELETE("/api/v1/billing/payment-methods/{method_id}", params));
     },
-    onSuccess: async () => {
-      setRemoving(null);
+    onSuccess: async (_, { kind, method }) => {
+      if (kind === "remove") setRemoving((now) => (now?.id === method.id ? null : now));
       await client.invalidateQueries({ queryKey: billingFamily(scope) });
       requestAnimationFrame(() => focusIfLost(document.getElementById(BILLING_HEADING)));
     },
@@ -100,7 +100,8 @@ function MethodsScreen() {
             >
               <div className="flex flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2 text-md font-semibold text-text">
-                  <bdi>{cardName(method)}</bdi>
+                  {/* A sentence of the page: isolated, its Latin brand would turn it round. */}
+                  <span>{cardName(method)}</span>
                   {method.is_default ? <Badge tone="success">{t("methods.default")}</Badge> : null}
                 </span>
                 <span className="text-sm text-text-muted">
@@ -120,7 +121,10 @@ function MethodsScreen() {
                 )}
                 <Button
                   variant="ghost"
-                  onClick={() => setRemoving(method)}
+                  onClick={() => {
+                    if (!act.isPending) act.reset();
+                    setRemoving(method);
+                  }}
                   data-action="remove-card"
                 >
                   {t("methods.remove")}

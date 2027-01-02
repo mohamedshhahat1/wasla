@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { Button, DropdownMenu, Icon, type MenuEntry } from "@wasla/ui";
 
+import { leaveFor } from "../../lib/leave";
 import { isAdminRole } from "../../lib/team/rules";
 import { LeadCreateDialog } from "../customers/lead-create-dialog";
 import { useWorkspace } from "./workspace-context";
@@ -34,7 +35,7 @@ export function NewMenu() {
             label: t("newInvite"),
             icon: UserPlus,
             iconName: "UserPlus",
-            onSelect: () => router.push("/team/invitations"),
+            onSelect: () => leaveFor(() => router.push("/team/invitations")),
           },
           { type: "separator", key: "line" },
           {
@@ -43,7 +44,7 @@ export function NewMenu() {
             label: t("newChannel"),
             icon: RadioTower,
             iconName: "RadioTower",
-            onSelect: () => router.push("/channels"),
+            onSelect: () => leaveFor(() => router.push("/channels")),
           },
           {
             type: "item",
@@ -51,7 +52,7 @@ export function NewMenu() {
             label: t("newAgent"),
             icon: Bot,
             iconName: "Bot",
-            onSelect: () => router.push("/ai/agents"),
+            onSelect: () => leaveFor(() => router.push("/ai/agents")),
           },
           {
             type: "item",
@@ -59,7 +60,7 @@ export function NewMenu() {
             label: t("newKnowledge"),
             icon: BookOpenText,
             iconName: "BookOpenText",
-            onSelect: () => router.push("/knowledge"),
+            onSelect: () => leaveFor(() => router.push("/knowledge")),
           },
         ] satisfies MenuEntry[])
       : []),

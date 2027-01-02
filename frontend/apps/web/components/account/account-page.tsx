@@ -77,9 +77,10 @@ function LanguageSection() {
   const save = useMutation({
     mutationFn: (locale: Locale) =>
       saveLocaleInOrder(() => unwrap(session.api.PATCH("/api/v1/auth/me", { body: { locale } }))),
-    // The account first, then this device: the page reloads in the new language and direction.
-    onSuccess: (profile) =>
-      postDeviceLocale((profile.locale as Locale | null) ?? choice, "/settings/account"),
+    // The account first, then this device: the page on screen reloads in the new language and
+    // direction - the one the person is on now, if they have left this one.
+    onSuccess: (profile, asked) =>
+      postDeviceLocale((profile.locale as Locale | null) ?? asked, window.location.pathname),
   });
   const code = save.error instanceof ApiError ? save.error.code : null;
   return (
@@ -256,6 +257,14 @@ function PasswordSection() {
 
 /* ----------------------------------------------------------------- google */
 
+/** On to Google with the address the API gave - not from a page the person has left meanwhile. */
+const toGoogle = (kind: "link" | "reauth") => ({
+  onSuccess: (url: string) => {
+    noteGoogleFlow(tabFlags(), kind);
+    window.location.assign(url);
+  },
+});
+
 function GoogleSection() {
   const t = useTranslations("app.accountPage");
   const errors = useCodeText();
@@ -266,10 +275,6 @@ function GoogleSection() {
   const [disconnected, setDisconnected] = useState(false);
   const connect = useMutation({
     mutationFn: () => session.googleLinkUrl(),
-    onSuccess: (url) => {
-      noteGoogleFlow(tabFlags(), "link");
-      window.location.assign(url);
-    },
   });
   const disconnect = useMutation({
     mutationFn: () => unwrap(session.api.DELETE("/api/v1/auth/identities/google")),
@@ -311,7 +316,7 @@ function GoogleSection() {
           <Button
             variant="secondary"
             {...busyProps(connect.isPending)}
-            onClick={() => !connect.isPending && connect.mutate()}
+            onClick={() => !connect.isPending && connect.mutate(undefined, toGoogle("link"))}
             data-action="connect-google"
           >
             {t("google.connect")}
@@ -390,14 +395,12 @@ function SessionsSection() {
           {auth("home.signOutEverywhere")}
         </Button>
       </div>
-      {error ? (
-        <p role="alert" className="m-0 text-sm font-medium text-danger">
-          {error}
-        </p>
-      ) : null}
       <ConfirmDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (next) setError(null);
+          setOpen(next);
+        }}
         title={auth("home.signOutEverywhereTitle")}
         description={auth("home.signOutEverywhereBody")}
         confirmationText={profile.email}
@@ -408,9 +411,17 @@ function SessionsSection() {
         cancelLabel={auth("cancel")}
         closeLabel={common("close")}
         busy={leaving}
+        problem={
+          error ? (
+            <p role="alert" className="m-0 text-sm font-medium text-danger">
+              {error}
+            </p>
+          ) : null
+        }
         onConfirm={() =>
           void (async () => {
             setLeaving(true);
+            setError(null);
             try {
               await session.signOutEverywhere();
               router.replace("/login?note=signed_out_everywhere");
@@ -469,10 +480,6 @@ function CloseAccountSection({ reauthReady }: { reauthReady: boolean }) {
   });
   const reauth = useMutation({
     mutationFn: () => session.googleReauthUrl(),
-    onSuccess: (url) => {
-      noteGoogleFlow(tabFlags(), "reauth");
-      window.location.assign(url);
-    },
   });
   const code =
     close.error instanceof ApiError
@@ -485,13 +492,19 @@ function CloseAccountSection({ reauthReady }: { reauthReady: boolean }) {
       ? ownedWorkspaces(close.error.details)
       : [];
 
+  // However the dialog is closed, the password typed in it does not stay.
+  const dismiss = () => {
+    setOpen(false);
+    setPassword("");
+    setTried(false);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setTried(true);
     if (close.isPending) return;
     if (proof === "password" && !password) return;
     if (proof === "google" && !reauthReady) {
-      if (!reauth.isPending) reauth.mutate();
+      if (!reauth.isPending) reauth.mutate(undefined, toGoogle("reauth"));
       return;
     }
     close.mutate();
@@ -543,23 +556,22 @@ function CloseAccountSection({ reauthReady }: { reauthReady: boolean }) {
               </li>
             ))}
           </ul>
+          {goTo.isError ? (
+            <p className="m-0 text-sm font-medium text-danger" data-hand-over-error="">
+              {errors(goTo.error instanceof ApiError ? goTo.error.code : null)}
+            </p>
+          ) : null}
         </div>
       ) : null}
       <Dialog
         open={open}
-        onOpenChange={(next) => {
-          if (!next) {
-            setOpen(false);
-            setPassword("");
-            setTried(false);
-          }
-        }}
+        onOpenChange={(next) => !next && dismiss()}
         title={t("close.dialogTitle")}
         description={t("close.dialogBody")}
         closeLabel={t("close.cancel")}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)} data-action="cancel">
+            <Button variant="secondary" onClick={dismiss} data-action="cancel">
               {t("cancel")}
             </Button>
             <Button

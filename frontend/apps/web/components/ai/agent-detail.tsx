@@ -21,6 +21,7 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
+  useCallback,
 } from "react";
 
 import { ApiError, unwrap } from "@wasla/api-client";
@@ -64,6 +65,7 @@ import { agentKey, agentsKey } from "../../lib/ai/keys";
 import { useDraft } from "../../lib/draft";
 import { inTurn, showSaved } from "../../lib/edits";
 import { focusIfLost } from "../../lib/focus";
+import { askBeforeLeaving } from "../../lib/leave";
 import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, isNotFound, useCounter, useIsAdmin, useNumber } from "../customers/shared";
@@ -121,9 +123,11 @@ function Section({ title, id, children }: { title: string; id: string; children:
 }
 
 /** Leaving with unsaved changes asks first: the tab's own prompt, and a dialog inside the app. */
-function useUnsavedGuard(dirty: boolean, onAsk: (href: string) => void) {
+function useUnsavedGuard(dirty: boolean, onAsk: (go: () => void) => void) {
+  const router = useRouter();
   useEffect(() => {
     if (!dirty) return;
+    const stopAsking = askBeforeLeaving(onAsk);
     const beforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
@@ -136,15 +140,16 @@ function useUnsavedGuard(dirty: boolean, onAsk: (href: string) => void) {
         return;
       event.preventDefault();
       event.stopPropagation();
-      onAsk(url.pathname + url.search);
+      onAsk(() => router.push(url.pathname + url.search));
     };
     window.addEventListener("beforeunload", beforeUnload);
     document.addEventListener("click", click, true);
     return () => {
+      stopAsking();
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", click, true);
     };
-  }, [dirty, onAsk]);
+  }, [dirty, onAsk, router]);
 }
 
 function ReadOnlyAgent({ agent }: { agent: AgentRead }) {
@@ -222,7 +227,6 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
   const errors = useCodeText();
   const counter = useCounter();
   const number = useNumber();
-  const router = useRouter();
   const client = useQueryClient();
   const { session } = useSession();
   const { scope } = useWorkspace();
@@ -230,12 +234,12 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
   const draft = useDraft(stored);
   const values = draft.values;
   const [tried, setTried] = useState(false);
-  const [leaving, setLeaving] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
   const [saved, setSaved] = useState(false);
 
   const dirty = isDirty(agent, values);
   const problems = agentProblems(values, agent, options);
-  const ask = useMemo(() => (href: string) => setLeaving(href), []);
+  const ask = useCallback((go: () => void) => setLeaving(() => go), []);
   useUnsavedGuard(dirty, ask);
   const set = (field: AgentField) => (value: string) => {
     setSaved(false);
@@ -390,7 +394,7 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
         ) : (
           <div className="flex flex-col gap-1" data-model-fixed="">
             <span className="text-sm font-medium text-text">{t("fields.model")}</span>
-            <bdi dir="ltr" className="text-md text-text">
+            <bdi dir="ltr" className="self-start text-md text-text">
               {agent.model}
             </bdi>
             <span className="text-sm text-text-muted">{t("fields.modelFixed")}</span>
@@ -530,10 +534,9 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
             <Button
               variant="danger"
               onClick={() => {
-                const href = leaving;
                 discard();
                 setLeaving(null);
-                if (href) setTimeout(() => router.push(href), 0);
+                if (leaving) setTimeout(leaving, 0);
               }}
             >
               {t("unsavedConfirm")}

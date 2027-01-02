@@ -136,7 +136,7 @@ export function MembersPage() {
       return action;
     },
     onSuccess: async (action) => {
-      setPending(null);
+      setPending((now) => (now === action ? null : now));
       if (action.kind === "leave") {
         // This workspace is gone for this person: the next one the API opens (FEB-36's rule), or
         // the "no workspace" page when there is none.
@@ -331,6 +331,11 @@ export function MembersPage() {
     );
   }
 
+  // A refusal is about the person it was said of: it is not there when the next dialog opens.
+  const dismiss = () => {
+    setPending(null);
+    act.reset();
+  };
   const target = pending?.member;
   const targetName = target ? target.full_name || target.email : "";
   const code = act.error instanceof ApiError ? act.error.code : null;
@@ -394,18 +399,13 @@ export function MembersPage() {
       )}
       <Dialog
         open={pending !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPending(null);
-            act.reset();
-          }
-        }}
+        onOpenChange={(open) => !open && dismiss()}
         title={dialogTitle}
         description={dialogBody}
         closeLabel={t("close")}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setPending(null)}>
+            <Button variant="secondary" onClick={dismiss}>
               {t("cancel")}
             </Button>
             <Button

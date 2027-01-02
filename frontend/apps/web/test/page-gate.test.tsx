@@ -57,5 +57,18 @@ describe("PageGate when the session routes cannot answer (FEF-17)", () => {
     );
     expect(screen.getByText(lost)).toBeTruthy();
     expect(screen.queryByRole("form", { name: "home" })).toBeNull();
+    // Nothing stands around it: it brings the page's main area itself.
+    expect(screen.getByRole("main").textContent).toContain(lost);
+  });
+
+  it("a page inside the shell keeps the shell's own main area", () => {
+    render(
+      <PageGate need="verified">
+        <p>workspaces</p>
+      </PageGate>,
+      { wrapper: Wrapper },
+    );
+    expect(screen.getByText(lost)).toBeTruthy();
+    expect(screen.queryByRole("main")).toBeNull();
   });
 });

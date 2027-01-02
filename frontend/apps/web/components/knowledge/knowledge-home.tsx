@@ -10,7 +10,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { ApiError, unwrap, type components } from "@wasla/api-client";
@@ -40,6 +40,7 @@ import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey, gapsKey, settingsKey } from "../../lib/knowledge/keys";
 import { knowledgeBaseHref } from "../../lib/knowledge/view";
 import { readFailed } from "../../lib/read-failed";
+import { useWhen } from "../../lib/use-when";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, rowLink, useCounter, useIsAdmin, useNumber, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -172,34 +173,34 @@ function CreateBaseDialog({
           },
         }),
       ),
-    onSuccess: async (base) => {
-      await client.invalidateQueries({ queryKey: basesKey(scope) });
-      onOpenChange(false);
-      router.push(knowledgeBaseHref(base.id));
-    },
+    onSuccess: () => client.invalidateQueries({ queryKey: basesKey(scope) }),
   });
   const code = codeOf(create.error);
+  const close = () => {
+    setName("");
+    setDescription("");
+    create.reset();
+    onOpenChange(false);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || name.trim().length > NAME_MAX || create.isPending) return;
-    create.mutate();
+    create.mutate(undefined, {
+      onSuccess: (base) => {
+        close();
+        router.push(knowledgeBaseHref(base.id));
+      },
+    });
   };
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setName("");
-          setDescription("");
-          create.reset();
-        }
-        onOpenChange(next);
-      }}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title={t("create.title")}
       closeLabel={t("panel.close")}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={close}>
             {t("edit.cancel")}
           </Button>
           <Button type="submit" form={formId} busy={create.isPending} disabled={!name.trim()}>
@@ -516,7 +517,7 @@ export function KnowledgeHome() {
 function KnowledgeScreen() {
   const t = useTranslations("app.knowledge");
   const errors = useCodeText();
-  const format = useFormatter();
+  const when = useWhen();
   const bases = useBasesList();
   const [creating, setCreating] = useState(false);
   const rows = useMemo(() => bases.data?.pages.flatMap((page) => page.items) ?? [], [bases.data]);
@@ -569,8 +570,7 @@ function KnowledgeScreen() {
                       </span>
                     ) : null}
                     <span className="text-sm text-text-muted">
-                      {t("created")}{" "}
-                      {format.dateTime(new Date(base.created_at), { dateStyle: "medium" })}
+                      {t("created")} {when(base.created_at, { dateStyle: "medium" })}
                     </span>
                   </>
                 ),

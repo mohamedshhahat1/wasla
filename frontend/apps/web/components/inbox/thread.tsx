@@ -219,6 +219,10 @@ export function Thread({
           current && { ...current, unread_count: answer.unread_count, read: answer.read ?? null },
       );
     },
+    // It was not recorded: the next look at the conversation says it again.
+    onError: (_error, messageId) => {
+      if (seenNewest.current === messageId) seenNewest.current = null;
+    },
   });
   useEffect(() => {
     if (
@@ -468,7 +472,7 @@ export function Thread({
                         : null
                     }
                   >
-                    {send.kind === "media" && send.fileName ? <bdi>{send.fileName} </bdi> : null}
+                    {send.file ? <bdi>{send.file.name} </bdi> : null}
                     {send.text}
                   </MessageBubble>,
                 );

@@ -72,15 +72,16 @@ function InviteForm() {
       : null;
 
   const invite = useMutation({
-    mutationFn: () =>
+    mutationFn: (address: string) =>
       unwrap(
         session.api.POST("/api/v1/invitations", {
-          body: { email: email.trim(), role: invitedRole, locale: language },
+          body: { email: address, role: invitedRole, locale: language },
         }),
       ),
-    onSuccess: async () => {
+    onSuccess: async (_, address) => {
       await client.invalidateQueries({ queryKey: invitationsKey(scope) });
-      setEmail("");
+      // The next address may have been begun already.
+      setEmail((now) => (now.trim() === address ? "" : now));
       setTried(false);
       setSent(true);
     },
@@ -92,7 +93,7 @@ function InviteForm() {
     setTried(true);
     setSent(false);
     if (problem || invite.isPending) return;
-    invite.mutate();
+    invite.mutate(email.trim());
   };
 
   return (
@@ -203,8 +204,8 @@ export function InvitationsPage() {
           params: { path: { invitation_id: invitation.id } },
         }),
       ),
-    onSuccess: async () => {
-      setRevoking(null);
+    onSuccess: async (_, revoked) => {
+      setRevoking((now) => (now?.id === revoked.id ? null : now));
       await client.invalidateQueries({ queryKey: invitationsKey(scope) });
       requestAnimationFrame(() => focusIfLost(document.getElementById(HEADING)));
     },
@@ -280,7 +281,10 @@ export function InvitationsPage() {
               actions={
                 <Button
                   variant="ghost"
-                  onClick={() => setRevoking(invitation)}
+                  onClick={() => {
+                    if (!revoke.isPending) revoke.reset();
+                    setRevoking(invitation);
+                  }}
                   aria-label={t("revokeOf", { email: invitation.email })}
                   data-action="revoke"
                 >

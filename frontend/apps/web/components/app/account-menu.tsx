@@ -194,6 +194,7 @@ export function AccountMenu({
                 // The menu closes first and the dialog opens once it has left the page: a dialog
                 // over a popover still fading out is never read or scanned half-transparent.
                 setMenuOpen(false);
+                setError(null);
                 const openWhenGone = () => {
                   if (document.querySelector("[data-account-menu]")) {
                     requestAnimationFrame(openWhenGone);
@@ -222,6 +223,7 @@ export function AccountMenu({
         cancelLabel={auth("cancel")}
         closeLabel={common("close")}
         busy={busy}
+        problem={<FormAlert error={error} />}
         onConfirm={() =>
           void run(async () => {
             await session.signOutEverywhere();

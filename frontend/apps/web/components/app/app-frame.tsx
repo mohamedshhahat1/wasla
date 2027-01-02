@@ -105,6 +105,9 @@ function Frame({ children }: { children: ReactNode }) {
     key: entry.key,
     href: entry.route,
     label: t(`nav.${entry.labelKey}` as "nav.home"),
+    ...(t.has(`navShort.${entry.labelKey}` as "navShort.inbox")
+      ? { shortLabel: t(`navShort.${entry.labelKey}` as "navShort.inbox") }
+      : {}),
     icon: entry.icon,
     iconName: entry.iconName,
     current: entry.key === current,

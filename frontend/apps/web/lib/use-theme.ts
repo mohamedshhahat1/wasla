@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
+  applyThemeChoice,
   clearThemeChoice,
   effectiveTheme,
   readThemeChoice,
@@ -25,9 +26,25 @@ export function useTheme() {
   useEffect(() => {
     const read = () =>
       setState({ dark: effectiveTheme() === "dark", setting: readThemeChoice() ?? "system" });
+    // The choice is every tab's: one made in another tab is shown here too.
+    const readFromOtherTab = () => {
+      applyThemeChoice();
+      read();
+    };
+    // With no choice the page follows the system by itself (tokens.css); its controls must too.
+    const system =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
     read();
     window.addEventListener(CHANGED, read);
-    return () => window.removeEventListener(CHANGED, read);
+    window.addEventListener("storage", readFromOtherTab);
+    system?.addEventListener("change", read);
+    return () => {
+      window.removeEventListener(CHANGED, read);
+      window.removeEventListener("storage", readFromOtherTab);
+      system?.removeEventListener("change", read);
+    };
   }, []);
   const choose = useCallback((setting: ThemeSetting) => {
     if (setting === "system") clearThemeChoice();

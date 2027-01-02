@@ -170,10 +170,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await reloadProfile();
   }, [reloadProfile]);
 
-  const rechecking = useRef(false);
-  const recheck = useCallback(async () => {
-    if (rechecking.current) return;
-    rechecking.current = true;
+  const reading = useRef<Promise<void> | null>(null);
+  const readGates = useCallback(async () => {
     try {
       // The gates first: their answer (a code) may be the revocation the profile must wait for.
       // FEF-34: read afresh and asked directly - a first read may have been sent before the
@@ -185,9 +183,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       }
       await reloadUnlessStranded();
     } finally {
-      rechecking.current = false;
+      reading.current = null;
     }
   }, [queryClient, gatesKey, entitlementsKey, reloadUnlessStranded]);
+  /** A code on some answer: one reading serves them all, those of the reading itself included. */
+  const heard = useCallback(() => (reading.current ??= readGates()), [readGates]);
+  /** Something changed just now: a reading already on its way may be from before it. */
+  const recheck = useCallback(async () => {
+    await reading.current?.catch(() => undefined);
+    await heard();
+  }, [heard]);
 
   // A gate read that says "active" again ends a suspension signal (GT-03's restore).
   useEffect(() => {
@@ -215,14 +220,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           void reloadUnlessStranded();
         } else {
           if (signal === "suspended") setSuspendedSignal(true);
-          void recheck();
+          void heard();
         }
         return response;
       },
     };
     session.api.use(middleware);
     return () => session.api.eject(middleware);
-  }, [session, recheck, reloadUnlessStranded]);
+  }, [session, heard, reloadUnlessStranded]);
 
   // GT-02: a tab shown again after five minutes hidden re-reads the gates; never on every focus.
   useEffect(() => {

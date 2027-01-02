@@ -101,10 +101,12 @@ export class ConversationDouble {
   }
 }
 
-export function OpenConversation(): ReactNode {
+/** `look="away"`: the inbox stays open on another conversation, as when the person picks one. */
+export function OpenConversation({ look }: { look?: "away" }): ReactNode {
   return (
     <InboxRuntimeProvider>
       <ConversationPane
+        key={look ?? "here"}
         id={ID}
         inView
         onBack={null}

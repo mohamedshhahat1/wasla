@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Badge, SwitcherMenu, Toast } from "@wasla/ui";
 
+import { leaveFor } from "../../lib/leave";
 import { switchTo } from "../../lib/switch";
 import { useErrorText } from "../auth/form-alert";
 import { useSession } from "../session-provider";
@@ -36,6 +37,19 @@ export function WorkspaceSwitcher({ variant = "pill" }: { variant?: "pill" | "li
       : {}),
   });
   const current = workspaces.find((item) => item.id === workspaceId);
+  const change = (slug: string) => {
+    setBusy(true);
+    setFailure(null);
+    void switchTo(slug, {
+      leave: leaveWorkspace,
+      switchWorkspace: (target) => session.switchWorkspace(target),
+      rejoin: rejoinWorkspace,
+    })
+      .then(() => reloadProfile())
+      .then(() => router.push("/"))
+      .catch((error: unknown) => setFailure(describe(error).text))
+      .finally(() => setBusy(false));
+  };
   return (
     <>
       <SwitcherMenu
@@ -44,26 +58,18 @@ export function WorkspaceSwitcher({ variant = "pill" }: { variant?: "pill" | "li
         current={current ? toEntry(current) : null}
         workspaces={workspaces.map(toEntry)}
         disabled={busy}
-        onSelect={(slug) => {
-          setBusy(true);
-          setFailure(null);
-          void switchTo(slug, {
-            leave: leaveWorkspace,
-            switchWorkspace: (target) => session.switchWorkspace(target),
-            rejoin: rejoinWorkspace,
-          })
-            .then(() => reloadProfile())
-            .then(() => router.push("/"))
-            .catch((error: unknown) => setFailure(describe(error).text))
-            .finally(() => setBusy(false));
-        }}
+        onSelect={(slug) => leaveFor(() => change(slug))}
         actions={[
           {
             key: "create",
             label: t("switcher.create"),
-            onSelect: () => router.push("/workspaces/new"),
+            onSelect: () => leaveFor(() => router.push("/workspaces/new")),
           },
-          { key: "all", label: t("switcher.all"), onSelect: () => router.push("/workspaces") },
+          {
+            key: "all",
+            label: t("switcher.all"),
+            onSelect: () => leaveFor(() => router.push("/workspaces")),
+          },
         ]}
       />
       <Toast

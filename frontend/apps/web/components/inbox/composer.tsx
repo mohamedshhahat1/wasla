@@ -7,7 +7,7 @@
  */
 import { useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { FileText, Paperclip, SendHorizontal } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { ApiError, unwrap, type components } from "@wasla/api-client";
@@ -34,7 +34,7 @@ import {
 import { draftStorage } from "../../lib/inbox/draft-storage";
 import { conversationKey, messagesKey, templatesKey } from "../../lib/inbox/keys";
 import { checkFileToSend, SEND_TYPES } from "../../lib/inbox/media";
-import { isRetryable, type PendingSend } from "../../lib/inbox/send-queue";
+import { CAPTION_MAX, isRetryable, type PendingSend } from "../../lib/inbox/send-queue";
 import { durationParts } from "../../lib/inbox/time";
 import { withSent, withTick } from "../../lib/inbox/transcript";
 import { readFailed } from "../../lib/read-failed";
@@ -43,6 +43,7 @@ import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
 import { useInboxRuntime } from "./inbox-runtime";
+import { useFileSize } from "./media";
 import type { ConversationRead, MessageRead } from "./people";
 
 type Template = components["schemas"]["TemplateRead"];
@@ -60,10 +61,6 @@ export function useSender(conversation: ConversationRead) {
   const { scope } = useWorkspace();
   const runtime = useInboxRuntime();
   const queryClient = useQueryClient();
-  const files = useRef(new Map<string, { file: File; caption: string }>());
-  const templates = useRef(
-    new Map<string, { name: string; language: string; components: unknown[] }>(),
-  );
 
   const send = useCallback(
     (pending: PendingSend) =>
@@ -79,8 +76,8 @@ export function useSender(conversation: ConversationRead) {
                 body: { body: pending.text, preview_url: false },
               }),
             );
-          } else if (pending.kind === "template") {
-            const chosen = templates.current.get(pending.clientId)!;
+          } else if (pending.template) {
+            const chosen = pending.template;
             message = await unwrap(
               session.api.POST("/api/v1/conversations/{conversation_id}/messages/template", {
                 params: { path, header: headers },
@@ -92,10 +89,10 @@ export function useSender(conversation: ConversationRead) {
               }),
             );
           } else {
-            const chosen = files.current.get(pending.clientId)!;
+            const file = pending.file!;
             const form = new FormData();
-            form.append("file", chosen.file, chosen.file.name);
-            if (chosen.caption) form.append("caption", chosen.caption);
+            form.append("file", file, file.name);
+            if (pending.text) form.append("caption", pending.text);
             message = await unwrap(
               session.api.POST("/api/v1/conversations/{conversation_id}/messages/media", {
                 params: { path, header: headers },
@@ -112,8 +109,6 @@ export function useSender(conversation: ConversationRead) {
             (data) => withSent(data, shown),
           );
           runtime.queue.settle(pending.clientId, message.id);
-          files.current.delete(pending.clientId);
-          templates.current.delete(pending.clientId);
           void queryClient.invalidateQueries({ queryKey: conversationKey(scope, conversation.id) });
         } catch (error) {
           const failure = failureOf(error);
@@ -144,7 +139,7 @@ export function useSender(conversation: ConversationRead) {
     [runtime.queue, send],
   );
 
-  return { send, retry, files: files.current, templates: templates.current };
+  return { send, retry };
 }
 
 export function ConversationComposer({
@@ -160,7 +155,7 @@ export function ConversationComposer({
 }) {
   const t = useTranslations("app.inbox.composer");
   const errors = useCodeText();
-  const format = useFormatter();
+  const fileSize = useFileSize();
   const { workspaceId } = useWorkspace();
   const runtime = useInboxRuntime();
   const fieldId = useId();
@@ -202,7 +197,9 @@ export function ConversationComposer({
   }, [runtime.queue, conversation.id, workspaceId, text]);
 
   const mode = composerMode(conversation, { now, optedOut });
-  const limit = conversation.reply_policy.text_limit || 4096;
+  const textLimit = conversation.reply_policy.text_limit || 4096;
+  // With a file the text is its caption, and that is shorter.
+  const limit = file ? Math.min(textLimit, CAPTION_MAX) : textLimit;
   const tooLong = [...text].length > limit;
 
   const pickFile = (chosen: File | null) => {
@@ -217,20 +214,19 @@ export function ConversationComposer({
   };
 
   const submit = () => {
-    if (mode.kind !== "free") return;
+    if (mode.kind !== "free" || tooLong) return;
     const body = text.trim();
     if (file) {
       const pending = runtime.queue.add({
         conversationId: conversation.id,
         kind: "media",
         text: body,
-        fileName: file.name,
+        file,
       });
-      sender.files.set(pending.clientId, { file, caption: body });
       void sender.send(pending);
       setFile(null);
     } else {
-      if (!body || tooLong) return;
+      if (!body) return;
       const pending = runtime.queue.add({
         conversationId: conversation.id,
         kind: "text",
@@ -306,7 +302,7 @@ export function ConversationComposer({
           file ? (
             <AttachmentChip
               name={file.name}
-              size={`${format.number(file.size / 1048576, { maximumFractionDigits: 1, numberingSystem: "latn" })} ${t("mb")}`}
+              size={fileSize(file.size)}
               removeLabel={t("removeFile")}
               onRemove={() => setFile(null)}
             />
@@ -412,8 +408,8 @@ export function ConversationComposer({
             conversationId: conversation.id,
             kind: "template",
             text: chosen.preview,
+            template: chosen,
           });
-          sender.templates.set(pending.clientId, chosen);
           void sender.send(pending);
           setTemplatesOpen(false);
         }}

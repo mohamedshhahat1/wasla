@@ -1,19 +1,20 @@
 "use client";
 
 import NextLink from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Banner, BannerStack, Button, buttonClasses, StatusState } from "@wasla/ui";
 
 import type { GateBanner } from "../../lib/gates";
+import { useWhen } from "../../lib/use-when";
 import { useSession } from "../session-provider";
 import { useWorkspace } from "./workspace-context";
 
 /** One banner's words (GT-05..GT-08), chosen by its key, for the role the reducer chose it for. */
 function BannerFor({ banner }: { banner: GateBanner }) {
   const t = useTranslations("app");
-  const format = useFormatter();
+  const when = useWhen();
   const { gates, dismiss, reconnectStream, role } = useWorkspace();
   const reader = role === "tenant_owner" || role === "tenant_admin";
   const dismissProps = banner.dismissible
@@ -67,7 +68,7 @@ function BannerFor({ banner }: { banner: GateBanner }) {
         />
       );
     case "trial": {
-      const ends = gates?.trial_ends_at ? new Date(gates.trial_ends_at) : null;
+      const ends = gates?.trial_ends_at;
       return (
         <Banner
           name="trial"
@@ -75,7 +76,7 @@ function BannerFor({ banner }: { banner: GateBanner }) {
           title={t("gates.trial", { days: banner.days ?? 0 })}
           {...dismissProps}
         >
-          {ends ? t("gates.trialOn", { date: format.dateTime(ends, { dateStyle: "long" }) }) : null}
+          {ends ? t("gates.trialOn", { date: when(ends, { dateStyle: "long" }) }) : null}
         </Banner>
       );
     }

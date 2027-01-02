@@ -56,7 +56,7 @@ function LocalTimeLine({ zone }: { zone: string }) {
   }, []);
   let time: string;
   try {
-    time = new Intl.DateTimeFormat(locale, {
+    time = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
       timeZone: zone,
       weekday: "long",
       hour: "2-digit",

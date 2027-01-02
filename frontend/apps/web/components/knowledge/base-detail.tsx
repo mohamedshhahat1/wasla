@@ -11,7 +11,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import NextLink from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   useEffect,
   useId,
@@ -74,6 +74,7 @@ import {
   titleFromFile,
   type KnowledgeLimits,
 } from "../../lib/knowledge/upload";
+import { dayEnd, dayStart } from "../../lib/knowledge/validity";
 import {
   DOCUMENT_STATUSES,
   knowledgeBaseHref,
@@ -81,6 +82,8 @@ import {
   type DocumentsView,
 } from "../../lib/knowledge/view";
 import { readFailed } from "../../lib/read-failed";
+import { useWhen } from "../../lib/use-when";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import {
   codeOf,
@@ -225,8 +228,8 @@ function UploadDialog({
       if (title.trim()) form.append("title", title.trim());
       if (check?.ok) form.append("source", check.source);
       if (!replacing) {
-        if (validFrom) form.append("valid_from", new Date(validFrom).toISOString());
-        if (validUntil) form.append("valid_until", new Date(validUntil).toISOString());
+        if (validFrom) form.append("valid_from", dayStart(validFrom));
+        if (validUntil) form.append("valid_until", dayEnd(validUntil));
         return unwrap(
           session.api.POST("/api/v1/knowledge/bases/{knowledge_base_id}/documents/upload", {
             params: {
@@ -246,17 +249,18 @@ function UploadDialog({
         }),
       );
     },
-    onSuccess: async () => {
-      await changed();
-      reset();
-      onOpenChange(false);
-    },
+    onSuccess: () => changed(),
   });
+  const close = () => {
+    reset();
+    send.reset();
+    onOpenChange(false);
+  };
+  const upload = (replace: boolean) => send.mutate(replace, { onSuccess: close });
   const duplicate = duplicateOf(send.error);
   const code = codeOf(send.error);
-  const datesWrong = Boolean(
-    validFrom && validUntil && new Date(validUntil) <= new Date(validFrom),
-  );
+  // Both are YYYY-MM-DD, so they compare as they read; one day alone is a window too.
+  const datesWrong = Boolean(validFrom && validUntil && validUntil < validFrom);
 
   let problem: ReactNode = null;
   if (check && !check.ok && limit) {
@@ -278,24 +282,18 @@ function UploadDialog({
     event.preventDefault();
     // KD-03: nothing is sent that the server would refuse for its type or size.
     if (!ready || send.isPending) return;
-    send.mutate(false);
+    upload(false);
   };
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          reset();
-          send.reset();
-        }
-        onOpenChange(next);
-      }}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title={replacing ? t("panel.replace") : t("upload.title")}
       closeLabel={t("panel.close")}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={close}>
             {t("edit.cancel")}
           </Button>
           <Button type="submit" form={formId} busy={send.isPending} disabled={!ready}>
@@ -311,6 +309,7 @@ function UploadDialog({
         onSubmit={submit}
         data-upload-form=""
       >
+        <CardFailed query={limits} />
         <FileField
           label={t("upload.file")}
           chooseLabel={t("upload.choose")}
@@ -387,7 +386,7 @@ function UploadDialog({
               <Button
                 variant="secondary"
                 busy={send.isPending}
-                onClick={() => send.mutate(true)}
+                onClick={() => upload(true)}
                 data-action="replace-existing"
               >
                 {t("upload.replaceIt")}
@@ -396,7 +395,7 @@ function UploadDialog({
               <Button
                 variant="secondary"
                 onClick={() => {
-                  onOpenChange(false);
+                  close();
                   onOpenDocument(duplicate.documentId!);
                 }}
               >
@@ -451,26 +450,23 @@ function TextDialog({
               body: { title: title.trim(), content, source: "text" },
             }),
           ),
-    onSuccess: async () => {
-      await changed();
-      setTitle("");
-      setContent("");
-      onOpenChange(false);
-    },
+    onSuccess: () => changed(),
   });
+  // What was written stays for the next opening; only what was sent is cleared.
+  const close = () => {
+    send.reset();
+    onOpenChange(false);
+  };
   const ready = !problem && (replacing || title.trim());
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) send.reset();
-        onOpenChange(next);
-      }}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title={replacing ? t("panel.replace") : t("text.title")}
       closeLabel={t("panel.close")}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={close}>
             {t("edit.cancel")}
           </Button>
           <Button type="submit" form={formId} busy={send.isPending} disabled={!ready}>
@@ -485,9 +481,17 @@ function TextDialog({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (ready && !send.isPending) send.mutate();
+          if (!ready || send.isPending) return;
+          send.mutate(undefined, {
+            onSuccess: () => {
+              setTitle("");
+              setContent("");
+              close();
+            },
+          });
         }}
       >
+        <CardFailed query={limits} />
         {replacing ? null : (
           <FormField label={t("text.titleField")} required>
             {(control) => (
@@ -671,7 +675,6 @@ function BaseScreen({ id }: { id: string }) {
     onSuccess: async () => {
       setDeleting(null);
       await Promise.all([client.invalidateQueries({ queryKey: basesKey(scope) }), changedDocs()]);
-      router.push("/knowledge");
     },
     onError: (error) => {
       // KN-03: an empty base deletes at once; one with documents answers 409 and asks for its name.
@@ -679,6 +682,7 @@ function BaseScreen({ id }: { id: string }) {
         setDeleting("full");
     },
   });
+  const leave = () => router.push("/knowledge");
 
   if (readFailed(base)) {
     return isNotFound(base.error) ||
@@ -939,7 +943,7 @@ function BaseScreen({ id }: { id: string }) {
             <Button
               variant="danger"
               busy={remove.isPending}
-              onClick={() => remove.mutate(false)}
+              onClick={() => remove.mutate(false, { onSuccess: leave })}
               data-action="confirm-delete-base"
             >
               {t("delete.confirm")}
@@ -970,7 +974,7 @@ function BaseScreen({ id }: { id: string }) {
         cancelLabel={t("edit.cancel")}
         busy={remove.isPending}
         problem={removeProblem}
-        onConfirm={() => remove.mutate(true)}
+        onConfirm={() => remove.mutate(true, { onSuccess: leave })}
       />
     </div>
   );
@@ -996,7 +1000,7 @@ function DocumentDetails({
 }) {
   const t = useTranslations("app.knowledge");
   const errors = useCodeText();
-  const format = useFormatter();
+  const when = useWhen();
   const bytes = useBytes();
   const number = useNumber();
   const { session } = useSession();
@@ -1080,15 +1084,12 @@ function DocumentDetails({
           params: { path: { document_id: documentId } },
         }),
       ),
-    onSuccess: async () => {
-      setConfirmDelete(false);
-      onClose();
-      await changed();
-    },
+    // Not waited for: the panel closes first, instead of reading a document that is gone.
+    onSuccess: () => void changed(),
   });
 
   const date = (iso: string | null | undefined) =>
-    iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : null;
+    iso ? when(iso, { dateStyle: "medium", timeStyle: "short" }) : null;
 
   let body: ReactNode;
   if (!doc && own.isError) {
@@ -1233,7 +1234,10 @@ function DocumentDetails({
           ) : null}
           <Button
             variant="danger"
-            onClick={() => setConfirmDelete(true)}
+            onClick={() => {
+              if (!remove.isPending) remove.reset();
+              setConfirmDelete(true);
+            }}
             data-action="delete-document"
           >
             {t("panel.delete")}
@@ -1357,7 +1361,14 @@ function DocumentDetails({
             <Button
               variant="danger"
               busy={remove.isPending}
-              onClick={() => remove.mutate()}
+              onClick={() =>
+                remove.mutate(undefined, {
+                  onSuccess: () => {
+                    setConfirmDelete(false);
+                    onClose();
+                  },
+                })
+              }
               data-action="confirm-delete-document"
             >
               {t("panel.deleteConfirm")}

@@ -23,6 +23,7 @@ import {
 
 import { CONNECT_ADAPTERS, connectDecision } from "../../../lib/channels";
 import { useOneSubmit } from "../../../lib/one-submit";
+import { useStillHere } from "../../../lib/still-here";
 import { z } from "../../../lib/zod";
 import { fieldErrorText, TextField } from "../../auth/fields";
 import { FormAlert } from "../../auth/form-alert";
@@ -139,6 +140,7 @@ function WhatsAppAssistedForm() {
   const { session } = useSession();
   const router = useRouter();
   const changed = useChannelsChanged();
+  const stillHere = useStillHere();
   const [error, setError] = useState<unknown>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -168,8 +170,9 @@ function WhatsAppAssistedForm() {
           }),
         );
         form.reset();
+        // Before the lists are read again: when this was the plan's last place, they close the form.
+        if (stillHere()) router.push(`/channels/${account.id}`);
         await changed();
-        router.push(`/channels/${account.id}`);
         return true;
       } catch (caught) {
         // The token stays in this form's memory only, so a typo elsewhere needs no re-paste; it is

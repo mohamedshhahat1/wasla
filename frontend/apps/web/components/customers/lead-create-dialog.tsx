@@ -100,14 +100,12 @@ export function LeadCreateDialog({
         }),
       );
     },
-    onSuccess: (lead) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEADS) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, LEAD_STATISTICS) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, CONTACT_LEADS) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, CONVERSATION) });
       void queryClient.invalidateQueries({ queryKey: resourcePrefix(scope, INBOX) });
-      onOpenChange(false);
-      if (!stay) router.push(leadHref(lead.id));
     },
     onError: async (error) => {
       if (error instanceof ApiError && error.code === "open_lead_exists" && contactId) {
@@ -133,7 +131,12 @@ export function LeadCreateDialog({
     setShown(true);
     if (Object.keys(problems).length || create.isPending) return;
     setOpenLead(null);
-    create.mutate();
+    create.mutate(undefined, {
+      onSuccess: (lead) => {
+        onOpenChange(false);
+        if (!stay) router.push(leadHref(lead.id));
+      },
+    });
   };
   const problem = (field: keyof LeadFormValues, max?: number) =>
     shown ? problemText(problems[field], max) : undefined;

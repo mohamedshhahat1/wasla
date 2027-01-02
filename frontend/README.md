@@ -224,6 +224,9 @@ twice. Most of it is handled for every screen; a new one keeps to this (paths un
 - **Presses** - a mutation's `isPending` is on the screen before the next press (`lib/notify-at-once.ts`), and a closing
   dialog, menu or panel takes none (`noPressWhileClosing` in `packages/ui`). A payment is opened with `pay` of
   `useHostedPayment`.
+- **After a press** - what an answer does to the stored data goes in the mutation's own `onSuccess`; what it does to the
+  screen - closes, clears, leads on - goes in `mutate(body, { onSuccess })`, which does not run once the screen is gone or
+  the form was closed (`reset()`). Outside TanStack Query, `useStillHere` (`lib/still-here.ts`).
 
 In a test, `test/held-api.tsx` is an API double whose answers land in the order the test chooses.
 

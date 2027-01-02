@@ -6,6 +6,9 @@
  * Nothing here is stored: a reload drops unsent bubbles (their text goes back to the draft).
  */
 
+/** The longest caption the API takes with a file (`REQUEST_CAPTION_CEILING`). */
+export const CAPTION_MAX = 1024;
+
 export type PendingKind = "text" | "template" | "media";
 
 export type PendingStatus = "sending" | "failed";
@@ -17,8 +20,11 @@ export interface PendingSend {
   kind: PendingKind;
   /** The text the bubble shows while it is sending (text, a caption, a template's preview). */
   text: string;
-  /** For a file: its name, shown while uploading. */
-  fileName?: string;
+  /** For a file: the file itself. It stays with its bubble, so Retry still has it after the person
+   * looked at another conversation. */
+  file?: File;
+  /** For a template: what to send. `text` is only its preview. */
+  template?: { name: string; language: string; components: unknown[] };
   status: PendingStatus;
   /** The error code of the last failure, for its translated sentence. */
   errorCode?: string;

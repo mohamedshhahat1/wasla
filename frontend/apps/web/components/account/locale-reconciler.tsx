@@ -32,7 +32,8 @@ export function LocaleReconciler() {
     if (!memo.take(profile.id)) return;
     const step = reconcileLocale(profile.locale, requested);
     if (step.kind === "follow-account") {
-      postDeviceLocale(step.locale, pathname);
+      // The whole address: a filtered list stays filtered.
+      postDeviceLocale(step.locale, pathname + window.location.search);
     } else if (step.kind === "write-account") {
       saveLocaleInOrder(() =>
         session.api.PATCH("/api/v1/auth/me", { body: { locale: step.locale } }),

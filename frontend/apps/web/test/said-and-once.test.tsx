@@ -10,12 +10,14 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AccountPage } from "../components/account/account-page";
 import { AgentDetail } from "../components/ai/agent-detail";
 import { AcceptInvitation } from "../components/auth/accept-invitation";
 import { ResetForm } from "../components/auth/password-reset";
 import { VerifyForm } from "../components/auth/verify-form";
 import { InboxScreen } from "../components/inbox/inbox-screen";
 import { BaseDetail } from "../components/knowledge/base-detail";
+import { MembersPage } from "../components/team/members-page";
 import { WorkspaceList } from "../components/workspace/workspaces";
 import { catchUpWait, mayPass } from "../lib/inbox/live";
 import { handleFrame } from "../lib/stream-handlers";
@@ -70,6 +72,7 @@ async function open(one: ReactNode) {
   render(one, { wrapper: inApp(client) });
   await settle();
 }
+const dialog = () => screen.getByRole("dialog");
 const submit = async () => {
   fireEvent.submit(document.querySelector("form")!);
   await settle();
@@ -181,7 +184,6 @@ describe("a refusal is said", () => {
     await settle();
     fireEvent.click(button("Delete", screen.getByRole("dialog")));
     await settle();
-    const dialog = () => screen.getByRole("dialog");
     expect(within(dialog()).queryByRole("alert")).toBeNull();
     fireEvent.change(within(dialog()).getByRole("textbox"), { target: { value: BASE.name } });
     fireEvent.click(button("Delete", dialog()));
@@ -210,6 +212,67 @@ describe("a refusal is said", () => {
     fireEvent.click(await screen.findByRole("menuitem"));
     await settle();
     expect(document.querySelector("[data-list-problem]")?.textContent).toBeTruthy();
+  });
+
+  it("of the person it was about, and not of the next one", async () => {
+    const people = ["Mona", "Karim"].map((name, index) => ({
+      id: `p${index}`,
+      user_id: `user-${index}`,
+      full_name: name,
+      email: `person-${index}@example.test`,
+      role: "member",
+      status: "active",
+      joined_at: "2026-11-01T10:00:00Z",
+    }));
+    api.routes["GET /api/v1/workspace/members"] = () => ({ members: people });
+    api.routes["DELETE /api/v1/workspace/members/{user_id}"] = () => new Refusal(503, "x");
+    await open(<MembersPage />);
+    fireEvent.click(button(/Remove Mona/));
+    await settle();
+    fireEvent.click(button("Remove", dialog()));
+    await settle();
+    expect(within(dialog()).getByRole("alert").textContent).toBeTruthy();
+    fireEvent.click(button("Cancel", dialog()));
+    await settle();
+    fireEvent.click(button(/Remove Karim/));
+    await settle();
+    expect(within(dialog()).queryByRole("alert")).toBeNull();
+  });
+
+  it("the workspace that could not be opened to hand it over", async () => {
+    api.routes["DELETE /api/v1/auth/me"] = () =>
+      new Refusal(409, "account_owns_workspaces", {
+        workspaces: [{ id: ID, name: "Test Workspace", slug: "test-ws" }],
+      });
+    context.session = {
+      ...signedIn(api, { switchWorkspace: () => Promise.reject(new TypeError("offline")) }),
+      profile: { ...signedIn(api).profile, has_password: true, google_connected: false },
+    };
+    context.workspace = {
+      ...ownersWorkspace,
+      leaveWorkspace: () => undefined,
+      rejoinWorkspace: () => undefined,
+    };
+    await open(<AccountPage />);
+    fireEvent.click(document.querySelector('[data-action="close-account"]')!);
+    await settle();
+    const password = () =>
+      document.querySelector<HTMLInputElement>('[data-field="close-password"]')!;
+    fireEvent.change(password(), { target: { value: "a-password" } });
+    fireEvent.click(button("Cancel", dialog()));
+    await settle();
+    fireEvent.click(document.querySelector('[data-action="close-account"]')!);
+    await settle();
+    // Cancelled: what was typed is gone, as when the dialog is closed with its cross.
+    expect(password().value).toBe("");
+    fireEvent.change(password(), { target: { value: "a-password" } });
+    fireEvent.submit(password().closest("form")!);
+    await settle();
+    fireEvent.click(button("Cancel", dialog()));
+    await settle();
+    fireEvent.click(document.querySelector('[data-action="hand-over"]')!);
+    await settle();
+    expect(document.querySelector("[data-hand-over-error]")?.textContent).toBeTruthy();
   });
 });
 
