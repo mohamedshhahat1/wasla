@@ -2,11 +2,11 @@
 
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Button } from "./button";
-import { keepFocusTaken, noPressWhileClosing } from "./closing";
+import { noPressWhileClosing, useFocusBack } from "./closing";
 import { IconButton } from "./icon-button";
 import { Input } from "./input";
 
@@ -36,10 +36,7 @@ export function Dialog({
   children,
   footer,
 }: DialogProps) {
-  // A dialog opened from state, without a trigger, still returns focus to what opened it (FE-6,
-  // KY-02): Radix restores focus to its own trigger only, so the opener is remembered here - read
-  // before Radix moves focus into the dialog.
-  const opener = useRef<HTMLElement | null>(null);
+  const focusBack = useFocusBack(Boolean(trigger));
   const rootProps = {
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),
@@ -57,21 +54,7 @@ export function Dialog({
           )}
           {...(description ? {} : { "aria-describedby": undefined })}
           {...noPressWhileClosing}
-          onOpenAutoFocus={() => {
-            const active = document.activeElement;
-            opener.current =
-              active instanceof HTMLElement && active !== document.body ? active : null;
-          }}
-          onCloseAutoFocus={(event) => {
-            const target = opener.current;
-            opener.current = null;
-            keepFocusTaken(event);
-            if (event.defaultPrevented) return;
-            if (!trigger && target?.isConnected) {
-              event.preventDefault();
-              target.focus();
-            }
-          }}
+          {...focusBack}
         >
           <div className="flex items-start justify-between gap-4">
             <DialogPrimitive.Title className="m-0 text-xl font-semibold text-text">
@@ -104,6 +87,8 @@ export interface ConfirmDialogProps extends Omit<DialogProps, "children" | "foot
   onConfirm: () => void;
   /** The confirmed action is running: the button says so and takes no second press. */
   busy?: boolean;
+  /** Why the action was refused: read out, above the field. */
+  problem?: ReactNode;
 }
 
 /** A dialog for irreversible actions: the action stays disabled until the target is typed. */
@@ -114,6 +99,7 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   busy = false,
+  problem,
   onOpenChange,
   ...dialog
 }: ConfirmDialogProps) {
@@ -147,6 +133,7 @@ export function ConfirmDialog({
         </>
       }
     >
+      {problem ? <div className="mb-4">{problem}</div> : null}
       <label htmlFor={fieldId} className="mb-2 block text-sm text-text">
         {confirmationLabel}
       </label>

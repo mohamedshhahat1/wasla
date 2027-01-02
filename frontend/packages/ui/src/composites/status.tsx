@@ -349,7 +349,12 @@ export function Checklist({
             <span aria-hidden="true" className="text-sm text-text-muted">
               {stateLabels[item.state]}
             </span>
-            {item.action ? <div className="flex w-full sm:w-auto">{item.action}</div> : null}
+            {item.action ? (
+              // A label longer than the step's column takes a second line, never the next column.
+              <div className="flex w-full max-w-full *:max-w-full *:text-center *:whitespace-normal sm:w-auto">
+                {item.action}
+              </div>
+            ) : null}
           </li>
         );
       })}

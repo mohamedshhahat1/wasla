@@ -32,7 +32,7 @@ import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "../cn";
 import { Icon } from "../icon";
 import { Button } from "../primitives/button";
-import { noPressWhileClosing } from "../primitives/closing";
+import { noPressWhileClosing, useFocusBack } from "../primitives/closing";
 import { Dialog } from "../primitives/dialog";
 import { IconButton } from "../primitives/icon-button";
 import { focusRing } from "../primitives/styles";
@@ -1040,6 +1040,7 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
   { title, variant, open = false, onOpenChange, closeLabel, children, headingId },
   ref,
 ) {
+  const focusBack = useFocusBack();
   const heading = (
     <h2
       ref={ref}
@@ -1073,6 +1074,7 @@ export const SidePanel = forwardRef<HTMLHeadingElement, SidePanelProps>(function
           {...(headingId ? { "aria-labelledby": headingId } : {})}
           data-side-panel="drawer"
           {...noPressWhileClosing}
+          {...focusBack}
           className="wasla-drawer fixed inset-y-0 end-0 z-(--z-modal) flex w-full max-w-inbox-panel flex-col overflow-y-auto border-s border-border bg-surface shadow-lg"
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">

@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from "react";
+import { useRef, type SyntheticEvent } from "react";
 
 function stopWhenClosed(event: SyntheticEvent<HTMLElement>) {
   if (event.currentTarget.dataset["state"] !== "closed") return;
@@ -28,4 +28,27 @@ export const noPressWhileClosing = {
 export function keepFocusTaken(event: Event): void {
   const active = document.activeElement;
   if (active && active !== document.body) event.preventDefault();
+}
+
+/**
+ * For a dialog or a drawer opened from state, without a Radix trigger: it still returns the focus to
+ * what opened it (FE-6, KY-02). Radix gives it back to its own trigger only and leaves it on nothing
+ * otherwise, so the opener is remembered here - read before Radix moves the focus inside.
+ */
+export function useFocusBack(hasTrigger = false) {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    onOpenAutoFocus: () => {
+      const active = document.activeElement;
+      opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      const target = opener.current;
+      opener.current = null;
+      keepFocusTaken(event);
+      if (event.defaultPrevented || hasTrigger || !target?.isConnected) return;
+      event.preventDefault();
+      target.focus();
+    },
+  };
 }

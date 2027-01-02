@@ -19,3 +19,20 @@ for (const { locale, dir } of DIRECTIONS) {
     else expect(panel.x).toBeGreaterThanOrEqual(form.x + form.width);
   });
 }
+
+// At 1280 the Arabic "set up the AI agent" button stuck out of its step, over the next one.
+for (const { locale, dir } of DIRECTIONS) {
+  test(`Checklist ${dir}: a step's button stays inside its step`, async ({ page }) => {
+    await openStory(page, "composites-app--checklist-columns", locale);
+    const steps = await page.locator("[data-step]").all();
+    expect(steps).toHaveLength(5);
+    for (const step of steps) {
+      const box = await step.boundingBox();
+      const button = await step.getByRole("button").boundingBox();
+      if (!box || !button) throw new Error("no box");
+      expect(button.x).toBeGreaterThanOrEqual(box.x);
+      expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width);
+      expect(button.y + button.height).toBeLessThanOrEqual(box.y + box.height);
+    }
+  });
+}

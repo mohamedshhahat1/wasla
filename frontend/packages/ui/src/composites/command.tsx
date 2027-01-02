@@ -6,6 +6,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import { Icon } from "../icon";
+import { useFocusBack } from "../primitives/closing";
 import { focusRing } from "../primitives/styles";
 
 /**
@@ -98,6 +99,7 @@ export function CommandPanel({
     onOpenChange(false);
     item.onSelect();
   };
+  const focusBack = useFocusBack();
   let position = -1;
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -106,6 +108,7 @@ export function CommandPanel({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           data-command=""
+          {...focusBack}
           className="wasla-dialog fixed inset-x-3 top-12 z-(--z-modal) mx-auto max-w-bubble overflow-hidden rounded-xl border border-border bg-surface shadow-lg"
         >
           <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>

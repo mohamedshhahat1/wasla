@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   Button,
+  CommandPanel,
   ConfirmDialog,
   Dialog,
   DropdownMenu,
@@ -358,4 +359,78 @@ describe("the focus after a panel has closed", () => {
       expect(document.activeElement).toBe(note);
     },
   );
+});
+
+describe("the focus after a panel without a trigger of its own", () => {
+  function Opens({ children }: { children: (open: boolean, close: () => void) => ReactNode }) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>The row</button>
+        {children(open, () => setOpen(false))}
+      </>
+    );
+  }
+  const panels: Array<[string, ReactElement]> = [
+    [
+      "a drawer",
+      <Opens key="1">
+        {(open, close) => (
+          <SidePanel
+            title="Details"
+            variant="drawer"
+            open={open}
+            onOpenChange={close}
+            closeLabel="x"
+          >
+            <p>Words</p>
+          </SidePanel>
+        )}
+      </Opens>,
+    ],
+    [
+      "a drawer taken off the page at once",
+      <Opens key="2">
+        {(open, close) =>
+          open ? (
+            <SidePanel title="Details" variant="drawer" open onOpenChange={close} closeLabel="x">
+              <p>Words</p>
+            </SidePanel>
+          ) : null
+        }
+      </Opens>,
+    ],
+    [
+      "the search",
+      <Opens key="3">
+        {(open, close) => (
+          <CommandPanel
+            open={open}
+            onOpenChange={close}
+            title="Search"
+            placeholder="Search"
+            query=""
+            onQueryChange={() => undefined}
+            groups={[]}
+            busyText={null}
+            emptyText="Nothing"
+          />
+        )}
+      </Opens>,
+    ],
+  ];
+
+  it.each(panels)("goes back to what opened %s", async (_name, panel) => {
+    document.head.querySelector("[data-closing]")?.remove();
+    render(panel);
+    const row = screen.getByRole("button", { name: "The row" });
+    row.focus();
+    fireEvent.click(row);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(document.activeElement).not.toBe(row);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(row);
+  });
 });

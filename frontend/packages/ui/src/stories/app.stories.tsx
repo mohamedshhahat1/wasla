@@ -306,6 +306,29 @@ export const ChecklistStates: Story = {
   },
 };
 
+/** Home's five steps side by side: a long label takes a second line inside its own step. */
+export const ChecklistColumns: Story = {
+  render: (_, ctx) => {
+    const t = text(localeOf(ctx));
+    const long =
+      localeOf(ctx) === "ar" ? "إعداد وكيل الذكاء الاصطناعي" : "Set up the artificial intelligence";
+    return (
+      <div className="max-w-5xl">
+        <Checklist
+          columns
+          stateLabels={{ done: t.done, undone: t.undone, unknown: t.unknown }}
+          items={["1", "2", "3", "4", "5"].map((key) => ({
+            key,
+            label: t.agent,
+            state: "undone" as const,
+            action: <Button>{long}</Button>,
+          }))}
+        />
+      </div>
+    );
+  },
+};
+
 export const KeyValues: Story = {
   render: (_, ctx) => {
     const t = text(localeOf(ctx));
