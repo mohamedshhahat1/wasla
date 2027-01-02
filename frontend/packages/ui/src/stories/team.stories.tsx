@@ -185,14 +185,14 @@ export const Activity: Story = {
       <Card as="section">
         <ul className="m-0 list-none p-0">
           <ActivityRow
-            actor={t.names[0]!}
+            actor={t.names[0]}
             action={t.invited}
             target="new.colleague@example.test"
             when={t.joined}
             whenFull={t.full}
           />
           <ActivityRow
-            actor={t.names[0]!}
+            actor={t.names[0]}
             action={t.removed}
             target={t.names[2] ?? null}
             when={t.left}
