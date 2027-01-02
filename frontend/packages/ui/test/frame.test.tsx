@@ -26,7 +26,7 @@ it("the chart's numbers and days stand outside the drawing that stretches", () =
   expect(figure.querySelectorAll("tbody tr")).toHaveLength(3);
 });
 
-it("the phone's bar says a place's short name", () => {
+it("the phone's bar shows a place's short name, and is read out by the whole one", () => {
   const item = { href: "/leads", icon: Target, iconName: "Target" };
   render(
     <ul>
@@ -38,10 +38,10 @@ it("the phone's bar says a place's short name", () => {
       />
     </ul>,
   );
-  expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
-    "المحتملون",
-    "الرئيسية",
-  ]);
+  const [leads, home] = screen.getAllByRole("link");
+  expect(leads!.querySelector('[aria-hidden="true"]:not(svg)')!.textContent).toBe("المحتملون");
+  expect(screen.getByRole("link", { name: "العملاء المحتملون" })).toBe(leads);
+  expect(home!.textContent).toBe("الرئيسية");
 });
 
 it("a day's place in the chart does not hang on the direction of its own words", () => {

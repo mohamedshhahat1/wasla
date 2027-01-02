@@ -19,8 +19,8 @@
     "billing": "Faturalandırma"
   },
   "navShort": {
-    "inbox": "Gelenler",
-    "leads": "Adaylar"
+    "inbox": "Gelen",
+    "leads": "Potansiyel"
   },
   "account": {
     "label": "Hesap",
