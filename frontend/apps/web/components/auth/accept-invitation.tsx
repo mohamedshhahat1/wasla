@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { unwrap } from "@wasla/api-client";
 import { Button, linkClasses } from "@wasla/ui";
 
+import { useOneSubmit } from "../../lib/one-submit";
 import { z } from "../../lib/zod";
 import { AuthCard } from "../page-gate";
 import { useSession } from "../session-provider";
@@ -37,36 +38,40 @@ export function AcceptInvitation() {
     resolver: zodResolver(schema),
     defaultValues: { full_name: "", password: "" },
   });
-  const { isSubmitting } = form.formState;
+  const { busy, once } = useOneSubmit();
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!token) return;
-    setError(null);
-    try {
-      const signedIn = status === "signed-in";
-      const accepted = await unwrap(
-        session.api.POST("/api/v1/invitations/accept", {
-          body: signedIn
-            ? { token }
-            : {
-                token,
-                full_name: values.full_name.trim() || null,
-                password: values.password || null,
-              },
-        }),
-      );
-      if (signedIn) {
-        await session.switchWorkspace(accepted.workspace.slug);
-        await reloadProfile();
-        setJoined(accepted.workspace.name);
-        router.replace("/");
-        return;
+    await once(async () => {
+      setError(null);
+      try {
+        const signedIn = status === "signed-in";
+        const accepted = await unwrap(
+          session.api.POST("/api/v1/invitations/accept", {
+            body: signedIn
+              ? { token }
+              : {
+                  token,
+                  full_name: values.full_name.trim() || null,
+                  password: values.password || null,
+                },
+          }),
+        );
+        if (signedIn) {
+          await session.switchWorkspace(accepted.workspace.slug);
+          await reloadProfile();
+          setJoined(accepted.workspace.name);
+          router.replace("/");
+          return true;
+        }
+        await session.login(accepted.email, values.password, accepted.workspace.slug);
+        router.replace("/verify");
+        return true;
+      } catch (caught) {
+        setError(caught);
       }
-      await session.login(accepted.email, values.password, accepted.workspace.slug);
-      router.replace("/verify");
-    } catch (caught) {
-      setError(caught);
-    }
+      return false;
+    });
   });
 
   if (token === undefined || status === "loading") return null;
@@ -94,7 +99,7 @@ export function AcceptInvitation() {
         noValidate
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-col gap-5"
-        aria-busy={isSubmitting}
+        aria-busy={busy}
       >
         {signedIn ? null : (
           <>
@@ -114,7 +119,7 @@ export function AcceptInvitation() {
           </>
         )}
         <FormAlert error={error} />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={busy}>
           {t("invitation.submit")}
         </Button>
       </form>

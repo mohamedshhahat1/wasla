@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { ApiError, unwrap } from "@wasla/api-client";
 import { Button } from "@wasla/ui";
 
+import { useOneSubmit } from "../../lib/one-submit";
 import { afterSignIn } from "../../lib/routing";
 import { z } from "../../lib/zod";
 import { AuthCard } from "../page-gate";
@@ -46,7 +47,8 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [, tick] = useState(0);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { code: "" } });
-  const { errors, isSubmitting } = form.formState;
+  const { errors } = form.formState;
+  const { busy, once } = useOneSubmit();
   const left = secondsLeft(cooldownUntil, now());
 
   useEffect(() => {
@@ -56,16 +58,24 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
   }, [left]);
 
   const onSubmit = form.handleSubmit(async (values) => {
-    setError(null);
-    try {
-      await unwrap(
-        session.api.POST("/api/v1/auth/email/verification/verify", { body: { code: values.code } }),
-      );
-      const me = await reloadProfile();
-      router.replace(afterSignIn({ verified: true, workspaceCount: me?.workspaces?.length ?? 0 }));
-    } catch (caught) {
-      setError(caught);
-    }
+    await once(async () => {
+      setError(null);
+      try {
+        await unwrap(
+          session.api.POST("/api/v1/auth/email/verification/verify", {
+            body: { code: values.code },
+          }),
+        );
+        const me = await reloadProfile();
+        router.replace(
+          afterSignIn({ verified: true, workspaceCount: me?.workspaces?.length ?? 0 }),
+        );
+        return true;
+      } catch (caught) {
+        setError(caught);
+      }
+      return false;
+    });
   });
 
   // One at a time: a new code makes the one before it wrong.
@@ -108,7 +118,7 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
         noValidate
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-col gap-5"
-        aria-busy={isSubmitting}
+        aria-busy={busy}
       >
         <TextField
           label={t("verify.code")}
@@ -121,7 +131,7 @@ export function VerifyForm({ now = () => Date.now() }: { now?: () => number }) {
           {...form.register("code")}
         />
         <FormAlert error={error} {...(wrongCode ? { override: wrongCode } : {})} />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={busy}>
           {t("verify.submit")}
         </Button>
       </form>

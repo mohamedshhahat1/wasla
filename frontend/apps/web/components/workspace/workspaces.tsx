@@ -10,6 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { unwrap } from "@wasla/api-client";
 import { Button, linkClasses } from "@wasla/ui";
 
+import { useOneSubmit } from "../../lib/one-submit";
 import { z } from "../../lib/zod";
 import { fieldErrorText, TextField } from "../auth/fields";
 import { FormAlert } from "../auth/form-alert";
@@ -35,20 +36,25 @@ export function CreateWorkspaceForm() {
     resolver: zodResolver(schema),
     defaultValues: { name: "", slug: "", timezone: "" },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors } = form.formState;
+  const { busy, once } = useOneSubmit();
   const nameField = form.register("name");
   const zones = useTimezones();
 
   const onSubmit = form.handleSubmit(async (values) => {
-    setError(null);
-    try {
-      const created = await unwrap(session.api.POST("/api/v1/workspaces", { body: values }));
-      await session.switchWorkspace(created.workspace.slug);
-      await reloadProfile();
-      router.replace("/");
-    } catch (caught) {
-      setError(caught);
-    }
+    await once(async () => {
+      setError(null);
+      try {
+        const created = await unwrap(session.api.POST("/api/v1/workspaces", { body: values }));
+        await session.switchWorkspace(created.workspace.slug);
+        await reloadProfile();
+        router.replace("/");
+        return true;
+      } catch (caught) {
+        setError(caught);
+      }
+      return false;
+    });
   });
 
   return (
@@ -57,7 +63,7 @@ export function CreateWorkspaceForm() {
         noValidate
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-col gap-5"
-        aria-busy={isSubmitting}
+        aria-busy={busy}
       >
         <TextField
           label={t("workspaceName")}
@@ -98,7 +104,7 @@ export function CreateWorkspaceForm() {
           )}
         />
         <FormAlert error={error} />
-        <Button type="submit" disabled={isSubmitting || !timezonesSettled(zones)}>
+        <Button type="submit" disabled={busy || !timezonesSettled(zones)}>
           {t("workspace.createSubmit")}
         </Button>
       </form>
@@ -146,10 +152,10 @@ export function WorkspaceList() {
                     try {
                       await session.switchWorkspace(item.slug);
                       await reloadProfile();
+                      // Stays busy: the page is being left.
                       router.replace("/");
                     } catch (caught) {
                       setError(caught);
-                    } finally {
                       setBusy(null);
                     }
                   })();

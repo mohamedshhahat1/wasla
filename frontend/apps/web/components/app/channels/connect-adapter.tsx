@@ -22,6 +22,7 @@ import {
 } from "@wasla/ui";
 
 import { CONNECT_ADAPTERS, connectDecision } from "../../../lib/channels";
+import { useOneSubmit } from "../../../lib/one-submit";
 import { z } from "../../../lib/zod";
 import { fieldErrorText, TextField } from "../../auth/fields";
 import { FormAlert } from "../../auth/form-alert";
@@ -143,7 +144,8 @@ function WhatsAppAssistedForm() {
     resolver: zodResolver(schema),
     defaultValues: { phone_number_id: "", waba_id: "", access_token: "", display_name: "" },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors } = form.formState;
+  const { busy, once } = useOneSubmit();
   const sentence = (issue: { type?: unknown } | undefined) =>
     issue
       ? auth(issue.type === "too_big" ? "fieldErrors.tooLong" : "fieldErrors.missing")
@@ -152,26 +154,30 @@ function WhatsAppAssistedForm() {
   // A plain call, not a TanStack mutation: the mutation cache would keep the variables - the
   // token - after it settles (CN-04; a unit test holds it).
   const onSubmit = form.handleSubmit(async (values) => {
-    setError(null);
-    try {
-      const account = await unwrap(
-        session.api.POST("/api/v1/whatsapp/accounts", {
-          body: {
-            phone_number_id: values.phone_number_id,
-            access_token: values.access_token,
-            ...(values.waba_id ? { waba_id: values.waba_id } : {}),
-            ...(values.display_name ? { display_name: values.display_name } : {}),
-          },
-        }),
-      );
-      form.reset();
-      await changed();
-      router.push(`/channels/${account.id}`);
-    } catch (caught) {
-      // The token stays in this form's memory only, so a typo elsewhere needs no re-paste; it is
-      // gone when the page is left (the form unmounts).
-      setError(caught);
-    }
+    await once(async () => {
+      setError(null);
+      try {
+        const account = await unwrap(
+          session.api.POST("/api/v1/whatsapp/accounts", {
+            body: {
+              phone_number_id: values.phone_number_id,
+              access_token: values.access_token,
+              ...(values.waba_id ? { waba_id: values.waba_id } : {}),
+              ...(values.display_name ? { display_name: values.display_name } : {}),
+            },
+          }),
+        );
+        form.reset();
+        await changed();
+        router.push(`/channels/${account.id}`);
+        return true;
+      } catch (caught) {
+        // The token stays in this form's memory only, so a typo elsewhere needs no re-paste; it is
+        // gone when the page is left (the form unmounts).
+        setError(caught);
+      }
+      return false;
+    });
   });
 
   return (
@@ -216,8 +222,8 @@ function WhatsAppAssistedForm() {
       />
       <FormAlert error={error} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" busy={isSubmitting}>
-          {isSubmitting ? t("connect.busy") : t("connect.submit")}
+        <Button type="submit" busy={busy}>
+          {busy ? t("connect.busy") : t("connect.submit")}
         </Button>
         <NextLink href="/channels" className={linkClasses("text-sm")}>
           {t("connect.back")}

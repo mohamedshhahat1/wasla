@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { unwrap } from "@wasla/api-client";
 import { Button, linkClasses } from "@wasla/ui";
 
+import { useOneSubmit } from "../../lib/one-submit";
 import { z } from "../../lib/zod";
 import { AuthCard } from "../page-gate";
 import { useSession } from "../session-provider";
@@ -90,20 +91,25 @@ export function ResetForm() {
     resolver: zodResolver(resetSchema),
     defaultValues: { password: "", confirm: "" },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors } = form.formState;
+  const { busy, once } = useOneSubmit();
   const onSubmit = form.handleSubmit(async (values) => {
     if (!token) return;
-    setError(null);
-    try {
-      await unwrap(
-        session.api.POST("/api/v1/auth/password-reset/confirm", {
-          body: { token, new_password: values.password },
-        }),
-      );
-      router.replace("/login?note=reset");
-    } catch (caught) {
-      setError(caught);
-    }
+    await once(async () => {
+      setError(null);
+      try {
+        await unwrap(
+          session.api.POST("/api/v1/auth/password-reset/confirm", {
+            body: { token, new_password: values.password },
+          }),
+        );
+        router.replace("/login?note=reset");
+        return true;
+      } catch (caught) {
+        setError(caught);
+      }
+      return false;
+    });
   });
   if (token === undefined) return null;
   if (token === null) {
@@ -122,7 +128,7 @@ export function ResetForm() {
         noValidate
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-col gap-5"
-        aria-busy={isSubmitting}
+        aria-busy={busy}
       >
         <PasswordField
           label={t("newPassword")}
@@ -141,7 +147,7 @@ export function ResetForm() {
           {...form.register("confirm")}
         />
         <FormAlert error={error} />
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={busy}>
           {t("reset.submit")}
         </Button>
       </form>
