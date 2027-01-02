@@ -8255,6 +8255,40 @@
         "title": "IdentityProvider",
         "type": "string"
       },
+      "InboxCountsRead": {
+        "description": "How many conversations, not closed, each view of the inbox holds.",
+        "properties": {
+          "awaiting_reply": {
+            "title": "Awaiting Reply",
+            "type": "integer"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "unassigned": {
+            "title": "Unassigned",
+            "type": "integer"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "unread",
+          "awaiting_reply",
+          "mine",
+          "unassigned"
+        ],
+        "title": "InboxCountsRead",
+        "type": "object"
+      },
       "InboxStatus": {
         "description": "The `status` view of the inbox (FEB-05). Without it: everything not closed.",
         "enum": [
@@ -27112,7 +27146,7 @@
     },
     "/api/v1/conversations": {
       "get": {
-        "description": "Open conversations, most recently active first.\n\nPaged by cursor rather than offset: the inbox is written to while it is\nbeing read, and an offset would let an arriving conversation push a row\nacross the page boundary.\n\n`priority` narrows the list without reordering it, so the flagged queue can\nbe worked deliberately while the default view stays as it was. `channel`\nand `connection_id` narrow it the same way, to one channel or one\nconnection.\n\n**Views** (FEB-05): `status` - `open`, `pending`, `closed` or `all`; without\nit, everything not closed, as before. `assigned_to` - `me`, `none` or a\nmember's id (one of another workspace matches nothing). `mode` - `ai` or\n`human`. `q` - the customer's name or number. `unread=true` - only\nconversations holding a customer message nobody has seen (UR-09).\n`contact_id` - one customer's conversations (FEB-19); with `status=all`,\nevery one of them; a contact of another workspace matches nothing. They\ncombine, and keep the same order. A `next_cursor` belongs to the view it came from: presented\nwith other filters it is refused, 422 `cursor_view_mismatch`.\n\n**Catching up** (RT-04): `updated_since` (with its offset) lists every\nconversation changed at or after it - closed ones too - oldest change\nfirst. The first page carries an `ETag`: send it back as `If-None-Match`\nand an unchanged inbox answers 304. Poll after `poll_after_seconds`: 30\nwith no event stream open, 60 with one.",
+        "description": "Open conversations, most recently active first.\n\nPaged by cursor rather than offset: the inbox is written to while it is\nbeing read, and an offset would let an arriving conversation push a row\nacross the page boundary.\n\n`priority` narrows the list without reordering it, so the flagged queue can\nbe worked deliberately while the default view stays as it was. `channel`\nand `connection_id` narrow it the same way, to one channel or one\nconnection.\n\n**Views** (FEB-05): `status` - `open`, `pending`, `closed` or `all`; without\nit, everything not closed, as before. `assigned_to` - `me`, `none` or a\nmember's id (one of another workspace matches nothing). `mode` - `ai` or\n`human`. `q` - the customer's name or number. `unread=true` - only\nconversations holding a customer message nobody has seen (UR-09).\n`awaiting_reply=true` - only conversations whose customer wrote last and has\nhad no reply since, whoever has read them.\n`contact_id` - one customer's conversations (FEB-19); with `status=all`,\nevery one of them; a contact of another workspace matches nothing. They\ncombine, and keep the same order. A `next_cursor` belongs to the view it came from: presented\nwith other filters it is refused, 422 `cursor_view_mismatch`.\n\n**Catching up** (RT-04): `updated_since` (with its offset) lists every\nconversation changed at or after it - closed ones too - oldest change\nfirst. The first page carries an `ETag`: send it back as `If-None-Match`\nand an unchanged inbox answers 304. Poll after `poll_after_seconds`: 30\nwith no event stream open, 60 with one.",
         "operationId": "list_conversations_api_v1_conversations_get",
         "parameters": [
           {
@@ -27274,6 +27308,18 @@
             }
           },
           {
+            "description": "Only conversations whose customer has had no reply yet.",
+            "in": "query",
+            "name": "awaiting_reply",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only conversations whose customer has had no reply yet.",
+              "title": "Awaiting Reply",
+              "type": "boolean"
+            }
+          },
+          {
             "description": "Only this customer's conversations (FEB-19).",
             "in": "query",
             "name": "contact_id",
@@ -27353,6 +27399,43 @@
           }
         ],
         "summary": "List Conversations",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/conversations/counts": {
+      "get": {
+        "description": "How many conversations each view of the inbox holds, over what is not closed.\n\nExact, and read in one statement. `mine` is the caller's own. Refetch on\n`message.created` and `conversation.updated`, like the unread summary.",
+        "operationId": "inbox_counts_api_v1_conversations_counts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxCountsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error envelope (see docs/API.md)"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inbox Counts",
         "tags": [
           "conversations"
         ]

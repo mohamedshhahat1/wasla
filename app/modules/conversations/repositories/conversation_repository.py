@@ -27,6 +27,7 @@ from app.modules.conversations.models.conversation import (
     MessageDirection,
 )
 from app.modules.conversations.models.mood import ConversationPriority
+from app.modules.conversations.repositories.inbox_counts_repository import awaiting_reply
 from app.modules.conversations.repositories.read_state_repository import has_unread
 from app.shared.channel import Channel
 from app.shared.database.pagination import Cursor
@@ -359,6 +360,7 @@ class ConversationRepository(TenantScopedRepository[Conversation]):
         mode: ConversationMode | None = None,
         search: InboxSearch | None = None,
         unread: bool = False,
+        awaiting: bool = False,
         contact_id: uuid.UUID | None = None,
     ) -> list[Conversation]:
         """Everything not closed, most recently active first - or the inbox view asked for.
@@ -414,6 +416,9 @@ class ConversationRepository(TenantScopedRepository[Conversation]):
         # (UR-09). Another filter on the same order, so it pages like the rest.
         if unread:
             query = query.where(has_unread())
+        # Only conversations whose customer has had no reply yet.
+        if awaiting:
+            query = query.where(awaiting_reply())
         # One customer's conversations (FEB-19, CD-08). A contact of another
         # workspace matches nothing: the tenant predicate is already on the query.
         if contact_id is not None:

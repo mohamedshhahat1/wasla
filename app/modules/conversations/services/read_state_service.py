@@ -29,6 +29,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.channels.contracts import MessageOrigin, MessageStatus
 from app.modules.conversations.models.conversation import Conversation, Message
 from app.modules.conversations.repositories.conversation_repository import ConversationRepository
+from app.modules.conversations.repositories.inbox_counts_repository import (
+    InboxCounts,
+    InboxCountsRepository,
+)
 from app.modules.conversations.repositories.read_state_repository import (
     EMPTY_READ_STATE,
     ReadState,
@@ -48,6 +52,7 @@ class ReadStateService:
     def __init__(self, *, session: AsyncSession, tenant_id: uuid.UUID) -> None:
         self._conversations = ConversationRepository(session, tenant_id=tenant_id)
         self._reads = ReadStateRepository(session, tenant_id=tenant_id)
+        self._counts = InboxCountsRepository(session, tenant_id=tenant_id)
         self._session = session
         self._tenant_id = tenant_id
 
@@ -61,6 +66,10 @@ class ReadStateService:
     async def summary(self) -> tuple[int, int]:
         """Unread customer messages and the conversations holding them, not closed."""
         return await self._reads.summary()
+
+    async def counts(self, *, viewer_id: uuid.UUID) -> InboxCounts:
+        """How many conversations, not closed, each inbox view holds."""
+        return await self._counts.counts(viewer_id=viewer_id)
 
     async def mark_read(
         self, *, conversation_id: uuid.UUID, up_to_message_id: uuid.UUID, actor: User

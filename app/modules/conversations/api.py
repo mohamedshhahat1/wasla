@@ -34,6 +34,7 @@ from app.modules.conversations.schemas import (
     AssignmentRequest,
     ConversationListPage,
     ConversationRead,
+    InboxCountsRead,
     LastMessageRead,
     MarkReadRequest,
     MessageRead,
@@ -215,6 +216,10 @@ async def list_conversations(
         bool,
         Query(description="Only conversations with a customer message nobody has seen (UR-09)."),
     ] = False,
+    awaiting_reply: Annotated[
+        bool,
+        Query(description="Only conversations whose customer has had no reply yet."),
+    ] = False,
     contact_id: Annotated[
         uuid.UUID | None,
         Query(description="Only this customer's conversations (FEB-19)."),
@@ -246,6 +251,8 @@ async def list_conversations(
     member's id (one of another workspace matches nothing). `mode` - `ai` or
     `human`. `q` - the customer's name or number. `unread=true` - only
     conversations holding a customer message nobody has seen (UR-09).
+    `awaiting_reply=true` - only conversations whose customer wrote last and has
+    had no reply since, whoever has read them.
     `contact_id` - one customer's conversations (FEB-19); with `status=all`,
     every one of them; a contact of another workspace matches nothing. They
     combine, and keep the same order. A `next_cursor` belongs to the view it came from: presented
@@ -263,14 +270,16 @@ async def list_conversations(
                 "updated_since needs a UTC offset, for example 2026-10-30T09:00:00+02:00.",
                 error_code="updated_since_needs_offset",
             )
-        if unread or any(
-            value is not None for value in (view_status, assigned_to, mode, q, contact_id)
+        if (
+            unread
+            or awaiting_reply
+            or any(value is not None for value in (view_status, assigned_to, mode, q, contact_id))
         ):
             # Catching up lists every change, closed ones included; a view of
             # it would hide the very changes the client is catching up on.
             raise ValidationError(
                 "updated_since lists every change; it takes no status, assigned_to, mode, q, "
-                "unread or contact_id.",
+                "unread, awaiting_reply or contact_id.",
                 error_code="inbox_view_with_updated_since",
             )
         page = await inbox.list_changed_since(since=updated_since, limit=limit, cursor=cursor)
@@ -287,6 +296,7 @@ async def list_conversations(
             q=q,
             viewer_id=workspace.user.id,
             unread=unread,
+            awaiting=awaiting_reply,
             contact_id=contact_id,
         )
     try:
@@ -331,6 +341,18 @@ async def unread_summary(reads: ReadStateServiceDep) -> UnreadSummaryRead:
     """
     messages, conversations = await reads.summary()
     return UnreadSummaryRead(unread_messages=messages, unread_conversations=conversations)
+
+
+@router.get("/counts", response_model=InboxCountsRead)
+async def inbox_counts(
+    workspace: ActiveWorkspaceDep, reads: ReadStateServiceDep
+) -> InboxCountsRead:
+    """How many conversations each view of the inbox holds, over what is not closed.
+
+    Exact, and read in one statement. `mine` is the caller's own. Refetch on
+    `message.created` and `conversation.updated`, like the unread summary.
+    """
+    return InboxCountsRead.model_validate(await reads.counts(viewer_id=workspace.user.id))
 
 
 @router.post("/{conversation_id}/read", response_model=ReadStateRead)

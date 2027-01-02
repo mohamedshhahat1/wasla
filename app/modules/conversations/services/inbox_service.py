@@ -168,6 +168,7 @@ def _view_tag(
     channel: Channel | None,
     connection_id: uuid.UUID | None,
     unread: bool = False,
+    awaiting: bool = False,
     contact_id: uuid.UUID | None = None,
 ) -> str | None:
     """A short tag naming one view, or None for the default view (no filter at all).
@@ -187,6 +188,8 @@ def _view_tag(
     # already holds - is unchanged by the unread filter's arrival (UR-09).
     if unread:
         parts.append("unread")
+    if awaiting:
+        parts.append("awaiting")
     # The same rule for one customer's conversations (CD-08): a cursor of one
     # contact's list is refused on another's, and no other tag moves.
     if contact_id is not None:
@@ -248,6 +251,7 @@ class InboxService:
         q: str | None = None,
         viewer_id: uuid.UUID | None = None,
         unread: bool = False,
+        awaiting: bool = False,
         contact_id: uuid.UUID | None = None,
     ) -> Page[Conversation]:
         """Everything not closed, most recently active first - or one view of the inbox.
@@ -278,6 +282,7 @@ class InboxService:
             channel=channel,
             connection_id=connection_id,
             unread=unread,
+            awaiting=awaiting,
             contact_id=contact_id,
         )
         after = _view_cursor(cursor, view)
@@ -292,6 +297,7 @@ class InboxService:
             mode=mode,
             search=search,
             unread=unread,
+            awaiting=awaiting,
             contact_id=contact_id,
         )
         page = paginate(

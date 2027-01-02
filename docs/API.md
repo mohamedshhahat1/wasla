@@ -4,7 +4,7 @@
 
 Scope: API conventions and the endpoint catalogue. The interactive schema is served by FastAPI's OpenAPI docs.
 
-The production shape - `DOCS_ENABLED=false` - serves **273 operations**, of which
+The production shape - `DOCS_ENABLED=false` - serves **274 operations**, of which
 19 are unauthenticated and each is listed with what bounds it in
 [AUTHORIZATION.md](AUTHORIZATION.md). Both numbers are asserted rather than
 maintained: `tests/integration/test_documentation_claims.py` walks the resolved
@@ -46,7 +46,7 @@ ADR-191):
 
 | File | What |
 | --- | --- |
-| `frontend/packages/api-client/openapi.json` | the document of the routes production serves (273 operations less `/metrics`, which keeps itself out of the schema) |
+| `frontend/packages/api-client/openapi.json` | the document of the routes production serves (274 operations less `/metrics`, which keeps itself out of the schema) |
 | `frontend/packages/api-client/event-types.json` | the event stream's `event_types`, `close_reasons` and the two control frames |
 
 `python -m scripts.export_openapi` writes both from the application factory, in
@@ -568,7 +568,8 @@ All conversation routes are available to any member of the workspace. Restrictin
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/v1/conversations` | Open conversations, most recently active first; `?priority=`, `?channel=` and `?connection_id=` narrow; the views `?status=`, `?assigned_to=`, `?mode=` and `?q=` (FEB-05), and `?unread=true` (ADR-198) |
+| GET | `/api/v1/conversations` | Open conversations, most recently active first; `?priority=`, `?channel=` and `?connection_id=` narrow; the views `?status=`, `?assigned_to=`, `?mode=` and `?q=` (FEB-05), and `?unread=true` (ADR-198); `?awaiting_reply=true` keeps those whose customer has had no reply yet, whoever opened them |
+| GET | `/api/v1/conversations/counts` | How many open conversations each inbox view holds: all, unread, awaiting a reply, the caller's own, nobody's |
 | GET | `/api/v1/conversations/unread-summary` | The workspace's unseen customer messages and the conversations holding them, not closed; shared by the team, capped at 1000 each (ADR-198) |
 | GET | `/api/v1/conversations/{conversation_id}` | One conversation |
 | GET | `/api/v1/conversations/{conversation_id}/messages` | Messages, most recent first |

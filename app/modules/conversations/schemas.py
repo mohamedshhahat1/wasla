@@ -540,6 +540,18 @@ class UnreadSummaryRead(BaseModel):
     unread_conversations: int
 
 
+class InboxCountsRead(BaseModel):
+    """How many conversations, not closed, each view of the inbox holds."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    open: int
+    unread: int
+    awaiting_reply: int
+    mine: int
+    unassigned: int
+
+
 class ConversationRead(BaseModel):
     id: uuid.UUID
     contact_id: uuid.UUID
