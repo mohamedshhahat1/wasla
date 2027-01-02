@@ -295,13 +295,19 @@ export function ConversationRow({
       <span className="flex min-h-6 items-center gap-2">
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-sm",
+            "flex min-w-0 flex-1 gap-1 text-sm",
             unread ? "font-medium text-text" : "text-text-muted",
           )}
           data-preview=""
         >
-          {previewPrefix ? <span className="font-semibold text-text">{previewPrefix} </span> : null}
-          {previewText ? <bdi dir="auto">{previewText}</bdi> : null}
+          {previewPrefix ? (
+            <span className="shrink-0 font-semibold text-text">{previewPrefix} </span>
+          ) : null}
+          {previewText ? (
+            <span className="min-w-0 truncate">
+              <bdi dir="auto">{previewText}</bdi>
+            </span>
+          ) : null}
         </span>
         {unread ? <CountBadge value={unread} label={unreadLabel ?? null} /> : null}
       </span>

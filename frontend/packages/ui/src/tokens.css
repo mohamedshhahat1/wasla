@@ -146,6 +146,7 @@
      pill, the dashboard's side column, a menu's and a notice list's width */
   --spacing-rail: 76px;
   --spacing-dock: 56px;
+  --spacing-chart: 190px;
   --spacing-bar: 46px;
   --spacing-search: 380px;
   --spacing-side: 367px;
@@ -234,7 +235,7 @@
   --color-text-faint: #6c7d98;
   --color-text-inverse: #0a111d;
   --color-on-brand: #dbe2ee;
-  --color-on-brand-muted: #808996;
+  --color-on-brand-muted: #8a93a0;
   --color-on-side-pill: #04193b;
   --color-on-primary: #04193b;
   --color-on-action: #04193b;
@@ -311,7 +312,7 @@
     --color-text-faint: #6c7d98;
     --color-text-inverse: #0a111d;
     --color-on-brand: #dbe2ee;
-    --color-on-brand-muted: #808996;
+    --color-on-brand-muted: #8a93a0;
     --color-on-side-pill: #04193b;
     --color-on-primary: #04193b;
     --color-on-action: #04193b;

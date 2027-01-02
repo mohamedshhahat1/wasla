@@ -162,6 +162,7 @@ const darkPairs: Array<[string, string, number]> = [
   ["color-on-brand-muted", "color-brand", TEXT],
   ["color-on-brand", "color-console", TEXT],
   ["color-on-brand", "color-console-hover", TEXT],
+  ["color-on-brand-muted", "color-console-hover", TEXT],
   ["color-success-on-brand", "color-console-hover", NON_TEXT],
   ["color-on-side-pill", "color-side-pill", TEXT],
   ["color-danger", "color-danger-subtle", TEXT],

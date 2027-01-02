@@ -123,9 +123,9 @@ export function BoardCard({
         </div>
       </div>
       {start || action ? (
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="min-w-0 truncate text-xs font-strong text-text-muted">{start}</span>
-          {action}
+          {action ? <span className="flex shrink-0">{action}</span> : null}
         </div>
       ) : null}
     </li>
@@ -243,20 +243,17 @@ export function LineSeries({
   ticks: number[];
   formatValue: (value: number) => string;
 }) {
-  const width = 640;
-  const height = 190;
-  const start = 40;
-  const bottom = height - 24;
   const peak = Math.max(4, ...points.flatMap((point) => [point.first, point.second]));
   const step = 10 ** Math.floor(Math.log10(peak));
   const top = Math.ceil(peak / step / 2) * step * 2;
-  const x = (index: number) =>
-    start + (index / Math.max(1, points.length - 1)) * (width - start - 12);
-  const y = (value: number) => 8 + (1 - value / top) * (bottom - 8);
+  // Percent of the plot. The lines stretch with the card; the words stand beside them in the page's
+  // own size, so a phone's chart is as readable as a desk's.
+  const x = (index: number) => (index / Math.max(1, points.length - 1)) * 100;
+  const y = (value: number) => (1 - value / top) * 100;
   const line = (pick: (point: LinePoint) => number) =>
     points
       .map(
-        (point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(pick(point)).toFixed(1)}`,
+        (point, index) => `${index ? "L" : "M"}${x(index).toFixed(2)},${y(pick(point)).toFixed(2)}`,
       )
       .join(" ");
   const first = line((point) => point.first);
@@ -273,71 +270,81 @@ export function LineSeries({
           {secondLabel}
         </span>
       </figcaption>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="wasla-ltr h-auto w-full"
-        aria-hidden="true"
-      >
-        {[0, top / 2, top].map((value) => (
-          <g key={value}>
-            <line
-              x1={start}
-              x2={width - 12}
-              y1={y(value)}
-              y2={y(value)}
-              className="stroke-border"
-              strokeDasharray="3 4"
+      <div aria-hidden="true" className="wasla-ltr relative h-chart text-2xs text-text-muted">
+        <div className="absolute inset-x-0 top-2 bottom-6 ms-10 me-3">
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="absolute inset-0 size-full overflow-visible"
+          >
+            {[0, top / 2, top].map((value) => (
+              <line
+                key={value}
+                x1={0}
+                x2={100}
+                y1={y(value)}
+                y2={y(value)}
+                className="stroke-border"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+            <path
+              d={`${first} L${x(points.length - 1)},100 L0,100 Z`}
+              className="fill-chart-1 opacity-10"
             />
-            <text
-              x={start - 10}
-              y={y(value) + 4}
-              textAnchor="end"
-              className="fill-text-muted text-2xs"
+            <path
+              d={first}
+              className="fill-none stroke-chart-1"
+              strokeWidth={2.2}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={line((point) => point.second)}
+              className="fill-none stroke-data-coral"
+              strokeWidth={2.2}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            {points.map((point, index) => (
+              <rect
+                key={point.label}
+                x={x(index) - 50 / points.length}
+                y={0}
+                width={100 / points.length}
+                height={100}
+                className="fill-transparent"
+              >
+                <title>{`${point.label} · ${firstLabel} ${formatValue(point.first)} · ${secondLabel} ${formatValue(point.second)}`}</title>
+              </rect>
+            ))}
+          </svg>
+          {[0, top / 2, top].map((value) => (
+            <span
+              key={value}
+              className="absolute end-full me-3 -translate-y-1/2 leading-none"
+              style={{ insetBlockStart: `${y(value)}%` }}
             >
               {formatValue(value)}
-            </text>
-          </g>
-        ))}
-        <path
-          d={`${first} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`}
-          className="fill-chart-1 opacity-10"
-        />
-        <path
-          d={first}
-          className="fill-none stroke-chart-1"
-          strokeWidth={2.2}
-          strokeLinejoin="round"
-        />
-        <path
-          d={line((point) => point.second)}
-          className="fill-none stroke-data-coral"
-          strokeWidth={2.2}
-          strokeLinejoin="round"
-        />
-        {points.map((point, index) => (
-          <rect
-            key={point.label}
-            x={x(index) - (width - start) / points.length / 2}
-            y={0}
-            width={(width - start) / points.length}
-            height={bottom}
-            className="fill-transparent"
-          >
-            <title>{`${point.label} · ${firstLabel} ${formatValue(point.first)} · ${secondLabel} ${formatValue(point.second)}`}</title>
-          </rect>
-        ))}
-        {ticks.map((index) => (
-          <text
-            key={index}
-            x={x(index)}
-            y={height - 6}
-            textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}
-            className="fill-text-muted text-2xs"
-          >
-            {points[index]?.label}
-          </text>
-        ))}
-      </svg>
+            </span>
+          ))}
+          {ticks.map((index) => (
+            // Placed by the chart's direction; only the words inside follow their own, or an Arabic
+            // day would stand at the other end of the line.
+            <span
+              key={index}
+              className={cn(
+                "absolute top-full mt-2 leading-none whitespace-nowrap",
+                index === points.length - 1 ? "-translate-x-full" : index > 0 && "-translate-x-1/2",
+              )}
+              style={{ insetInlineStart: `${x(index)}%` }}
+            >
+              <bdi>{points[index]?.label}</bdi>
+            </span>
+          ))}
+        </div>
+      </div>
       <table className="sr-only">
         <caption>{caption}</caption>
         <thead>

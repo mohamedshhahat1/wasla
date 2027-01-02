@@ -62,7 +62,7 @@ describe("the billing composites", () => {
         emptyText="Nothing yet."
       />,
     );
-    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("svg")?.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(container.querySelectorAll("rect")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Show as table" }));
     const table = screen.getByRole("table");

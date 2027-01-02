@@ -610,15 +610,16 @@ export function ConsentHistory({
   label: string;
   entries: ConsentEntry[];
   /** What the list says when nothing was ever recorded. */
-  empty: string;
+  /** What is said of an empty list; null when something else says why there is none. */
+  empty: string | null;
   footer?: ReactNode;
 }) {
   if (!entries.length) {
-    return (
+    return empty ? (
       <p className="m-0 text-sm text-text-muted" data-consent-history="empty">
         {empty}
       </p>
-    );
+    ) : null;
   }
   return (
     <div className="flex flex-col gap-3" data-consent-history="">
@@ -719,8 +720,11 @@ export function ScoreField({
   onSave: (value: number) => void;
 }) {
   const id = useId();
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
+  // What was typed, until it is the stored score; null follows the stored one, which the AI or a
+  // colleague may change while it is on screen.
+  const [typed, setTyped] = useState<string | null>(null);
+  useEffect(() => setTyped((now) => (now === String(value) ? null : now)), [value]);
+  const draft = typed ?? String(value);
   const parsed = /^\d{1,3}$/.test(draft.trim()) ? Number(draft.trim()) : null;
   const valid = parsed !== null && parsed >= min && parsed <= max;
   const changed = valid && parsed !== value;
@@ -747,7 +751,7 @@ export function ScoreField({
           maxLength={3}
           aria-invalid={!valid || error ? true : undefined}
           aria-describedby={`${id}-hint`}
-          onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, ""))}
+          onChange={(event) => setTyped(event.target.value.replace(/[^\d]/g, ""))}
         />
         <Button type="submit" variant="secondary" busy={busy} disabled={!changed}>
           {saveLabel}
@@ -800,16 +804,17 @@ export function NoteList({
 }: {
   label: string;
   notes: NoteItem[];
-  empty: string;
+  /** What is said of an empty list; null when something else says why there is none. */
+  empty: string | null;
   footer?: ReactNode;
   onLink: (url: string) => void;
 }) {
   if (!notes.length) {
-    return (
+    return empty ? (
       <p className="m-0 text-sm text-text-muted" data-notes="empty">
         {empty}
       </p>
-    );
+    ) : null;
   }
   return (
     <div className="flex flex-col gap-3" data-notes="">
@@ -942,15 +947,16 @@ export function Timeline({
 }: {
   label: string;
   entries: TimelineEntry[];
-  empty: string;
+  /** What is said of an empty list; null when something else says why there is none. */
+  empty: string | null;
   footer?: ReactNode;
 }) {
   if (!entries.length) {
-    return (
+    return empty ? (
       <p className="m-0 text-sm text-text-muted" data-timeline="empty">
         {empty}
       </p>
-    );
+    ) : null;
   }
   return (
     <div className="flex flex-col gap-3" data-timeline="">

@@ -16,7 +16,7 @@ import { Avatar } from "./inbox";
 export type RoleTone = "owner" | "admin" | "member";
 
 const roleTone: Record<RoleTone, string> = {
-  owner: "bg-primary text-on-brand",
+  owner: "bg-primary text-on-primary",
   admin: "bg-secondary-subtle text-text",
   member: "bg-surface text-text-muted border border-border",
 };
@@ -286,8 +286,8 @@ export function SettingsNav({
 /* -------------------------------------------------------------- activity */
 
 export interface ActivityRowProps {
-  /** Who: a name, "Wasla" for the system, or "a former member". */
-  actor: string;
+  /** Who: a name, "Mona (you)", "Wasla" for the system, or "a former member". */
+  actor: ReactNode;
   /** What, in words - or the action's code as text when the catalogue does not know it. */
   action: string;
   /** True when `action` is the raw code. */

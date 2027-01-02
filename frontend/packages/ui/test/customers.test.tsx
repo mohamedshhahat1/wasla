@@ -3,7 +3,7 @@
  * asks first, the status menu offers only the moves it is given, the inline edit keeps to the
  * keyboard's rules, and a value outside a bound is never sent.
  */
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -427,5 +427,27 @@ describe("lists that say what they are", () => {
     );
     expect(screen.getByText("Confirmed by a person")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "This is a preview" })).toBeTruthy();
+  });
+});
+
+describe("a score being typed", () => {
+  const props = { label: "Score", min: 0, max: 100, saveLabel: "Save", onSave: () => undefined };
+  const input = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Score" });
+
+  it("is kept when the stored score changes under it", () => {
+    const { rerender } = render(<ScoreField {...props} value={10} />);
+    fireEvent.change(input(), { target: { value: "55" } });
+    rerender(<ScoreField {...props} value={30} />);
+    expect(input().value).toBe("55");
+  });
+
+  it("follows the stored score again once it is saved, and when nothing was typed", () => {
+    const { rerender } = render(<ScoreField {...props} value={10} />);
+    rerender(<ScoreField {...props} value={30} />);
+    expect(input().value).toBe("30");
+    fireEvent.change(input(), { target: { value: "55" } });
+    rerender(<ScoreField {...props} value={55} />);
+    rerender(<ScoreField {...props} value={70} />);
+    expect(input().value).toBe("70");
   });
 });

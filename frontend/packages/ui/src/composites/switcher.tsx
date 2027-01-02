@@ -99,7 +99,7 @@ export function SwitcherMenu({
                   </MenuPrimitive.ItemIndicator>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <bdi className="truncate">{workspace.name}</bdi>
+                  <bdi className="max-w-full self-start truncate">{workspace.name}</bdi>
                   {workspace.detail ? (
                     <span className="text-sm text-text-muted">{workspace.detail}</span>
                   ) : null}

@@ -269,6 +269,19 @@
     display: none;
   }
 
+  /*
+   * A shortened line is cut at the end of what it says, not at the end of the page's own direction:
+   * an Arabic name on an English screen keeps its first words, and the other way round.
+   */
+  .truncate > bdi:only-child,
+  .truncate > :is(a, button):only-child > bdi:only-child {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
   /* A chart's time runs left to right in every language. */
   .wasla-ltr {
     direction: ltr;

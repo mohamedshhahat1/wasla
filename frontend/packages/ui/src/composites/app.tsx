@@ -207,6 +207,8 @@ export interface NavItem {
   key: string;
   href: string;
   label: string;
+  /** What the phone's bar says, where a place is four letters wide. */
+  shortLabel?: string;
   icon: LucideIcon;
   iconName: string;
   current?: boolean;
@@ -319,7 +321,9 @@ export function NavDock({ items, renderLink }: { items: NavItem[]; renderLink?: 
                 </span>
               ) : null}
             </span>
-            <span className="max-w-full truncate leading-tight">{item.label}</span>
+            <span className="max-w-full truncate leading-tight">
+              {item.shortLabel ?? item.label}
+            </span>
           </NavLink>
         </li>
       ))}

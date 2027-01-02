@@ -158,7 +158,9 @@ export function BarSeries({
   const max = Math.max(1, ...points.map((point) => point.value));
   const width = 600;
   const height = 120;
-  const step = points.length ? width / points.length : width;
+  // A bar is never wider than one of twelve: two days of use are two bars, not two walls.
+  const step = width / Math.max(12, points.length);
+  const peak = points.find((point) => point.value === max);
   return (
     <figure className="m-0 flex flex-col gap-3" data-bar-series="">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
@@ -200,28 +202,38 @@ export function BarSeries({
           </table>
         </div>
       ) : (
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="h-32 w-full"
+        <div
           aria-hidden="true"
-          preserveAspectRatio="none"
+          className="wasla-ltr flex flex-col gap-2 text-2xs leading-none text-text-muted tabular-nums"
           data-series-chart=""
         >
-          {points.map((point, index) => {
-            const h = (point.value / max) * (height - 4);
-            return (
-              <rect
-                key={point.label}
-                x={index * step + step * 0.15}
-                y={height - h}
-                width={step * 0.7}
-                height={h}
-                rx={2}
-                className="fill-primary"
-              />
-            );
-          })}
-        </svg>
+          <span>{peak?.valueText}</span>
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="h-32 w-full border-y border-border"
+            preserveAspectRatio="none"
+          >
+            {points.map((point, index) => {
+              const h = (point.value / max) * height;
+              return (
+                <rect
+                  key={point.label}
+                  x={index * step + step * 0.15}
+                  y={height - h}
+                  width={step * 0.7}
+                  height={h}
+                  className="fill-primary"
+                >
+                  <title>{`${point.label} · ${point.valueText}`}</title>
+                </rect>
+              );
+            })}
+          </svg>
+          <span className="flex justify-between gap-3">
+            <bdi>{points[0]?.label}</bdi>
+            {points.length > 1 ? <bdi>{points.at(-1)?.label}</bdi> : null}
+          </span>
+        </div>
       )}
     </figure>
   );

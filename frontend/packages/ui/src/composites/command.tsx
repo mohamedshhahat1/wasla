@@ -87,10 +87,14 @@ export function CommandPanel({
   emptyText: ReactNode;
 }) {
   const id = useId();
-  const [active, setActive] = useState(0);
+  // The chosen result by its key: others may arrive above it while the panel is open.
+  const [active, setActive] = useState<string | null>(null);
   const flat = groups.flatMap((group) => group.items);
-  const index = Math.min(active, Math.max(0, flat.length - 1));
-  useEffect(() => setActive(0), [query, open]);
+  const index = Math.max(
+    0,
+    flat.findIndex((item) => item.key === active),
+  );
+  useEffect(() => setActive(null), [query, open]);
   useEffect(() => {
     if (open) document.getElementById(`${id}-${index}`)?.scrollIntoView({ block: "nearest" });
   }, [id, index, open]);
@@ -131,7 +135,9 @@ export function CommandPanel({
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                   event.preventDefault();
                   const step = event.key === "ArrowDown" ? 1 : -1;
-                  setActive(Math.max(0, Math.min(flat.length - 1, index + step)));
+                  setActive(
+                    flat[Math.max(0, Math.min(flat.length - 1, index + step))]?.key ?? null,
+                  );
                 } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   choose(flat[index]);
@@ -166,7 +172,7 @@ export function CommandPanel({
                           role="option"
                           tabIndex={-1}
                           aria-selected={on}
-                          onMouseMove={() => setActive(own)}
+                          onMouseMove={() => setActive(item.key)}
                           onClick={() => choose(item)}
                           className={cn(
                             "flex min-h-target cursor-pointer items-center gap-3 rounded-md px-4 py-2 text-text",
