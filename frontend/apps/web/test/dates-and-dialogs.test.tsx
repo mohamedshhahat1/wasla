@@ -30,9 +30,7 @@ vi.mock("next/navigation", () => {
   };
 });
 
-const zone = process.env["TZ"];
 beforeEach(() => {
-  process.env["TZ"] = "Africa/Cairo";
   api = new HeldApi();
   client = clientInAHurry();
   context.session = signedIn(api, {
@@ -45,8 +43,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   client.clear();
-  if (zone === undefined) delete process.env["TZ"];
-  else process.env["TZ"] = zone;
 });
 
 describe("dates", () => {

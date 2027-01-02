@@ -397,14 +397,7 @@ describe("an answer about one row", () => {
 });
 
 describe("a document's dates", () => {
-  const zone = process.env["TZ"];
-  afterEach(() => {
-    if (zone === undefined) delete process.env["TZ"];
-    else process.env["TZ"] = zone;
-  });
-
   it("count from the start of the first day to the end of the last, where the person is", () => {
-    process.env["TZ"] = "Africa/Cairo";
     expect(dayStart("2026-11-05")).toBe("2026-11-04T22:00:00.000Z");
     expect(dayEnd("2026-11-05")).toBe("2026-11-05T21:59:59.999Z");
   });

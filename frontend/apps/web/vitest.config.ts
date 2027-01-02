@@ -1,5 +1,9 @@
 import { defineConfig } from "vitest/config";
 
+// A customer's time zone and never the machine's: GitHub's is UTC, where a day that is counted from
+// the wrong place looks right. Before the workers start - one that runs keeps the zone it has.
+process.env["TZ"] = "Africa/Cairo";
+
 export default defineConfig({
   // tsconfig keeps JSX for Next.js ("preserve"); the tests compile it with React's automatic runtime.
   oxc: { jsx: { runtime: "automatic" } },
