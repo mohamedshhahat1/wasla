@@ -36,7 +36,7 @@ def slow_child(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(extraction, "CHILD_SCRIPT", Path(__file__).with_name("slow_pdf_child.py"))
     monkeypatch.setenv("WASLA_TEST_PDF_DELAY", str(DELAY))
     monkeypatch.setattr(
-        extraction, "_child_environment", lambda: {**_env(), "WASLA_TEST_PDF_DELAY": str(DELAY)}
+        extraction, "child_environment", lambda: {**_env(), "WASLA_TEST_PDF_DELAY": str(DELAY)}
     )
     monkeypatch.setattr(extraction, "EXTRACTION_TIMEOUT_SECONDS", 30)
 

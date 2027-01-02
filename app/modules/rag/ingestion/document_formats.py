@@ -173,7 +173,7 @@ async def extract_bounded(
             f"That file is too large. The limit is {MAX_BINARY_DOCUMENT_BYTES // 1024} KB."
         )
     check_declared_format(content, source)
-    async with extraction._slots():
+    async with extraction.extraction_slot():
         process = await asyncio.create_subprocess_exec(
             sys.executable,
             str(CHILD_SCRIPT),
@@ -182,7 +182,7 @@ async def extract_bounded(
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
-            env=extraction._child_environment(),
+            env=extraction.child_environment(),
         )
         try:
             output, _ = await asyncio.wait_for(

@@ -88,7 +88,7 @@ _extraction_slots: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.
 )
 
 
-def _slots() -> asyncio.Semaphore:
+def extraction_slot() -> asyncio.Semaphore:
     """This event loop's share of `MAX_CONCURRENT_EXTRACTIONS`; every bounded parser takes one."""
     loop = asyncio.get_running_loop()
     slots = _extraction_slots.get(loop)
@@ -98,7 +98,7 @@ def _slots() -> asyncio.Semaphore:
     return slots
 
 
-def _child_environment() -> dict[str, str]:
+def child_environment() -> dict[str, str]:
     """The allow-listed environment a parsing child starts with: no secrets."""
     return {name: os.environ[name] for name in CHILD_ENVIRONMENT if name in os.environ}
 
@@ -159,7 +159,7 @@ async def extract_pdf_pages_bounded(
             f"That PDF is too large. The limit is {MAX_PDF_BYTES // 1024} KB."
         )
 
-    async with _slots():
+    async with extraction_slot():
         process = await asyncio.create_subprocess_exec(
             sys.executable,
             str(CHILD_SCRIPT),
@@ -171,7 +171,7 @@ async def extract_pdf_pages_bounded(
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
-            env=_child_environment(),
+            env=child_environment(),
         )
         try:
             output, _ = await asyncio.wait_for(
