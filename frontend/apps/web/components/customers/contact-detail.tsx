@@ -11,7 +11,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { MessageCircle } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 
 import { ApiError, unwrap } from "@wasla/api-client";
 import {
@@ -44,9 +44,10 @@ import { CONTACT_NAME_MAX } from "../../lib/customers/lead-form";
 import { leadHref, OPEN_LEAD_STATUSES } from "../../lib/customers/view";
 import { CONVERSATION, INBOX } from "../../lib/inbox/keys";
 import { fullTime } from "../../lib/inbox/time";
-import { loadMore, type PagedList } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { LeadCreateDialog } from "./lead-create-dialog";
 import {
@@ -115,7 +116,7 @@ export function ContactDetail({ id }: { id: string }) {
     retry: (count, error) => !isNotFound(error) && count < 2,
     refetchOnWindowFocus: true,
   });
-  const found = contact.isSuccess;
+  const found = contact.data !== undefined;
 
   const history = useInfiniteQuery({
     queryKey: consentEventsKey(scope, id),
@@ -226,7 +227,7 @@ export function ContactDetail({ id }: { id: string }) {
     },
   });
 
-  if (contact.isError) {
+  if (readFailed(contact)) {
     const error = contact.error;
     if (isNotFound(error)) {
       return (
@@ -274,16 +275,8 @@ export function ContactDetail({ id }: { id: string }) {
   const hasOpenLead = leadRows.some((lead) =>
     (OPEN_LEAD_STATUSES as readonly string[]).includes(lead.status),
   );
-  const more = (query: PagedList & { hasNextPage: boolean; isFetchingNextPage: boolean }) =>
-    query.hasNextPage ? (
-      <Button
-        variant="secondary"
-        busy={query.isFetchingNextPage}
-        onClick={() => void loadMore(query)}
-      >
-        {t("loadMore")}
-      </Button>
-    ) : null;
+  const more = (query: ComponentProps<typeof LoadMore>["list"]) =>
+    query.hasNextPage ? <LoadMore list={query}>{t("loadMore")}</LoadMore> : null;
 
   return (
     <div className="flex flex-col gap-6" data-screen="contact" data-contact-id={data.id}>
@@ -491,7 +484,7 @@ export function ContactDetail({ id }: { id: string }) {
               <h2 id={`${headingId}-leads`} className="m-0 text-xl font-bold text-text">
                 {t("contact.leads")}
               </h2>
-              {leads.isSuccess && !hasOpenLead ? (
+              {leads.data && !hasOpenLead ? (
                 <Button variant="secondary" onClick={() => setCreating(true)} data-create-lead="">
                   {t("create.open")}
                 </Button>

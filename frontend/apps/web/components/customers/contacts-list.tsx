@@ -35,9 +35,10 @@ import {
   parseContactsView,
   SEARCH_DEBOUNCE_MS,
 } from "../../lib/customers/view";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { LeadStatusBadge, OptedOutBadge, PAGE_SIZE, rowLink, useNumber, useTimes } from "./shared";
 
@@ -114,7 +115,7 @@ export function ContactsList() {
   ];
 
   let body: React.ReactNode;
-  if (list.isError) {
+  if (readFailed(list)) {
     const error = list.error;
     body = (
       <ErrorState
@@ -167,17 +168,7 @@ export function ContactsList() {
             t("table.lastMessage"),
           ]}
           busy={list.isFetchingNextPage}
-          footer={
-            list.hasNextPage ? (
-              <Button
-                variant="secondary"
-                busy={list.isFetchingNextPage}
-                onClick={() => void loadMore(list)}
-              >
-                {t("loadMore")}
-              </Button>
-            ) : null
-          }
+          footer={list.hasNextPage ? <LoadMore list={list}>{t("loadMore")}</LoadMore> : null}
         >
           {rows.map((contact) => {
             const name = contact.display_name;

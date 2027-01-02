@@ -12,15 +12,16 @@ import { useLocale, useTranslations } from "next-intl";
 import { ApiError, unwrap, type components } from "@wasla/api-client";
 import { ActivityRow, Button, Card, EmptyState, ErrorState } from "@wasla/ui";
 
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { changesOf, hasWords, mergePages, nextUntil } from "../../lib/team/activity";
 import { activityKey, workspaceKey } from "../../lib/team/keys";
 import { isAdminRole } from "../../lib/team/rules";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useMembers } from "../inbox/people";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
-import { busyProps, ScreenHead } from "../team/screen-head";
+import { ScreenHead } from "../team/screen-head";
 import { SettingsFrame } from "./settings-frame";
 
 type Entry = components["schemas"]["AuditEntryRead"];
@@ -86,7 +87,7 @@ export function ActivityLog() {
   };
 
   let body: React.ReactNode;
-  if (pages.isError) {
+  if (readFailed(pages)) {
     const error = pages.error;
     body = (
       <ErrorState
@@ -155,14 +156,9 @@ export function ActivityLog() {
         </ul>
         {pages.hasNextPage ? (
           <div className="mt-4">
-            <Button
-              variant="secondary"
-              {...busyProps(pages.isFetchingNextPage)}
-              onClick={() => !pages.isFetchingNextPage && void loadMore(pages)}
-              data-action="load-more"
-            >
+            <LoadMore list={pages} data-action="load-more">
               {t("activity.more")}
-            </Button>
+            </LoadMore>
           </div>
         ) : (
           <p className="m-0 mt-4 text-sm text-text-muted">{t("activity.end")}</p>

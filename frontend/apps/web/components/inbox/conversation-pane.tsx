@@ -23,6 +23,7 @@ import {
 
 import { inTurn, showSaved } from "../../lib/edits";
 import { conversationKey } from "../../lib/inbox/keys";
+import { readFailed } from "../../lib/read-failed";
 import { refreshInboxLists } from "../../lib/stream-handlers";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
@@ -167,6 +168,7 @@ export function ConversationPane({
       refreshInboxLists(queryClient, scope);
       onClosedUnread();
     },
+    onError: (error) => setNotice(errors(error instanceof ApiError ? error.code : null)),
   });
 
   const sender = useSender(conversation.data ?? ({ id } as ConversationRead));
@@ -180,7 +182,7 @@ export function ConversationPane({
       </p>
     );
   }
-  if (conversation.isError) {
+  if (readFailed(conversation)) {
     const notFound = conversation.error instanceof ApiError && conversation.error.status === 404;
     return (
       <div className="p-5">
@@ -189,11 +191,18 @@ export function ConversationPane({
           title={notFound ? t("notFound.title") : t("error.title")}
           description={notFound ? t("notFound.description") : undefined}
           action={
-            onBack ? (
-              <Button variant="secondary" onClick={onBack}>
-                {t("back")}
-              </Button>
-            ) : undefined
+            <div className="flex flex-wrap justify-center gap-3">
+              {notFound ? null : (
+                <Button variant="secondary" onClick={() => void conversation.refetch()}>
+                  {t("retry")}
+                </Button>
+              )}
+              {onBack ? (
+                <Button variant="secondary" onClick={onBack}>
+                  {t("back")}
+                </Button>
+              ) : null}
+            </div>
           }
         />
       </div>

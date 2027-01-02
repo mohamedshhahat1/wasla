@@ -80,7 +80,7 @@ import {
   parseDocumentsView,
   type DocumentsView,
 } from "../../lib/knowledge/view";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import {
   codeOf,
@@ -91,6 +91,7 @@ import {
   useTimes,
 } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { NotForRole } from "./knowledge-home";
 
@@ -607,7 +608,7 @@ function BaseScreen({ id }: { id: string }) {
         }),
       ),
     getNextPageParam: (last) => last.next_cursor ?? null,
-    enabled: base.isSuccess,
+    enabled: base.data !== undefined,
     refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const rows = query.state.data?.pages.flatMap((page) => page.items) ?? [];
@@ -679,7 +680,7 @@ function BaseScreen({ id }: { id: string }) {
     },
   });
 
-  if (base.isError) {
+  if (readFailed(base)) {
     return isNotFound(base.error) ||
       (base.error instanceof ApiError && base.error.status === 422) ? (
       <ErrorState
@@ -710,12 +711,21 @@ function BaseScreen({ id }: { id: string }) {
       </p>
     );
   }
+  // The answer that asks for the name is not a failure: the second dialog is its answer.
+  const removeProblem =
+    remove.isError && codeOf(remove.error) !== "knowledge_base_not_empty" ? (
+      <p role="alert" className="m-0 text-sm font-medium text-danger">
+        {codeOf(remove.error) === "knowledge_base_delete_incomplete"
+          ? t("delete.incomplete")
+          : errors(codeOf(remove.error))}
+      </p>
+    ) : null;
   const data = base.data;
   const open = rows.find((row) => row.id === view.doc) ?? null;
   const loadedCount = rows.length;
   const more = documents.hasNextPage;
 
-  const list = documents.isError ? (
+  const list = readFailed(documents) ? (
     <ErrorState
       headingLevel={2}
       title={errors(codeOf(documents.error))}
@@ -750,17 +760,7 @@ function BaseScreen({ id }: { id: string }) {
     <RecordList
       label={t("documents.label")}
       busy={documents.isFetchingNextPage}
-      footer={
-        more ? (
-          <Button
-            variant="secondary"
-            busy={documents.isFetchingNextPage}
-            onClick={() => void loadMore(documents)}
-          >
-            {t("loadMore")}
-          </Button>
-        ) : null
-      }
+      footer={more ? <LoadMore list={documents}>{t("loadMore")}</LoadMore> : null}
     >
       {rows.map((row) => {
         const when = times(row.created_at);
@@ -810,7 +810,11 @@ function BaseScreen({ id }: { id: string }) {
             <Button
               variant="ghost"
               busy={remove.isPending && deleting === null}
-              onClick={() => setDeleting("empty")}
+              onClick={() => {
+                // An earlier attempt's refusal says nothing about this one.
+                remove.reset();
+                setDeleting("empty");
+              }}
               data-action="delete-base"
             >
               {t("delete.action")}
@@ -943,13 +947,7 @@ function BaseScreen({ id }: { id: string }) {
           </>
         }
       >
-        {remove.isError && codeOf(remove.error) !== "knowledge_base_not_empty" ? (
-          <p role="alert" className="m-0 text-sm font-medium text-danger">
-            {codeOf(remove.error) === "knowledge_base_delete_incomplete"
-              ? t("delete.incomplete")
-              : errors(codeOf(remove.error))}
-          </p>
-        ) : null}
+        {removeProblem}
       </Dialog>
       <ConfirmDialog
         open={deleting === "full"}
@@ -971,11 +969,16 @@ function BaseScreen({ id }: { id: string }) {
         confirmLabel={t("delete.confirm")}
         cancelLabel={t("edit.cancel")}
         busy={remove.isPending}
+        problem={removeProblem}
         onConfirm={() => remove.mutate(true)}
       />
     </div>
   );
 }
+
+/** The list's row whose details are open. */
+const openedRow = () =>
+  document.querySelector<HTMLElement>('[data-document-row] button[aria-current="true"]');
 
 function DocumentDetails({
   baseId,
@@ -1004,18 +1007,33 @@ function DocumentDetails({
   const pane = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!wide) return;
+    // What is open above the page owns Escape. That is read before anything handles the key: the
+    // same press closes it. A dialog on its way out still swallows the key and closes nothing, so
+    // its `preventDefault` does not count.
+    let owned = false;
+    let fading = false;
+    const before = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const above = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]',
+        ),
+      ];
+      owned = above.some((layer) => layer.dataset["state"] !== "closed");
+      fading = above.length > 0 && !owned;
+    };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      // A dialog open above the page owns Escape.
-      if (document.querySelector('[role="dialog"]')) return;
-      const row = document.querySelector<HTMLElement>(
-        '[data-document-row] button[aria-current="true"]',
-      );
+      if (event.key !== "Escape" || owned || (event.defaultPrevented && !fading)) return;
+      const row = openedRow();
       onClose();
       if (row) setTimeout(() => row.focus(), 0);
     };
+    window.addEventListener("keydown", before, true);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", before, true);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [wide, onClose]);
   const [replacing, setReplacing] = useState<"file" | "text" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -1240,7 +1258,7 @@ function DocumentDetails({
               <p role="status" className="m-0 text-sm text-text-muted">
                 {t("loading")}
               </p>
-            ) : similar.isError ? (
+            ) : readFailed(similar) ? (
               <p className="m-0 text-sm text-text">{errors(codeOf(similar.error))}</p>
             ) : similar.data.length ? (
               <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label={t("panel.similar")}>
@@ -1294,7 +1312,14 @@ function DocumentDetails({
           title={doc?.title ?? t("panel.label")}
           variant="drawer"
           open
-          onOpenChange={(next) => !next && onClose()}
+          onOpenChange={(next) => {
+            if (next) return;
+            const row = openedRow();
+            onClose();
+            // The drawer gives the focus back to what opened it; a row that was clicked never had it
+            // in WebKit, nor one opened by its address.
+            if (row) setTimeout(() => focusIfLost(row), 0);
+          }}
           closeLabel={t("panel.close")}
           headingId="document-panel-heading"
         >

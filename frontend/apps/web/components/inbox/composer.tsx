@@ -37,6 +37,7 @@ import { checkFileToSend, SEND_TYPES } from "../../lib/inbox/media";
 import { isRetryable, type PendingSend } from "../../lib/inbox/send-queue";
 import { durationParts } from "../../lib/inbox/time";
 import { withSent, withTick } from "../../lib/inbox/transcript";
+import { readFailed } from "../../lib/read-failed";
 import { appNow } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
 import { useSession } from "../session-provider";
@@ -574,7 +575,7 @@ function TemplateDialog({
             <p role="status" className="m-0 text-sm text-text-muted">
               {t("loading")}
             </p>
-          ) : list.isError ? (
+          ) : readFailed(list) ? (
             <p className="m-0 text-sm text-text">
               {list.error instanceof ApiError ? errorsFallback : errorsFallback}
             </p>

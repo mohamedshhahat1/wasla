@@ -39,10 +39,11 @@ import { showSaved } from "../../lib/edits";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey, gapsKey, settingsKey } from "../../lib/knowledge/keys";
 import { knowledgeBaseHref } from "../../lib/knowledge/view";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, rowLink, useCounter, useIsAdmin, useNumber, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 
 type KnowledgeBase = components["schemas"]["KnowledgeBaseRead"];
@@ -263,7 +264,7 @@ function AnswerSettings() {
     onSuccess: (data) => showSaved(client, settingsKey(scope), data),
   });
   if (settings.isPending) return <Loading />;
-  if (settings.isError)
+  if (readFailed(settings))
     return <p className="m-0 text-sm text-text">{errors(codeOf(settings.error))}</p>;
   const { overrides, effective } = settings.data;
   const overridden = (key: string) => key in overrides && overrides[key] !== null;
@@ -480,7 +481,7 @@ function UnansweredQuestions() {
           />
           {gaps.isPending ? (
             <Loading />
-          ) : gaps.isError ? (
+          ) : readFailed(gaps) ? (
             <p className="m-0 text-sm text-text">{errors(codeOf(gaps.error))}</p>
           ) : gaps.data.gaps.length ? (
             <GapList
@@ -521,7 +522,7 @@ function KnowledgeScreen() {
   const rows = useMemo(() => bases.data?.pages.flatMap((page) => page.items) ?? [], [bases.data]);
 
   let body: ReactNode;
-  if (bases.isError) {
+  if (readFailed(bases)) {
     body = (
       <ErrorState
         headingLevel={2}
@@ -549,17 +550,7 @@ function KnowledgeScreen() {
         <RecordList
           label={t("listLabel")}
           busy={bases.isFetchingNextPage}
-          footer={
-            bases.hasNextPage ? (
-              <Button
-                variant="secondary"
-                busy={bases.isFetchingNextPage}
-                onClick={() => void loadMore(bases)}
-              >
-                {t("loadMore")}
-              </Button>
-            ) : null
-          }
+          footer={bases.hasNextPage ? <LoadMore list={bases}>{t("loadMore")}</LoadMore> : null}
         >
           {rows
             .map((base) =>

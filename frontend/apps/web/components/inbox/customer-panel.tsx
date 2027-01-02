@@ -16,6 +16,7 @@ import { IconButton, KeyValueList } from "@wasla/ui";
 
 import { leadKey } from "../../lib/inbox/keys";
 import { fullTime } from "../../lib/inbox/time";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { PanelContact, PanelCreateLead, PanelLead } from "../customers/panel-actions";
 import { useSession } from "../session-provider";
@@ -153,7 +154,7 @@ export function CustomerPanelBody({ conversation }: { conversation: Conversation
           <p role="status" className="m-0 text-sm text-text-muted">
             {t("loading")}
           </p>
-        ) : lead.isError ? (
+        ) : readFailed(lead) ? (
           <p className="m-0 text-sm text-text">{t("leadError")}</p>
         ) : (
           <>

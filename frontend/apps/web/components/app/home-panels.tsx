@@ -52,6 +52,7 @@ import { leadHref, leadsHref, OPEN_LEAD_STATUSES } from "../../lib/customers/vie
 import { allowanceExhausted } from "../../lib/gates";
 import { dayOf } from "../../lib/inbox/time";
 import { agentHref } from "../../lib/knowledge/view";
+import { nothingToShow } from "../../lib/read-failed";
 import { hasWords } from "../../lib/team/activity";
 import { activityKey } from "../../lib/team/keys";
 import { appNow } from "../../lib/test-hooks";
@@ -169,7 +170,7 @@ export function LeadBoard() {
         ),
     })),
   });
-  const failed = stages.find((stage) => stage.isError);
+  const failed = stages.find(nothingToShow);
   const query = {
     isPending: stages.some((stage) => stage.isPending),
     isError: Boolean(failed),

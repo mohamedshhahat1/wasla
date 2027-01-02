@@ -17,8 +17,9 @@ import { BarSeries, Button, Card, linkClasses, UsageMeter } from "@wasla/ui";
 
 import { limitAmount } from "../../lib/billing/limits";
 import { isZero } from "../../lib/billing/money";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { busyProps } from "../team/screen-head";
 import {
@@ -93,7 +94,7 @@ function UsageScreen() {
   };
 
   let body: React.ReactNode;
-  if (entitlements.isError) {
+  if (readFailed(entitlements)) {
     body = <LoadFailed error={entitlements.error} retry={() => void entitlements.refetch()} />;
   } else if (entitlements.isPending) {
     body = <Loading />;
@@ -125,7 +126,7 @@ function UsageScreen() {
           </div>
         </Card>
         <Card as="section" aria-label={t("usage.daily")}>
-          {daily.isError ? (
+          {readFailed(daily) ? (
             <LoadFailed error={daily.error} retry={() => void daily.refetch()} />
           ) : daily.isPending ? (
             <Loading />
@@ -187,7 +188,7 @@ function CapacityScreen() {
   const busy = payment.start.isPending || payment.start.isSuccess;
 
   let capacityBody: React.ReactNode;
-  if (capacity.isError) {
+  if (readFailed(capacity)) {
     capacityBody = <LoadFailed error={capacity.error} retry={() => void capacity.refetch()} />;
   } else if (capacity.isPending) {
     capacityBody = <Loading />;
@@ -235,7 +236,7 @@ function CapacityScreen() {
         <h2 id="billing-topups" className="m-0 mb-3 text-lg font-bold text-text">
           {t("topups.title")}
         </h2>
-        {topups.isError ? (
+        {readFailed(topups) ? (
           <LoadFailed error={topups.error} retry={() => void topups.refetch()} />
         ) : topups.isPending ? (
           <Loading />
@@ -282,7 +283,7 @@ function CapacityScreen() {
           <h2 id="billing-purchases" className="m-0 mb-3 text-lg font-bold text-text">
             {t("purchases.title")}
           </h2>
-          {purchases.isError ? (
+          {readFailed(purchases) ? (
             <LoadFailed error={purchases.error} retry={() => void purchases.refetch()} />
           ) : purchases.isPending ? (
             <Loading />
@@ -309,15 +310,11 @@ function CapacityScreen() {
                   ))}
               </ul>
               {purchases.hasNextPage ? (
-                <Button
-                  variant="secondary"
-                  className="mt-3"
-                  {...busyProps(purchases.isFetchingNextPage)}
-                  onClick={() => !purchases.isFetchingNextPage && void loadMore(purchases)}
-                  data-action="more-purchases"
-                >
-                  {t("purchases.more")}
-                </Button>
+                <div className="mt-3">
+                  <LoadMore list={purchases} data-action="more-purchases">
+                    {t("purchases.more")}
+                  </LoadMore>
+                </div>
               ) : null}
             </>
           ) : (

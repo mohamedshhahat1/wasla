@@ -32,6 +32,7 @@ import {
 import { answers } from "../../lib/ai/agent-status";
 import { agentOptionsKey, agentsKey } from "../../lib/ai/keys";
 import { agentHref } from "../../lib/knowledge/view";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { rowLink, useCounter, useIsAdmin, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -227,7 +228,7 @@ export function AgentsList() {
     ) : null;
 
   let body: React.ReactNode;
-  if (agents.isError) {
+  if (readFailed(agents)) {
     const error = agents.error;
     body = (
       <ErrorState

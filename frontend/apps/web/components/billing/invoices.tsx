@@ -25,6 +25,7 @@ import {
 } from "@wasla/ui";
 
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -76,7 +77,7 @@ function InvoicesScreen() {
   const busy = payment.start.isPending || payment.start.isSuccess;
 
   let body: React.ReactNode;
-  if (invoices.isError) {
+  if (readFailed(invoices)) {
     body = <LoadFailed error={invoices.error} retry={() => void invoices.refetch()} />;
   } else if (invoices.isPending) {
     body = <Loading />;
@@ -181,11 +182,11 @@ function InvoiceScreen({ id }: { id: string }) {
           params: { path: { invoice_id: id } },
         }),
       ),
-    enabled: invoice.isSuccess,
+    enabled: invoice.data !== undefined,
   });
   const busy = payment.start.isPending || payment.start.isSuccess;
 
-  if (invoice.isError) {
+  if (readFailed(invoice)) {
     const missing = invoice.error instanceof ApiError && invoice.error.status === 404;
     return (
       <BillingFrame current="invoices">
@@ -297,7 +298,7 @@ function InvoiceScreen({ id }: { id: string }) {
           </h2>
           {payments.isPending ? (
             <Loading />
-          ) : payments.isError ? (
+          ) : readFailed(payments) ? (
             <LoadFailed error={payments.error} retry={() => void payments.refetch()} />
           ) : payments.data.length ? (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">

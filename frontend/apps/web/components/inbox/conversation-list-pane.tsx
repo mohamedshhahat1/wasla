@@ -50,8 +50,10 @@ import {
   viewKey,
   type InboxView,
 } from "../../lib/inbox/view";
+import { readFailed } from "../../lib/read-failed";
 import { appNow } from "../../lib/test-hooks";
 import { useWorkspace } from "../app/workspace-context";
+import { MoreFailed } from "../load-more";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
 import { useInboxCounts } from "./inbox-counts";
@@ -84,10 +86,13 @@ export function ConversationListPane({
   view,
   openId,
   onMarkUnread,
+  problem = null,
 }: {
   view: InboxView;
   openId: string | null;
   onMarkUnread: (id: string) => void;
+  /** A row action that was refused. */
+  problem?: string | null;
 }) {
   const t = useTranslations("app.inbox");
   const errors = useCodeText();
@@ -203,7 +208,10 @@ export function ConversationListPane({
         if (
           entries.some((entry) => entry.isIntersecting) &&
           list.hasNextPage &&
-          !list.isFetchingNextPage
+          !list.isFetchingNextPage &&
+          // A page that did not come is asked for again by the button, not by being in view: that
+          // would ask for it over and over.
+          !list.isFetchNextPageError
         ) {
           void list.fetchNextPage(NEXT_PAGE_KEEPS_REFETCH);
         }
@@ -243,7 +251,7 @@ export function ConversationListPane({
             : t("empty.open");
 
   let state: React.ReactNode = null;
-  if (list.isError) {
+  if (readFailed(list)) {
     const error = list.error;
     state = (
       <ErrorState
@@ -406,6 +414,15 @@ export function ConversationListPane({
         />
       </div>
 
+      {problem ? (
+        <p
+          role="alert"
+          className="m-0 border-b border-border px-5 py-3 text-sm font-medium text-danger"
+          data-list-problem=""
+        >
+          {problem}
+        </p>
+      ) : null}
       <div ref={listRef} className="wasla-scroll min-h-0 flex-1 overflow-y-auto p-2" tabIndex={-1}>
         <ConversationList
           label={t("listLabel")}
@@ -521,6 +538,7 @@ export function ConversationListPane({
             );
           })}
         </ConversationList>
+        <MoreFailed list={list} />
         {list.data ? (
           <p className="sr-only" role="status">
             {t("loadedCount", { count: shown.length, shown: number(shown.length) })}

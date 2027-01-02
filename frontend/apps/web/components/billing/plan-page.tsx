@@ -26,6 +26,7 @@ import {
   type PlanAction,
 } from "../../lib/billing/plans";
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -96,7 +97,7 @@ function PlanScreen() {
   });
 
   let body: React.ReactNode;
-  if (subscription.isError || plans.isError) {
+  if (readFailed(subscription) || readFailed(plans)) {
     body = (
       <LoadFailed
         error={subscription.error ?? plans.error}

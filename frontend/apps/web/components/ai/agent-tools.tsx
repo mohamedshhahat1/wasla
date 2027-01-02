@@ -9,19 +9,21 @@
  */
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ApiError, unwrap, type components } from "@wasla/api-client";
 import { Button, KnowledgeScopePicker, ToolSwitchRow } from "@wasla/ui";
 
 import { knowledgeScopeConfig } from "../../lib/ai/agent-form";
-import { agentsKey, agentToolsKey, availableToolsKey } from "../../lib/ai/keys";
+import { agentKey, agentsKey, agentToolsKey, availableToolsKey } from "../../lib/ai/keys";
+import { useDraft } from "../../lib/draft";
 import { inTurn } from "../../lib/edits";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey } from "../../lib/knowledge/keys";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 
 type ToolGrant = components["schemas"]["ToolGrantRead"];
@@ -76,17 +78,11 @@ function ScopeEditor({
   const client = useQueryClient();
   const { session } = useSession();
   const { scope } = useWorkspace();
-  const saved = scopeOf(grant);
+  const saved = useMemo(() => scopeOf(grant), [grant]);
   // A member reads names only when the scope names bases (AJ-08: no request it does not need).
   const bases = useBases(admin || saved.choice === "chosen");
-  const [choice, setChoice] = useState(saved.choice);
-  const [chosen, setChosen] = useState(saved.chosen);
-  useEffect(() => {
-    setChoice(saved.choice);
-    setChosen(saved.chosen);
-    // The saved scope changes only when the grant is read again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `saved` is derived from `grant`
-  }, [grant]);
+  const draft = useDraft(saved);
+  const { choice, chosen } = draft.values;
   const rows = useMemo(() => bases.data?.pages.flatMap((page) => page.items) ?? [], [bases.data]);
   const save = useMutation({
     scope: inTurn(agentToolsKey(scope, agentId)),
@@ -100,6 +96,7 @@ function ScopeEditor({
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: agentToolsKey(scope, agentId) }),
+        client.invalidateQueries({ queryKey: agentKey(scope, agentId) }),
         client.invalidateQueries({ queryKey: basesKey(scope) }),
         client.invalidateQueries({ queryKey: agentsKey(scope) }),
       ]),
@@ -139,21 +136,17 @@ function ScopeEditor({
               ? errors(code)
               : undefined
       }
-      onChoiceChange={setChoice}
-      onChosenChange={setChosen}
+      onChoiceChange={(next) => draft.change({ choice: next })}
+      onChosenChange={(next) => draft.change({ chosen: next })}
       footer={
         <div className="flex flex-wrap items-center gap-3">
           {choice === "chosen" && !rows.length && bases.isSuccess ? (
             <p className="m-0 text-sm text-text-muted">{t("scope.noBases")}</p>
           ) : null}
           {bases.hasNextPage ? (
-            <Button
-              variant="ghost"
-              busy={bases.isFetchingNextPage}
-              onClick={() => void loadMore(bases)}
-            >
+            <LoadMore list={bases} variant="ghost">
               {t("scope.more")}
-            </Button>
+            </LoadMore>
           ) : null}
           <Button
             variant="secondary"
@@ -223,6 +216,8 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
     onError: (error, { name }) =>
       setFailed({ name, code: error instanceof ApiError ? error.code : null }),
     onSettled: async (_answer, _error, { name }) => {
+      // The agent itself says whether its knowledge can be reached, and that hangs on this switch.
+      void client.invalidateQueries({ queryKey: agentKey(scope, agentId) });
       void client.invalidateQueries({ queryKey: agentsKey(scope) });
       await client.invalidateQueries({ queryKey: agentToolsKey(scope, agentId) });
       // Until then the switch shows its old state, and a press would send the same change again.
@@ -237,7 +232,7 @@ export function AgentTools({ agentId, admin }: { agentId: string; admin: boolean
       </p>
     );
   }
-  if (available.isError || grants.isError) {
+  if (readFailed(available) || readFailed(grants)) {
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="m-0 text-sm text-text">{t("loadError")}</p>

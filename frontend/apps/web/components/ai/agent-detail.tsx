@@ -61,8 +61,10 @@ import {
   type AgentAction,
 } from "../../lib/ai/agent-status";
 import { agentKey, agentsKey } from "../../lib/ai/keys";
+import { useDraft } from "../../lib/draft";
 import { inTurn, showSaved } from "../../lib/edits";
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { codeOf, isNotFound, useCounter, useIsAdmin, useNumber } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -224,19 +226,12 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
   const client = useQueryClient();
   const { session } = useSession();
   const { scope } = useWorkspace();
-  const [values, setValues] = useState<AgentFormValues>(() => formOf(agent));
+  const stored = useMemo(() => formOf(agent), [agent]);
+  const draft = useDraft(stored);
+  const values = draft.values;
   const [tried, setTried] = useState(false);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const base = useRef(agent);
-  // A re-read after a save resets the form to what the API now holds.
-  useEffect(() => {
-    if (agent.updated_at !== base.current.updated_at) {
-      base.current = agent;
-      setValues(formOf(agent));
-      setTried(false);
-    }
-  }, [agent]);
 
   const dirty = isDirty(agent, values);
   const problems = agentProblems(values, agent, options);
@@ -244,20 +239,22 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
   useUnsavedGuard(dirty, ask);
   const set = (field: AgentField) => (value: string) => {
     setSaved(false);
-    setValues((current) => ({ ...current, [field]: value }));
+    draft.change({ [field]: value });
   };
 
   const save = useMutation({
     scope: inTurn(agentKey(scope, agent.id)),
-    mutationFn: (body: ReturnType<typeof agentPatch>) =>
+    mutationFn: ({ body }: { body: ReturnType<typeof agentPatch>; sent: AgentFormValues }) =>
       unwrap(
         session.api.PATCH("/api/v1/agents/{agent_id}", {
           params: { path: { agent_id: agent.id } },
           body,
         }),
       ),
-    onSuccess: async (updated) => {
+    onSuccess: async (updated, { sent }) => {
+      draft.saved(sent, formOf(updated));
       showSaved(client, agentKey(scope, agent.id), updated);
+      setTried(false);
       setSaved(true);
       await client.invalidateQueries({ queryKey: agentsKey(scope) });
     },
@@ -291,10 +288,10 @@ function AgentForm({ agent, options }: { agent: AgentRead; options: AgentOptions
     setTried(true);
     if (Object.keys(problems).length || save.isPending) return;
     const patch = agentPatch(agent, values);
-    if (Object.keys(patch).length) save.mutate(patch);
+    if (Object.keys(patch).length) save.mutate({ body: patch, sent: values });
   };
   const discard = () => {
-    setValues(formOf(agent));
+    draft.discard();
     setTried(false);
     save.reset();
   };
@@ -685,7 +682,7 @@ export function AgentDetail({ id }: { id: string }) {
     if (loaded) focusIfLost(document.getElementById("agent-title"));
   }, [loaded]);
 
-  if (agent.isError || options.isError) {
+  if (readFailed(agent) || readFailed(options)) {
     const error = agent.error ?? options.error;
     if (isNotFound(error) || (error instanceof ApiError && error.status === 422)) {
       return (

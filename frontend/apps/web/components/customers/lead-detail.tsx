@@ -11,7 +11,14 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Bot, Cog, User } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import {
+  type ComponentProps,
+  useId,
+  useMemo,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { ApiError, unwrap } from "@wasla/api-client";
 import {
@@ -55,12 +62,14 @@ import {
   type LeadPatch,
 } from "../../lib/customers/lead-form";
 import { contactHref } from "../../lib/customers/view";
+import { useDraft } from "../../lib/draft";
 import { inTurn, showSaved } from "../../lib/edits";
 import { leadKey } from "../../lib/inbox/keys";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
-import { loadMore, type PagedList } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { useProblemText } from "./lead-create-dialog";
 import { LeadStatusControl } from "./lead-status";
@@ -110,24 +119,24 @@ function FieldSection({
   const { scope } = useWorkspace();
   const headingId = useId();
   const initial = useMemo(() => formOf(lead), [lead]);
-  const [values, setValues] = useState<LeadFormValues>(initial);
+  const draft = useDraft(initial);
+  const values = draft.values;
   const [shown, setShown] = useState(false);
-  // What is stored replaces the form whenever the lead is read again.
-  useEffect(() => setValues(initial), [initial]);
 
   const problems = leadProblems(values, fields);
   const patch = leadPatch(initial, values, fields);
   const save = useMutation({
     scope: inTurn(leadKey(scope, lead.id)),
-    mutationFn: (body: LeadPatch) =>
+    mutationFn: ({ body }: { body: LeadPatch; sent: LeadFormValues }) =>
       unwrap(
         session.api.PATCH("/api/v1/leads/{lead_id}", {
           params: { path: { lead_id: lead.id } },
           body,
         }),
       ),
-    onSuccess: (fresh) => {
+    onSuccess: (fresh, { sent }) => {
       setShown(false);
+      draft.saved(sent, formOf(fresh));
       onSaved(fresh);
     },
   });
@@ -135,7 +144,7 @@ function FieldSection({
     event.preventDefault();
     setShown(true);
     if (!patch || Object.keys(problems).length || save.isPending) return;
-    save.mutate(patch);
+    save.mutate({ body: patch, sent: values });
   };
 
   return (
@@ -146,8 +155,8 @@ function FieldSection({
         </h2>
         {children({
           values,
-          set: (field) => (value) => setValues((current) => ({ ...current, [field]: value })),
-          setTags: (tags) => setValues((current) => ({ ...current, tags })),
+          set: (field) => (value) => draft.change({ [field]: value }),
+          setTags: (tags) => draft.change({ tags }),
           problem: (field, max) => (shown ? problemText(problems[field], max) : undefined),
           confirmed: (field) =>
             lead.human_verified_fields.includes(field) ? (
@@ -168,7 +177,7 @@ function FieldSection({
               variant="secondary"
               disabled={save.isPending}
               onClick={() => {
-                setValues(initial);
+                draft.discard();
                 setShown(false);
                 save.reset();
               }}
@@ -297,7 +306,7 @@ export function LeadDetail({ id }: { id: string }) {
     retry: (count, error) => !isNotFound(error) && count < 2,
     refetchOnWindowFocus: true,
   });
-  const found = lead.isSuccess;
+  const found = lead.data !== undefined;
   const notes = useInfiniteQuery({
     queryKey: leadNotesKey(scope, id),
     initialPageParam: null as string | null,
@@ -389,7 +398,7 @@ export function LeadDetail({ id }: { id: string }) {
     },
   });
 
-  if (lead.isError) {
+  if (readFailed(lead)) {
     const error = lead.error;
     if (isNotFound(error)) {
       return (
@@ -440,16 +449,8 @@ export function LeadDetail({ id }: { id: string }) {
   const noteRows = notes.data?.pages.flatMap((page) => page.items) ?? [];
   const activityRows = activity.data?.pages.flatMap((page) => page.items) ?? [];
   const custom = Object.entries((data.custom_fields ?? {}) as Record<string, unknown>);
-  const more = (query: PagedList & { hasNextPage: boolean; isFetchingNextPage: boolean }) =>
-    query.hasNextPage ? (
-      <Button
-        variant="secondary"
-        busy={query.isFetchingNextPage}
-        onClick={() => void loadMore(query)}
-      >
-        {t("loadMore")}
-      </Button>
-    ) : null;
+  const more = (query: ComponentProps<typeof LoadMore>["list"]) =>
+    query.hasNextPage ? <LoadMore list={query}>{t("loadMore")}</LoadMore> : null;
   const noteSendable = note.trim().length > 0 && !hasNul(note);
 
   return (

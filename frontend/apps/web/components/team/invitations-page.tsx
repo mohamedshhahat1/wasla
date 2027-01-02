@@ -26,6 +26,7 @@ import {
 } from "@wasla/ui";
 
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { invitationsKey } from "../../lib/team/keys";
 import {
   invitableRoles,
@@ -223,7 +224,7 @@ export function InvitationsPage() {
 
   const open = (invitations.data ?? []).filter((item) => item.status === "pending");
   let list: React.ReactNode;
-  if (invitations.isError) {
+  if (readFailed(invitations)) {
     const error = invitations.error;
     list = (
       <ErrorState

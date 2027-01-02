@@ -18,12 +18,13 @@ import {
   type Read,
 } from "../../lib/checklist";
 import { READY_DOCUMENT } from "../../lib/knowledge/keys";
+import { nothingToShow } from "../../lib/read-failed";
 import { useAgents } from "../ai/agents-list";
 import { useSession } from "../session-provider";
 import { useWorkspace } from "./workspace-context";
 
-function readOf<T>(query: { data: T | undefined; isError: boolean }): Read<T> {
-  if (query.isError) return "error";
+function readOf<T>(query: { data: T | undefined; isError: boolean; error: unknown }): Read<T> {
+  if (nothingToShow(query)) return "error";
   return query.data ?? null;
 }
 

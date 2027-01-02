@@ -13,7 +13,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { unwrap } from "@wasla/api-client";
+import { ApiError, unwrap } from "@wasla/api-client";
 import { Icon, SidePanel, StatPill } from "@wasla/ui";
 
 import { layoutFor, panelStartsOpen } from "../../lib/inbox/layout";
@@ -27,6 +27,7 @@ import { useSession } from "../session-provider";
 import { ConversationListPane } from "./conversation-list-pane";
 import { ConversationPane, useConversation } from "./conversation-pane";
 import { CustomerPanelBody } from "./customer-panel";
+import { useCodeText } from "./error-text";
 import { useInboxCounts, useInboxWaiting } from "./inbox-counts";
 import { InboxRuntimeProvider } from "./inbox-runtime";
 
@@ -154,6 +155,7 @@ function Screen() {
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null);
   const showPanel = panelOpen ?? panelStartsOpen(width);
   const [drawer, setDrawer] = useState(false);
+  const errors = useCodeText();
   const stepHeading = useRef<HTMLHeadingElement | null>(null);
 
   // Each phone step moves focus to its heading (LY-01).
@@ -167,19 +169,31 @@ function Screen() {
     target?.focus();
   }, [layout, openId, panelStep]);
 
+  const [unreadError, setUnreadError] = useState<string | null>(null);
   const markUnread = async (id: string) => {
-    await unwrap(
-      session.api.POST("/api/v1/conversations/{conversation_id}/unread", {
-        params: { path: { conversation_id: id } },
-      }),
-    );
+    setUnreadError(null);
+    try {
+      await unwrap(
+        session.api.POST("/api/v1/conversations/{conversation_id}/unread", {
+          params: { path: { conversation_id: id } },
+        }),
+      );
+    } catch (error) {
+      setUnreadError(errors(error instanceof ApiError ? error.code : null));
+      return;
+    }
     refreshInboxLists(queryClient, scope);
     if (id === openId) router.push(inboxHref(view));
   };
 
   const back = () => router.push(inboxHref(view));
   const list = (
-    <ConversationListPane view={view} openId={openId} onMarkUnread={(id) => void markUnread(id)} />
+    <ConversationListPane
+      view={view}
+      openId={openId}
+      onMarkUnread={(id) => void markUnread(id)}
+      problem={unreadError}
+    />
   );
   const pane = openId ? (
     <ConversationPane

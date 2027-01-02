@@ -27,6 +27,7 @@ import {
 } from "@wasla/ui";
 
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { membersFamily, teamMembersKey } from "../../lib/team/keys";
 import {
   activeOwners,
@@ -255,7 +256,7 @@ export function MembersPage() {
   };
 
   let body: React.ReactNode;
-  if (members.isError) {
+  if (readFailed(members)) {
     const error = members.error;
     body = (
       <ErrorState

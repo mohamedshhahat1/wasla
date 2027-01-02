@@ -15,6 +15,7 @@ import {
   ConfirmDialog,
   Dialog,
   EmptyState,
+  ErrorState,
   FormField,
   Icon,
   IconButton,
@@ -27,6 +28,7 @@ import {
 } from "@wasla/ui";
 
 import { canManageChannels, lastFourDigits } from "../../../lib/channels";
+import { readFailed } from "../../../lib/read-failed";
 import { FormAlert } from "../../auth/form-alert";
 import { useSession } from "../../session-provider";
 import { useWorkspace } from "../workspace-context";
@@ -184,6 +186,22 @@ export function ConnectionDetail({ id }: { id: string }) {
       </p>
     );
   }
+  if (readFailed(accounts)) {
+    return (
+      <div className="flex flex-col gap-6">
+        {back}
+        <ErrorState
+          headingLevel={1}
+          title={t("channels.loadError")}
+          action={
+            <Button variant="secondary" onClick={() => void accounts.refetch()}>
+              {t("home.retry")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
   if (!account) {
     // Another workspace's id, a released one and a random one look the same (no hint, CN-06).
     return (
@@ -318,7 +336,7 @@ export function ConnectionDetail({ id }: { id: string }) {
             <p role="status" className="m-0 text-sm text-text-muted">
               {t("home.loading")}
             </p>
-          ) : limit.isError ? (
+          ) : readFailed(limit) ? (
             <p className="m-0 text-sm text-text">{t("detail.limitError")}</p>
           ) : !limit.data.known ? (
             <p className="m-0 text-md text-text" data-testid="limit-unknown">

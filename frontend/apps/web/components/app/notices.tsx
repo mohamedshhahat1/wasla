@@ -9,6 +9,7 @@ import { dirOf, isLocale } from "@wasla/i18n";
 import { buttonClasses, IconButton, Popover } from "@wasla/ui";
 
 import { inboxHref, DEFAULT_VIEW } from "../../lib/inbox/view";
+import { nothingToShow } from "../../lib/read-failed";
 import { useWaiting } from "./waiting";
 import { WaitingList } from "./waiting-list";
 
@@ -54,11 +55,11 @@ export function Notices({ unread }: { unread: number }) {
             {t("openInbox")}
           </NextLink>
         </div>
-        {waiting.isPending || waiting.isError || rows.length === 0 ? (
+        {waiting.isPending || nothingToShow(waiting) || rows.length === 0 ? (
           <p role="status" className="m-0 px-3 pb-5 text-md text-text-muted">
             {waiting.isPending
               ? t("loading")
-              : waiting.isError
+              : nothingToShow(waiting)
                 ? t("loadError")
                 : t("nothingWaiting")}
           </p>

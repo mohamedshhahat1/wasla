@@ -13,7 +13,9 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ApiError, unwrap, type components } from "@wasla/api-client";
 import { Button, Card, Combobox, ErrorState, FormField, Input, Textarea, cn } from "@wasla/ui";
 
+import { useDraft } from "../../lib/draft";
 import { showSaved } from "../../lib/edits";
+import { readFailed } from "../../lib/read-failed";
 import { workspaceKey } from "../../lib/team/keys";
 import { isAdminRole, workspacePatch, type WorkspaceDraft } from "../../lib/team/rules";
 import { useWorkspace } from "../app/workspace-context";
@@ -88,18 +90,18 @@ export function WorkspaceSettings() {
     () => (workspace.data ? draftOf(workspace.data) : null),
     [workspace.data],
   );
-  const [draft, setDraft] = useState<WorkspaceDraft | null>(null);
+  const form = useDraft<WorkspaceDraft | null>(initial);
+  const draft = form.values;
   const [saved, setSaved] = useState(false);
-  useEffect(() => {
-    if (initial) setDraft(initial);
-  }, [initial]);
 
   const patch = initial && draft ? workspacePatch(initial, draft, { owner }) : {};
   const dirty = Object.keys(patch).length > 0;
 
   const save = useMutation({
-    mutationFn: () => unwrap(session.api.PATCH("/api/v1/workspace", { body: patch })),
-    onSuccess: async (next) => {
+    mutationFn: ({ body }: { body: typeof patch; sent: WorkspaceDraft }) =>
+      unwrap(session.api.PATCH("/api/v1/workspace", { body })),
+    onSuccess: async (next, { body: patch, sent }) => {
+      form.saved(sent, draftOf(next));
       showSaved(client, workspaceKey(scope), next);
       setSaved(true);
       // The name and address live in the profile's workspace list too (the switcher, the menu).
@@ -123,17 +125,17 @@ export function WorkspaceSettings() {
 
   const set = (field: keyof WorkspaceDraft) => (value: string) => {
     setSaved(false);
-    setDraft((current) => (current ? { ...current, [field]: value } : current));
+    form.change({ [field]: value });
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!dirty || save.isPending) return;
-    save.mutate();
+    if (!draft || !dirty || save.isPending) return;
+    save.mutate({ body: patch, sent: draft });
   };
 
   let body: React.ReactNode;
-  if (workspace.isError) {
+  if (readFailed(workspace)) {
     const error = workspace.error;
     body = (
       <ErrorState
@@ -312,7 +314,7 @@ export function WorkspaceSettings() {
             <Button
               variant="secondary"
               onClick={() => {
-                setDraft(initial);
+                form.discard();
                 save.reset();
               }}
               data-action="discard-workspace"

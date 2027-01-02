@@ -6,13 +6,21 @@ import type { ReactNode } from "react";
 import { ApiError } from "@wasla/api-client";
 import { Button } from "@wasla/ui";
 
+import { nothingToShow } from "../../lib/read-failed";
+
 /** A card's own loading, error and content; one card failing never blanks the page (HM-01). */
 export function CardBody({
   query,
   children,
   framed = false,
 }: {
-  query: { isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown };
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    error: unknown;
+    data?: unknown;
+    refetch: () => unknown;
+  };
   children: () => ReactNode;
   /** A card of its own (the stat cards): loading and errors keep the card's frame. */
   framed?: boolean;
@@ -33,7 +41,7 @@ export function CardBody({
       </p>,
     );
   }
-  if (query.isError) {
+  if (nothingToShow(query)) {
     const requestId = query.error instanceof ApiError ? query.error.requestId : null;
     return frame(
       <div className="flex flex-col items-start gap-2" data-card-error="">

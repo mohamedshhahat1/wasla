@@ -45,6 +45,16 @@ export function pollInterval(pollAfterSeconds: number | null | undefined): numbe
   return seconds * 1000;
 }
 
+/** How long after its `tries`-th failure a catch-up is asked again: 2 s, doubling, at most 30 s. */
+export function catchUpWait(tries: number): number {
+  return Math.min(30_000, 2_000 * 2 ** (tries - 1));
+}
+
+/** Whether a failure may pass by itself: no answer, a server's fault, or "too many for now". */
+export function mayPass(status: number | null): boolean {
+  return status === null || status < 400 || status >= 500 || status === 408 || status === 429;
+}
+
 /**
  * Tracks the stream so the inbox knows when an open may have left a gap (RT-03). A stream that
  * opens again after a drop is one: the server replays from lastEventId when it can and sends

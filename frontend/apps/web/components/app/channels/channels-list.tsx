@@ -27,6 +27,7 @@ import {
   connectDecision,
   type ConnectRefusal,
 } from "../../../lib/channels";
+import { readFailed } from "../../../lib/read-failed";
 import { useWorkspace } from "../workspace-context";
 import { useChannelReads, useEmbeddedSignupConfig } from "./queries";
 import { SelectionDialog } from "./selection-dialog";
@@ -270,7 +271,7 @@ export function ChannelsList() {
         </Card>
       ) : null}
 
-      {connections.isError ? (
+      {readFailed(connections) ? (
         <ErrorState title={t("channels.loadError")} />
       ) : connections.data && connections.data.length === 0 ? (
         <EmptyState

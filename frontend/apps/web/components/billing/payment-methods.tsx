@@ -15,6 +15,7 @@ import { Badge, Button, Card, Dialog } from "@wasla/ui";
 
 import { maskedDigits } from "../../lib/billing/payment-return";
 import { focusIfLost } from "../../lib/focus";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -77,7 +78,7 @@ function MethodsScreen() {
   };
 
   let body: React.ReactNode;
-  if (methods.isError) {
+  if (readFailed(methods)) {
     body = <LoadFailed error={methods.error} retry={() => void methods.refetch()} />;
   } else if (methods.isPending) {
     body = <Loading />;

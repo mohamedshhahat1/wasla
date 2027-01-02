@@ -39,6 +39,7 @@ import { openConfirmed, splitLinks } from "../../lib/inbox/text";
 import { clockTime, dayLabel, fullTime, threadItems } from "../../lib/inbox/time";
 import { loadMore } from "../../lib/load-more";
 import { useWorkspace } from "../app/workspace-context";
+import { MoreFailed } from "../load-more";
 import { useSession } from "../session-provider";
 import { useCodeText } from "./error-text";
 import { useInboxRuntime } from "./inbox-runtime";
@@ -300,7 +301,8 @@ export function Thread({
         tabIndex={-1}
       >
         {history.hasNextPage ? (
-          <div className="flex justify-center py-2">
+          <div className="flex flex-col items-center gap-2 py-2">
+            <MoreFailed list={history} />
             <Button
               variant="ghost"
               onClick={loadEarlier}

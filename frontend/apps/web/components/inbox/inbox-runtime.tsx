@@ -17,11 +17,18 @@ import {
   type ReactNode,
 } from "react";
 
-import { unwrap, type components } from "@wasla/api-client";
+import { ApiError, unwrap, type components } from "@wasla/api-client";
 
 import { applyChange } from "../../lib/apply-change";
 import { messagesKey, unreadSummaryKey } from "../../lib/inbox/keys";
-import { downSince, pollInterval, shouldPoll, StreamWatch } from "../../lib/inbox/live";
+import {
+  catchUpWait,
+  downSince,
+  mayPass,
+  pollInterval,
+  shouldPoll,
+  StreamWatch,
+} from "../../lib/inbox/live";
 import { countingUrls, Gate, MediaRegistry, type CountingUrls } from "../../lib/inbox/media";
 import { SendQueue } from "../../lib/inbox/send-queue";
 import { CATCH_UP_PAGE, newestRead, withAfter, withTick } from "../../lib/inbox/transcript";
@@ -123,13 +130,39 @@ export function InboxRuntimeProvider({ children }: { children: ReactNode }) {
     [queryClient, scope, session, runtime.queue],
   );
 
+  // A catch-up that did not get through is asked again, later each time, while its conversation is on
+  // the screen: the message it was sent for is already announced, and nothing else would bring it.
+  const again = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catchUpSurely = useMemo(() => {
+    const run = (conversationId: string, tries: number): void => {
+      if (again.current) clearTimeout(again.current);
+      again.current = null;
+      catchUp(conversationId).catch((error: unknown) => {
+        // Refused, not lost: asking again would be refused again.
+        if (!mayPass(error instanceof ApiError ? error.status : null)) return;
+        if (openRef.current !== conversationId || again.current) return;
+        again.current = setTimeout(() => {
+          again.current = null;
+          if (openRef.current === conversationId) run(conversationId, tries + 1);
+        }, catchUpWait(tries));
+      });
+    };
+    return (conversationId: string) => run(conversationId, 1);
+  }, [catchUp]);
+  useEffect(
+    () => () => {
+      if (again.current) clearTimeout(again.current);
+    },
+    [],
+  );
+
   // RT-03: refetch from the top - the lists' first pages, the open conversation, its newest page.
   const gap = useMemo(
     () => () => refreshAfterGap(queryClient, scope, openRef.current),
     [queryClient, scope],
   );
 
-  useEffect(() => registerInboxHooks({ catchUp: (id) => void catchUp(id), gap }), [catchUp, gap]);
+  useEffect(() => registerInboxHooks({ catchUp: catchUpSurely, gap }), [catchUpSurely, gap]);
 
   // A reconnect, or the first open after the inbox saw the stream closed, is a possible gap
   // (RT-03, FEF-37).

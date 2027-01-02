@@ -47,9 +47,10 @@ import {
   SEARCH_DEBOUNCE_MS,
   type LeadsView,
 } from "../../lib/customers/view";
-import { loadMore } from "../../lib/load-more";
+import { readFailed } from "../../lib/read-failed";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
+import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
 import { LeadCreateDialog } from "./lead-create-dialog";
 import {
@@ -153,7 +154,7 @@ export function LeadsList() {
   };
 
   let body: React.ReactNode;
-  if (list.isError) {
+  if (readFailed(list)) {
     const error = list.error;
     body = (
       <ErrorState
@@ -209,17 +210,7 @@ export function LeadsList() {
             t("table.lastActivity"),
           ]}
           busy={list.isFetchingNextPage}
-          footer={
-            list.hasNextPage ? (
-              <Button
-                variant="secondary"
-                busy={list.isFetchingNextPage}
-                onClick={() => void loadMore(list)}
-              >
-                {t("loadMore")}
-              </Button>
-            ) : null
-          }
+          footer={list.hasNextPage ? <LoadMore list={list}>{t("loadMore")}</LoadMore> : null}
         >
           {rows.map((lead) => {
             const at = times(lead.last_activity_at ?? lead.updated_at);
