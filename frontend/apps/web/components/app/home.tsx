@@ -13,7 +13,6 @@ import { answeringAgent, noAnsweringAgent } from "../../lib/ai/agent-status";
 import { canManageChannels } from "../../lib/channels";
 import { allowanceExhausted } from "../../lib/gates";
 import { agentHref } from "../../lib/knowledge/view";
-import { HOME_CONVERSATIONS } from "../../lib/stream-handlers";
 import { useAgents } from "../ai/agents-list";
 import { LeadCreateDialog } from "../customers/lead-create-dialog";
 import { useMinuteClock } from "../customers/shared";
@@ -30,11 +29,8 @@ import {
   WaitingPanel,
 } from "./home-panels";
 import { OnboardingChecklist } from "./onboarding-checklist";
-import { useUnreadSummary } from "./waiting";
+import { useConversationCounts, useUnreadSummary } from "./waiting";
 import { useWorkspace } from "./workspace-context";
-
-/** The page size home reads: one page, never a count endpoint (HM-01). */
-export const HOME_PAGE_SIZE = 20;
 
 /**
  * HM6-01 / HM6-02: until an ACTIVE default agent exists, every member is told nobody answers
@@ -118,26 +114,10 @@ export function Home() {
   const [creating, setCreating] = useState(false);
   const now = new Date(useMinuteClock());
 
-  const conversations = useQuery({
-    queryKey: queryKey(scope, HOME_CONVERSATIONS),
-    queryFn: () =>
-      unwrap(
-        session.api.GET("/api/v1/conversations", { params: { query: { limit: HOME_PAGE_SIZE } } }),
-      ),
-  });
+  const counts = useConversationCounts();
   const connections = useQuery({
     queryKey: queryKey(scope, "channel-connections"),
     queryFn: () => unwrap(session.api.GET("/api/v1/channel-connections")),
-  });
-  const mine = useQuery({
-    queryKey: [...queryKey(scope, HOME_CONVERSATIONS), "mine"],
-    queryFn: () =>
-      unwrap(
-        session.api.GET("/api/v1/conversations", {
-          params: { query: { assigned_to: "me", limit: HOME_PAGE_SIZE } },
-        }),
-      ),
-    enabled: !manager,
   });
   const leads = useQuery({
     queryKey: queryKey(scope, "lead-statistics"),
@@ -147,10 +127,6 @@ export function Home() {
   const unread = useUnreadSummary();
 
   const number = (value: number) => format.number(value, { numberingSystem: "latn" });
-  const pageCount = (page: { items: unknown[]; next_cursor?: string | null }) =>
-    page.next_cursor
-      ? t("home.conversationsMore", { count: number(page.items.length) })
-      : number(page.items.length);
   const firstName = (profile?.full_name ?? "").trim().split(/\s+/)[0] || profile?.email || "";
   const today = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
     weekday: "long",
@@ -223,16 +199,14 @@ export function Home() {
             />
           )}
         </CardBody>
-        <CardBody query={conversations} framed>
+        <CardBody query={counts} framed>
           {() => (
             <StatCard
-              testId={
-                conversations.data!.items.length ? "home-conversations" : "home-conversations-empty"
-              }
+              testId={counts.data!.open ? "home-conversations" : "home-conversations-empty"}
               label={t("home.conversations")}
               icon={Inbox}
               iconName="Inbox"
-              value={pageCount(conversations.data!)}
+              value={number(counts.data!.open)}
             />
           )}
         </CardBody>
@@ -250,14 +224,14 @@ export function Home() {
             )}
           </CardBody>
         ) : (
-          <CardBody query={mine} framed>
+          <CardBody query={counts} framed>
             {() => (
               <StatCard
                 testId="home-mine"
                 label={t("dash.mine")}
                 icon={UserRound}
                 iconName="UserRound"
-                value={pageCount(mine.data!)}
+                value={number(counts.data!.mine)}
               />
             )}
           </CardBody>

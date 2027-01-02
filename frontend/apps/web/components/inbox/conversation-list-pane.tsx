@@ -43,6 +43,7 @@ import { tabOf, viewOfTab, type InboxTab } from "../../lib/inbox/tabs";
 import { fullTime, relativeTime } from "../../lib/inbox/time";
 import {
   checkSearch,
+  DEFAULT_VIEW,
   inboxHref,
   listQuery,
   SEARCH_DEBOUNCE_MS,
@@ -279,7 +280,7 @@ export function ConversationListPane({
               onClick={() => {
                 setTyped("");
                 setTerm(null);
-                go({ status: null, assignedTo: null, mode: null, priority: null, unread: false });
+                go(DEFAULT_VIEW);
               }}
             >
               {t("empty.showAll")}
@@ -397,6 +398,11 @@ export function ConversationListPane({
           onChange={(value) => go(viewOfTab(value as InboxTab, view))}
           options={[
             { value: "open", label: t("status.default"), count: counts?.open ?? null },
+            {
+              value: "waiting",
+              label: t("look.tabWaiting"),
+              count: counts?.waiting ?? null,
+            },
             {
               value: "unread",
               label: t("look.tabUnread"),

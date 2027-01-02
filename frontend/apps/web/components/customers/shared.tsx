@@ -53,7 +53,10 @@ export function useTimes(): (
     iso ? { time: relativeTime(iso, now, locale), full: fullTime(iso, locale) } : null;
 }
 
-/** A member's name by id: "You" for the viewer, the name, else "a former member". */
+/**
+ * A member's name by id: "You" for the viewer, the name, else "a former member". Inside a sentence
+ * the viewer is named too ("Mona (you)"): its verb is in the third person.
+ */
 export function usePeople() {
   const t = useTranslations("app.customers");
   const members = useMembers();
@@ -64,7 +67,11 @@ export function usePeople() {
         ? t("people.you")
         : (members.byId.get(id)?.name ?? t("people.former"))
       : null;
-  return { members, nameOf, viewerId: profile?.id ?? null };
+  const nameInSentence = (id: string | null | undefined): ReactNode =>
+    id && id === profile?.id
+      ? t.rich("people.self", { name: () => <bdi>{profile.full_name || profile.email}</bdi> })
+      : (nameOf(id) ?? t("people.former"));
+  return { members, nameOf, nameInSentence, viewerId: profile?.id ?? null };
 }
 
 const STATUS_TONE: Record<string, StatusTone> = { won: "success", lost: "danger" };

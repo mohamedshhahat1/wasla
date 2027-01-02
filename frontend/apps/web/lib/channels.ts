@@ -87,6 +87,14 @@ export function canChooseConnections(role: TenantRole | null): boolean {
   return role === "tenant_owner";
 }
 
+/** The sentence for why a connection is off (`app.channels.*`): a person, Meta, or the plan. */
+export function disabledWords(
+  reason: string,
+): "disabledManually" | "disabledByMeta" | "disabledByPlan" {
+  if (reason === "manual") return "disabledManually";
+  return reason === "provider_disconnected" ? "disabledByMeta" : "disabledByPlan";
+}
+
 /** The last four digits of a display number, for the release confirmation (CN-06). */
 export function lastFourDigits(displayNumber: string): string {
   const digits = displayNumber.replace(/\D/g, "");

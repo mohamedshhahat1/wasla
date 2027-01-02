@@ -111,7 +111,8 @@ describe("runtime fallback", () => {
         "marketing",
         "shell",
       ]);
-      expect(JSON.stringify(tree)).not.toContain("_meta");
+      // The key, and not the word: an activity is called "knowledge_document_metadata_updated".
+      expect(JSON.stringify(tree)).not.toContain('"_meta"');
     }
   });
 

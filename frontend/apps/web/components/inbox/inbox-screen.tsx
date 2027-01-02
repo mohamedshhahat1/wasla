@@ -19,7 +19,7 @@ import { Icon, SidePanel, StatPill } from "@wasla/ui";
 import { layoutFor, panelStartsOpen } from "../../lib/inbox/layout";
 import { inboxHref, isConversationId, parseView } from "../../lib/inbox/view";
 import { refreshInboxLists } from "../../lib/stream-handlers";
-import { useUnreadSummary } from "../app/waiting";
+import { useUnreadSummary, useWaiting } from "../app/waiting";
 import { WaitingList } from "../app/waiting-list";
 import { useWorkspace } from "../app/workspace-context";
 import { useNumber } from "../customers/shared";
@@ -28,7 +28,7 @@ import { ConversationListPane } from "./conversation-list-pane";
 import { ConversationPane, useConversation } from "./conversation-pane";
 import { CustomerPanelBody } from "./customer-panel";
 import { useCodeText } from "./error-text";
-import { useInboxCounts, useInboxWaiting } from "./inbox-counts";
+import { useInboxCounts } from "./inbox-counts";
 import { InboxRuntimeProvider } from "./inbox-runtime";
 
 function useWidth(): number {
@@ -92,7 +92,7 @@ function InboxHeader() {
             iconName="Mail"
           />
           <StatPill
-            value={number(unread.unread_conversations)}
+            value={counts.waiting}
             label={t("look.statWaiting")}
             icon={Hourglass}
             iconName="Hourglass"
@@ -114,7 +114,7 @@ function InboxHeader() {
 function WaitingPane() {
   const t = useTranslations("app.inbox");
   const dash = useTranslations("app.dash");
-  const rows = useInboxWaiting();
+  const rows = useWaiting().data?.items;
   return (
     <aside
       aria-labelledby="inbox-waiting-heading"
@@ -169,6 +169,14 @@ function Screen() {
     target?.focus();
   }, [layout, openId, panelStep]);
 
+  // The conversation on screen when an answer lands, not the one at the press.
+  const openNow = useRef(openId);
+  useEffect(() => {
+    openNow.current = openId;
+    return () => {
+      openNow.current = null;
+    };
+  }, [openId]);
   const [unreadError, setUnreadError] = useState<string | null>(null);
   const markUnread = async (id: string) => {
     setUnreadError(null);
@@ -183,7 +191,7 @@ function Screen() {
       return;
     }
     refreshInboxLists(queryClient, scope);
-    if (id === openId) router.push(inboxHref(view));
+    if (id === openNow.current) router.push(inboxHref(view));
   };
 
   const back = () => router.push(inboxHref(view));
@@ -264,7 +272,12 @@ function Screen() {
 
   return (
     <div className="flex flex-col gap-4">
-      {layout === "steps" && openId ? null : <InboxHeader />}
+      {layout === "steps" && openId ? (
+        // A phone shows one step at a time; the page is still the inbox to a screen reader.
+        <h1 className="sr-only">{t("title")}</h1>
+      ) : (
+        <InboxHeader />
+      )}
       <div
         data-page="inbox"
         data-inbox-layout={layout}

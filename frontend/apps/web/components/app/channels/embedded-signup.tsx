@@ -19,8 +19,11 @@ import {
   sdkSource,
   type SessionEvent,
 } from "../../../lib/embedded-signup";
+import { readFailed } from "../../../lib/read-failed";
+import { useStillHere } from "../../../lib/still-here";
 import { FormAlert } from "../../auth/form-alert";
 import { useSession } from "../../session-provider";
+import { CardFailed } from "../card-body";
 import { useWorkspace } from "../workspace-context";
 import { useChannelReads, useChannelsChanged, useEmbeddedSignupConfig } from "./queries";
 
@@ -108,6 +111,7 @@ function EmbeddedSignupFlow({
   const router = useRouter();
   const { session } = useSession();
   const changed = useChannelsChanged();
+  const stillHere = useStillHere();
   const sdk = useFacebookSdk(config.app_id, config.graph_version);
   const [state, setState] = useState<FlowState>({ step: "idle" });
   // ST-01: held in refs, never in state that persists, a URL, storage or a query cache.
@@ -143,8 +147,9 @@ function EmbeddedSignupFlow({
       );
       code.current = null;
       sessionInfo.current = null;
+      // Before the lists are read again: when this was the plan's last place, they close the form.
+      if (stillHere()) router.push(`/channels/${answer.account.id}`);
       await changed();
-      router.push(`/channels/${answer.account.id}`);
     } catch (error) {
       const status = (error as { status?: number } | null)?.status;
       if (status === undefined || status === 0 || status >= 500) {
@@ -155,7 +160,7 @@ function EmbeddedSignupFlow({
       code.current = null;
       setState({ step: "refused", error });
     }
-  }, [changed, config.es_version, router, session.api]);
+  }, [changed, config.es_version, router, session.api, stillHere]);
 
   const finish = useCallback(() => {
     if (settled.current) return;
@@ -401,6 +406,9 @@ export function EmbeddedSignupPage() {
             </p>
           ) : config.isPending ? (
             <p className="m-0 text-md text-text-muted">{t("embedded.loading")}</p>
+          ) : readFailed(config) ? (
+            // Not knowing whether it is offered is not the same as its not being offered.
+            <CardFailed query={config} />
           ) : data && data.enabled && data.app_id && data.config_id ? (
             <EmbeddedSignupFlow
               config={{

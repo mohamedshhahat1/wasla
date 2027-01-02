@@ -219,9 +219,14 @@ describe("the activity log (AL-01 / AL-02)", () => {
     expect(changesOf(null)).toEqual([]);
   });
 
-  it("pages by the last row's moment and never repeats a row", () => {
+  it("pages just past the last row's moment and never repeats a row", () => {
     expect(nextUntil([])).toBeNull();
-    expect(nextUntil([{ occurred_at: "b" }, { occurred_at: "a" }])).toBe("a");
+    expect(
+      nextUntil([
+        { occurred_at: "2027-01-02T10:00:00Z" },
+        { occurred_at: "2027-01-02T09:00:00.000900Z" },
+      ]),
+    ).toBe("2027-01-02T09:00:00.001Z");
     expect(
       mergePages([
         [{ id: "1" }, { id: "2" }],

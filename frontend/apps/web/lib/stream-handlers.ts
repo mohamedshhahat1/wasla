@@ -59,7 +59,7 @@ export const COALESCE_MS = 250;
  * the first after a quiet spell still at once (ARCH-21). The open conversation never waits for it.
  */
 export const LIST_GAP_MS = 3_000;
-/** The counts read a hundred rows each time: a busy minute reads them at most this often (ADR-206). */
+/** The counts walk every open conversation: a busy minute reads them at most this often (ADR-206). */
 export const COUNTS_GAP_MS = 2_000;
 
 const noop = () => undefined;
@@ -279,6 +279,11 @@ export const FRAME_HANDLERS: Record<
     const status = idOf(frame, "status");
     if (conversationId && messageId && status) {
       patchStatus(context, conversationId, messageId, status);
+      // A reply that failed leaves its customer waiting again.
+      if (status === "failed") {
+        invalidateHome(context);
+        invalidateLists(context);
+      }
     }
   },
   "conversation.updated": (frame, context) => {

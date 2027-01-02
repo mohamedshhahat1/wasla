@@ -122,6 +122,7 @@ describe("IL-02 / LY-03: the view in the URL, never the search term", () => {
       mode: "human",
       priority: "urgent",
       unread: true,
+      waiting: false,
     });
     expect(parseView(new URLSearchParams("status=<x>&assigned_to=bob&mode=robot"))).toEqual(
       DEFAULT_VIEW,
@@ -301,9 +302,7 @@ describe("IL-06 / IL-07: the live list and the counts", () => {
       join(__dirname, "../components/inbox/conversation-pane.tsx"),
       "utf8",
     );
-    expect(source).toMatch(
-      /onSuccess: \(\) => \{\s*refreshInboxLists\(queryClient, scope\);\s*onClosedUnread\(\);/,
-    );
+    expect(source).toMatch(/markUnread\.mutate\(undefined, \{ onSuccess: onClosedUnread \}\)/);
   });
 });
 

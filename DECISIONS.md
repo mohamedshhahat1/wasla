@@ -8794,11 +8794,22 @@ structure and draw in the new tokens.
    waiting list, and customers and leads as tables from 1024px. The API and the permissions are unchanged. Avatars are
    five quiet `data` tints picked from the name, hidden from screen readers because the name is beside them.
 
+9. *What the cards say (2027-01-02).* Item 8 counted from the first hundred conversations and called an unread one
+   "waiting". Both are now the API's answer, and item 8's "the API is unchanged" no longer holds: `GET
+   /conversations/counts` gives every view's size in one statement, and `?awaiting_reply=true` lists the customers whose
+   newest message has no reply after it - a member's, the AI's, a follow-up's or one sent from the phone; a campaign, a
+   failed send and imported history answer nothing. The cost grows with the open conversations, not with the history
+   (about 1 s at 40,000 open ones in one workspace and a million messages, 25 µs each), so the two-second limit stays.
+   The bell also holds what needs attention and lasts while its cause does: a channel that stopped, no agent answering,
+   and the billing states that stop something. The activity log speaks in words only: an action, a role, a tool, a plan
+   or a channel is said by its name, or left out - never by its code - and the viewer by their own name ("Mona (you)"),
+   because the sentence's verb is in the third person.
+
 **Rejected.** Copying the template's stylesheet (licence terms and our token rule); a pure hue rotation at equal chroma
 (the deep blues came out slate); keeping the template's 3.09:1 green-on-white buttons; dark mode stored in a cookie or
 applied before paint by an inline script (the CSP's nonce path for one preference is not worth it; system users never
 flash); a blue WhatsApp logo.
 
 **Consequences.** Every screen restyles through the tokens and components; the marketing site takes the new fonts and
-colours (light only). No screen opens on a grey heading band any more. The inbox's counts and waiting list come from one read of a
-hundred open conversations, refreshed at most every two seconds while messages arrive.
+colours (light only). No screen opens on a grey heading band any more. The inbox's counts are refreshed at most every
+two seconds while messages arrive.

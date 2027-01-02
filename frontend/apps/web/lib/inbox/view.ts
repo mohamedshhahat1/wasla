@@ -22,6 +22,8 @@ export interface InboxView {
   mode: InboxMode | null;
   priority: InboxPriority | null;
   unread: boolean;
+  /** Only customers who wrote last and have had no reply (`awaiting_reply`). */
+  waiting: boolean;
 }
 
 export const DEFAULT_VIEW: InboxView = Object.freeze({
@@ -30,6 +32,7 @@ export const DEFAULT_VIEW: InboxView = Object.freeze({
   mode: null,
   priority: null,
   unread: false,
+  waiting: false,
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,6 +53,7 @@ export function parseView(params: URLSearchParams): InboxView {
     mode: oneOf(params.get("mode"), MODES),
     priority: oneOf(params.get("priority"), PRIORITIES),
     unread: params.get("unread") === "1",
+    waiting: params.get("waiting") === "1",
   };
 }
 
@@ -61,6 +65,7 @@ export function viewParams(view: InboxView): URLSearchParams {
   if (view.mode) params.set("mode", view.mode);
   if (view.priority) params.set("priority", view.priority);
   if (view.unread) params.set("unread", "1");
+  if (view.waiting) params.set("waiting", "1");
   return params;
 }
 
@@ -88,7 +93,8 @@ export function sameView(a: InboxView, b: InboxView): boolean {
     a.assignedTo === b.assignedTo &&
     a.mode === b.mode &&
     a.priority === b.priority &&
-    a.unread === b.unread
+    a.unread === b.unread &&
+    a.waiting === b.waiting
   );
 }
 
@@ -99,6 +105,7 @@ export interface ListQuery {
   mode?: InboxMode;
   priority?: InboxPriority;
   unread?: boolean;
+  awaiting_reply?: boolean;
   q?: string;
   cursor?: string;
   limit?: number;
@@ -120,6 +127,7 @@ export function listQuery(
   if (view.mode) query.mode = view.mode;
   if (view.priority) query.priority = view.priority;
   if (view.unread) query.unread = true;
+  if (view.waiting) query.awaiting_reply = true;
   if (search) query.q = search;
   if (cursor) query.cursor = cursor;
   return query;
@@ -133,6 +141,7 @@ export function viewKey(view: InboxView): Record<string, string | boolean | null
     mode: view.mode,
     priority: view.priority,
     unread: view.unread,
+    waiting: view.waiting,
   };
 }
 

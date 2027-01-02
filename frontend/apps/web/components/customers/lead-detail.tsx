@@ -67,6 +67,7 @@ import { inTurn, showSaved } from "../../lib/edits";
 import { leadKey } from "../../lib/inbox/keys";
 import { openConfirmed, splitLinks } from "../../lib/inbox/text";
 import { readFailed } from "../../lib/read-failed";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { LoadMore } from "../load-more";
@@ -194,7 +195,7 @@ function FieldSection({
 /** One activity as a sentence: who did what, each value isolated; one ICU message per kind. */
 function useActivitySentence() {
   const t = useTranslations("app.customers");
-  const { nameOf } = usePeople();
+  const { nameInSentence } = usePeople();
   const number = useNumber();
   const locale = useLocale();
   const statusWord = (value: unknown) =>
@@ -213,7 +214,7 @@ function useActivitySentence() {
     const data = (entry.data ?? {}) as Record<string, unknown>;
     const actor = entry.actor_kind;
     const tags = {
-      name: () => <bdi>{nameOf(entry.actor_id) ?? t("people.former")}</bdi>,
+      name: () => <bdi>{nameInSentence(entry.actor_id)}</bdi>,
     };
     switch (entry.kind) {
       case "created":
@@ -229,9 +230,7 @@ function useActivitySentence() {
         return t.rich("activity.assigned", {
           actor,
           ...tags,
-          to: () => (
-            <bdi>{nameOf(typeof data.to === "string" ? data.to : null) ?? t("people.former")}</bdi>
-          ),
+          to: () => <bdi>{nameInSentence(typeof data.to === "string" ? data.to : null)}</bdi>,
         });
       case "unassigned":
         return data.cause === "member_revoked"
@@ -391,8 +390,9 @@ export function LeadDetail({ id }: { id: string }) {
           body: { body },
         }),
       ),
-    onSuccess: () => {
-      setNote("");
+    onSuccess: (_, added) => {
+      // The next note may have been begun already.
+      setNote((now) => (now.trim() === added ? "" : now));
       void queryClient.invalidateQueries({ queryKey: leadNotesKey(scope, id) });
       void queryClient.invalidateQueries({ queryKey: leadActivityKey(scope, id) });
     },
@@ -713,9 +713,10 @@ export function LeadDetail({ id }: { id: string }) {
                   if (noteSendable && !addNote.isPending) addNote.mutate(note.trim());
                 }}
               />
+              <CardFailed query={notes} />
               <NoteList
                 label={t("notes.title")}
-                empty={notes.isPending ? t("loading") : t("notes.empty")}
+                empty={notes.isPending ? t("loading") : readFailed(notes) ? null : t("notes.empty")}
                 notes={noteRows.map((item) => {
                   const at = times(item.created_at);
                   return {
@@ -739,9 +740,16 @@ export function LeadDetail({ id }: { id: string }) {
 
           <Card as="section" data-section="activity">
             <h2 className="m-0 mb-4 text-xl font-bold text-text">{t("activity.title")}</h2>
+            <CardFailed query={activity} />
             <Timeline
               label={t("activity.title")}
-              empty={activity.isPending ? t("loading") : t("activity.empty")}
+              empty={
+                activity.isPending
+                  ? t("loading")
+                  : readFailed(activity)
+                    ? null
+                    : t("activity.empty")
+              }
               entries={activityRows.map((entry) => {
                 const at = times(entry.created_at);
                 const icon =

@@ -18,6 +18,10 @@
     "settings": "الإعدادات",
     "billing": "الفوترة"
   },
+  "navShort": {
+    "inbox": "الوارد",
+    "leads": "المحتملون"
+  },
   "account": {
     "label": "الحساب",
     "signedInAs": "مسجّل الدخول باسم <name>name</name>",
@@ -38,7 +42,6 @@
     "connecting": "جارٍ الاتصال",
     "paused": "التحديثات المباشرة متوقفة مؤقتًا - جارٍ إعادة المحاولة",
     "down": "توقفت التحديثات المباشرة",
-    "announceRecovered": "عادت التحديثات المباشرة.",
     "openedElsewhere": "فُتحت مساحة العمل هذه في علامة تبويب أو جهاز آخر. توقفت التحديثات المباشرة هنا.",
     "reconnectHere": "أعد الاتصال هنا",
     "tooMany": "هناك نوافذ مباشرة كثيرة مفتوحة لهذا الحساب. أغلق إحداها وحاول مجددًا.",
@@ -68,13 +71,11 @@
     },
     "payment": {
       "owner": "يلزم الدفع لاستمرار عمل مساحة العمل هذه.",
-      "ownerDetail": "الدفع من داخل وصلة سيأتي في إصدار لاحق من التطبيق.",
       "member": "هناك مشكلة في الفوترة لمساحة العمل هذه. اسأل مالك مساحة العمل.",
       "payNow": "ادفع الآن"
     },
     "ended": {
       "title": "انتهى اشتراك مساحة العمل هذه.",
-      "detail": "اختيار خطة من داخل وصلة سيأتي في إصدار لاحق من التطبيق.",
       "choose": "اختر خطة"
     },
     "trial": "{days, plural, =0 {تنتهي الفترة التجريبية اليوم.} zero {تنتهي الفترة التجريبية اليوم.} one {تنتهي الفترة التجريبية غدًا.} two {تنتهي الفترة التجريبية بعد يومين.} few {تنتهي الفترة التجريبية بعد # أيام.} many {تنتهي الفترة التجريبية بعد # يومًا.} other {تنتهي الفترة التجريبية بعد # يوم.}}",
@@ -94,26 +95,19 @@
     "title": "الرئيسية",
     "line": "ما يحدث اليوم في <workspace>workspace</workspace>.",
     "conversations": "المحادثات المفتوحة",
-    "conversationsNone": "لا توجد محادثات بعد. تظهر هنا عندما يكتب العملاء إلى قناة متصلة.",
-    "conversationsMore": "{count}+",
     "channels": "القنوات النشطة",
     "channelsLink": "عرض القنوات",
     "leads": "العملاء المحتملون",
-    "leadsOpen": "مفتوحون",
-    "leadsUnassigned": "غير مُسندين",
-    "leadsTotal": "كل العملاء المحتملين",
     "usage": "هذه الفترة",
     "usageMessagesIn": "الرسائل المستلمة",
     "usageMessagesOut": "الرسائل المرسلة",
     "aiTurns": "ردود الذكاء الاصطناعي",
     "aiTurnsValue": "استُخدم {used} من {limit}",
-    "aiTurnsUnlimited": "استُخدم {used}، بلا حد",
     "aiOver": "نفد الرصيد",
     "loading": "جارٍ التحميل…",
     "cardError": "تعذّر تحميل هذا.",
     "retry": "حاول مجددًا",
-    "reference": "المرجع:",
-    "conversationsLink": "افتح صندوق الوارد"
+    "reference": "المرجع:"
   },
   "checklist": {
     "title": "جهّز مساحة عملك",
@@ -182,7 +176,8 @@
     },
     "notCounted": "لا تشغل خانة",
     "open": "افتح <name>name</name>",
-    "loadError": "تعذّر تحميل القنوات."
+    "loadError": "تعذّر تحميل القنوات.",
+    "disabledByMeta": "فصلتها Meta منذ {date}"
   },
   "connect": {
     "title": "اربط رقم واتساب",
@@ -441,7 +436,6 @@
       "template": "نموذج",
       "removeFile": "إزالة الملف",
       "drop": "أفلت الملف لإرفاقه",
-      "mb": "م.ب",
       "tooLong": "لا يمكن أن تتجاوز الرسالة {limit} حرفًا.",
       "fileRefused": {
         "type": "لا يمكن إرسال هذا النوع من الملفات.",
@@ -538,8 +532,9 @@
       "more": "فلاتر أخرى",
       "searchPlaceholder": "ابحث بالاسم أو الرقم",
       "pickBody": "تُرسل الردود من رقمك المتصل، وفريقك يرى الوارد نفسه.",
-      "waitingNote": "رسائل العملاء غير المقروءة، الأحدث أولًا.",
-      "arrows": "للتنقل في القائمة"
+      "waitingNote": "عملاء كتبوا آخر رسالة ولم يصلهم ردّ بعد.",
+      "arrows": "للتنقل في القائمة",
+      "tabWaiting": "بانتظار ردّنا"
     }
   },
   "customers": {
@@ -555,6 +550,7 @@
     "searchTooLong": "استخدم {max} حرفًا أو أقل.",
     "people": {
       "you": "أنت",
+      "self": "<name></name> (أنت)",
       "former": "عضو سابق",
       "unassigned": "غير مُسند",
       "ai": "الذكاء الاصطناعي",
@@ -784,7 +780,6 @@
   },
   "homeWarnings": {
     "noAgentTitle": "لا يوجد وكيل ذكاء اصطناعي يرد على العملاء.",
-    "noAgentAdmin": "لن يحصل العملاء على رد تلقائي حتى يصبح وكيل مفعّل هو الافتراضي.",
     "noAgentAction": "إعداد وكيل الذكاء الاصطناعي",
     "defaultInactiveAdmin": "وكيلك الافتراضي متوقف، لذا لا يحصل العملاء على رد تلقائي.",
     "defaultInactiveAction": "تشغيله",
@@ -1064,7 +1059,6 @@
       },
       "needsReindex": "يحتاج إلى إعادة فهرسة",
       "reindexing": "تُعاد فهرسته…",
-      "rowName": "{title}، {status}، {time}",
       "settledReady": "{count, plural, zero {لا مستند جاهز.} one {مستند واحد جاهز.} two {مستندان جاهزان.} few {# مستندات جاهزة.} many {# مستندًا جاهزًا.} other {# مستند جاهز.}}",
       "settledFailed": "{count, plural, zero {لم يفشل أي مستند.} one {فشل مستند واحد.} two {فشل مستندان.} few {فشلت # مستندات.} many {فشل # مستندًا.} other {فشل # مستند.}}",
       "refreshFailed": "تعذّر تحديث الحالات. ما زلنا نحاول."
@@ -1265,7 +1259,7 @@
       "system": "وصلة",
       "platform": "دعم وصلة",
       "agent": "الوكيل الذكي",
-      "you": "أنت",
+      "you": "<name></name> (أنت)",
       "former": "عضو سابق",
       "more": "تحميل المزيد",
       "end": "هذا كل شيء.",
@@ -1310,14 +1304,95 @@
         "contact_renamed": "غيّر اسم عميل",
         "subscription_started": "بدأ اشتراكًا",
         "subscription_plan_changed": "غيّر الخطة",
-        "subscription_cancelled": "ألغى الاشتراك"
+        "subscription_cancelled": "ألغى الاشتراك",
+        "member_role_changed": "غيّر دور عضو",
+        "account_reauthenticated": "أكّد هويته",
+        "password_changed": "غيّر كلمة المرور",
+        "password_reset_completed": "أعاد تعيين كلمة المرور",
+        "refresh_token_reused": "سُجّل خروجه بسبب استخدام جلسة قديمة",
+        "email_verification_requested": "طلب رابط تأكيد البريد",
+        "email_verified": "أكّد بريده الإلكتروني",
+        "email_verification_failed": "تعذّر عليه تأكيد بريده",
+        "login_succeeded": "سجّل الدخول",
+        "login_failed": "تعذّر عليه تسجيل الدخول",
+        "google_login_succeeded": "سجّل الدخول عبر Google",
+        "google_login_failed": "تعذّر عليه تسجيل الدخول عبر Google",
+        "google_identity_linked": "ربط حساب Google",
+        "google_identity_link_failed": "تعذّر عليه ربط حساب Google",
+        "google_identity_unlinked": "ألغى ربط حساب Google",
+        "user_disabled": "أوقف حسابًا",
+        "user_enabled": "أعاد تفعيل حساب",
+        "user_sessions_revoked": "سجّل خروج شخص من كل الأجهزة",
+        "user_deleted": "حذف حسابًا",
+        "agent_handoff_requested": "طلب أن يتولّى شخص محادثة",
+        "agent_lead_recorded": "سجّل عميلًا محتملًا",
+        "agent_follow_up_scheduled": "جدول متابعة",
+        "whatsapp_account_connected": "ربط رقم واتساب",
+        "whatsapp_account_disabled": "أوقف رقم واتساب",
+        "whatsapp_account_enabled": "شغّل رقم واتساب",
+        "whatsapp_account_released": "حرّر رقم واتساب",
+        "whatsapp_account_verified": "تحقّق من رقم واتساب لدى Meta",
+        "subscription_resumed": "استأنف الاشتراك",
+        "payment_recorded": "سجّل دفعة",
+        "payment_refund_requested": "طلب استرداد مبلغ",
+        "payment_refunded": "ردّ دفعة",
+        "payment_refund_review_requested": "أرسل استردادًا للمراجعة",
+        "subscription_plan_withdrawn": "سحب خطة مساحة العمل",
+        "invoice_voided": "ألغى فاتورة",
+        "subscription_past_due": "سجّل تأخّر سداد الاشتراك",
+        "subscription_suspended": "علّق الاشتراك",
+        "subscription_reactivated": "أعاد تفعيل الاشتراك",
+        "subscription_plan_change_scheduled": "جدول تغيير الخطة",
+        "subscription_scheduled_change_cancelled": "ألغى تغيير خطة مجدولًا",
+        "subscription_complimentary_grant": "منح مساحة العمل مدة مجانية",
+        "billing_custom_plan_created": "أعدّ خطة خاصة",
+        "billing_custom_plan_version_created": "غيّر الخطة الخاصة",
+        "billing_custom_plan_assigned": "نقل مساحة العمل إلى خطة خاصة",
+        "billing_custom_plan_assignment_scheduled": "جدول الانتقال إلى خطة خاصة",
+        "billing_custom_plan_offered": "عرض خطة خاصة",
+        "billing_custom_plan_offer_accepted": "قبل الخطة الخاصة",
+        "billing_custom_plan_offer_declined": "رفض الخطة الخاصة",
+        "billing_custom_plan_offer_activated": "بدأ الخطة الخاصة",
+        "billing_custom_plan_offer_cancelled": "سحب عرض الخطة الخاصة",
+        "billing_custom_plan_offer_expired": "أغلق عرض خطة خاصة انتهت مدته",
+        "billing_topup_checkout_created": "بدأ شراء رصيد إضافي",
+        "billing_topup_payment_settled": "دفع ثمن رصيد إضافي",
+        "billing_topup_granted": "أضاف رصيدًا إضافيًا",
+        "billing_topup_expired": "أغلق رصيدًا إضافيًا انتهت مدته",
+        "billing_topup_cancelled": "ألغى رصيدًا إضافيًا",
+        "billing_topup_platform_granted": "منح مساحة العمل رصيدًا إضافيًا",
+        "billing_topup_refund_reviewed": "راجع استرداد رصيد إضافي",
+        "billing_topup_grant_withdrawn": "سحب رصيدًا إضافيًا",
+        "workspace_ownership_repaired": "صحّح ملكية مساحة العمل",
+        "campaign_audience_set": "حدّد جمهور حملة",
+        "campaign_paused": "أوقف حملة مؤقتًا",
+        "campaign_header_media_uploaded": "أضاف ملفًا إلى حملة",
+        "campaign_settings_updated": "غيّر إعدادات الحملات",
+        "campaign_waiting": "أجّل حملة إلى أن يمكن إرسالها",
+        "campaign_updated": "غيّر حملة",
+        "campaign_duplicated": "نسخ حملة",
+        "campaign_deleted": "حذف حملة",
+        "campaign_failed": "أوقف حملة تعذّر إرسالها",
+        "campaign_test_sent": "أرسل تجربة حملة",
+        "campaign_recipients_exported": "نزّل قائمة مستلمي حملة",
+        "follow_up_stopped_by_person": "أوقف متابعة",
+        "knowledge_document_reindex_requested": "طلب إعادة قراءة مستند",
+        "knowledge_document_indexing_failed": "تعذّرت عليه قراءة مستند",
+        "knowledge_document_replaced": "استبدل مستندًا",
+        "knowledge_document_metadata_updated": "غيّر بيانات مستند",
+        "media_downloaded": "نزّل ملفًا",
+        "media_sent": "أرسل ملفًا",
+        "channel_capacity_reduction_opened": "جدول تقليل أماكن القنوات",
+        "channel_capacity_reduction_resolved": "أنهى تقليل أماكن القنوات",
+        "channel_capacity_selection_saved": "اختار القنوات التي تبقى"
       },
       "fields": {
         "role": "الدور",
         "name": "الاسم",
         "slug": "العنوان",
         "timezone": "المنطقة الزمنية"
-      }
+      },
+      "otherAction": "أجرى تغييرًا"
     },
     "closeTitle": "إغلاق مساحة العمل",
     "close": {
@@ -1359,8 +1434,6 @@
       "mismatch": "كلمتا المرور غير متطابقتين.",
       "change": "تغيير كلمة المرور",
       "set": "تعيين كلمة مرور",
-      "toSet": "سجّلت عبر Google وليست لدي كلمة مرور",
-      "toChange": "لدي كلمة مرور بالفعل",
       "noPasswordYet": "لا توجد كلمة مرور لهذا الحساب بعد. عيّن واحدة بدلًا من ذلك.",
       "alreadyHas": "لهذا الحساب كلمة مرور بالفعل. غيّرها بدلًا من ذلك.",
       "setLine": "تسجّل الدخول عبر Google حاليًا. كلمة المرور تتيح لك الدخول بدونه."
@@ -1493,7 +1566,7 @@
       "accept": "قبول ودفع",
       "decline": "رفض",
       "declineTitle": "رفض هذا العرض؟",
-      "declineBody": "سيُبلَّغ فريق Wasla. يمكنك أن تخبرهم بالسبب.",
+      "declineBody": "سيُبلَّغ فريق وصلة. يمكنك أن تخبرهم بالسبب.",
       "reason": "السبب (اختياري)",
       "past": "عروض سابقة",
       "state": {
@@ -1524,8 +1597,7 @@
       "elsewhere": "هذه الدفعة تخص مساحة عمل أخرى. بدّل مساحة العمل من القائمة أعلاه.",
       "others": "دفعات أخرى بدأت مؤخرًا:",
       "toBilling": "الانتقال إلى الفوترة",
-      "tryAgain": "حاول مرة أخرى",
-      "toInvoice": "فتح الفاتورة"
+      "tryAgain": "حاول مرة أخرى"
     },
     "methods": {
       "title": "طرق الدفع",
@@ -1566,9 +1638,9 @@
       }
     },
     "invoice": {
-      "heading": "رسوم Wasla – سجل",
+      "heading": "رسوم وصلة – سجل",
       "notFound": "لم يتم العثور على الفاتورة.",
-      "recordNote": "سجل برسوم Wasla لمساحة العمل هذه. ليس فاتورة ضريبية.",
+      "recordNote": "سجل برسوم وصلة لمساحة العمل هذه. ليس فاتورة ضريبية.",
       "id": "السجل {id}",
       "period": "الفترة",
       "lines": "البنود",
@@ -1596,7 +1668,7 @@
     "refund": {
       "ask": "طلب مراجعة استرداد",
       "title": "طلب مراجعة استرداد؟",
-      "body": "يرسل هذا طلبًا إلى فريق Wasla. لا ينقل أي أموال بحد ذاته.",
+      "body": "يرسل هذا طلبًا إلى فريق وصلة. لا ينقل أي أموال بحد ذاته.",
       "reason": "السبب (اختياري)",
       "send": "إرسال الطلب"
     },
@@ -1617,7 +1689,7 @@
       "title": "سعة القنوات",
       "line": "{active} متصلة من {limit}",
       "lineUnlimited": "{active} متصلة",
-      "parts": "الخطة {base} · الإضافات {topups} · ممنوحة من Wasla {granted}",
+      "parts": "الخطة {base} · الإضافات {topups} · ممنوحة من وصلة {granted}",
       "over": "عدد القنوات المتصلة أكبر مما تسمح به خطتك.",
       "reduction": "يجري تقليل خانات قنواتك. اختر الاتصالات التي تبقى من صفحة القنوات.",
       "toChannels": "فتح القنوات"
@@ -1633,7 +1705,7 @@
       "title": "المشتريات والمنح",
       "empty": "لم يُشترَ أو يُمنح شيء بعد.",
       "bought": "مشتراة",
-      "granted": "ممنوحة من Wasla",
+      "granted": "ممنوحة من وصلة",
       "until": "حتى {date}",
       "more": "تحميل المزيد"
     },
@@ -1746,7 +1818,7 @@
     "numbers": "{count, plural, zero {لا أرقام} one {رقم واحد} two {رقمان} few {# أرقام} many {# رقمًا} other {# رقم}}",
     "notices": "الإشعارات",
     "openInbox": "فتح الوارد",
-    "nothingWaiting": "لا شيء ينتظر. كل الرسائل مقروءة.",
+    "nothingWaiting": "لا توجد رسائل غير مقروءة.",
     "loading": "جارٍ التحميل…",
     "loadError": "تعذّر التحميل.",
     "new": "جديد",
@@ -1761,7 +1833,12 @@
     "searching": "جارٍ البحث…",
     "searchEmpty": "لا توجد نتائج.",
     "pages": "الصفحات",
-    "conversations": "المحادثات"
+    "conversations": "المحادثات",
+    "alertCount": "{count, plural, zero {لا شيء يحتاج انتباهك} one {أمر واحد يحتاج انتباهك} two {أمران يحتاجان انتباهك} few {# أمور تحتاج انتباهك} many {# أمرًا يحتاج انتباهك} other {# أمر يحتاج انتباهك}}",
+    "needsAttention": "يحتاج انتباهك",
+    "unreadTitle": "رسائل غير مقروءة",
+    "channelBroken": "توقفت قناة عن العمل",
+    "channelBrokenHint": "اعرف ما حدث"
   },
   "dash": {
     "morning": "صباح الخير، <name></name>",
@@ -1779,7 +1856,7 @@
     "boardAll": "عرض الكل",
     "moveFailed": "تعذّر نقل العميل المحتمل. حاول مرة أخرى.",
     "whatsapp": "بانتظار ردّنا",
-    "waitingCount": "{count} غير مقروءة",
+    "waitingCount": "{count, plural, zero {لا محادثات} one {محادثة واحدة} two {محادثتان} few {{shown} محادثات} many {{shown} محادثة} other {{shown} محادثة}}",
     "waitingNone": "لا شيء ينتظر ردّك.",
     "usageTitle": "الاستخدام هذه الفترة",
     "usageLine": "رسالة مستلمة",

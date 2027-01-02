@@ -164,10 +164,7 @@ export function ConversationPane({
           params: { path: { conversation_id: id } },
         }),
       ),
-    onSuccess: () => {
-      refreshInboxLists(queryClient, scope);
-      onClosedUnread();
-    },
+    onSuccess: () => refreshInboxLists(queryClient, scope),
     onError: (error) => setNotice(errors(error instanceof ApiError ? error.code : null)),
   });
 
@@ -265,7 +262,12 @@ export function ConversationPane({
         onSelect: () => action.mutate({ kind: "priority", priority }),
       })),
     },
-    { type: "item", key: "unread", label: t("markUnread"), onSelect: () => markUnread.mutate() },
+    {
+      type: "item",
+      key: "unread",
+      label: t("markUnread"),
+      onSelect: () => markUnread.mutate(undefined, { onSuccess: onClosedUnread }),
+    },
     data.status === "closed"
       ? {
           type: "item",

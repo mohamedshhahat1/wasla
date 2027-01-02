@@ -46,23 +46,24 @@ import {
 } from "@wasla/ui";
 
 import { answers } from "../../lib/ai/agent-status";
-import { LEADS } from "../../lib/customers/keys";
+import { LEADS, leadStatisticsKey } from "../../lib/customers/keys";
 import { statusMoveBody } from "../../lib/customers/lead-form";
 import { leadHref, leadsHref, OPEN_LEAD_STATUSES } from "../../lib/customers/view";
 import { allowanceExhausted } from "../../lib/gates";
 import { dayOf } from "../../lib/inbox/time";
+import { DEFAULT_VIEW, inboxHref } from "../../lib/inbox/view";
 import { agentHref } from "../../lib/knowledge/view";
 import { nothingToShow } from "../../lib/read-failed";
-import { hasWords } from "../../lib/team/activity";
+import { actionKey } from "../../lib/team/activity";
 import { activityKey } from "../../lib/team/keys";
 import { appNow } from "../../lib/test-hooks";
 import { AgentStatusBadge, useAgents } from "../ai/agents-list";
 import { useLeadStatusMove } from "../customers/lead-status";
-import { useNumber, usePeople, useTimes, type LeadRead } from "../customers/shared";
-import { useMembers } from "../inbox/people";
+import { useIsAdmin, useNumber, usePeople, useTimes, type LeadRead } from "../customers/shared";
 import { useSession } from "../session-provider";
+import { useActor } from "../settings/activity-words";
 import { CardBody } from "./card-body";
-import { useUnreadSummary, useWaiting } from "./waiting";
+import { useConversationCounts, useWaiting } from "./waiting";
 import { WaitingList } from "./waiting-list";
 import { useWorkspace } from "./workspace-context";
 
@@ -170,6 +171,14 @@ export function LeadBoard() {
         ),
     })),
   });
+  // How many a stage holds is an administrator's to read, as on the leads page (LL-03).
+  const admin = useIsAdmin();
+  const statistics = useQuery({
+    queryKey: leadStatisticsKey(scope),
+    queryFn: () => unwrap(session.api.GET("/api/v1/leads/statistics")),
+    enabled: admin,
+  });
+  const counted = (statistics.data?.by_status ?? {}) as Record<string, number>;
   const failed = stages.find(nothingToShow);
   const query = {
     isPending: stages.some((stage) => stage.isPending),
@@ -191,12 +200,14 @@ export function LeadBoard() {
             {STAGES.map(({ status, tone }, index) => {
               const page = stages[index]!.data!;
               const more = Boolean(page.next_cursor);
+              const shown = page.items.length;
+              const all = more ? counted[status] : shown;
               return (
                 <BoardColumn
                   key={status}
                   title={customers(`leadStatus.${status}`)}
                   tone={tone}
-                  count={more ? `${number(page.items.length)}+` : number(page.items.length)}
+                  count={all === undefined ? `${number(shown)}+` : number(Math.max(all, shown))}
                   footer={
                     page.items.length === 0 ? (
                       t("boardEmpty")
@@ -230,14 +241,14 @@ export function WaitingPanel() {
   const frame = useTranslations("app.frame");
   const number = useNumber();
   const waiting = useWaiting();
-  const unread = useUnreadSummary().data?.unread_messages ?? 0;
+  const count = useConversationCounts().data?.awaiting_reply ?? 0;
   return (
     <Card as="div" data-testid="home-waiting">
       <CardHeader
         icon={MessageCircle}
         iconName="MessageCircle"
         title={t("whatsapp")}
-        end={unread > 0 ? t("waitingCount", { count: number(unread) }) : null}
+        end={count > 0 ? t("waitingCount", { count, shown: number(count) }) : null}
       />
       <CardBody query={waiting}>
         {() =>
@@ -249,7 +260,7 @@ export function WaitingPanel() {
         }
       </CardBody>
       <NextLink
-        href="/inbox"
+        href={inboxHref({ ...DEFAULT_VIEW, waiting: true })}
         className="wasla-press mt-5 flex min-h-control items-center justify-center gap-2 rounded-full bg-info-subtle text-control font-strong text-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {frame("openInbox")}
@@ -294,7 +305,9 @@ export function UsagePanel() {
                 <bdi className="wasla-tabular text-3xl leading-tight font-bold tracking-stat">
                   {number(counters.messages_received)}
                 </bdi>
-                <span className="text-control text-text-muted">{t("dash.usageLine")}</span>
+                <span className="text-control text-text-muted">
+                  {t("dash.usageLine", { count: counters.messages_received })}
+                </span>
               </p>
               <dl className="m-0 flex flex-col gap-4">
                 <BarLine
@@ -405,7 +418,9 @@ export function MessagesPanel() {
                 <bdi className="wasla-tabular text-3xl leading-tight font-bold tracking-stat">
                   {number(total)}
                 </bdi>
-                <span className="text-control text-text-muted">{t("chartLine", { days })}</span>
+                <span className="text-control text-text-muted">
+                  {t("chartLine", { count: total, days })}
+                </span>
               </p>
               <LineSeries
                 caption={t("chart")}
@@ -413,7 +428,8 @@ export function MessagesPanel() {
                 firstLabel={t("received")}
                 secondLabel={t("sent")}
                 dayLabel={t("day")}
-                ticks={[0, 0.25, 0.5, 0.75, 1].map((share) => Math.round(share * (days - 1)))}
+                // Four: a fifth day would be written over the first on a phone.
+                ticks={[0, 1, 2, 3].map((third) => Math.round((third / 3) * (days - 1)))}
                 formatValue={number}
               />
             </div>
@@ -538,8 +554,8 @@ export function ActivityPanel() {
   const t = useTranslations("app.dash");
   const settings = useTranslations("app.settings");
   const times = useTimes();
-  const members = useMembers();
-  const { session, profile } = useSession();
+  const actorOf = useActor();
+  const { session } = useSession();
   const { scope } = useWorkspace();
   const activity = useQuery({
     queryKey: [...activityKey(scope), "home"],
@@ -558,39 +574,19 @@ export function ActivityPanel() {
         {() =>
           activity.data!.length ? (
             <CardRows label={t("activity")}>
-              {activity.data!.map((entry) => {
-                const actor =
-                  entry.actor_kind === "system"
-                    ? settings("activity.system")
-                    : entry.actor_kind === "platform_staff"
-                      ? settings("activity.platform")
-                      : entry.actor_kind === "agent"
-                        ? settings("activity.agent")
-                        : entry.actor_id && entry.actor_id === profile?.id
-                          ? settings("activity.you")
-                          : ((entry.actor_id && members.byId.get(entry.actor_id)?.name) ??
-                            entry.actor_label ??
-                            settings("activity.former"));
-                return (
-                  <CardRow
-                    key={entry.id}
-                    mark={<RowIcon icon={Activity} iconName="Activity" />}
-                    title={
-                      <>
-                        <bdi className="font-bold">{actor}</bdi>{" "}
-                        <span className="font-normal">
-                          {hasWords(entry.action)
-                            ? settings(
-                                `activity.actions.${entry.action}` as "activity.actions.member_invited",
-                              )
-                            : entry.action}
-                        </span>
-                      </>
-                    }
-                    detail={times(entry.occurred_at)?.time}
-                  />
-                );
-              })}
+              {activity.data!.map((entry) => (
+                <CardRow
+                  key={entry.id}
+                  mark={<RowIcon icon={Activity} iconName="Activity" />}
+                  title={
+                    <>
+                      <bdi className="font-bold">{actorOf(entry)}</bdi>{" "}
+                      <span className="font-normal">{settings(actionKey(entry.action))}</span>
+                    </>
+                  }
+                  detail={times(entry.occurred_at)?.time}
+                />
+              ))}
             </CardRows>
           ) : (
             <Quiet>{t("activityNone")}</Quiet>

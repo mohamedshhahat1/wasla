@@ -9,22 +9,21 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
-import { ApiError, unwrap, type components } from "@wasla/api-client";
+import { ApiError, unwrap } from "@wasla/api-client";
 import { ActivityRow, Button, Card, EmptyState, ErrorState } from "@wasla/ui";
 
 import { readFailed } from "../../lib/read-failed";
-import { changesOf, hasWords, mergePages, nextUntil } from "../../lib/team/activity";
+import { actionKey, changesOf, mergePages, nextUntil } from "../../lib/team/activity";
 import { activityKey, workspaceKey } from "../../lib/team/keys";
 import { isAdminRole } from "../../lib/team/rules";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
-import { useMembers } from "../inbox/people";
 import { LoadMore } from "../load-more";
 import { useSession } from "../session-provider";
+import { useRoleWord } from "../team/members-page";
 import { ScreenHead } from "../team/screen-head";
+import { useActor, useTargetWord } from "./activity-words";
 import { SettingsFrame } from "./settings-frame";
-
-type Entry = components["schemas"]["AuditEntryRead"];
 
 const HEADING = "activity-title";
 /** One page: the API's default size, well under its 200 maximum. */
@@ -34,10 +33,9 @@ export function ActivityLog() {
   const t = useTranslations("app.settings");
   const errors = useCodeText();
   const locale = useLocale();
-  const { session, profile } = useSession();
+  const { session } = useSession();
   const { scope, role } = useWorkspace();
   const admin = isAdminRole(role);
-  const members = useMembers();
   const workspace = useQuery({
     queryKey: workspaceKey(scope),
     queryFn: () => unwrap(session.api.GET("/api/v1/workspace")),
@@ -55,10 +53,15 @@ export function ActivityLog() {
           },
         }),
       ),
-    getNextPageParam: (last) => (last.length >= ACTIVITY_PAGE ? nextUntil(last) : null),
+    getNextPageParam: (last, _pages, asked) =>
+      last.length >= ACTIVITY_PAGE ? nextUntil(last, asked) : null,
     // A member never asks (APP-SET-02 is an owner's and an administrator's).
     enabled: admin,
   });
+
+  const actorOf = useActor();
+  const targetWord = useTargetWord(pages.data?.pages.flat() ?? []);
+  const roleWord = useRoleWord();
 
   if (!admin) {
     return (
@@ -70,21 +73,15 @@ export function ActivityLog() {
 
   const zone = workspace.data?.timezone;
   const format = (iso: string, full: boolean) =>
-    new Intl.DateTimeFormat(locale, {
+    new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
       ...(zone ? { timeZone: zone } : {}),
       ...(full
         ? { dateStyle: "full" as const, timeStyle: "long" as const }
         : { dateStyle: "medium" as const, timeStyle: "short" as const }),
     }).format(new Date(iso));
 
-  const actorOf = (entry: Entry): string => {
-    if (entry.actor_kind === "system") return t("activity.system");
-    if (entry.actor_kind === "platform_staff") return t("activity.platform");
-    if (entry.actor_kind === "agent") return t("activity.agent");
-    if (entry.actor_id && entry.actor_id === profile?.id) return t("activity.you");
-    const known = entry.actor_id ? members.byId.get(entry.actor_id)?.name : undefined;
-    return known ?? entry.actor_label ?? t("activity.former");
-  };
+  const said = (change: { field: string }, value: string) =>
+    change.field === "role" ? roleWord(value) : value;
 
   let body: React.ReactNode;
   if (readFailed(pages)) {
@@ -118,19 +115,13 @@ export function ActivityLog() {
         </h2>
         <ul className="m-0 list-none p-0" data-activity-list="">
           {rows.map((entry) => {
-            const worded = hasWords(entry.action);
             const changes = changesOf(entry.metadata);
             return (
               <ActivityRow
                 key={entry.id}
                 actor={actorOf(entry)}
-                action={
-                  worded
-                    ? t(`activity.actions.${entry.action}` as "activity.actions.member_invited")
-                    : entry.action
-                }
-                actionIsCode={!worded}
-                target={entry.target_type === "workspace" ? null : (entry.target_label ?? null)}
+                action={t(actionKey(entry.action))}
+                target={targetWord(entry)}
                 when={format(entry.occurred_at, false)}
                 whenFull={format(entry.occurred_at, true)}
                 change={
@@ -141,10 +132,10 @@ export function ActivityLog() {
                           {t(`activity.fields.${change.field}`)}:{" "}
                           {change.from ? (
                             <>
-                              <bdi>{change.from}</bdi> →{" "}
+                              <bdi>{said(change, change.from)}</bdi> →{" "}
                             </>
                           ) : null}
-                          <bdi>{change.to}</bdi>
+                          <bdi>{said(change, change.to)}</bdi>
                         </span>
                       ))}
                     </>

@@ -5,7 +5,7 @@
  * that is gone, or a page that never loaded, is still said.
  */
 import type { QueryClient } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -22,9 +22,11 @@ import { InboxRuntimeProvider } from "../components/inbox/inbox-runtime";
 import { BaseDetail } from "../components/knowledge/base-detail";
 import { KnowledgeHome } from "../components/knowledge/knowledge-home";
 import { ActivityLog } from "../components/settings/activity-log";
+import { CloseWorkspace } from "../components/settings/close-workspace";
 import { WorkspaceSettings } from "../components/settings/workspace-settings";
 import { InvitationsPage } from "../components/team/invitations-page";
 import { MembersPage } from "../components/team/members-page";
+import { DEFAULT_VIEW } from "../lib/inbox/view";
 import { bubbles, ConversationDouble, OpenConversation } from "./conversation-double";
 import { HeldApi, inApp, Refusal, settle } from "./held-api";
 import {
@@ -185,11 +187,7 @@ describe("the next page that does not come", () => {
       query["cursor"] ? new Refusal(503, "x") : page([stored], "c1");
     await open(
       <InboxRuntimeProvider>
-        <ConversationListPane
-          view={{ status: null, assignedTo: null, mode: null, priority: null, unread: false }}
-          openId={null}
-          onMarkUnread={() => undefined}
-        />
+        <ConversationListPane view={DEFAULT_VIEW} openId={null} onMarkUnread={() => undefined} />
       </InboxRuntimeProvider>,
     );
     const asked = api.sent(LIST);
@@ -198,5 +196,39 @@ describe("the next page that does not come", () => {
     expect(api.sent(LIST)).toBe(asked);
     expect(document.querySelector("[data-more-failed]")).not.toBeNull();
     expect(document.querySelectorAll("[data-conversation-row]")).toHaveLength(1);
+  });
+});
+
+describe("a part that could not be read does not say it is empty", () => {
+  const missing = (...names: string[]) => {
+    for (const name of names) api.routes[name] = () => new Refusal(503, "x");
+  };
+  const failures = () => document.querySelectorAll("[data-card-error]");
+
+  it("a lead's notes and its activity", async () => {
+    missing("GET /api/v1/leads/{lead_id}/notes", "GET /api/v1/leads/{lead_id}/activity");
+    await open(<LeadDetail id={ID} />);
+    expect(failures()).toHaveLength(2);
+    expect(shown()).not.toContain("No notes yet");
+    expect(shown()).not.toContain("Nothing has happened yet");
+    api.routes["GET /api/v1/leads/{lead_id}/notes"] = () => ({ items: [], next_cursor: null });
+    fireEvent.click(button("Try again", failures()[0] as HTMLElement));
+    await settle();
+    expect(failures()).toHaveLength(1);
+  });
+
+  it("what a new agent needs", async () => {
+    missing("GET /api/v1/agents/options");
+    await open(<AgentsList />);
+    fireEvent.click(document.querySelector('[data-action="new-agent"]')!);
+    await settle();
+    expect(screen.getByRole("dialog").querySelector("[data-card-error]")).not.toBeNull();
+  });
+
+  it("the address a workspace is closed with", async () => {
+    missing("GET /api/v1/workspace");
+    await open(<CloseWorkspace />);
+    expect(failures()).toHaveLength(1);
+    expect(field("close-confirmation").closest("form")!.hidden).toBe(true);
   });
 });

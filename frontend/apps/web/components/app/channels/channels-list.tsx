@@ -21,6 +21,7 @@ import {
 } from "@wasla/ui";
 
 import {
+  disabledWords,
   availableAdapters,
   canChooseConnections,
   canManageChannels,
@@ -28,6 +29,8 @@ import {
   type ConnectRefusal,
 } from "../../../lib/channels";
 import { readFailed } from "../../../lib/read-failed";
+import { useWhen } from "../../../lib/use-when";
+import { CardFailed } from "../card-body";
 import { useWorkspace } from "../workspace-context";
 import { useChannelReads, useEmbeddedSignupConfig } from "./queries";
 import { SelectionDialog } from "./selection-dialog";
@@ -103,11 +106,11 @@ function ConnectionRow({
   account: Account | undefined;
 }) {
   const t = useTranslations("app");
-  const format = useFormatter();
+  const when = useWhen();
   const number = account?.display_phone_number ?? connection.external_account_id;
   const name = account?.display_name ?? account?.verified_name ?? null;
   const disabledAt = connection.disabled_at
-    ? format.dateTime(new Date(connection.disabled_at), { dateStyle: "medium" })
+    ? when(connection.disabled_at, { dateStyle: "medium" })
     : "";
   return (
     <li className="m-0" data-connection={connection.id} data-status={connection.status}>
@@ -133,11 +136,9 @@ function ConnectionRow({
             {" · "}
             {t(`channels.health.${connection.health}`)}
             {connection.status === "disabled" && connection.disabled_reason
-              ? ` · ${
-                  connection.disabled_reason === "manual"
-                    ? t("channels.disabledManually", { date: disabledAt })
-                    : t("channels.disabledByPlan", { date: disabledAt })
-                }`
+              ? ` · ${t(`channels.${disabledWords(connection.disabled_reason)}`, {
+                  date: disabledAt,
+                })}`
               : null}
             {connection.counts_toward_capacity ? null : ` · ${t("channels.notCounted")}`}
           </span>
@@ -183,7 +184,8 @@ export function ChannelsList() {
     (account) => account.status === "released",
   );
   const number = (value: number) => format.number(value, { numberingSystem: "latn" });
-  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long" });
+  const when = useWhen();
+  const date = (value: string) => when(value, { dateStyle: "long" });
 
   return (
     <div className="flex flex-col gap-6" data-page="channels">
@@ -238,9 +240,9 @@ export function ChannelsList() {
             ) : null}
           </div>
         </Card>
-      ) : capacity.isError ? (
-        <ErrorState title={t("channels.loadError")} />
-      ) : null}
+      ) : readFailed(connections) ? null : (
+        <CardFailed query={capacity} />
+      )}
 
       {cap?.reduction && !cap.reduction.resolved_at ? (
         <Card as="div" data-testid="reduction-notice">
@@ -272,7 +274,20 @@ export function ChannelsList() {
       ) : null}
 
       {readFailed(connections) ? (
-        <ErrorState title={t("channels.loadError")} />
+        <ErrorState
+          title={t("channels.loadError")}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                for (const read of [connections, capacity, accounts])
+                  if (read.isError) void read.refetch();
+              }}
+            >
+              {t("home.retry")}
+            </Button>
+          }
+        />
       ) : connections.data && connections.data.length === 0 ? (
         <EmptyState
           title={t("channels.emptyTitle")}

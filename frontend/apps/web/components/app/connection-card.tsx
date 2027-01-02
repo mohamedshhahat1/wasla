@@ -1,18 +1,26 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { MessageCircle, Unplug } from "lucide-react";
+import { MessageCircle, TriangleAlert, Unplug } from "lucide-react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 
 import { queryKey, unwrap } from "@wasla/api-client";
-import { SidebarCard } from "@wasla/ui";
+import { SidebarCard, type NavLinkRender } from "@wasla/ui";
 
+import { brokenHealth } from "../../lib/alerts";
 import { useSession } from "../session-provider";
 import { useWorkspace } from "./workspace-context";
 
+const renderLink: NavLinkRender = ({ href, children, ...rest }) => (
+  <NextLink href={href} {...rest}>
+    {children}
+  </NextLink>
+);
+
 /**
- * The sidebar's connection card: the connected WhatsApp number, or that none is connected yet.
+ * The sidebar's connection card: the connected WhatsApp number, that one has stopped working, or
+ * that none is connected yet.
  * The same two reads the inbox and the channels page make, under the same keys.
  */
 export function ConnectionCard() {
@@ -38,6 +46,20 @@ export function ConnectionCard() {
     .map((row) => accounts.data?.accounts.find((account) => account.id === row.id))
     .find((account) => account?.display_phone_number)?.display_phone_number;
   const connected = active.length > 0;
+  // "Connected" in green while Meta refuses the number would send its owner looking elsewhere.
+  const broken = connections.data.find((row) => brokenHealth(row) !== null);
+  if (broken) {
+    return (
+      <SidebarCard
+        icon={TriangleAlert}
+        iconName="TriangleAlert"
+        title={t("channelBroken")}
+        detail={t("channelBrokenHint")}
+        href={`/channels/${broken.id}`}
+        renderLink={renderLink}
+      />
+    );
+  }
   return (
     <SidebarCard
       icon={connected ? MessageCircle : Unplug}
@@ -56,11 +78,7 @@ export function ConnectionCard() {
         )
       }
       href="/channels"
-      renderLink={({ href, children, ...rest }) => (
-        <NextLink href={href} {...rest}>
-          {children}
-        </NextLink>
-      )}
+      renderLink={renderLink}
     />
   );
 }
