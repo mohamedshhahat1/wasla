@@ -31,7 +31,6 @@ from app.modules.follow_ups.models.follow_up_settings import (
 )
 from app.modules.identity.public import User
 from app.shared.channel import Channel
-from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, ValidationError
 from app.shared.text.one_line import one_line
 
@@ -144,9 +143,12 @@ class FollowUpSettingsService:
         session: AsyncSession,
         *,
         tenant_id: uuid.UUID,
+        most_steps: int,
         registry: ChannelRegistry | None = None,
     ) -> None:
+        """`most_steps` is this deployment's ceiling on the reminders of one run."""
         self._session = session
+        self._most_steps = min(MAX_STEPS, most_steps)
         self._tenant_id = tenant_id
         self._registry = registry or default_registry()
 
@@ -222,9 +224,10 @@ class FollowUpSettingsService:
                 error_code=CHANNEL_UNAVAILABLE_CODE,
                 details={"channel_types": unavailable, "available": list(available)},
             )
-        most = min(MAX_STEPS, get_settings().follow_up_sequence_max_steps)
-        if len(steps) > most:
-            raise ValidationError(f"At most {most} reminders.", error_code=TOO_MANY_STEPS_CODE)
+        if len(steps) > self._most_steps:
+            raise ValidationError(
+                f"At most {self._most_steps} reminders.", error_code=TOO_MANY_STEPS_CODE
+            )
         for step in steps:
             if not MIN_STEP_DELAY_MINUTES <= step.delay_minutes <= MAX_STEP_DELAY_MINUTES:
                 raise ValidationError(

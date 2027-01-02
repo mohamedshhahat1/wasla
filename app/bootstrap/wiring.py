@@ -7,6 +7,7 @@ left empty stops the process there, rather than at the first request to need it.
 
 from __future__ import annotations
 
+from app.bootstrap import deployment
 from app.modules.agents import knowledge_access
 from app.modules.agents import limits as agent_limits
 from app.modules.agents import ports as agents
@@ -14,14 +15,13 @@ from app.modules.audit import ports as audit
 from app.modules.billing import ports as billing
 from app.modules.campaigns import reactions as campaign_reactions
 from app.modules.campaigns.repositories.header_references import named_by_live_campaign
-from app.modules.campaigns.services.campaign_results import attribute_opt_out, attribute_reply
 from app.modules.channels import limits as channel_limits
 from app.modules.channels import ports as channels
 from app.modules.channels.capacity import sweep as capacity_sweep
-from app.modules.channels.capacity.reduction import ChannelCapacityReductions
 from app.modules.contacts import ports as contacts
 from app.modules.conversations import lookups as conversation_lookups
 from app.modules.conversations import ports as conversations
+from app.modules.follow_ups import ports as follow_ups
 from app.modules.follow_ups import reactions as follow_up_reactions
 from app.modules.follow_ups.header_references import named_by_pending_follow_up
 from app.modules.identity import lookups as identity_lookups
@@ -56,20 +56,24 @@ def install() -> None:
     billing.release_expired_holds.fill(agent_limits.release_expired_holds)
     billing.storage_in_use.fill(media_limits.storage_in_use)
     billing.active_connections.fill(channel_limits.active_connections)
-    billing.capacity_reductions.fill(ChannelCapacityReductions)
+    billing.capacity_reductions.fill(deployment.capacity_reductions)
+    billing.owner_notices.fill(deployment.owner_notices)
     billing.due_reductions.fill(capacity_sweep.due_reductions)
     billing.claim_reduction_notices.fill(capacity_sweep.claim_reduction_notices)
     billing.pause_campaigns.fill(campaign_reactions.pause_for_suspended_subscription)
 
     channels.release_limit_waits.fill(campaign_reactions.release_limit_waits)
     channels.cancel_waiting_follow_ups.fill(follow_up_reactions.cancel_for_connection)
+    channels.paused_channels.fill(deployment.paused_channels)
+
+    follow_ups.window_margin.fill(deployment.follow_up_window_margin)
 
     media.named_by_campaign.fill(named_by_live_campaign)
     media.named_by_follow_up.fill(named_by_pending_follow_up)
     media.connection_of.fill(conversation_lookups.connection_of)
 
     contacts.stop_reminders.fill(follow_up_reactions.stop_for_opt_out)
-    contacts.credit_opt_out.fill(attribute_opt_out)
+    contacts.credit_opt_out.fill(deployment.attribute_opt_out)
     contacts.conversations_of.fill(conversation_lookups.conversations_of)
     contacts.last_wrote.fill(conversation_lookups.last_wrote)
 
@@ -77,7 +81,7 @@ def install() -> None:
     conversations.assigned.fill(follow_up_reactions.conversation_assigned)
     conversations.closed.fill(follow_up_reactions.conversation_closed)
     conversations.replied.fill(follow_up_reactions.conversation_replied)
-    conversations.customer_wrote.fill(attribute_reply)
+    conversations.customer_wrote.fill(deployment.attribute_reply)
     conversations.delivery_failed.fill(act_on_failed_status)
     conversations.open_lead.fill(inbox_view.open_lead)
 

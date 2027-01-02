@@ -641,7 +641,9 @@ async def test_revocation_does_not_disturb_the_persons_other_workspaces(
     assert person.token_version == 1
 
 
-async def test_a_revoked_member_can_be_invited_back(db_session: AsyncSession) -> None:
+async def test_a_revoked_member_can_be_invited_back(
+    db_session: AsyncSession, settings: Settings
+) -> None:
     """`issue` reads active memberships, so a removed person is invitable; and
     `accept` reactivates the row rather than inserting a second one."""
     from app.modules.workspaces.services.invitation_service import InvitationService
@@ -657,7 +659,7 @@ async def test_a_revoked_member_can_be_invited_back(db_session: AsyncSession) ->
         user_id=member.id,
     )
 
-    invitations = InvitationService(session=db_session)
+    invitations = InvitationService(session=db_session, settings=settings)
     _, raw_token = await invitations.issue(
         tenant_id=tenant.id,
         inviter=owner,
@@ -673,7 +675,9 @@ async def test_a_revoked_member_can_be_invited_back(db_session: AsyncSession) ->
     assert accepted.membership.role is TenantRole.TENANT_ADMIN
 
 
-async def test_an_active_member_still_cannot_be_invited_twice(db_session: AsyncSession) -> None:
+async def test_an_active_member_still_cannot_be_invited_twice(
+    db_session: AsyncSession, settings: Settings
+) -> None:
     """The readmission path must not have loosened the ordinary conflict."""
     from app.modules.workspaces.services.invitation_service import InvitationService
 
@@ -684,7 +688,7 @@ async def test_an_active_member_still_cannot_be_invited_twice(db_session: AsyncS
     await _member(db_session, tenant, member, TenantRole.MEMBER)
 
     with pytest.raises(ConflictError):
-        await InvitationService(session=db_session).issue(
+        await InvitationService(session=db_session, settings=settings).issue(
             tenant_id=tenant.id,
             inviter=owner,
             inviter_role=TenantRole.TENANT_OWNER,

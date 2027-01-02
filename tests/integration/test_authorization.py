@@ -95,8 +95,8 @@ def registration(db_session: AsyncSession, settings: Settings, auth: AuthService
 
 
 @pytest.fixture
-def invitations(db_session: AsyncSession) -> InvitationService:
-    return InvitationService(session=db_session)
+def invitations(db_session: AsyncSession, settings: Settings) -> InvitationService:
+    return InvitationService(session=db_session, settings=settings)
 
 
 async def _tenant(db_session: AsyncSession, *, name: str, slug: str) -> Tenant:

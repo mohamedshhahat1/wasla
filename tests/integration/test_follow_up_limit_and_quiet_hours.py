@@ -164,7 +164,11 @@ async def schedule_due(
     """A colleague's follow-up on `conversation`, made due now as if asked for now."""
     row = await template_of(database, workspace)
     async with database.session_factory() as session:
-        follow_up = await FollowUpService(session=session, tenant_id=workspace.tenant_id).schedule(
+        follow_up = await FollowUpService(
+            session=session,
+            tenant_id=workspace.tenant_id,
+            settings=harness_settings(database.engine.url.render_as_string(hide_password=False)),
+        ).schedule(
             conversation_id=conversation.id,
             delay=timedelta(minutes=5),
             body=body,
@@ -550,7 +554,7 @@ async def test_a_new_zone_re_evaluates_a_waiting_follow_up(prepared_database: st
         async with database.session_factory() as session:
             tenant = await session.get(Tenant, workspace.tenant_id)
             assert tenant is not None
-            await WorkspaceService(session).update(
+            await WorkspaceService(session, settings=harness_settings(prepared_database)).update(
                 tenant=tenant,
                 actor=owner,
                 actor_role=TenantRole.TENANT_OWNER,

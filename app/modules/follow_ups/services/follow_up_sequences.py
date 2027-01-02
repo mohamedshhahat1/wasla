@@ -49,6 +49,7 @@ from app.modules.conversations.public import (
     Message,
     MessageDirection,
 )
+from app.modules.follow_ups import ports
 from app.modules.follow_ups.models.follow_up import FollowUp, FollowUpStatus
 from app.modules.follow_ups.models.follow_up_sequence import (
     FollowUpOrigin,
@@ -62,7 +63,6 @@ from app.modules.follow_ups.services.follow_up_settings_service import (
 )
 from app.modules.identity.public import User
 from app.modules.leads.public import TERMINAL_STATUSES, ActorKind, Lead
-from app.shared.config.settings import get_settings
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_follow_up_step
 
@@ -100,11 +100,7 @@ class SequenceService:
         self._session = session
         self._tenant_id = tenant_id
         self._channels = channels or default_registry()
-        self._margin = (
-            window_margin
-            if window_margin is not None
-            else timedelta(seconds=get_settings().follow_up_window_margin_seconds)
-        )
+        self._margin = window_margin if window_margin is not None else ports.window_margin()()
 
     # ------------------------------------------------------------------ reads
 

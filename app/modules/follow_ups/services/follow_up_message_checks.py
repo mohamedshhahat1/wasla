@@ -16,7 +16,7 @@ from app.modules.channels.public import (
     refusal_reason_for,
 )
 from app.modules.media.public import TemplateHeaderMediaService
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.storage.storage import MediaStorage, build_media_storage
 
 
@@ -43,18 +43,13 @@ def header_media(
     storage: MediaStorage | None,
 ) -> TemplateHeaderMediaService:
     """Where a follow-up template's header file is checked and uploaded (HMT-03)."""
-    refresh = (
-        settings.campaign_header_media_refresh_seconds
-        if settings is not None
-        else get_settings().campaign_header_media_refresh_seconds
-    )
+    if settings is None:
+        raise RuntimeError("A template's header file needs the deployment's settings.")
     return TemplateHeaderMediaService(
         session,
         tenant_id=tenant_id,
-        refresh=timedelta(seconds=refresh),
-        storage=(
-            storage if storage is not None else build_media_storage(settings or get_settings())
-        ),
+        refresh=timedelta(seconds=settings.campaign_header_media_refresh_seconds),
+        storage=storage if storage is not None else build_media_storage(settings),
     )
 
 

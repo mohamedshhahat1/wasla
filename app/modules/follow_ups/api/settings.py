@@ -21,7 +21,7 @@ from app.modules.workspaces.schemas.workspace import (
     FollowUpStepRead,
 )
 from app.shared.exceptions import ValidationError
-from app.shared.http.dependencies import SessionDep
+from app.shared.http.dependencies import SessionDep, SettingsDep
 from app.shared.http.route import CommittingRoute
 
 router = APIRouter(route_class=CommittingRoute, tags=["Workspace"])
@@ -64,10 +64,15 @@ async def read_follow_up_settings(
     workspace: ActiveWorkspaceDep,
     session: SessionDep,
     response: Response,
+    deployment: SettingsDep,
     limit: WorkspaceRateLimit,
 ) -> FollowUpSettingsRead:
     """Any member. The reminders the AI sends a customer who stopped answering (FUS-01)."""
-    service = FollowUpSettingsService(session, tenant_id=workspace.tenant.id)
+    service = FollowUpSettingsService(
+        session,
+        tenant_id=workspace.tenant.id,
+        most_steps=deployment.follow_up_sequence_max_steps,
+    )
     settings = await service.read()
     response.headers["ETag"] = f'"{settings.version}"'
     return _follow_up_settings_read(settings, service.available_channel_types())
@@ -94,6 +99,7 @@ async def update_follow_up_settings(
     workspace: TenantAdminDep,
     session: SessionDep,
     response: Response,
+    deployment: SettingsDep,
     limit: WorkspaceRateLimit,
     if_match: Annotated[str | None, Header(alias="If-Match", max_length=32)] = None,
 ) -> FollowUpSettingsRead:
@@ -109,7 +115,11 @@ async def update_follow_up_settings(
             "Send the version you edited as If-Match.",
             error_code="follow_up_settings_version_required",
         )
-    service = FollowUpSettingsService(session, tenant_id=workspace.tenant.id)
+    service = FollowUpSettingsService(
+        session,
+        tenant_id=workspace.tenant.id,
+        most_steps=deployment.follow_up_sequence_max_steps,
+    )
     settings = await service.update(
         actor=workspace.user,
         enabled=payload.enabled,

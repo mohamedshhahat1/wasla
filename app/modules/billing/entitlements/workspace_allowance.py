@@ -79,7 +79,7 @@ from app.modules.billing.repositories.billing_repository import (
 )
 from app.modules.identity.public import User
 from app.modules.workspaces.public import owned_live_workspaces
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.observability.logging import get_logger
 
 logger = get_logger(__name__)
@@ -106,9 +106,9 @@ class WorkspaceAllowance:
 class WorkspaceEntitlementService:
     """Resolves and enforces the per-account workspace-ownership limit."""
 
-    def __init__(self, session: AsyncSession, *, settings: Settings | None = None) -> None:
+    def __init__(self, session: AsyncSession, *, settings: Settings) -> None:
         self._session = session
-        self._settings = settings if settings is not None else get_settings()
+        self._settings = settings
         self._plans = PlanRepository(session)
 
     async def allowance(self, *, user: User) -> WorkspaceAllowance:

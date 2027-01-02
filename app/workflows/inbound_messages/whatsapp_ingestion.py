@@ -34,7 +34,7 @@ from app.modules.channels.public import (
     template_status_events,
 )
 from app.modules.media.public import MediaQueue
-from app.shared.config.settings import get_settings
+from app.shared.config.settings import Settings
 from app.workflows.inbound_messages import ports
 from app.workflows.inbound_messages.channel_ingestion import (
     AGENT_NOT_QUEUED,
@@ -58,9 +58,11 @@ class WhatsAppIngestionService:
         session: AsyncSession,
         queue: AgentQueue | None = None,
         media_queue: MediaQueue | None = None,
+        settings: Settings | None = None,
     ) -> None:
         self._adapter = WhatsAppAdapter()
         self._session = session
+        self._settings = settings
         self._ingestion = ChannelIngestionService(
             session=session,
             adapter=self._adapter,
@@ -79,7 +81,9 @@ class WhatsAppIngestionService:
         capabilities = capability_events(payload)
         alerts = account_alert_events(payload)
         if capabilities or alerts:
-            limits = MessagingLimitService(self._session, settings=get_settings())
+            if self._settings is None:
+                raise RuntimeError("A change of a number's limit needs the deployment's settings.")
+            limits = MessagingLimitService(self._session, settings=self._settings)
             await limits.apply_capability_events(capabilities)
             await limits.apply_account_alerts(alerts)
         # Coexistence (ADR-204): history and contacts are captured whole for the

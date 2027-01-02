@@ -43,6 +43,7 @@ from tests.integration.campaign_harness import (
     SimClock,
     compose,
     erase,
+    harness_settings,
     make_due,
     quiesce,
     seed,
@@ -484,7 +485,7 @@ async def test_a_new_zone_moves_the_window_and_never_the_scheduled_time(
         async with db.session_factory() as session:
             tenant = await session.get(Tenant, workspace.tenant_id)
             assert tenant is not None
-            await WorkspaceService(session).update(
+            await WorkspaceService(session, settings=harness_settings(prepared_database)).update(
                 tenant=tenant,
                 actor=actor,
                 actor_role=TenantRole.TENANT_OWNER,

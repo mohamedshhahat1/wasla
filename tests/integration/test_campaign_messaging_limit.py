@@ -624,9 +624,9 @@ async def test_a_raised_limit_is_used_by_the_next_batch(prepared_database: str) 
         assert (await campaign(database, campaign_id)).waiting_reason == "daily_limit"
 
         async with database.session_factory() as session:
-            await WhatsAppIngestionService(session=session).ingest(
-                _capability(waba, "TIER_2K", datetime.now(UTC) + timedelta(minutes=1))
-            )
+            await WhatsAppIngestionService(
+                session=session, settings=harness_settings(prepared_database)
+            ).ingest(_capability(waba, "TIER_2K", datetime.now(UTC) + timedelta(minutes=1)))
             await session.commit()
         clock.now = clock.now + timedelta(seconds=30)
         await drive(clock, [replica], database, [campaign_id], horizon=timedelta(hours=1))

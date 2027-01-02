@@ -49,7 +49,7 @@ from app.modules.identity.services.platform_authority import (
     require_surviving_platform_owner,
 )
 from app.modules.notifications.public import EmailOutbox, EmailTemplate
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,
     NotFoundError,
@@ -75,12 +75,12 @@ class AccountService:
         self,
         session: AsyncSession,
         *,
-        settings: Settings | None = None,
+        settings: Settings,
     ) -> None:
         self._session = session
         # Defaulted rather than required so existing construction sites keep
         # working; the request-scoped provider passes the real settings in.
-        self._settings = settings if settings is not None else get_settings()
+        self._settings = settings
         self._users = UserRepository(session)
         # No tenant: these are platform-level acts on a global identity.
         self._audit = AuditTrail(session)

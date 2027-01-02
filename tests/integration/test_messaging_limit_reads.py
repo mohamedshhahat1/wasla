@@ -245,7 +245,7 @@ async def test_the_capability_webhook_changes_the_limit_in_order_and_alerts_chan
         now = int(datetime.now(UTC).timestamp())
 
         async with database.session_factory() as session:
-            await WhatsAppIngestionService(session=session).ingest(
+            await WhatsAppIngestionService(session=session, settings=_settings(database)).ingest(
                 _capability(waba, ("TIER_2K", now + 60))
             )
             await session.commit()
@@ -254,10 +254,10 @@ async def test_the_capability_webhook_changes_the_limit_in_order_and_alerts_chan
         assert (portfolio.messaging_limit, portfolio.source) == (2_000, "webhook")
 
         async with database.session_factory() as session:
-            await WhatsAppIngestionService(session=session).ingest(
+            await WhatsAppIngestionService(session=session, settings=_settings(database)).ingest(
                 _capability(waba, ("TIER_250", now - 3600))
             )
-            await WhatsAppIngestionService(session=session).ingest(
+            await WhatsAppIngestionService(session=session, settings=_settings(database)).ingest(
                 {
                     "object": "whatsapp_business_account",
                     "entry": [
@@ -297,7 +297,7 @@ async def test_the_newest_of_two_limits_in_one_delivery_is_kept(
     try:
         workspace = await seed(database, recipients=0, waba_id=waba)
         async with database.session() as session:
-            await WhatsAppIngestionService(session=session).ingest(
+            await WhatsAppIngestionService(session=session, settings=_settings(database)).ingest(
                 _capability(waba, *(updates if newest_first else reversed(updates)))
             )
         portfolio = await portfolio_of(database, workspace.account_id)
@@ -414,9 +414,9 @@ async def test_a_campaign_on_an_unlinked_number_goes_as_soon_as_its_limit_arrive
 
         if arrives_by == "Meta's webhook":
             async with database.session() as session:
-                await WhatsAppIngestionService(session=session).ingest(
-                    _capability(waba, ("TIER_2K", int(datetime.now(UTC).timestamp())))
-                )
+                await WhatsAppIngestionService(
+                    session=session, settings=_settings(database)
+                ).ingest(_capability(waba, ("TIER_2K", int(datetime.now(UTC).timestamp()))))
         else:
             if arrives_by.endswith("refused by Meta"):
                 meta.messaging_limit = meta_error(400, 100)

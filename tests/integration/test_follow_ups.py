@@ -36,6 +36,7 @@ from app.modules.follow_ups.repository import DueFollowUpClaim, FollowUpReposito
 from app.modules.follow_ups.schemas import FollowUpRead
 from app.modules.leads.models import ActorKind
 from app.modules.workspaces.models.tenant import Tenant
+from app.shared.config.settings import Settings
 from app.shared.exceptions import ExternalServiceError, TenantIsolationError, ValidationError
 from tests.follow_ups import FollowUpService
 from tests.workspace_timezone import TEST_TIMEZONE
@@ -188,6 +189,7 @@ def _service(
     return FollowUpService(
         session=session,
         tenant_id=tenant.id,
+        settings=Settings(_env_file=None, environment="test"),
         messaging=messaging,  # type: ignore[arg-type]
     )
 

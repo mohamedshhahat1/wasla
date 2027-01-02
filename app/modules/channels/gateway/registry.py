@@ -31,6 +31,7 @@ from datetime import timedelta
 from functools import lru_cache
 from types import MappingProxyType
 
+from app.modules.channels import ports
 from app.modules.channels.gateway.adapter import ChannelAdapter
 from app.modules.channels.gateway.metering import message_meters
 from app.modules.channels.gateway.policy import ChannelPolicy, ChannelState
@@ -116,11 +117,10 @@ class ChannelRegistry:
 def default_registry() -> ChannelRegistry:
     """The channels this deployment operates: WhatsApp, less any `PAUSED_CHANNELS`."""
     from app.modules.channels.providers.whatsapp.adapter import WhatsAppAdapter
-    from app.shared.config.settings import get_settings
 
     return ChannelRegistry(
         {Channel.WHATSAPP: WhatsAppAdapter()},
-        paused=(Channel(name) for name in get_settings().paused_channels),
+        paused=ports.paused_channels()(),
     )
 
 

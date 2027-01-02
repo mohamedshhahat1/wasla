@@ -545,7 +545,9 @@ async def test_switching_off_and_deleting_a_reminder_cancel_what_waits(
         due_two = (await pending(world, on_two)).scheduled_at  # type: ignore[union-attr]
 
         async with world.database.session_factory() as session:
-            service = FollowUpSettingsService(session, tenant_id=world.workspace.tenant_id)
+            service = FollowUpSettingsService(
+                session, tenant_id=world.workspace.tenant_id, most_steps=5
+            )
             await service.update(
                 actor=person,
                 enabled=True,
@@ -561,7 +563,9 @@ async def test_switching_off_and_deleting_a_reminder_cancel_what_waits(
         assert kept is not None and kept.scheduled_at == due_two
 
         async with world.database.session_factory() as session:
-            service = FollowUpSettingsService(session, tenant_id=world.workspace.tenant_id)
+            service = FollowUpSettingsService(
+                session, tenant_id=world.workspace.tenant_id, most_steps=5
+            )
             await service.update(
                 actor=person,
                 enabled=False,

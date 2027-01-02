@@ -298,7 +298,9 @@ async def test_a_follow_up_template_sends_its_file_and_the_file_cannot_be_delete
     template = await _template(database, workspace)
     conversation = await _first(database, workspace)
     async with database.session_factory() as session:
-        follow_up = await FollowUpService(session=session, tenant_id=workspace.tenant_id).schedule(
+        follow_up = await FollowUpService(
+            session=session, tenant_id=workspace.tenant_id, settings=settings
+        ).schedule(
             conversation_id=conversation.id,
             delay=timedelta(minutes=5),
             template_name=template.name,
@@ -346,7 +348,7 @@ async def test_a_follow_up_template_sends_its_file_and_the_file_cannot_be_delete
 async def test_a_follow_up_template_without_its_file_is_refused_at_scheduling(
     inbox: tuple[FakeMeta, Database, AsyncClient, Settings, MediaStorage],
 ) -> None:
-    _, database, _, _, _ = inbox
+    _, database, _, settings, _ = inbox
     workspace = await seed(database, recipients=1, components=IMAGE_HEADER)
     template = await _template(database, workspace)
     conversation = await _first(database, workspace)
@@ -354,7 +356,9 @@ async def test_a_follow_up_template_without_its_file_is_refused_at_scheduling(
 
     async with database.session_factory() as session:
         with pytest.raises(ValidationError) as refused:
-            await FollowUpService(session=session, tenant_id=workspace.tenant_id).schedule(
+            await FollowUpService(
+                session=session, tenant_id=workspace.tenant_id, settings=settings
+            ).schedule(
                 conversation_id=conversation.id,
                 delay=timedelta(minutes=5),
                 template_name=template.name,

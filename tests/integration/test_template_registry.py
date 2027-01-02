@@ -327,7 +327,7 @@ async def test_a_follow_up_cannot_be_scheduled_on_a_paused_template(
     ).sync(account.id)
     await db_session.flush()
 
-    service = FollowUpService(session=db_session, tenant_id=tenant.id)
+    service = FollowUpService(session=db_session, tenant_id=tenant.id, settings=SETTINGS)
 
     with pytest.raises(ValidationError) as raised:
         await service.schedule(
@@ -347,7 +347,9 @@ async def test_a_follow_up_on_an_approved_template_is_scheduled(db_session: Asyn
     await _service(db_session, tenant=tenant, meta=StubMeta(_payload("nudge"))).sync(account.id)
     await db_session.flush()
 
-    follow_up = await FollowUpService(session=db_session, tenant_id=tenant.id).schedule(
+    follow_up = await FollowUpService(
+        session=db_session, tenant_id=tenant.id, settings=SETTINGS
+    ).schedule(
         conversation_id=conversation.id,
         delay=timedelta(minutes=30),
         template_name="nudge",
@@ -362,7 +364,9 @@ async def test_a_template_nobody_has_synced_is_still_allowed(db_session: AsyncSe
     tenant = await _tenant(db_session, slug="follow-up-unsynced")
     conversation = await _conversation(db_session, tenant=tenant)
 
-    follow_up = await FollowUpService(session=db_session, tenant_id=tenant.id).schedule(
+    follow_up = await FollowUpService(
+        session=db_session, tenant_id=tenant.id, settings=SETTINGS
+    ).schedule(
         conversation_id=conversation.id,
         delay=timedelta(minutes=30),
         template_name="never_synced",
@@ -390,6 +394,7 @@ async def test_a_template_withdrawn_after_scheduling_is_skipped_not_sent(
     service = FollowUpService(
         session=db_session,
         tenant_id=tenant.id,
+        settings=SETTINGS,
         messaging=StubMessaging(),  # type: ignore[arg-type]
     )
     follow_up = await service.schedule(

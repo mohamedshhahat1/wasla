@@ -28,7 +28,7 @@ from app.modules.workspaces.repositories.invitation_repository import (
 )
 from app.modules.workspaces.repositories.membership_repository import MembershipRepository
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     AuthenticationError,
     ConflictError,
@@ -84,12 +84,12 @@ class InvitationService:
         self,
         *,
         session: AsyncSession,
-        settings: Settings | None = None,
+        settings: Settings,
     ) -> None:
         self._session = session
         # Defaulted rather than required so existing construction sites keep
         # working; the request-scoped provider passes the real settings in.
-        self._settings = settings if settings is not None else get_settings()
+        self._settings = settings
         self._tenants = TenantRepository(session)
         self._tokens = InvitationTokenRepository(session)
         self._outbox = EmailOutbox(session, self._settings)

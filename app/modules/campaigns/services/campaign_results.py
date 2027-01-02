@@ -27,11 +27,6 @@ from sqlalchemy import ScalarSelect, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.campaigns.models.campaign import Campaign, CampaignRecipient
-from app.shared.config.settings import get_settings
-
-
-def attribution_window() -> timedelta:
-    return timedelta(seconds=get_settings().campaign_reply_attribution_seconds)
 
 
 def _latest_sent(
@@ -72,14 +67,14 @@ async def attribute_reply(
     contact_id: uuid.UUID,
     account_id: uuid.UUID,
     at: datetime,
-    window: timedelta | None = None,
+    window: timedelta,
 ) -> bool:
     """Mark the contact's latest campaign copy on this number as replied; whether one was."""
     latest = _latest_sent(
         tenant_id=tenant_id,
         contact_id=contact_id,
         at=at,
-        window=window or attribution_window(),
+        window=window,
         account_id=account_id,
     )
     result = await session.execute(
@@ -100,14 +95,14 @@ async def attribute_opt_out(
     tenant_id: uuid.UUID,
     contact_id: uuid.UUID,
     at: datetime,
-    window: timedelta | None = None,
+    window: timedelta,
 ) -> bool:
     """Mark the contact's latest campaign copy as followed by an opt-out; whether one was."""
     latest = _latest_sent(
         tenant_id=tenant_id,
         contact_id=contact_id,
         at=at,
-        window=window or attribution_window(),
+        window=window,
         account_id=None,
     )
     result = await session.execute(
@@ -122,4 +117,4 @@ async def attribute_opt_out(
     return bool(result.rowcount)  # type: ignore[attr-defined]
 
 
-__all__ = ["attribute_opt_out", "attribute_reply", "attribution_window"]
+__all__ = ["attribute_opt_out", "attribute_reply"]

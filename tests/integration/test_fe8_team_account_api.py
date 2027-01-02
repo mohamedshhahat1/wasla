@@ -33,6 +33,7 @@ from app.modules.workspaces.repositories.membership_repository import Membership
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository
 from app.modules.workspaces.services.invitation_service import InvitationService
 from app.modules.workspaces.services.membership_service import MembershipService
+from app.shared.config.settings import Settings
 from app.shared.exceptions import ConflictError
 from tests.integration import test_fe7_account_api as _shared
 from tests.integration.test_fe7_account_api import (
@@ -435,11 +436,11 @@ async def test_a_role_change_holds_the_workspace_lock(
 
 
 async def test_the_senders_are_read_in_one_statement_whatever_their_number(
-    http: AsyncClient, db_session: AsyncSession
+    http: AsyncClient, db_session: AsyncSession, fe7_settings: Settings
 ) -> None:
     """M-R06: one sender or three, one statement on the users table (no N+1)."""
     team = await _team(db_session, "ib-one")
-    service = InvitationService(session=db_session)
+    service = InvitationService(session=db_session, settings=fe7_settings)
 
     def invitations(*senders: User) -> list[TenantInvitation]:
         return [

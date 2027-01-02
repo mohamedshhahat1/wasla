@@ -24,6 +24,7 @@ from app.modules.billing.rules.capacity_reduction import (
     CapacityReductionCause,
     CapacityReductionStatus,
 )
+from app.modules.workspaces.public import OwnerNotices
 from app.shared.channel import Channel
 from app.shared.ports import Port
 
@@ -120,7 +121,8 @@ class CapacityReductionsOf(Protocol):
         tenant_id: uuid.UUID,
         default_plan_code: str | None = None,
         grace: timedelta | None = None,
-    ) -> CapacityReductions: ...
+    ) -> CapacityReductions:
+        """`grace` is this deployment's own unless one is given."""
 
 
 class DueReductions(Protocol):
@@ -162,6 +164,9 @@ claim_reduction_notices: Port[ClaimReductionNotices] = Port("billing.claim_reduc
 
 # ------------------------------------------------ when service is withheld
 
+
+#: What tells a workspace's owners what happened to its subscription.
+owner_notices: Port[Callable[[AsyncSession], OwnerNotices]] = Port("billing.owner_notices")
 
 #: Pause a workspace's live campaigns because its subscription is suspended; how many.
 PauseCampaigns = Callable[[AsyncSession, uuid.UUID], Awaitable[int]]

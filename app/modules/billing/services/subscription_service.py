@@ -67,7 +67,7 @@ from app.modules.billing.rules.commercial_policy import ChangeTiming, Terms, cha
 from app.modules.identity.public import User
 from app.modules.notifications.public import EmailTemplate
 from app.modules.workspaces.public import OwnerNotices, find_workspace
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     ConflictError,
     NotFoundError,
@@ -170,10 +170,11 @@ class SubscriptionService:
         # Every operation here changes what the workspace pays, which is the
         # definition of an action somebody is asked about later.
         self._audit = AuditTrail(session, tenant_id=tenant_id)
-        # Defaulted rather than required so existing construction sites keep
-        # working; the request-scoped provider passes the real settings in.
-        self._owner_notices = OwnerNotices(
-            session, settings if settings is not None else get_settings()
+        # Who settles a payment or withdraws a plan has no settings to pass.
+        self._owner_notices = (
+            OwnerNotices(session, settings)
+            if settings is not None
+            else ports.owner_notices()(session)
         )
 
     async def _workspace_name(self) -> str:

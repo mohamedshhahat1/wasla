@@ -111,20 +111,7 @@
   "app/workflows/agent_turn/orchestrator.py::AgentOrchestrator.answer | released()": 1
  },
  "R11": {},
- "R12": {
-  "app/modules/billing/entitlements/workspace_allowance.py::WorkspaceEntitlementService.__init__ | get_settings()": 1,
-  "app/modules/billing/services/subscription_service.py::SubscriptionService.__init__ | get_settings()": 1,
-  "app/modules/campaigns/services/campaign_results.py::attribution_window | get_settings()": 1,
-  "app/modules/channels/capacity/reduction.py::ChannelCapacityReductions.__init__ | get_settings()": 1,
-  "app/modules/channels/gateway/registry.py::default_registry | get_settings()": 1,
-  "app/modules/follow_ups/services/follow_up_message_checks.py::header_media | get_settings()": 2,
-  "app/modules/follow_ups/services/follow_up_sequences.py::SequenceService.__init__ | get_settings()": 1,
-  "app/modules/follow_ups/services/follow_up_settings_service.py::FollowUpSettingsService._validated | get_settings()": 1,
-  "app/modules/identity/services/account_service.py::AccountService.__init__ | get_settings()": 1,
-  "app/modules/workspaces/services/invitation_service.py::InvitationService.__init__ | get_settings()": 1,
-  "app/modules/workspaces/services/workspace_service.py::WorkspaceService.__init__ | get_settings()": 1,
-  "app/workflows/inbound_messages/whatsapp_ingestion.py::WhatsAppIngestionService.ingest | get_settings()": 1
- },
+ "R12": {},
  "R13": {},
  "R14": {
   "app/modules/agents/services/ai_turn_charge.py::AITurnCharge._record_charge | select(Conversation)": 1,

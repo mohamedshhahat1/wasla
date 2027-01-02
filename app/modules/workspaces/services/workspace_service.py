@@ -58,7 +58,7 @@ from app.modules.workspaces.repositories.membership_repository import (
     UserMembershipRepository,
 )
 from app.modules.workspaces.repositories.tenant_repository import TenantRepository, normalise_slug
-from app.shared.config.settings import Settings, get_settings
+from app.shared.config.settings import Settings
 from app.shared.exceptions import (
     ConflictError,
     NotFoundError,
@@ -121,9 +121,9 @@ class WorkspaceService:
     transfer that rolled back is a record of something that did not happen.
     """
 
-    def __init__(self, session: AsyncSession, *, settings: Settings | None = None) -> None:
+    def __init__(self, session: AsyncSession, *, settings: Settings) -> None:
         self._session = session
-        self._settings = settings if settings is not None else get_settings()
+        self._settings = settings
         self._tenants = TenantRepository(session)
         self._memberships = UserMembershipRepository(session)
 

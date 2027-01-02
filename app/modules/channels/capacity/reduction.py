@@ -59,7 +59,6 @@ from app.modules.channels.repositories.channel_capacity_repository import (
 from app.modules.channels.services.channel_connection_service import ChannelConnectionService
 from app.modules.identity.public import User
 from app.shared.channel import Channel
-from app.shared.config.settings import get_settings
 from app.shared.exceptions import ConflictError, NotFoundError, ValidationError
 from app.shared.observability.logging import get_logger
 from app.shared.observability.telemetry import record_capacity_disables, record_capacity_reduction
@@ -156,17 +155,13 @@ class ChannelCapacityReductions:
         *,
         tenant_id: uuid.UUID,
         default_plan_code: str | None = None,
-        grace: timedelta | None = None,
+        grace: timedelta,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self._session = session
         self._tenant_id = tenant_id
         self._default_plan_code = default_plan_code
-        self._grace = (
-            grace
-            if grace is not None
-            else timedelta(days=get_settings().channel_capacity_grace_days)
-        )
+        self._grace = grace
         self._clock = clock if clock is not None else (lambda: datetime.now(UTC))
         self._reductions = ChannelCapacityReductionRepository(session, tenant_id=tenant_id)
         self._audit = AuditTrail(session, tenant_id=tenant_id)

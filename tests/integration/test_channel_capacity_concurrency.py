@@ -700,7 +700,9 @@ async def test_an_owner_choosing_while_the_fallback_runs_resolves_once(
         async with maker() as session:
             owner = await session.get(User, world.owner_id)
             assert owner is not None
-            reductions = ChannelCapacityReductions(session, tenant_id=world.tenant_id)
+            reductions = ChannelCapacityReductions(
+                session, tenant_id=world.tenant_id, grace=timedelta(days=7)
+            )
             reduction = await reductions.open_reduction()
             if reduction is None:
                 return "closed"

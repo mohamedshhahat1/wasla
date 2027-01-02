@@ -58,11 +58,14 @@ router = APIRouter(route_class=CommittingRoute, prefix="/webhooks/whatsapp", tag
 # This provider lives here rather than in a dependencies.py because those are
 # the authentication wiring, and this endpoint is unauthenticated by
 # necessity: Meta cannot hold a credential of ours.
-def get_ingestion_service(session: SessionDep, redis: RedisDep) -> WhatsAppIngestionService:
+def get_ingestion_service(
+    session: SessionDep, redis: RedisDep, settings: SettingsDep
+) -> WhatsAppIngestionService:
     return WhatsAppIngestionService(
         session=session,
         queue=AgentQueue(redis.client),
         media_queue=MediaQueue(redis.client),
+        settings=settings,
     )
 
 
