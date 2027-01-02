@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Button, ErrorState } from "@wasla/ui";
 
 import { Shell } from "../components/shell";
+import { titled } from "../lib/page-title";
+
+export const generateMetadata = titled("shell.notFoundTitle");
 
 /** APP-404: translated, a link home, nothing from the backend. */
 export default async function NotFound() {

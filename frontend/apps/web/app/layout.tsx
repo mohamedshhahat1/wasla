@@ -13,7 +13,10 @@ import { Providers } from "../components/providers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
-  return { title: t("appName"), robots: { index: false, follow: false } };
+  return {
+    title: { default: t("appName"), template: `%s · ${t("appName")}` },
+    robots: { index: false, follow: false },
+  };
 }
 
 export const viewport: Viewport = {
