@@ -22,7 +22,7 @@
  * are the real ones. The return page's schedule runs on fake timers.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -325,6 +325,27 @@ describe("the return page (RT-02 .. RT-05)", () => {
     expect(state()).toBe("confirming");
   });
 
+  it.each([
+    ["the connection was lost", 0],
+    ["the server is in trouble", 503],
+    ["too many requests were made", 429],
+  ])("does not say there is no payment when %s", async (_, status) => {
+    let well = false;
+    returnApi(() => payment());
+    answers["GET /api/v1/invoices"] = () => {
+      if (well) return [invoice()];
+      if (status === 0) throw new TypeError("Failed to fetch");
+      return { __status: status, error: { error: { code: "x" } } };
+    };
+    await arrive();
+    expect(state()).toBe("finding");
+    well = true;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_500);
+    });
+    expect(state()).toBe("confirming");
+  });
+
   it("moves focus to its heading once the payment is settled (M-S29)", async () => {
     returnApi(() => payment({ status: "succeeded", processed_at: iso(Date.now()) }));
     await arrive();
@@ -374,6 +395,22 @@ describe("the plan page (BP, CK)", () => {
     await screen.findByText("Pro");
     expect(count("GET", "/api/v1/billing/summary")).toBe(0);
     expect(count("GET", "/api/v1/billing/custom-offers")).toBe(0);
+  });
+
+  it("says that what is owed could not be read, and asks again", async () => {
+    planApi();
+    const summary = answers["GET /api/v1/billing/summary"]!;
+    answers["GET /api/v1/billing/summary"] = () => ({
+      __status: 503,
+      error: { error: { code: "x" } },
+    });
+    client.setDefaultOptions({ queries: { retry: false } });
+    render(<PlanPage />, { wrapper: Wrapper });
+    await screen.findByText("Pro");
+    const again = await screen.findByRole("button", { name: "Try again" });
+    answers["GET /api/v1/billing/summary"] = summary;
+    fireEvent.click(again);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Try again" })).toBeNull());
   });
 
   it("offers to keep the plan only when a change is scheduled (M-S35)", async () => {
@@ -459,6 +496,27 @@ describe("an invoice (IN)", () => {
     });
     await screen.findByText(/Refunded/i, undefined, { timeout: 5_000 });
     expect(document.querySelector('[data-action="ask-refund"]')).toBeNull();
+  });
+
+  it("keeps the reason a person wrote when the request did not get through", async () => {
+    answers["GET /api/v1/invoices/{invoice_id}"] = () => invoice({ status: "paid" });
+    answers["GET /api/v1/invoices/{invoice_id}/payments"] = () => [
+      payment({ status: "succeeded", processed_at: iso(Date.now()) }),
+    ];
+    answers["POST /api/v1/billing/payments/{payment_id}/refund"] = () => ({
+      __status: 503,
+      error: { error: { code: "x" } },
+    });
+    render(<InvoicePage id={INVOICE} />, { wrapper: Wrapper });
+    fireEvent.click(await screen.findByText("Ask for a refund review"));
+    const reason = () =>
+      document.querySelector<HTMLTextAreaElement>('[data-field="refund-reason"]')!;
+    fireEvent.change(reason(), { target: { value: "Paid twice." } });
+    fireEvent.click(document.querySelector('[data-action="send-refund"]')!);
+    await waitFor(() =>
+      expect(screen.getByRole("dialog").querySelector("[data-error]")).toBeTruthy(),
+    );
+    expect(reason().value).toBe("Paid twice.");
   });
 });
 

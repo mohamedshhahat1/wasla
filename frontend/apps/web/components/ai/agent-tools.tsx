@@ -21,6 +21,7 @@ import { inTurn } from "../../lib/edits";
 import { withHeaderCursor } from "../../lib/knowledge/bases";
 import { basesKey } from "../../lib/knowledge/keys";
 import { readFailed } from "../../lib/read-failed";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { LoadMore } from "../load-more";
@@ -74,6 +75,7 @@ function ScopeEditor({
   admin: boolean;
 }) {
   const t = useTranslations("app.ai.tools");
+  const loading = useTranslations("app.ai");
   const errors = useCodeText();
   const client = useQueryClient();
   const { session } = useSession();
@@ -104,6 +106,14 @@ function ScopeEditor({
   const code = save.error instanceof ApiError ? save.error.code : null;
 
   if (!admin) {
+    if (saved.choice === "chosen" && bases.isPending) {
+      return (
+        <p role="status" className="m-0 text-sm text-text-muted">
+          {loading("loading")}
+        </p>
+      );
+    }
+    if (saved.choice === "chosen" && readFailed(bases)) return <CardFailed query={bases} />;
     const names = rows.filter((base) => saved.chosen.includes(base.id)).map((base) => base.name);
     return (
       <p className="m-0 text-sm text-text" data-scope-read="">
@@ -143,6 +153,7 @@ function ScopeEditor({
           {choice === "chosen" && !rows.length && bases.isSuccess ? (
             <p className="m-0 text-sm text-text-muted">{t("scope.noBases")}</p>
           ) : null}
+          {choice === "chosen" ? <CardFailed query={bases} /> : null}
           {bases.hasNextPage ? (
             <LoadMore list={bases} variant="ghost">
               {t("scope.more")}

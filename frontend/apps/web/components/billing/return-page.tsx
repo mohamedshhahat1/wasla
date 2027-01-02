@@ -120,8 +120,10 @@ function ReturnScreen() {
         setFound("found");
       } catch (error) {
         if (cancelled) return;
-        // A read that never reached the API decides nothing: try again shortly.
-        if (error instanceof ApiError) setFound("none");
+        // Only an answer about the invoices decides. A lost connection (status 0) or a server in
+        // trouble says nothing about the payment: "not found" would invite a second one.
+        const status = error instanceof ApiError ? error.status : 0;
+        if (status >= 400 && status < 500 && status !== 408 && status !== 429) setFound("none");
         else window.setTimeout(() => !cancelled && void find(), 2_000);
       }
     };

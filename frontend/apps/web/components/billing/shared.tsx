@@ -155,12 +155,12 @@ export function useDate(): (iso: string | null | undefined) => string {
     const at = Date.parse(iso);
     if (!Number.isFinite(at)) return "";
     try {
-      return new Intl.DateTimeFormat(locale, {
+      return new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
         dateStyle: "medium",
         ...(timezone ? { timeZone: timezone } : {}),
       }).format(at);
     } catch {
-      return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(at);
+      return new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { dateStyle: "medium" }).format(at);
     }
   };
 }

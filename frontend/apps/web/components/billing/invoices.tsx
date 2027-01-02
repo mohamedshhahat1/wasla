@@ -349,7 +349,6 @@ function PaymentRow({ payment, invoiceId }: { payment: Payment; invoiceId: strin
       });
       requestAnimationFrame(() => focusIfLost(document.getElementById(BILLING_HEADING)));
     },
-    onSettled: () => setReason(""),
   });
   const code = review.error instanceof ApiError ? review.error.code : null;
   const refundable =
@@ -385,7 +384,10 @@ function PaymentRow({ payment, invoiceId }: { payment: Payment; invoiceId: strin
         <Button
           variant="ghost"
           className="print:hidden"
-          onClick={() => setAsking(true)}
+          onClick={() => {
+            if (!review.isPending) review.reset();
+            setAsking(true);
+          }}
           data-action="ask-refund"
         >
           {t("refund.ask")}

@@ -23,6 +23,7 @@ export class Refusal {
   constructor(
     readonly status: number,
     readonly code: string,
+    readonly details: Record<string, unknown> | null = null,
   ) {}
 }
 
@@ -93,7 +94,7 @@ export class HeldApi {
     const answer: Answer =
       value instanceof Refusal
         ? {
-            error: { error: { code: value.code, message: "x" } },
+            error: { error: { code: value.code, message: "x", details: value.details } },
             response: new Response("{}", { status: value.status }),
           }
         : { data: structuredClone(value), response: new Response("{}", { status: 200 }) };
@@ -143,4 +144,9 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 } as unknown as typeof ResizeObserver;
-globalThis.matchMedia ??= () => ({ matches: false }) as MediaQueryList;
+globalThis.matchMedia ??= () =>
+  ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }) as unknown as MediaQueryList;

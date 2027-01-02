@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import NextLink from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { queryKey, unwrap } from "@wasla/api-client";
@@ -11,6 +11,7 @@ import { Badge, Banner, Button, buttonClasses, Card, Icon, KeyValueList, Link } 
 
 import { canManageChannels } from "../../../lib/channels";
 import { disconnectReasonKey, META_PAYMENT_HELP } from "../../../lib/coexistence";
+import { useWhen } from "../../../lib/use-when";
 import { FormAlert } from "../../auth/form-alert";
 import { useSession } from "../../session-provider";
 import { useWorkspace } from "../workspace-context";
@@ -23,7 +24,7 @@ import { useOnboarding } from "./queries";
  */
 export function ConnectionOnboarding({ id }: { id: string }) {
   const t = useTranslations("app");
-  const format = useFormatter();
+  const write = useWhen();
   const { session } = useSession();
   const { scope, role } = useWorkspace();
   const queryClient = useQueryClient();
@@ -34,7 +35,7 @@ export function ConnectionOnboarding({ id }: { id: string }) {
   if (!data) return null;
 
   const when = (value: string | null | undefined) =>
-    value ? format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" }) : null;
+    value ? write(value, { dateStyle: "medium", timeStyle: "short" }) : null;
   const embedded = data.method === "embedded_signup";
   const coexistence = data.mode === "coexistence";
   const disconnect = data.provider_disconnect ?? null;

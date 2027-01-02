@@ -74,6 +74,20 @@ export function useReadUntilReady(
   }, [preparing, visible, readAgain]);
 }
 
+/** How big a file is, in the words of the viewer's language. */
+export function useFileSize(): (bytes: number) => string {
+  const t = useTranslations("app.inbox.media");
+  const format = useFormatter();
+  return (bytes) => {
+    const small = bytes < 1048576;
+    const size = format.number(bytes / (small ? 1024 : 1048576), {
+      maximumFractionDigits: 1,
+      numberingSystem: "latn",
+    });
+    return `${size} ${small ? t("kb") : t("mb")}`;
+  };
+}
+
 export function MessageMedia({
   conversationId,
   media,
@@ -88,7 +102,7 @@ export function MessageMedia({
   registerImage?: (mediaId: string, src: string | null) => void;
 }) {
   const t = useTranslations("app.inbox.media");
-  const format = useFormatter();
+  const fileSize = useFileSize();
   const { session } = useSession();
   const runtime = useInboxRuntime();
   const owner = useId();
@@ -176,12 +190,7 @@ export function MessageMedia({
     [runtime, media.id, owner, registerImage],
   );
 
-  const bytes = media.byte_size ?? 0;
-  const size = format.number(bytes / 1024 < 1024 ? bytes / 1024 : bytes / 1048576, {
-    maximumFractionDigits: 1,
-    numberingSystem: "latn",
-  });
-  const sizeLabel = `${size} ${bytes / 1024 < 1024 ? t("kb") : t("mb")}`;
+  const sizeLabel = fileSize(media.byte_size ?? 0);
   const label =
     state === "pending"
       ? t("pending")

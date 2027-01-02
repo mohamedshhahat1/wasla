@@ -33,6 +33,7 @@ import { answers } from "../../lib/ai/agent-status";
 import { agentOptionsKey, agentsKey } from "../../lib/ai/keys";
 import { agentHref } from "../../lib/knowledge/view";
 import { readFailed } from "../../lib/read-failed";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import { rowLink, useCounter, useIsAdmin, useTimes } from "../customers/shared";
 import { useCodeText } from "../inbox/error-text";
@@ -110,39 +111,39 @@ function CreateAgentDialog({
           body: { name: name.trim(), system_prompt: instructions },
         }),
       ),
-    onSuccess: async (agent) => {
-      await client.invalidateQueries({ queryKey: agentsKey(scope) });
-      onOpenChange(false);
-      router.push(agentHref(agent.id));
-    },
+    onSuccess: () => client.invalidateQueries({ queryKey: agentsKey(scope) }),
   });
   const code = create.error instanceof ApiError ? create.error.code : null;
 
+  const close = () => {
+    setName("");
+    setInstructions("");
+    setTried(false);
+    create.reset();
+    onOpenChange(false);
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setTried(true);
     if (!bounds || nameProblem || promptProblem || create.isPending) return;
-    create.mutate();
+    create.mutate(undefined, {
+      onSuccess: (agent) => {
+        close();
+        router.push(agentHref(agent.id));
+      },
+    });
   };
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          setName("");
-          setInstructions("");
-          setTried(false);
-          create.reset();
-        }
-        onOpenChange(next);
-      }}
+      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title={t("create.title")}
       description={t("create.description")}
       closeLabel={t("close")}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={close}>
             {t("cancel")}
           </Button>
           <Button type="submit" form={formId} busy={create.isPending} disabled={!bounds}>
@@ -152,6 +153,7 @@ function CreateAgentDialog({
       }
     >
       <form id={formId} noValidate className="flex flex-col gap-4" onSubmit={submit}>
+        <CardFailed query={options} />
         <FormField
           label={t("create.name")}
           required

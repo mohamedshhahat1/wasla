@@ -8,19 +8,45 @@ import { Button } from "@wasla/ui";
 
 import { nothingToShow } from "../../lib/read-failed";
 
+interface CardQuery {
+  isPending: boolean;
+  isError: boolean;
+  error: unknown;
+  data?: unknown;
+  refetch: () => unknown;
+}
+
+/**
+ * A part of the page whose read failed says so, with a way to ask again: an empty list in its place
+ * would say there is nothing, and a form waiting for it would stay closed without a word. Draws
+ * nothing while the part has something to show.
+ */
+export function CardFailed({ query }: { query: Omit<CardQuery, "isPending"> }) {
+  const t = useTranslations("app");
+  if (!nothingToShow(query)) return null;
+  const requestId = query.error instanceof ApiError ? query.error.requestId : null;
+  return (
+    <div className="flex flex-col items-start gap-2" data-card-error="">
+      <p className="m-0 text-sm text-text">{t("home.cardError")}</p>
+      {requestId ? (
+        <p className="m-0 text-xs text-text-muted">
+          {t("home.reference")} <bdi>{requestId}</bdi>
+        </p>
+      ) : null}
+      <Button variant="secondary" onClick={() => void query.refetch()}>
+        {t("home.retry")}
+      </Button>
+    </div>
+  );
+}
+
 /** A card's own loading, error and content; one card failing never blanks the page (HM-01). */
 export function CardBody({
   query,
   children,
   framed = false,
 }: {
-  query: {
-    isPending: boolean;
-    isError: boolean;
-    error: unknown;
-    data?: unknown;
-    refetch: () => unknown;
-  };
+  query: CardQuery;
   children: () => ReactNode;
   /** A card of its own (the stat cards): loading and errors keep the card's frame. */
   framed?: boolean;
@@ -41,21 +67,6 @@ export function CardBody({
       </p>,
     );
   }
-  if (nothingToShow(query)) {
-    const requestId = query.error instanceof ApiError ? query.error.requestId : null;
-    return frame(
-      <div className="flex flex-col items-start gap-2" data-card-error="">
-        <p className="m-0 text-sm text-text">{t("home.cardError")}</p>
-        {requestId ? (
-          <p className="m-0 text-xs text-text-muted">
-            {t("home.reference")} <bdi>{requestId}</bdi>
-          </p>
-        ) : null}
-        <Button variant="secondary" onClick={() => void query.refetch()}>
-          {t("home.retry")}
-        </Button>
-      </div>,
-    );
-  }
+  if (nothingToShow(query)) return frame(<CardFailed query={query} />);
   return <>{children()}</>;
 }

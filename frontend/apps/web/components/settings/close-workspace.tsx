@@ -15,8 +15,10 @@ import { useId, useState, type FormEvent } from "react";
 import { ApiError, unwrap } from "@wasla/api-client";
 import { Button, DangerZone, FormField, Input } from "@wasla/ui";
 
+import { readFailed } from "../../lib/read-failed";
 import { workspaceKey } from "../../lib/team/keys";
 import { confirmationMatches } from "../../lib/team/rules";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { useSession } from "../session-provider";
@@ -100,7 +102,15 @@ export function CloseWorkspace() {
           <li>{t("close.accounts")}</li>
           <li>{t("close.undo")}</li>
         </ul>
-        <form id={formId} noValidate onSubmit={submit} className="mt-2 max-w-form">
+        <CardFailed query={workspace} />
+        <form
+          id={formId}
+          noValidate
+          onSubmit={submit}
+          className="mt-2 max-w-form"
+          // What to type is not known yet: nothing is asked for until it is.
+          hidden={readFailed(workspace)}
+        >
           <FormField
             label={t.rich("close.type", { slug: () => <bdi dir="ltr">{slug}</bdi> })}
             error={

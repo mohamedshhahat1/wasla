@@ -15,6 +15,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { unwrap, type components } from "@wasla/api-client";
 import { BarSeries, Button, Card, linkClasses, UsageMeter } from "@wasla/ui";
 
+import { everyDay } from "../../lib/billing/daily";
 import { limitAmount } from "../../lib/billing/limits";
 import { isZero } from "../../lib/billing/money";
 import { readFailed } from "../../lib/read-failed";
@@ -100,13 +101,18 @@ function UsageScreen() {
     body = <Loading />;
   } else {
     const period = entitlements.data.find((row) => row.period_start && row.period_end);
-    const perDay = new Map<string, number>();
-    for (const point of daily.data?.points ?? []) {
-      perDay.set(point.day, (perDay.get(point.day) ?? 0) + point.quantity);
-    }
-    const points = [...perDay.entries()]
-      .sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([day, value]) => ({ label: date(day), value, valueText: digits(value) }));
+    // The API counts by UTC day, so the day is written as it was counted.
+    const dayOf = new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    });
+    const points = daily.data
+      ? everyDay(daily.data).map(({ day, value }) => ({
+          label: dayOf.format(Date.parse(day)),
+          value,
+          valueText: digits(value),
+        }))
+      : [];
     body = (
       <>
         <Card as="section" aria-labelledby="usage-limits">

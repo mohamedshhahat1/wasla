@@ -114,6 +114,16 @@ function PlanScreen() {
     body = (
       <>
         <CurrentPlan subscription={current} summary={summary.data} plans={plans.data} />
+        {readFailed(summary) || readFailed(offers) ? (
+          // What is owed or offered is missing from the page: said, not left out.
+          <LoadFailed
+            error={summary.error ?? offers.error}
+            retry={() => {
+              if (summary.isError) void summary.refetch();
+              if (offers.isError) void offers.refetch();
+            }}
+          />
+        ) : null}
         {owner && summary.data?.payment_required?.length ? (
           <OwedPayments owed={summary.data.payment_required} />
         ) : null}
@@ -672,7 +682,14 @@ function OpenOffer({ offer }: { offer: Offer }) {
           >
             {t("offer.accept")}
           </Button>
-          <Button variant="ghost" onClick={() => setDeclining(true)} data-action="decline-offer">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              if (!decline.isPending) decline.reset();
+              setDeclining(true);
+            }}
+            data-action="decline-offer"
+          >
             {t("offer.decline")}
           </Button>
         </div>

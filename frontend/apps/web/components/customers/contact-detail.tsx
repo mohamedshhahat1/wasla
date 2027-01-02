@@ -45,6 +45,7 @@ import { leadHref, OPEN_LEAD_STATUSES } from "../../lib/customers/view";
 import { CONVERSATION, INBOX } from "../../lib/inbox/keys";
 import { fullTime } from "../../lib/inbox/time";
 import { readFailed } from "../../lib/read-failed";
+import { CardFailed } from "../app/card-body";
 import { useWorkspace } from "../app/workspace-context";
 import { useCodeText } from "../inbox/error-text";
 import { LoadMore } from "../load-more";
@@ -208,8 +209,8 @@ export function ContactDetail({ id }: { id: string }) {
           body: { channel, source: "team" },
         }),
       ),
-    onSuccess: () => {
-      setRecording(null);
+    onSuccess: (_, channel) => {
+      setRecording((now) => (now === channel ? null : now));
       refresh();
     },
   });
@@ -220,8 +221,8 @@ export function ContactDetail({ id }: { id: string }) {
           params: { path: { contact_id: id }, query: { channel } },
         }),
       ),
-    onSuccess: () => {
-      setClearing(null);
+    onSuccess: (_, channel) => {
+      setClearing((now) => (now === channel ? null : now));
       setAsked(false);
       refresh();
     },
@@ -416,9 +417,16 @@ export function ContactDetail({ id }: { id: string }) {
             <h3 className="m-0 mb-3 mt-6 text-md font-semibold text-text">
               {t("consent.history")}
             </h3>
+            <CardFailed query={history} />
             <ConsentHistory
               label={t("consent.history")}
-              empty={t("consent.historyEmpty")}
+              empty={
+                history.isPending
+                  ? t("loading")
+                  : readFailed(history)
+                    ? null
+                    : t("consent.historyEmpty")
+              }
               entries={events.map((event, index) => {
                 const at = times(event.at);
                 return {
@@ -472,6 +480,8 @@ export function ContactDetail({ id }: { id: string }) {
                   );
                 })}
               </RecordList>
+            ) : readFailed(conversations) ? (
+              <CardFailed query={conversations} />
             ) : (
               <p className="m-0 text-sm text-text-muted">
                 {conversations.isPending ? t("loading") : t("contact.noConversations")}
@@ -509,6 +519,8 @@ export function ContactDetail({ id }: { id: string }) {
                   );
                 })}
               </RecordList>
+            ) : readFailed(leads) ? (
+              <CardFailed query={leads} />
             ) : (
               <p className="m-0 text-sm text-text-muted">
                 {leads.isPending ? t("loading") : t("contact.noLeads")}
