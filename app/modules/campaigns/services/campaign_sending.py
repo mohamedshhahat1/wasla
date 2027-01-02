@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from time import perf_counter
-from typing import Final
+from typing import Final, TypedDict
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -84,12 +84,14 @@ from app.modules.channels.public import (
     send_components,
 )
 from app.modules.contacts.public import (
+    Contact,
     ContactFrequencyCapError,
     accepts_marketing,
     find_contact,
     push_contact_cap,
 )
 from app.modules.conversations.public import (
+    Conversation,
     Message,
     MessageDeliveryState,
     MessagingService,
@@ -99,6 +101,7 @@ from app.modules.conversations.public import (
     open_conversation,
 )
 from app.modules.usage.public import UsageEventType, UsageRecorder
+from app.modules.workspaces.public import QuietHours
 from app.shared.exceptions import (
     DependencyUnavailableError,
     ExternalServiceError,
@@ -210,7 +213,54 @@ class _BatchEndedError(Exception):
         self.outcome = outcome
 
 
+class _Counted(TypedDict):
+    """What a batch did so far, as the outcomes take it."""
+
+    sent: int
+    failed: int
+    skipped: int
+
+
 _DEFERRED: Final = _Deferred()
+
+
+@dataclass(slots=True)
+class _Batch:
+    """One batch while it is being sent: what its steps share, and what they did so far."""
+
+    campaign: Campaign
+    moment: datetime
+    lease: CampaignLease | None
+    started: float = field(default_factory=perf_counter)
+    claimed: list[CampaignRecipient] = field(default_factory=list)
+    header: HeaderState = field(default_factory=HeaderState)
+    sent: int = 0
+    failed: int = 0
+    skipped: int = 0
+    deferred: int = 0
+    #: Meta answered for somebody, whatever it answered.
+    reached_provider: bool = False
+    #: The batch stops here, and the campaign comes back then.
+    throttled_until: datetime | None = None
+
+    def clock(self) -> datetime:
+        """The sweep's own clock, advanced by the time this batch has taken.
+
+        A test's `now` stays meaningful, and a long batch does not date its lease
+        renewals and its pacing from when it began.
+        """
+        return self.moment + timedelta(seconds=perf_counter() - self.started)
+
+    def lease_until(self) -> datetime | None:
+        return self.clock() + self.lease.duration if self.lease is not None else None
+
+    @property
+    def token(self) -> uuid.UUID | None:
+        return self.lease.token if self.lease is not None else None
+
+    @property
+    def counted(self) -> _Counted:
+        return {"sent": self.sent, "failed": self.failed, "skipped": self.skipped}
 
 
 class CampaignSending:
@@ -282,182 +332,38 @@ class CampaignSending:
         worker's claim; without one - a caller driving a single batch - the
         liveness check still runs and only the token is not compared.
         """
-        moment = now or datetime.now(UTC)
-        started = perf_counter()
-
-        def clock() -> datetime:
-            # The sweep's own clock, advanced by the time this batch has
-            # taken: a test's `now` stays meaningful, and a long batch does not
-            # date its lease renewals and its pacing from when it began.
-            return moment + timedelta(seconds=perf_counter() - started)
-
-        def lease_until() -> datetime | None:
-            return clock() + lease.duration if lease is not None else None
-
-        token = lease.token if lease is not None else None
-
-        if campaign.is_finished or campaign.status is CampaignStatus.PAUSED:
-            return BatchOutcome(campaign.id, campaign.status)
-        if campaign.status is CampaignStatus.DRAFT:
-            # Nothing hands a draft to the worker; if one arrives, it is a bug
-            # somewhere else and sending would be the wrong way to find out.
-            return BatchOutcome(campaign.id, campaign.status)
-
-        unserved = await self._eligibility.unserved_reason()
-        if unserved is not None:
-            # **Nothing automated leaves a workspace that is not served**
-            # (CMP-02, CMQ-11): suspended by the platform, deleted by its
-            # owner, or its subscription suspended for an unpaid invoice.
-            # Asked before every batch and again before every recipient, the
-            # way cancel is - the lifecycle transitions pause the campaigns
-            # they can see, and this is the guard that cannot miss one.
-            # Paused with the reason; no send, no attempt spent.
-            return await self._outcomes.pause_unserved(campaign, unserved)
-
-        if campaign.send_until is not None and moment >= campaign.send_until:
-            # **The deadline has passed** (LIM-06): whoever is still pending is
-            # not going to be sent; the campaign completes.
-            return await self._outcomes.close_at_deadline(campaign, moment)
-
-        blocked = await self._eligibility.blocking_reason(campaign)
-        if blocked is not None:
-            reason, detail = blocked
-            return await self._outcomes.fail(campaign, detail, reason=reason)
-
+        batch = _Batch(campaign, moment=now or datetime.now(UTC), lease=lease)
+        ended = await self._may_not_send(batch)
+        if ended is not None:
+            return ended
         messaging = self._messaging
         if messaging is None:
             raise RuntimeError("CampaignSending needs a messaging service to send.")
-
-        # **Quiet hours** (TZ-03): night in the workspace's own time. The
-        # campaign sends nothing and comes back when the window ends - still
-        # scheduled or running, nobody's attempt spent, no lease kept. A
-        # scheduled campaign is not started by a batch that cannot send.
         quiet = await self._eligibility.quiet_hours()
-        if quiet.closed_to_sends(moment):
-            return await self._outcomes.wait(
-                campaign, CampaignWaitReason.QUIET_HOURS, until=quiet.reopens_after(moment)
-            )
-        if not (await limit_for_account(self._session, campaign.account_id)).known:
-            # **Fail closed** (LIM-01): nobody has read Meta's messaging limit
-            # for this number's portfolio - a number connected before 0110,
-            # say, before the deploy step read it. Nothing is sent against an
-            # unknown limit; the campaign waits and looks again.
-            return await self._outcomes.wait(
-                campaign,
-                CampaignWaitReason.LIMIT_UNKNOWN,
-                until=moment + LIMIT_UNKNOWN_RECHECK,
-            )
+        waiting = await self._must_wait(batch, quiet)
+        if waiting is not None:
+            return waiting
 
         if campaign.status is CampaignStatus.SCHEDULED:
             campaign.status = CampaignStatus.RUNNING
-            campaign.started_at = campaign.started_at or moment
+            campaign.started_at = campaign.started_at or batch.moment
 
         allowance = max(1, min(batch_limit, campaign.messages_per_minute))
-        claimed = await self._recipients.claim_pending(campaign.id, limit=allowance, now=moment)
-        if not claimed:
-            deferred_until = await self._recipients.earliest_deferral(campaign.id)
-            if deferred_until is not None:
-                # Only people deferred by Meta's pair limit remain (CMP-18):
-                # not finished, just waiting for the earliest of them.
-                if await self._recipients.capped_pending(
-                    campaign.id, since=moment - self._cap_interval
-                ):
-                    # Everybody left was sent a marketing message in the last
-                    # 24 hours (FREQ-01): the campaign waits for the first.
-                    return await self._outcomes.wait(
-                        campaign, CampaignWaitReason.CONTACT_CAP, until=max(deferred_until, moment)
-                    )
-                campaign.next_send_at = max(deferred_until, moment)
-                campaign.lease_token = None
-                clear_wait(campaign)
-                return BatchOutcome(campaign.id, campaign.status)
-            return self._outcomes.complete(campaign, moment)
-
-        # **The header file, once for the campaign** (HM-04): uploaded - or
-        # reused while Meta's id is fresh - before the first recipient is
-        # taken, by the worker holding the lease, never per person. Every way
-        # it can fail stops or waits the campaign as a whole (HM-06).
-        header = HeaderState()
-        # Read for its format and not held: a template row kept alive for the
-        # batch would be the one every later send's registry check is handed,
-        # and a pause another sender wrote since would not be seen (CMP-19).
-        spec = parameter_spec(
-            (
-                await require_template(
-                    self._session, campaign.template_id, tenant_id=self._tenant_id
-                )
-            ).components
+        batch.claimed = await self._recipients.claim_pending(
+            campaign.id, limit=allowance, now=batch.moment
         )
-        if (
-            spec is not None
-            and spec.header_format in FILE_HEADER_FORMATS
-            and campaign.header_media_mode == HeaderMediaMode.PER_RECIPIENT.value
-        ):
-            # **Each person's own file** (HMR-02): uploaded as the first person
-            # who needs it is reached, once per file and connection, under the
-            # lease; a file Meta refuses waits its people, never the campaign.
-            header.per_recipient = True
-        elif spec is not None and spec.header_format in FILE_HEADER_FORMATS:
-            prepared = await self._header_upload.header_file(
-                campaign, token=token, lease_until=lease_until, clock=clock, messaging=messaging
-            )
-            if isinstance(prepared, BatchOutcome):
-                return prepared
-            header.file = prepared
+        if not batch.claimed:
+            return await self._nobody_to_claim(batch)
+        ended = await self._prepare_header(batch, messaging)
+        if ended is not None:
+            return ended
 
-        sent = failed = skipped = deferred = 0
-        reached_provider = False
-        throttled_until: datetime | None = None
         # Asked once per batch: the plan in force does not change per person.
         in_plan = await self._eligibility.channel_in_plan(campaign)
-        for recipient in claimed:
-            if not await self._campaigns.hold(
-                campaign.id, lease_token=token, lease_until=lease_until()
-            ):
-                # Paused, cancelled, or no longer this worker's, since the
-                # previous recipient. A cancel or a pause landing mid-batch
-                # stops at the next person rather than after the whole claimed
-                # batch (MSG-22, CMP-08); what was already sent stays sent,
-                # which is the only honest answer once a message has reached a
-                # customer. A worker whose lease was taken over sends nothing
-                # more (CMP-01).
-                #
-                # One conditional statement on the row as it is now, never the
-                # snapshot `campaign` was loaded as: `pause()` and `cancel()`
-                # commit in other transactions. The lock it takes lasts until
-                # the next send intent commits - milliseconds, never across a
-                # provider call (ADR-093).
-                return await self._outcomes.stopped(
-                    campaign, sent=sent, failed=failed, skipped=skipped
-                )
-            unserved = await self._eligibility.unserved_reason()
-            if unserved is not None:
-                # Suspended, deleted or unpaid mid-batch: stops at the next
-                # person, exactly like a cancel (CMP-02).
-                return await self._outcomes.pause_unserved(
-                    campaign, unserved, sent=sent, failed=failed, skipped=skipped
-                )
-            if campaign.send_until is not None and clock() >= campaign.send_until:
-                # The deadline passed while this batch was sending (LIM-06).
-                closed = await self._outcomes.close_at_deadline(campaign, clock())
-                return BatchOutcome(
-                    campaign.id,
-                    closed.status,
-                    sent=sent,
-                    failed=failed,
-                    skipped=skipped + closed.skipped,
-                )
-            if quiet.closed_to_sends(clock()):
-                # The window opened while this batch was sending: it stops at
-                # the next person, like a pause (TZ-03, CMP-08), and waits.
-                return await self._outcomes.wait(
-                    campaign,
-                    CampaignWaitReason.QUIET_HOURS,
-                    until=quiet.reopens_after(clock()),
-                    sent=sent,
-                    failed=failed,
-                    skipped=skipped,
-                )
+        for recipient in batch.claimed:
+            ended = await self._ended_before(batch, quiet)
+            if ended is not None:
+                return ended
             if await self._recipients.take(recipient) is None:
                 # Another worker owns this person right now, or finished them
                 # since the batch was claimed (CMP-01). Not this worker's to
@@ -477,160 +383,356 @@ class CampaignSending:
                 self._outcomes.skip(
                     recipient, CHANNEL_NOT_IN_PLAN_DETAIL, RecipientReason.CHANNEL_NOT_IN_PLAN
                 )
-                skipped += 1
+                batch.skipped += 1
                 continue
-            try:
-                delivered = await self._deliver_with_header(
-                    campaign,
-                    recipient,
-                    messaging=messaging,
-                    now=moment,
-                    header=header,
-                    token=token,
-                    lease_until=lease_until,
-                    clock=clock,
-                )
-            except _BatchEndedError as ended:
-                # The header file was refused twice, or could not be uploaded
-                # again: the campaign stopped as a whole (HM-06).
-                return ended.outcome
-            except ProviderUnreachableError:
-                # Meta could not be reached at all (CMP-07). Nothing was
-                # delivered and nothing about this person caused it, so they
-                # are unlinked from the undelivered message, keep every
-                # attempt, and the campaign waits. Every other recipient would
-                # meet the same outage; spending their attempts on it used to
-                # cost a campaign its audience. Paused once the outage has
-                # outlasted the bound, so it is not retried silently for ever.
-                recipient.message_id = None
-                since = campaign.provider_unreachable_since or moment
-                campaign.provider_unreachable_since = since
-                if clock() - since >= self._provider_unreachable_pause:
-                    if not await self._campaigns.hold(
-                        campaign.id, lease_token=token, lease_until=lease_until()
-                    ):
-                        return await self._outcomes.stopped(
-                            campaign, sent=sent, failed=failed, skipped=skipped
-                        )
-                    return await self._outcomes.pause_unserved(
-                        campaign,
-                        CampaignStopReason.PROVIDER_UNREACHABLE,
-                        sent=sent,
-                        failed=failed,
-                        skipped=skipped,
-                    )
-                throttled_until = clock() + PROVIDER_UNREACHABLE_BACKOFF
+            ended = await self._send_to(batch, recipient, messaging)
+            if ended is not None:
+                return ended
+            if batch.throttled_until is not None:
                 break
-            except ConnectionThrottledError as error:
-                # The number's shared allowance is spent (ADR-123), or the
-                # provider throttled it (OMNI-035). Either way nothing reached
-                # the customer - the allowance refuses before staging, and a
-                # throttled send is recorded undelivered - so the recipient is
-                # unlinked from any such message and stays pending with no
-                # attempt spent. The rest of the batch would meet the same
-                # answer, so the campaign waits for the window instead.
-                recipient.message_id = None
-                throttled_until = error.retry_at
-                break
-            except ChannelPausedError:
-                # The channel is paused (OMNI-031). Refused before anything was
-                # staged, so the recipient is untouched; the campaign waits.
-                throttled_until = moment + PAUSED_RECHECK
-                break
-            except PortfolioLimitReachedError as reached:
-                # **The portfolio's campaign share of Meta's limit is used for
-                # this moving 24 hours** (LIM-04). Refused under the
-                # portfolio's lock before anything was staged: this person is
-                # untouched - no attempt, still pending - and so is everybody
-                # after them. The campaign waits until the first person
-                # counted leaves the window, and carries on by itself.
-                return await self._outcomes.wait(
-                    campaign,
-                    CampaignWaitReason.DAILY_LIMIT,
-                    until=reached.resumes_at,
-                    sent=sent,
-                    failed=failed,
-                    skipped=skipped,
-                )
-            except MessagingLimitUnknownError:
-                # Nobody has read the limit (LIM-01): nothing is sent.
-                return await self._outcomes.wait(
-                    campaign,
-                    CampaignWaitReason.LIMIT_UNKNOWN,
-                    until=clock() + LIMIT_UNKNOWN_RECHECK,
-                    sent=sent,
-                    failed=failed,
-                    skipped=skipped,
-                )
-            except _CampaignWideRefusalError as refusal:
-                # The template is refused for everybody (CMP-05, CMP-19): the
-                # campaign fails once with the reason and Meta's code, and the
-                # recipients after this one are never asked.
-                if not await self._campaigns.hold(
-                    campaign.id, lease_token=token, lease_until=lease_until()
-                ):
-                    return await self._outcomes.stopped(
-                        campaign, sent=sent, failed=failed, skipped=skipped
-                    )
-                return await self._outcomes.fail(campaign, refusal.detail, reason=refusal.reason)
-            except (DependencyUnavailableError, ProviderConnectionRefusedError) as error:
-                # A credential that is missing, or one Meta refuses. Neither is
-                # this recipient's problem and neither is fixable by trying the
-                # next one. Left as a per-recipient failure the first would
-                # loop forever without ever exhausting anyone's attempts,
-                # staging a message row per recipient per sweep on a deployment
-                # that cannot send at all; the second would burn the whole
-                # audience's attempts one person at a time (MSG-18).
-                #
-                # The recipient this happened to is left pending, its attempts
-                # untouched. Its message is recorded UNDELIVERED - Meta read
-                # the request and refused it - so the link is cleared: on
-                # resume this person is sent, not abandoned as unconfirmed
-                # (CMP-11). The campaign has stopped, so nothing picks it up
-                # until somebody restarts it, once the credential is fixed.
-                recipient.message_id = None
-                if not await self._campaigns.hold(
-                    campaign.id, lease_token=token, lease_until=lease_until()
-                ):
-                    return await self._outcomes.stopped(
-                        campaign, sent=sent, failed=failed, skipped=skipped
-                    )
-                return await self._outcomes.fail(
-                    campaign,
-                    str(error),
-                    reason=(
-                        CampaignStopReason.CONNECTION_REFUSED
-                        if isinstance(error, ProviderConnectionRefusedError)
-                        and not isinstance(error, ProviderAuthError)
-                        else CampaignStopReason.CREDENTIAL_REFUSED
-                    ),
-                )
-            if delivered is None:
-                # Re-taken after the header file was uploaded again, and owned
-                # by somebody else by then: not this worker's to send.
-                continue
-            outcome = delivered
-            if isinstance(outcome, _Deferred):
-                deferred += 1
-                reached_provider = True
-            elif outcome is RecipientStatus.SENT:
-                sent += 1
-                reached_provider = True
-            elif outcome is RecipientStatus.SKIPPED:
-                skipped += 1
-            else:
-                failed += 1
-                reached_provider = True
-            await record_campaign_send(
-                "deferred" if isinstance(outcome, _Deferred) else _send_outcome(recipient, outcome)
-            )
+        return await self._finish(batch)
 
-        if not await self._campaigns.hold(campaign.id, lease_token=token, lease_until=None):
+    async def _may_not_send(self, batch: _Batch) -> BatchOutcome | None:
+        """Whether this campaign may send anything at all now; its outcome when it may not."""
+        campaign = batch.campaign
+        if campaign.is_finished or campaign.status is CampaignStatus.PAUSED:
+            return BatchOutcome(campaign.id, campaign.status)
+        if campaign.status is CampaignStatus.DRAFT:
+            # Nothing hands a draft to the worker; if one arrives, it is a bug
+            # somewhere else and sending would be the wrong way to find out.
+            return BatchOutcome(campaign.id, campaign.status)
+
+        unserved = await self._eligibility.unserved_reason()
+        if unserved is not None:
+            # **Nothing automated leaves a workspace that is not served**
+            # (CMP-02, CMQ-11): suspended by the platform, deleted by its
+            # owner, or its subscription suspended for an unpaid invoice.
+            # Asked before every batch and again before every recipient, the
+            # way cancel is - the lifecycle transitions pause the campaigns
+            # they can see, and this is the guard that cannot miss one.
+            # Paused with the reason; no send, no attempt spent.
+            return await self._outcomes.pause_unserved(campaign, unserved)
+
+        if campaign.send_until is not None and batch.moment >= campaign.send_until:
+            # **The deadline has passed** (LIM-06): whoever is still pending is
+            # not going to be sent; the campaign completes.
+            return await self._outcomes.close_at_deadline(campaign, batch.moment)
+
+        blocked = await self._eligibility.blocking_reason(campaign)
+        if blocked is not None:
+            reason, detail = blocked
+            return await self._outcomes.fail(campaign, detail, reason=reason)
+        return None
+
+    async def _must_wait(self, batch: _Batch, quiet: QuietHours) -> BatchOutcome | None:
+        """Whether the campaign comes back later with nobody's attempt spent."""
+        campaign = batch.campaign
+        # **Quiet hours** (TZ-03): night in the workspace's own time. The
+        # campaign sends nothing and comes back when the window ends - still
+        # scheduled or running, nobody's attempt spent, no lease kept. A
+        # scheduled campaign is not started by a batch that cannot send.
+        if quiet.closed_to_sends(batch.moment):
+            return await self._outcomes.wait(
+                campaign, CampaignWaitReason.QUIET_HOURS, until=quiet.reopens_after(batch.moment)
+            )
+        if not (await limit_for_account(self._session, campaign.account_id)).known:
+            # **Fail closed** (LIM-01): nobody has read Meta's messaging limit
+            # for this number's portfolio - a number connected before 0110,
+            # say, before the deploy step read it. Nothing is sent against an
+            # unknown limit; the campaign waits and looks again.
+            return await self._outcomes.wait(
+                campaign,
+                CampaignWaitReason.LIMIT_UNKNOWN,
+                until=batch.moment + LIMIT_UNKNOWN_RECHECK,
+            )
+        return None
+
+    async def _nobody_to_claim(self, batch: _Batch) -> BatchOutcome:
+        """Nobody is due: everybody is done, or whoever is left waits for their own moment."""
+        campaign = batch.campaign
+        deferred_until = await self._recipients.earliest_deferral(campaign.id)
+        if deferred_until is not None:
+            # Only people deferred by Meta's pair limit remain (CMP-18):
+            # not finished, just waiting for the earliest of them.
+            if await self._recipients.capped_pending(
+                campaign.id, since=batch.moment - self._cap_interval
+            ):
+                # Everybody left was sent a marketing message in the last
+                # 24 hours (FREQ-01): the campaign waits for the first.
+                return await self._outcomes.wait(
+                    campaign,
+                    CampaignWaitReason.CONTACT_CAP,
+                    until=max(deferred_until, batch.moment),
+                )
+            campaign.next_send_at = max(deferred_until, batch.moment)
+            campaign.lease_token = None
+            clear_wait(campaign)
+            return BatchOutcome(campaign.id, campaign.status)
+        return self._outcomes.complete(campaign, batch.moment)
+
+    async def _prepare_header(
+        self, batch: _Batch, messaging: MessagingService
+    ) -> BatchOutcome | None:
+        """Have the header file ready before anybody is taken; an outcome when it cannot be."""
+        campaign = batch.campaign
+        # **The header file, once for the campaign** (HM-04): uploaded - or
+        # reused while Meta's id is fresh - before the first recipient is
+        # taken, by the worker holding the lease, never per person. Every way
+        # it can fail stops or waits the campaign as a whole (HM-06).
+        # Read for its format and not held: a template row kept alive for the
+        # batch would be the one every later send's registry check is handed,
+        # and a pause another sender wrote since would not be seen (CMP-19).
+        spec = parameter_spec(
+            (
+                await require_template(
+                    self._session, campaign.template_id, tenant_id=self._tenant_id
+                )
+            ).components
+        )
+        if (
+            spec is not None
+            and spec.header_format in FILE_HEADER_FORMATS
+            and campaign.header_media_mode == HeaderMediaMode.PER_RECIPIENT.value
+        ):
+            # **Each person's own file** (HMR-02): uploaded as the first person
+            # who needs it is reached, once per file and connection, under the
+            # lease; a file Meta refuses waits its people, never the campaign.
+            batch.header.per_recipient = True
+        elif spec is not None and spec.header_format in FILE_HEADER_FORMATS:
+            prepared = await self._header_upload.header_file(
+                campaign,
+                token=batch.token,
+                lease_until=batch.lease_until,
+                clock=batch.clock,
+                messaging=messaging,
+            )
+            if isinstance(prepared, BatchOutcome):
+                return prepared
+            batch.header.file = prepared
+        return None
+
+    async def _ended_before(self, batch: _Batch, quiet: QuietHours) -> BatchOutcome | None:
+        """Asked again before every person: is this campaign still to be sent, and by us?"""
+        campaign = batch.campaign
+        if not await self._campaigns.hold(
+            campaign.id, lease_token=batch.token, lease_until=batch.lease_until()
+        ):
+            # Paused, cancelled, or no longer this worker's, since the
+            # previous recipient. A cancel or a pause landing mid-batch
+            # stops at the next person rather than after the whole claimed
+            # batch (MSG-22, CMP-08); what was already sent stays sent,
+            # which is the only honest answer once a message has reached a
+            # customer. A worker whose lease was taken over sends nothing
+            # more (CMP-01).
+            #
+            # One conditional statement on the row as it is now, never the
+            # snapshot `campaign` was loaded as: `pause()` and `cancel()`
+            # commit in other transactions. The lock it takes lasts until
+            # the next send intent commits - milliseconds, never across a
+            # provider call (ADR-093).
+            return await self._outcomes.stopped(campaign, **batch.counted)
+        unserved = await self._eligibility.unserved_reason()
+        if unserved is not None:
+            # Suspended, deleted or unpaid mid-batch: stops at the next
+            # person, exactly like a cancel (CMP-02).
+            return await self._outcomes.pause_unserved(campaign, unserved, **batch.counted)
+        if campaign.send_until is not None and batch.clock() >= campaign.send_until:
+            # The deadline passed while this batch was sending (LIM-06).
+            closed = await self._outcomes.close_at_deadline(campaign, batch.clock())
+            return BatchOutcome(
+                campaign.id,
+                closed.status,
+                sent=batch.sent,
+                failed=batch.failed,
+                skipped=batch.skipped + closed.skipped,
+            )
+        if quiet.closed_to_sends(batch.clock()):
+            # The window opened while this batch was sending: it stops at
+            # the next person, like a pause (TZ-03, CMP-08), and waits.
+            return await self._outcomes.wait(
+                campaign,
+                CampaignWaitReason.QUIET_HOURS,
+                until=quiet.reopens_after(batch.clock()),
+                **batch.counted,
+            )
+        return None
+
+    async def _send_to(
+        self, batch: _Batch, recipient: CampaignRecipient, messaging: MessagingService
+    ) -> BatchOutcome | None:
+        """Send one taken person's copy and count it.
+
+        Returns an outcome when the batch ended with this person. `throttled_until` says
+        instead that the batch stops here and the campaign comes back then.
+        """
+        campaign = batch.campaign
+        try:
+            delivered = await self._deliver_with_header(
+                campaign,
+                recipient,
+                messaging=messaging,
+                now=batch.moment,
+                header=batch.header,
+                token=batch.token,
+                lease_until=batch.lease_until,
+                clock=batch.clock,
+            )
+        except _BatchEndedError as ended:
+            # The header file was refused twice, or could not be uploaded
+            # again: the campaign stopped as a whole (HM-06).
+            return ended.outcome
+        except ProviderUnreachableError:
+            return await self._unreachable(batch, recipient)
+        except ConnectionThrottledError as error:
+            # The number's shared allowance is spent (ADR-123), or the
+            # provider throttled it (OMNI-035). Either way nothing reached
+            # the customer - the allowance refuses before staging, and a
+            # throttled send is recorded undelivered - so the recipient is
+            # unlinked from any such message and stays pending with no
+            # attempt spent. The rest of the batch would meet the same
+            # answer, so the campaign waits for the window instead.
+            recipient.message_id = None
+            batch.throttled_until = error.retry_at
+            return None
+        except ChannelPausedError:
+            # The channel is paused (OMNI-031). Refused before anything was
+            # staged, so the recipient is untouched; the campaign waits.
+            batch.throttled_until = batch.moment + PAUSED_RECHECK
+            return None
+        except PortfolioLimitReachedError as reached:
+            # **The portfolio's campaign share of Meta's limit is used for
+            # this moving 24 hours** (LIM-04). Refused under the
+            # portfolio's lock before anything was staged: this person is
+            # untouched - no attempt, still pending - and so is everybody
+            # after them. The campaign waits until the first person
+            # counted leaves the window, and carries on by itself.
+            return await self._outcomes.wait(
+                campaign,
+                CampaignWaitReason.DAILY_LIMIT,
+                until=reached.resumes_at,
+                **batch.counted,
+            )
+        except MessagingLimitUnknownError:
+            # Nobody has read the limit (LIM-01): nothing is sent.
+            return await self._outcomes.wait(
+                campaign,
+                CampaignWaitReason.LIMIT_UNKNOWN,
+                until=batch.clock() + LIMIT_UNKNOWN_RECHECK,
+                **batch.counted,
+            )
+        except _CampaignWideRefusalError as refusal:
+            return await self._refused_for_everybody(batch, refusal)
+        except (DependencyUnavailableError, ProviderConnectionRefusedError) as error:
+            return await self._number_refused(batch, recipient, error)
+        if delivered is None:
+            # Re-taken after the header file was uploaded again, and owned
+            # by somebody else by then: not this worker's to send.
+            return None
+        if isinstance(delivered, _Deferred):
+            batch.deferred += 1
+            batch.reached_provider = True
+        elif delivered is RecipientStatus.SENT:
+            batch.sent += 1
+            batch.reached_provider = True
+        elif delivered is RecipientStatus.SKIPPED:
+            batch.skipped += 1
+        else:
+            batch.failed += 1
+            batch.reached_provider = True
+        await record_campaign_send(
+            "deferred" if isinstance(delivered, _Deferred) else _send_outcome(recipient, delivered)
+        )
+        return None
+
+    async def _unreachable(
+        self, batch: _Batch, recipient: CampaignRecipient
+    ) -> BatchOutcome | None:
+        """Meta did not answer at all: the campaign waits, and is paused when it lasts."""
+        campaign = batch.campaign
+        # Meta could not be reached at all (CMP-07). Nothing was
+        # delivered and nothing about this person caused it, so they
+        # are unlinked from the undelivered message, keep every
+        # attempt, and the campaign waits. Every other recipient would
+        # meet the same outage; spending their attempts on it used to
+        # cost a campaign its audience. Paused once the outage has
+        # outlasted the bound, so it is not retried silently for ever.
+        recipient.message_id = None
+        since = campaign.provider_unreachable_since or batch.moment
+        campaign.provider_unreachable_since = since
+        if batch.clock() - since >= self._provider_unreachable_pause:
+            if not await self._campaigns.hold(
+                campaign.id, lease_token=batch.token, lease_until=batch.lease_until()
+            ):
+                return await self._outcomes.stopped(campaign, **batch.counted)
+            return await self._outcomes.pause_unserved(
+                campaign,
+                CampaignStopReason.PROVIDER_UNREACHABLE,
+                **batch.counted,
+            )
+        batch.throttled_until = batch.clock() + PROVIDER_UNREACHABLE_BACKOFF
+        return None
+
+    async def _refused_for_everybody(
+        self, batch: _Batch, refusal: _CampaignWideRefusalError
+    ) -> BatchOutcome:
+        """The template is refused: one failed campaign, not one failure per person."""
+        campaign = batch.campaign
+        # The template is refused for everybody (CMP-05, CMP-19): the
+        # campaign fails once with the reason and Meta's code, and the
+        # recipients after this one are never asked.
+        if not await self._campaigns.hold(
+            campaign.id, lease_token=batch.token, lease_until=batch.lease_until()
+        ):
+            return await self._outcomes.stopped(campaign, **batch.counted)
+        return await self._outcomes.fail(campaign, refusal.detail, reason=refusal.reason)
+
+    async def _number_refused(
+        self,
+        batch: _Batch,
+        recipient: CampaignRecipient,
+        error: DependencyUnavailableError | ProviderConnectionRefusedError,
+    ) -> BatchOutcome:
+        """The number's credential or connection is refused: the campaign stops once."""
+        campaign = batch.campaign
+        # A credential that is missing, or one Meta refuses. Neither is
+        # this recipient's problem and neither is fixable by trying the
+        # next one. Left as a per-recipient failure the first would
+        # loop forever without ever exhausting anyone's attempts,
+        # staging a message row per recipient per sweep on a deployment
+        # that cannot send at all; the second would burn the whole
+        # audience's attempts one person at a time (MSG-18).
+        #
+        # The recipient this happened to is left pending, its attempts
+        # untouched. Its message is recorded UNDELIVERED - Meta read
+        # the request and refused it - so the link is cleared: on
+        # resume this person is sent, not abandoned as unconfirmed
+        # (CMP-11). The campaign has stopped, so nothing picks it up
+        # until somebody restarts it, once the credential is fixed.
+        recipient.message_id = None
+        if not await self._campaigns.hold(
+            campaign.id, lease_token=batch.token, lease_until=batch.lease_until()
+        ):
+            return await self._outcomes.stopped(campaign, **batch.counted)
+        return await self._outcomes.fail(
+            campaign,
+            str(error),
+            reason=(
+                CampaignStopReason.CONNECTION_REFUSED
+                if isinstance(error, ProviderConnectionRefusedError)
+                and not isinstance(error, ProviderAuthError)
+                else CampaignStopReason.CREDENTIAL_REFUSED
+            ),
+        )
+
+    async def _finish(self, batch: _Batch) -> BatchOutcome:
+        """Say when the campaign may send again, let it go, and complete it if it is done."""
+        campaign = batch.campaign
+        if not await self._campaigns.hold(campaign.id, lease_token=batch.token, lease_until=None):
             # Paused, cancelled or taken over while the last recipient was
             # in flight: the campaign's state is someone else's to write now.
             # Without this, a `complete` here overwrote a cancel that landed
             # after the last send.
-            return await self._outcomes.stopped(campaign, sent=sent, failed=failed, skipped=skipped)
+            return await self._outcomes.stopped(campaign, **batch.counted)
 
         # Rate limiting, stored rather than slept. A sleep would hold the lock
         # and would not survive a restart; a timestamp does both.
@@ -638,19 +740,19 @@ class CampaignSending:
         # batch that took a minute of slow sends would otherwise have spent
         # its pacing interval before it finished, and the next one followed
         # sooner than the rate allows.
-        campaign.next_send_at = clock() + timedelta(
-            minutes=len(claimed) / campaign.messages_per_minute
+        campaign.next_send_at = batch.clock() + timedelta(
+            minutes=len(batch.claimed) / campaign.messages_per_minute
         )
-        if throttled_until is not None and throttled_until > campaign.next_send_at:
+        if batch.throttled_until is not None and batch.throttled_until > campaign.next_send_at:
             # Its own rate, or the connection's window - whichever is later.
-            campaign.next_send_at = throttled_until
+            campaign.next_send_at = batch.throttled_until
         # The batch is over, and with it this worker's claim.
         campaign.lease_token = None
         # It sent, or tried: whatever it was waiting for is over.
         clear_wait(campaign)
         # A batch that ran resets the run of failed ones (CMP-20).
         campaign.consecutive_batch_failures = 0
-        if reached_provider:
+        if batch.reached_provider:
             # Meta answered: whatever outage there was is over (CMP-07).
             campaign.provider_unreachable_since = None
 
@@ -660,24 +762,22 @@ class CampaignSending:
         await self._session.flush()
         remaining = await self._recipients.pending_count(campaign.id)
         if remaining == 0:
-            self._outcomes.complete(campaign, moment)
+            self._outcomes.complete(campaign, batch.moment)
 
         logger.info(
             "campaign.batch_sent",
             extra={
                 "campaign_id": str(campaign.id),
-                "sent": sent,
-                "failed": failed,
-                "skipped": skipped,
+                "sent": batch.sent,
+                "failed": batch.failed,
+                "skipped": batch.skipped,
                 "remaining": remaining,
             },
         )
         return BatchOutcome(
             campaign_id=campaign.id,
             status=campaign.status,
-            sent=sent,
-            failed=failed,
-            skipped=skipped,
+            **batch.counted,
         )
 
     async def _deliver_with_header(
@@ -872,6 +972,41 @@ class CampaignSending:
             return self._outcomes.skip(
                 recipient, "This contact no longer exists.", RecipientReason.CONTACT_GONE
             )
+        left_out = await self._left_out(campaign, recipient, contact)
+        if left_out is not None:
+            return left_out
+        conversation = await self._conversation_for(campaign, recipient, contact)
+        if isinstance(conversation, RecipientStatus):
+            return conversation
+        message = await self._ask(
+            campaign,
+            recipient,
+            conversation,
+            messaging=messaging,
+            header_file=header_file,
+            at=at or now,
+        )
+        if not isinstance(message, Message):
+            return message
+        if message.delivery_uncertain:
+            # Meta did not answer and there is no way to ask what it did with
+            # the request. Terminal: a broadcast that retries an unconfirmed
+            # send is a broadcast that sends some people two copies.
+            return self._outcomes.abandon_recipient(
+                recipient,
+                "WhatsApp did not confirm this message, so it was not sent again.",
+            )
+
+        if message.status is MessageStatus.FAILED:
+            return await self._rejected(
+                recipient, message, now=now, with_header_file=header_file is not None
+            )
+        return self._delivered(campaign, recipient, message, now=now)
+
+    async def _left_out(
+        self, campaign: Campaign, recipient: CampaignRecipient, contact: Contact
+    ) -> RecipientStatus | None:
+        """Whether this person must not be asked for at all: opted out, or perhaps sent already."""
         if not await accepts_marketing(
             self._session,
             contact.id,
@@ -908,7 +1043,12 @@ class CampaignSending:
                     recipient,
                     "An earlier attempt could not be confirmed, so it was not sent again.",
                 )
+        return None
 
+    async def _conversation_for(
+        self, campaign: Campaign, recipient: CampaignRecipient, contact: Contact
+    ) -> Conversation | RecipientStatus:
+        """The conversation this copy goes through, on the campaign's own number (OMNI-004)."""
         conversation = None
         if recipient.conversation_id is not None:
             # A retry: the conversation the first attempt resolved.
@@ -945,6 +1085,19 @@ class CampaignSending:
                 RecipientReason.IDENTITY_CHANGED,
             )
         recipient.conversation_id = conversation.id
+        return conversation
+
+    async def _ask(
+        self,
+        campaign: Campaign,
+        recipient: CampaignRecipient,
+        conversation: Conversation,
+        *,
+        messaging: MessagingService,
+        header_file: HeaderFileParameter | None,
+        at: datetime,
+    ) -> Message | RecipientStatus | _Deferred:
+        """Write this person's copy and hand it to Meta: the message, or why there is none."""
 
         def link(message: Message) -> None:
             """Name the send on this row, inside the transaction that commits it.
@@ -978,7 +1131,7 @@ class CampaignSending:
                 "This template's components are not known yet.",
             )
         try:
-            message = await messaging.send_template(
+            return await messaging.send_template(
                 conversation_id=conversation.id,
                 name=template.name,
                 language=template.language,
@@ -1007,7 +1160,7 @@ class CampaignSending:
                 origin=MessageOrigin.CAMPAIGN,
                 # Reserved in the business-initiated ledger against the
                 # portfolio's campaign share, at the worker's clock (LIM-04).
-                at=at or now,
+                at=at,
                 campaign_id=campaign.id,
             )
         except ProviderConnectionRefusedError:
@@ -1054,92 +1207,103 @@ class CampaignSending:
         except (ExternalServiceError, RateLimitedError, ValidationError) as error:
             return self._outcomes.fail_recipient(recipient, str(error))
 
-        if message.delivery_uncertain:
-            # Meta did not answer and there is no way to ask what it did with
-            # the request. Terminal: a broadcast that retries an unconfirmed
-            # send is a broadcast that sends some people two copies.
-            return self._outcomes.abandon_recipient(
-                recipient,
-                "WhatsApp did not confirm this message, so it was not sent again.",
-            )
-
-        if message.status is MessageStatus.FAILED:
-            # The messaging service records a rejected send rather than raising,
-            # so a refusal arrives as a row state - with Meta's code on it.
-            code = message.failure_code
-            if code == HEADER_MEDIA_REJECTED_CODE and header_file is not None:
-                # **About the header file, not this person** (HM-06): Meta no
-                # longer knows the id, or cannot use the file. Meta read the
-                # request and refused it - nothing was delivered - so the
-                # person keeps every attempt and is sent again once, after a
-                # fresh upload; a second such answer fails the campaign.
-                recipient.message_id = None
-                raise _HeaderFileRejectedError()
-            if code in TEMPLATE_PARAMETER_CODES or code in TEMPLATE_WITHDRAWN_CODES:
-                # **A fact about the template, not this person** (CMP-05,
-                # CMP-19). Meta refuses the parameters (132000, 132012,
-                # 131008) or the template itself (132001, 132015, 132016)
-                # for everybody, so the one asked spends its attempt and the
-                # campaign stops: one request, not one per recipient. A
-                # parameter refusal does not pause the template, which still
-                # works with the right parameters (M25).
-                self._outcomes.fail_recipient(
-                    recipient, message.failure_reason or "Rejected by WhatsApp."
-                )
-                raise _CampaignWideRefusalError(
-                    (
-                        CampaignStopReason.TEMPLATE_PARAMETERS_REFUSED
-                        if code in TEMPLATE_PARAMETER_CODES
-                        else CampaignStopReason.TEMPLATE_WITHDRAWN
-                    ),
-                    (
-                        f"WhatsApp refused this template's parameters (code {code})."
-                        if code in TEMPLATE_PARAMETER_CODES
-                        else f"WhatsApp refused this template (code {code})."
-                    ),
-                )
-            if code == MARKETING_OPTED_OUT_CODE:
-                # The person stopped marketing messages in WhatsApp; their
-                # consent on this channel already says so (OMNI-046). Never
-                # retried.
-                recipient.attempts += 1
-                recipient.message_id = None
-                return self._outcomes.skip(
-                    recipient,
-                    message.failure_reason or "The customer stopped marketing messages.",
-                    RecipientReason.RECIPIENT_OPTED_OUT_AT_PROVIDER,
-                )
-            if code is not None and code in TERMINAL_PER_PERSON_CODES:
-                # **Meta says asking again soon only fails again** (CMP-06):
-                # 131049, its per-user marketing limit - "wait at least 24
-                # hours" - and 131026, undeliverable to this person. The
-                # person fails at once; the campaign goes on.
-                recipient.attempts += 1
-                recipient.message_id = None
-                recipient.status = RecipientStatus.FAILED
-                recipient.reason_code = TERMINAL_PER_PERSON_CODES[code]
-                if code == MARKETING_LIMIT_PER_USER_CODE:
-                    # Meta: "wait at least 24 hours before resending" - so
-                    # this workspace sends the person no marketing for a day,
-                    # whatever campaign asks next (LIM-08, FREQ-01).
-                    await push_contact_cap(
-                        self._session, tenant_id=self._tenant_id, contact_id=contact.id, at=now
-                    )
-                recipient.last_error = (message.failure_reason or "Rejected by WhatsApp.")[
-                    :MAX_ERROR_LENGTH
-                ]
-                return RecipientStatus.FAILED
-            if code == PAIR_RATE_LIMIT_CODE:
-                # Meta's limit on this number and this person (131056, CMP-18):
-                # other people are not affected. This one waits, keeping every
-                # attempt; the batch goes on to the next.
-                recipient.message_id = None
-                recipient.not_before = now + PAIR_RATE_LIMIT_DEFERRAL
-                return _DEFERRED
-            return self._outcomes.fail_recipient(
+    async def _rejected(
+        self,
+        recipient: CampaignRecipient,
+        message: Message,
+        *,
+        now: datetime,
+        with_header_file: bool,
+    ) -> RecipientStatus | _Deferred:
+        """Meta read the request and refused it: whose refusal it is, by its code."""
+        # The messaging service records a rejected send rather than raising,
+        # so a refusal arrives as a row state - with Meta's code on it.
+        code = message.failure_code
+        if code == HEADER_MEDIA_REJECTED_CODE and with_header_file:
+            # **About the header file, not this person** (HM-06): Meta no
+            # longer knows the id, or cannot use the file. Meta read the
+            # request and refused it - nothing was delivered - so the
+            # person keeps every attempt and is sent again once, after a
+            # fresh upload; a second such answer fails the campaign.
+            recipient.message_id = None
+            raise _HeaderFileRejectedError()
+        if code in TEMPLATE_PARAMETER_CODES or code in TEMPLATE_WITHDRAWN_CODES:
+            # **A fact about the template, not this person** (CMP-05,
+            # CMP-19). Meta refuses the parameters (132000, 132012,
+            # 131008) or the template itself (132001, 132015, 132016)
+            # for everybody, so the one asked spends its attempt and the
+            # campaign stops: one request, not one per recipient. A
+            # parameter refusal does not pause the template, which still
+            # works with the right parameters (M25).
+            self._outcomes.fail_recipient(
                 recipient, message.failure_reason or "Rejected by WhatsApp."
             )
+            raise _CampaignWideRefusalError(
+                (
+                    CampaignStopReason.TEMPLATE_PARAMETERS_REFUSED
+                    if code in TEMPLATE_PARAMETER_CODES
+                    else CampaignStopReason.TEMPLATE_WITHDRAWN
+                ),
+                (
+                    f"WhatsApp refused this template's parameters (code {code})."
+                    if code in TEMPLATE_PARAMETER_CODES
+                    else f"WhatsApp refused this template (code {code})."
+                ),
+            )
+        if code == MARKETING_OPTED_OUT_CODE:
+            # The person stopped marketing messages in WhatsApp; their
+            # consent on this channel already says so (OMNI-046). Never
+            # retried.
+            recipient.attempts += 1
+            recipient.message_id = None
+            return self._outcomes.skip(
+                recipient,
+                message.failure_reason or "The customer stopped marketing messages.",
+                RecipientReason.RECIPIENT_OPTED_OUT_AT_PROVIDER,
+            )
+        if code is not None and code in TERMINAL_PER_PERSON_CODES:
+            # **Meta says asking again soon only fails again** (CMP-06):
+            # 131049, its per-user marketing limit - "wait at least 24
+            # hours" - and 131026, undeliverable to this person. The
+            # person fails at once; the campaign goes on.
+            recipient.attempts += 1
+            recipient.message_id = None
+            recipient.status = RecipientStatus.FAILED
+            recipient.reason_code = TERMINAL_PER_PERSON_CODES[code]
+            if code == MARKETING_LIMIT_PER_USER_CODE:
+                # Meta: "wait at least 24 hours before resending" - so
+                # this workspace sends the person no marketing for a day,
+                # whatever campaign asks next (LIM-08, FREQ-01).
+                await push_contact_cap(
+                    self._session,
+                    tenant_id=self._tenant_id,
+                    contact_id=recipient.contact_id,
+                    at=now,
+                )
+            recipient.last_error = (message.failure_reason or "Rejected by WhatsApp.")[
+                :MAX_ERROR_LENGTH
+            ]
+            return RecipientStatus.FAILED
+        if code == PAIR_RATE_LIMIT_CODE:
+            # Meta's limit on this number and this person (131056, CMP-18):
+            # other people are not affected. This one waits, keeping every
+            # attempt; the batch goes on to the next.
+            recipient.message_id = None
+            recipient.not_before = now + PAIR_RATE_LIMIT_DEFERRAL
+            return _DEFERRED
+        return self._outcomes.fail_recipient(
+            recipient, message.failure_reason or "Rejected by WhatsApp."
+        )
 
+    def _delivered(
+        self,
+        campaign: Campaign,
+        recipient: CampaignRecipient,
+        message: Message,
+        *,
+        now: datetime,
+    ) -> RecipientStatus:
+        """Meta took it: the person is done, and the message is counted."""
         recipient.status = RecipientStatus.SENT
         recipient.sent_at = now
         recipient.message_id = message.id
