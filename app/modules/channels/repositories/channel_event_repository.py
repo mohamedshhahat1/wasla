@@ -25,11 +25,11 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, null, select, update
+from sqlalchemy import ColumnElement, and_, func, null, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.modules.channels.models.channel_event import (
@@ -51,6 +51,11 @@ WORKER_PROJECTED_KINDS: tuple[ChannelEventKind, ...] = (
     ChannelEventKind.HISTORY,
     ChannelEventKind.STATE_SYNC,
 )
+
+#: A delivery whose projection failed is tried again after as long as it has been
+#: failing so far, so the gaps double - between these two.
+RETRY_SOONEST = timedelta(minutes=1)
+RETRY_LATEST = timedelta(hours=6)
 
 #: The prefix of a collided delivery's evidence key (OMNI-043).
 COLLISION_EVIDENCE_PREFIX = "collision:"
@@ -222,10 +227,17 @@ class ChannelEventRepository(TenantScopedRepository[ChannelEvent]):
         return event
 
     @staticmethod
-    def mark_unprocessed(event: ChannelEvent, *, reason: str) -> ChannelEvent:
-        """Stored, and something downstream did not happen: left for the sweep (ADR-102)."""
+    def mark_unprocessed(
+        event: ChannelEvent, *, reason: str, at: datetime | None = None
+    ) -> ChannelEvent:
+        """Stored, and something downstream did not happen: left for the sweep (ADR-102).
+
+        `updated_at` is when it was last tried. Said here, because failing twice for one
+        reason changes no column, and then nothing else would move it.
+        """
         event.state = ChannelEventState.RECEIVED
         event.error = reason[:500]
+        event.updated_at = at or datetime.now(UTC)
         return event
 
     @staticmethod
@@ -314,6 +326,44 @@ class InboundEventSweep(BaseRepository[ChannelEvent]):
             .limit(limit)
             .with_for_update(skip_locked=True)
         )
+
+    async def claim_deliveries(
+        self,
+        kind: ChannelEventKind,
+        *,
+        after: tuple[datetime, uuid.UUID] | None,
+        now: datetime,
+        limit: int,
+    ) -> list[ChannelEvent]:
+        """One page of the deliveries the onboarding worker projects, oldest first, locked.
+
+        `after` continues past the page before it: a delivery that is still waiting -
+        an address book whose contacts do not exist yet - keeps its place at the
+        front, and without this fifty of them would be the only ones ever read. One
+        whose projection failed is left until its next try is due.
+        """
+        failing_for = ChannelEvent.updated_at - ChannelEvent.created_at
+        wait = func.least(func.greatest(failing_for, RETRY_SOONEST), RETRY_LATEST)
+        query = (
+            self._select()
+            .where(
+                ChannelEvent.kind == kind,
+                ChannelEvent.state == ChannelEventState.RECEIVED,
+                or_(ChannelEvent.error.is_(None), ChannelEvent.updated_at + wait <= now),
+            )
+            .order_by(ChannelEvent.created_at, ChannelEvent.id)
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+        )
+        if after is not None:
+            at, last = after
+            query = query.where(
+                or_(
+                    ChannelEvent.created_at > at,
+                    and_(ChannelEvent.created_at == at, ChannelEvent.id > last),
+                )
+            )
+        return await self._all(query)
 
     async def backlog(self, *, older_than: datetime) -> tuple[int, float]:
         """How many events still owe work, and how old the oldest one is."""

@@ -129,7 +129,6 @@
   "app/workflows/inbound_messages/channel_ingestion.py::ChannelIngestionService._contact_of | reads contacts across workspaces": 1,
   "app/workflows/inbound_messages/opt_out_recovery.py::recover_button_opt_outs | reads whatsapp_events across workspaces": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._project | reads channel_connections, whatsapp_accounts across workspaces": 1,
-  "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector.run | reads whatsapp_events across workspaces": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::_live_account | reads whatsapp_accounts across workspaces": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::apply_account_updates | reads whatsapp_accounts across workspaces": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | reads whatsapp_accounts across workspaces": 1
@@ -419,7 +418,6 @@
   "app/workflows/inbound_messages/opt_out_recovery.py::recover_button_opt_outs | select(ChannelEvent)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._project | session.get(ChannelConnection)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector._project | session.get(WhatsAppAccount)": 1,
-  "app/workflows/whatsapp_coexistence/coexistence.py::CoexistenceProjector.run | select(ChannelEvent)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::_live_account | select(WhatsAppAccount)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::apply_account_updates | select(WhatsAppAccount)": 1,
   "app/workflows/whatsapp_coexistence/coexistence.py::request_due_syncs | select(WhatsAppAccount)": 1,

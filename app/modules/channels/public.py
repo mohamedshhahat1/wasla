@@ -10,6 +10,7 @@ Tables another module may name in a read query, and never write:
 from __future__ import annotations
 
 from app.modules.channels.access import (
+    claim_deliveries,
     claim_unprocessed_events,
     connection_holders,
     connection_owner_at,
@@ -213,6 +214,7 @@ __all__ = [
     "business_initiated_window_open",
     "campaign_budget",
     "capability_events",
+    "claim_deliveries",
     "claim_unprocessed_events",
     "coexistence_deliveries",
     "connection_holders",

@@ -29,6 +29,7 @@ number sends. Each is handled here, by rules decided once:
 from __future__ import annotations
 
 import re
+import uuid
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -36,6 +37,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
 from sqlalchemy import or_, select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.audit.public import AuditAction, AuditActorKind, AuditTrail
@@ -51,7 +53,6 @@ from app.modules.channels.public import (
     ChannelConnection,
     ChannelEvent,
     ChannelEventKind,
-    ChannelEventState,
     CoexistenceDelivery,
     ConnectionDisabledReason,
     CredentialService,
@@ -62,7 +63,10 @@ from app.modules.channels.public import (
     WhatsAppAccountStatus,
     WhatsAppAdapter,
     announce_onboarding,
+    claim_deliveries,
+    mark_event_failed,
     mark_event_processed,
+    mark_event_unprocessed,
     mark_provider_disconnected,
     message_text,
     record_history_declined,
@@ -110,6 +114,12 @@ CONTACTS_WAIT: Final = timedelta(days=3)
 #: The sync retry backoff (SY-04): doubling from a minute, at most half an hour.
 SYNC_BACKOFF_START: Final = timedelta(minutes=1)
 SYNC_BACKOFF_MAX: Final = timedelta(minutes=30)
+#: How long a delivery whose projection keeps failing is tried before it is failed.
+GIVE_UP_AFTER: Final = timedelta(days=3)
+#: What the projector reads, in the order it must be read in.
+PROJECTED_KINDS: Final = (ChannelEventKind.HISTORY, ChannelEventKind.STATE_SYNC)
+#: Where a page of deliveries ended: the last one's `created_at` and id.
+type DeliveryPlace = tuple[datetime, uuid.UUID]
 _DIGITS: Final = re.compile(r"\D")
 _PHONE_LIKE: Final = re.compile(r"^\+?\d{5,15}$")
 
@@ -308,11 +318,29 @@ class ProjectionTally:
     contacts_applied: int = 0
     contacts_waiting: int = 0
     events: int = 0
+    failed: int = 0
     reasons: Counter[str] = field(default_factory=Counter)
+
+    def add(self, other: ProjectionTally) -> None:
+        """Count what another pass, or one delivery, did."""
+        self.imported += other.imported
+        self.duplicates += other.duplicates
+        self.skipped += other.skipped
+        self.contacts_applied += other.contacts_applied
+        self.contacts_waiting += other.contacts_waiting
+        self.events += other.events
+        self.failed += other.failed
+        self.reasons.update(other.reasons)
 
 
 class CoexistenceProjector:
-    """Projects stored history and contacts deliveries, one transaction per pass."""
+    """Projects stored history and contacts deliveries, each by itself.
+
+    Deliveries of every workspace share a pass, so what one of them does wrong is
+    undone alone: its savepoint is rolled back, it is left for a later try, and the
+    next one is projected. A delivery that still fails after `GIVE_UP_AFTER` is
+    failed for good and kept as evidence.
+    """
 
     def __init__(self, session: AsyncSession, *, now: datetime | None = None) -> None:
         self._session = session
@@ -320,28 +348,65 @@ class CoexistenceProjector:
         self._now = now or datetime.now(UTC)
 
     async def run(self, *, limit: int = 50) -> ProjectionTally:
-        """History first, then contacts - so an address-book entry finds its contact (CT-03)."""
+        """One page of each kind: history first, so an entry finds its contact (CT-03)."""
         tally = ProjectionTally()
-        for kind in (ChannelEventKind.HISTORY, ChannelEventKind.STATE_SYNC):
-            events = (
-                (
-                    await self._session.execute(
-                        select(ChannelEvent)
-                        .where(
-                            ChannelEvent.kind == kind,
-                            ChannelEvent.state == ChannelEventState.RECEIVED,
-                        )
-                        .order_by(ChannelEvent.created_at, ChannelEvent.id)
-                        .limit(limit)
-                        .with_for_update(skip_locked=True)
-                    )
-                )
-                .scalars()
-                .all()
-            )
-            for event in events:
-                await self._project(event, tally)
+        for kind in PROJECTED_KINDS:
+            await self.page(kind, tally, after=None, limit=limit)
         return tally
+
+    async def page(
+        self,
+        kind: ChannelEventKind,
+        tally: ProjectionTally,
+        *,
+        after: DeliveryPlace | None,
+        limit: int,
+    ) -> DeliveryPlace | None:
+        """Project the page after `after`; where the next one starts, None at the end."""
+        events = await claim_deliveries(
+            self._session, kind, after=after, now=self._now, limit=limit
+        )
+        # Read before anything is projected: a rolled back savepoint expires the rows.
+        places = [(event.created_at, event.id) for event in events]
+        for event in events:
+            await self._alone(event, tally)
+        return places[-1] if len(places) == limit else None
+
+    async def _alone(self, event: ChannelEvent, tally: ProjectionTally) -> None:
+        """Project one delivery so that its failure is nobody else's."""
+        own = ProjectionTally()
+        event_id, tenant_id, created_at = event.id, event.tenant_id, event.created_at
+        try:
+            async with self._session.begin_nested():
+                await self._project(event, own)
+        except Exception as error:
+            if isinstance(error, DBAPIError) and error.connection_invalidated:
+                # The database went away: nothing is wrong with this delivery.
+                raise
+            await self._session.refresh(event)
+            reason = f"projection_failed:{type(error).__name__}"
+            given_up = self._now - created_at > GIVE_UP_AFTER
+            if given_up:
+                mark_event_failed(event, reason=reason)
+            else:
+                mark_event_unprocessed(event, reason=reason, at=self._now)
+            await self._session.flush()
+            tally.events += 1
+            tally.failed += 1
+            # The class of the error and never its text: a database error quotes the
+            # row it refused, and the row is a customer's message.
+            logger.error(
+                "whatsapp.coexistence_projection_failed",
+                extra={
+                    "event": "whatsapp.coexistence_projection_failed",
+                    "whatsapp_event_id": str(event_id),
+                    "tenant_id": str(tenant_id),
+                    "reason": reason,
+                    "given_up": given_up,
+                },
+            )
+            return
+        tally.add(own)
 
     async def _project(self, event: ChannelEvent, tally: ProjectionTally) -> None:
         tally.events += 1
@@ -628,7 +693,14 @@ async def request_due_syncs(
                 request_id = await client.request_sync(
                     token=token.token, phone_number_id=account.phone_number_id, sync_type=sync_type
                 )
-            except OnboardingStepError:
+            except Exception as error:
+                # One number's refusal - or a fault nobody foresaw - is that number's:
+                # the others in this pass, and what Meta already accepted, stand.
+                if not isinstance(error, OnboardingStepError):
+                    logger.exception(
+                        "whatsapp.coexistence_sync_failed",
+                        extra={"event": "whatsapp.coexistence_sync_failed"},
+                    )
                 failed = True
                 record_sync_failure(account, sync_type)
                 tally.requested[f"{sync_type}:failure"] += 1
@@ -655,7 +727,9 @@ async def request_due_syncs(
 
 __all__ = [
     "DISCONNECTING_EVENTS",
+    "GIVE_UP_AFTER",
     "HISTORY_DECLINED_CODE",
+    "PROJECTED_KINDS",
     "CoexistenceProjector",
     "ProjectionTally",
     "SyncTally",

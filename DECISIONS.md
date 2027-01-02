@@ -8662,6 +8662,9 @@ number and brings four webhook fields the parser refused (OMNI-010).
 - **History is imported, never live** (OQ-3): `imported = true`, origin `external` for the business and `customer` for
   the customer; never a turn, meter, allowance, window, follow-up, opt-out or notification; idempotent per message id per
   connection (ADR-120). A declined share is recorded and not retried.
+  Deliveries of every workspace are projected by one worker, each in its own savepoint (2027-01-02): what one does
+  wrong is undone alone, it is tried again after a doubling wait (a minute to six hours) and failed for good, kept as
+  evidence, after three days; the next delivery does not wait for it.
 - **Contacts name only people who wrote** (OQ-4): an address-book `add` attaches the missing identity (ADR-118's pairing)
   and a name only to a contact Wasla holds and only where it has none; nobody is created; `remove` removes nothing.
 - **Echoes through ADR-129 unchanged** (OQ-5); on a number Meta said is Cloud API-only an echo is kept, not projected.

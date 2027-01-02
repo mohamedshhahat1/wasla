@@ -107,9 +107,11 @@ def mark_event_failed(event: ChannelEvent, *, reason: str) -> ChannelEvent:
     return ChannelEventRepository.mark_failed(event, reason=reason)
 
 
-def mark_event_unprocessed(event: ChannelEvent, *, reason: str) -> ChannelEvent:
+def mark_event_unprocessed(
+    event: ChannelEvent, *, reason: str, at: datetime | None = None
+) -> ChannelEvent:
     """Stored, and something downstream did not happen: left for the sweep (ADR-102)."""
-    return ChannelEventRepository.mark_unprocessed(event, reason=reason)
+    return ChannelEventRepository.mark_unprocessed(event, reason=reason, at=at)
 
 
 async def connection_owner_at(
@@ -138,6 +140,20 @@ async def connection_holders(
 ) -> list[ChannelConnection]:
     """Every claim this connection has carried, newest first, bounded."""
     return await ConnectionDirectory(session).holders_of(channel, external_account_id)
+
+
+async def claim_deliveries(
+    session: AsyncSession,
+    kind: ChannelEventKind,
+    *,
+    after: tuple[datetime, uuid.UUID] | None,
+    now: datetime,
+    limit: int,
+) -> list[ChannelEvent]:
+    """One page of the Coexistence deliveries due for projection, every workspace's."""
+    return await InboundEventSweep(session).claim_deliveries(
+        kind, after=after, now=now, limit=limit
+    )
 
 
 async def claim_unprocessed_events(
@@ -194,6 +210,7 @@ async def template_marks_opt_out(
 
 
 __all__ = [
+    "claim_deliveries",
     "claim_unprocessed_events",
     "connection_holders",
     "connection_owner_at",

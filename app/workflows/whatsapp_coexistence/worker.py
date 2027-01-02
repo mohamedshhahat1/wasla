@@ -12,8 +12,10 @@ work, both owed by rows written in another transaction and both idempotent:
   retried with backoff until the deadline and never after.
 - **the projection** (HI, CT): history chunks and address-book deliveries the
   webhook stored as received are projected here. Per message id per
-  connection, so a chunk twice, or chunks out of order, change nothing; a pass
-  that dies part-way resumes from the stored events.
+  connection, so a chunk twice, or chunks out of order, change nothing. One
+  that cannot be projected is set aside for a later try and holds back nobody:
+  a pass reads page after page, each its own transaction, each delivery in it
+  its own savepoint.
 
 Registered beside the inbound recovery sweep, whose events it complements.
 """
@@ -24,12 +26,19 @@ import asyncio
 from datetime import UTC, datetime
 from typing import Final
 
-from app.modules.channels.public import CredentialService, MetaOnboardingClient, OnboardingClient
+from app.modules.channels.public import (
+    ChannelEventKind,
+    CredentialService,
+    MetaOnboardingClient,
+    OnboardingClient,
+)
 from app.shared.config.settings import Settings
 from app.shared.database.session import Database
 from app.shared.observability.logging import get_logger
 from app.workflows.whatsapp_coexistence.coexistence import (
+    PROJECTED_KINDS,
     CoexistenceProjector,
+    DeliveryPlace,
     ProjectionTally,
     SyncTally,
     request_due_syncs,
@@ -39,6 +48,8 @@ logger = get_logger(__name__)
 
 POLL_SECONDS: Final = 30.0
 PROJECTION_BATCH: Final = 50
+#: The most pages of one kind a pass reads; the next pass goes on from there.
+PAGES_PER_PASS: Final = 20
 
 
 class OnboardingWorker:
@@ -59,6 +70,7 @@ class OnboardingWorker:
         self._poll_seconds = poll_seconds
         self._running = False
         self._stopping = asyncio.Event()
+        self._places: dict[ChannelEventKind, DeliveryPlace | None] = {}
 
     @staticmethod
     def _build_client(settings: Settings) -> OnboardingClient | None:
@@ -98,8 +110,9 @@ class OnboardingWorker:
                 syncs = await request_due_syncs(
                     session, client=self._client, credentials=self._credentials, now=moment
                 )
-        async with self._database.session() as session:
-            projected = await CoexistenceProjector(session, now=moment).run(limit=PROJECTION_BATCH)
+        projected = ProjectionTally()
+        for kind in PROJECTED_KINDS:
+            await self._project(kind, projected, now=moment)
         if projected.events:
             logger.info(
                 "onboarding_worker.projected",
@@ -110,9 +123,25 @@ class OnboardingWorker:
                     "skipped": projected.skipped,
                     "contacts_applied": projected.contacts_applied,
                     "contacts_waiting": projected.contacts_waiting,
+                    "failed": projected.failed,
                 },
             )
         return syncs, projected
+
+    async def _project(
+        self, kind: ChannelEventKind, tally: ProjectionTally, *, now: datetime
+    ) -> None:
+        """Every delivery of one kind that is due, a page and a transaction at a time."""
+        place = self._places.get(kind)
+        for _ in range(PAGES_PER_PASS):
+            async with self._database.session() as session:
+                place = await CoexistenceProjector(session, now=now).page(
+                    kind, tally, after=place, limit=PROJECTION_BATCH
+                )
+            # Kept once the page is committed: a page that died is read again.
+            self._places[kind] = place
+            if place is None:
+                return
 
 
 __all__ = ["OnboardingWorker"]

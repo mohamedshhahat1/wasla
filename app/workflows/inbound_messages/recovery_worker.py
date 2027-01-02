@@ -54,6 +54,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from redis.exceptions import RedisError
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.agents.public import (
@@ -118,6 +119,7 @@ BATCH_LIMIT = 100
 # Why an event was given up on. Bounded tokens, like the reasons ingestion
 # writes: this column is printed by the operator command and shipped in logs.
 PROJECTION_MISSING = "projection_missing"
+RECOVERY_FAILED = "recovery_failed"
 
 # Why a lost turn went to a colleague instead of the AI. A code, then a
 # sentence the inbox can show.
@@ -222,7 +224,24 @@ class InboundRecoveryWorker:
                 return RecoveryOutcome()
 
             for event in events:
-                resolution = await self._recover(session, event)
+                try:
+                    async with session.begin_nested():
+                        resolution = await self._recover(session, event)
+                except Exception as error:
+                    if isinstance(error, DBAPIError) and error.connection_invalidated:
+                        raise
+                    # One event nobody can work out is set aside by itself: the sweep
+                    # is every workspace's, and the others' customers are waiting too.
+                    await session.refresh(event)
+                    logger.error(
+                        "inbound_recovery.event_failed",
+                        extra={
+                            "event": "inbound_recovery.event_failed",
+                            "whatsapp_event_id": str(event.id),
+                            "reason": type(error).__name__,
+                        },
+                    )
+                    resolution = _Resolution(owing=f"{RECOVERY_FAILED}:{type(error).__name__}")
                 if resolution.abandon is not None:
                     mark_event_failed(event, reason=resolution.abandon)
                     abandoned += 1
